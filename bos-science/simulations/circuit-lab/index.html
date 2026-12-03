@@ -1,0 +1,904 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Circuit Lab</title>
+<link rel="stylesheet" href="../../assets/fonts/instrument-sans.css">
+<link rel="stylesheet" href="../../assets/fonts/instrument-serif.css">
+<link rel="stylesheet" href="../../assets/fonts/ibm-plex-mono.css">
+<style>
+/* Layout: the graphite lab bench of the newer BOS labs. Left: the name of what you see. Right: one stage with a real circuit. One quiet rail of controls at the bottom. */
+:root{
+  --bg:#0C0C0D;
+  --line:rgba(236,233,227,.10);
+  --text:#EEEBE5;
+  --muted:#9D988F;
+  --ivory:#E7E0D0;
+  --heat:#F08A5D;
+  --lilac:#BCA9EA;
+  --gold:#D9B26B;
+  --sans:"Instrument Sans","Helvetica Neue",Helvetica,Arial,sans-serif;
+  --serif:"Instrument Serif",Georgia,"Times New Roman",serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:dark;
+}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+.app{box-sizing:border-box;height:100%;display:grid;grid-template-rows:auto minmax(0,1fr);gap:12px;padding-inline:28px;padding-block:16px 14px;
+  background:radial-gradient(120% 90% at 62% 40%,#1B1A1A 0%,var(--bg) 62%)}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px 16px;min-width:0;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand img{width:30px;height:30px;border-radius:50%}
+.brand b{font-weight:600;font-size:13px;letter-spacing:.06em;color:var(--ivory)}
+.brand span{color:var(--muted);font-size:13px}
+.seg{display:inline-flex;border:1px solid rgba(236,233,227,.22);border-radius:99px;padding:3px;gap:2px}
+.seg button{border:0;padding:7px 14px}
+.seg button[aria-selected="true"]{background:var(--ivory);color:#151517}
+.head-r{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.seg button[aria-selected="true"] i{color:#3E2F66}
+
+.scene{display:grid;grid-template-columns:minmax(240px,310px) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:14px 28px;min-height:0}
+aside{display:flex;flex-direction:column;gap:16px;min-width:0;align-self:center}
+.eyebrow{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.eyebrow i{font-family:var(--serif);font-style:italic;letter-spacing:0;text-transform:none;color:var(--lilac);font-size:14px}
+.big{margin:4px 0 0;font-family:var(--serif);font-weight:400;font-size:clamp(40px,4.6vw,64px);line-height:.98;letter-spacing:-.01em;text-wrap:balance}
+.big.swap{animation:swap .55s cubic-bezier(.2,.7,.2,1)}
+@keyframes swap{from{opacity:0;transform:translateY(10px);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
+.de{font-family:var(--serif);font-style:italic;color:var(--lilac);font-size:22px;line-height:1.1;margin-top:4px}
+.verdict{display:inline-flex;align-items:baseline;flex-wrap:wrap;gap:4px 8px;align-self:flex-start;border-radius:99px;padding:6px 14px;font-size:14px;border:1px solid rgba(236,233,227,.25)}
+.verdict b{font-weight:600}
+.verdict i{font-family:var(--serif);font-style:italic;color:var(--lilac);font-size:16px}
+.verdict.el{border-color:rgba(217,178,107,.6);color:#F3DDB0}
+.verdict.ins{border-color:rgba(188,169,234,.45);color:#DCD3F5}
+.verdict.no{color:var(--muted)}
+.p{margin:0;font-size:15px;line-height:1.45;color:#CFCAC1;max-width:34ch}
+.small{margin:0;font-size:13px;color:var(--muted);line-height:1.45;max-width:36ch}
+.small i{font-family:var(--serif);font-style:italic;color:var(--lilac);font-size:14.5px}
+.steps{display:flex;flex-direction:column;gap:7px;margin:0;padding:0;list-style:none}
+.steps li{display:flex;gap:10px;align-items:baseline;font-size:14.5px;line-height:1.38;color:var(--muted);transition:color .3s}
+.steps li b{font-family:var(--mono);font-weight:500;font-size:12px;width:14px;flex:none}
+.steps li.on{color:var(--text)}
+.steps li.on b{color:var(--gold)}
+.steps i{font-family:var(--serif);font-style:italic;color:var(--lilac);font-size:16px}
+.tbl{display:grid;grid-template-columns:1fr auto;gap:6px 16px;font-size:14px;color:#CFCAC1;border-top:1px solid var(--line);padding-top:12px;align-items:center}
+.tbl .h{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.tbl .h i{font-family:var(--serif);font-style:italic;letter-spacing:0;text-transform:none;color:var(--lilac);font-size:14px}
+.tbl .h.r{text-align:right}
+.tbl b{font-family:var(--mono);font-weight:500;color:var(--gold);text-align:right;font-variant-numeric:tabular-nums}
+.tbl span.n{display:inline-flex;align-items:center;gap:9px}
+.tbl .lt{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;border:1px solid rgba(217,178,107,.55);font-family:var(--mono);font-size:11px;color:#F3DDB0}
+.sort{display:grid;grid-template-columns:1fr 1fr;gap:6px 18px;border-top:1px solid var(--line);padding-top:12px}
+.sort .h{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:7px}
+.sort .h i{display:block;font-family:var(--serif);font-style:italic;letter-spacing:0;text-transform:none;color:var(--lilac);font-size:14.5px;margin-top:2px}
+.sort ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px;font-size:14px;color:#CFCAC1}
+.sort li{display:flex;align-items:center;gap:8px}
+.sort li.empty{color:rgba(157,152,143,.65)}
+.mk{width:9px;height:9px;border-radius:50%;flex:none}
+.mk.c{background:var(--gold);box-shadow:0 0 8px rgba(242,198,110,.6)}
+.mk.i{border:1.5px solid rgba(188,169,234,.75);box-sizing:border-box}
+.check{display:flex;flex-direction:column;gap:9px;border-top:1px solid var(--line);padding-top:12px}
+.check .q{margin:0;font-size:15px;line-height:1.4;color:var(--text)}
+.answers{display:flex;flex-wrap:wrap;gap:7px}
+.answers button{padding:8px 14px;font-size:14px;min-height:40px}
+.answers button.right{background:#F3DDB0;border-color:#F3DDB0;color:#151517}
+.answers button.wrong{border-color:#F08A5D;color:#FFB79A}
+.answers button:disabled{opacity:.35}
+.answers button.right:disabled,.answers button.wrong:disabled{opacity:1}
+.res{font-size:14px;line-height:1.4;color:#F3DDB0;min-height:0}
+.res.bad{color:#FFB79A}
+
+main{position:relative;min-width:0;min-height:0;border-radius:18px;overflow:hidden;background:#070707;box-shadow:0 0 0 1px var(--line),0 24px 60px rgba(0,0,0,.35)}
+main canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;transition:opacity .16s}
+main canvas.fade{opacity:0}
+.tag{position:absolute;left:14px;top:12px;font-size:12.5px;color:rgba(238,235,229,.82);background:rgba(12,12,13,.62);border:1px solid rgba(236,233,227,.16);
+  padding:5px 11px;border-radius:99px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);max-width:calc(100% - 28px)}
+.tip{position:absolute;right:14px;bottom:12px;font-size:13px;color:rgba(238,235,229,.78);max-width:46%;text-align:right;line-height:1.35;pointer-events:none}
+.tip b{color:var(--gold);font-weight:600;margin-right:6px;font-size:11px;letter-spacing:.14em;text-transform:uppercase}
+.tip.up{bottom:auto;top:12px}
+.pill{position:absolute;left:14px;bottom:12px;display:flex;gap:9px;align-items:center;font-size:12.5px;color:rgba(238,235,229,.8);background:rgba(12,12,13,.62);border:1px solid rgba(236,233,227,.14);
+  padding:5px 12px;border-radius:99px;pointer-events:none;transition:opacity .3s}
+.pill i{font-family:var(--serif);font-style:italic;color:var(--lilac);font-size:15px}
+.pill .e{width:9px;height:9px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,#CFE4FF 50%,#5E8FD6);box-shadow:0 0 8px rgba(150,200,255,.7)}
+.pill.off{opacity:0}
+.key{position:absolute;left:14px;right:14px;bottom:12px;display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;font-size:12.5px;color:#CFCAC1;
+  background:rgba(12,12,13,.72);border:1px solid rgba(236,233,227,.14);border-radius:14px;padding:8px 14px;pointer-events:none}
+.key .kh{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.key .kh i,.key span i{font-family:var(--serif);font-style:italic;letter-spacing:0;text-transform:none;color:var(--lilac);font-size:14px}
+.key span{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.key svg{width:40px;height:18px;color:var(--ivory);flex:none}
+.key svg *{fill:none;stroke:currentColor;stroke-width:1.6}
+.key svg .th{stroke-width:3.6}
+.key svg text{fill:currentColor;stroke:none;font:600 10px var(--sans)}
+
+footer{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px;justify-content:center;border-top:1px solid var(--line);padding-top:12px}
+.group{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.glabel{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-right:4px}
+.glabel i{font-family:var(--serif);font-style:italic;letter-spacing:0;text-transform:none;color:var(--lilac);font-size:14px}
+button{font:inherit;font-size:13.5px;color:var(--text);background:transparent;border:1px solid rgba(236,233,227,.24);min-height:40px;
+  border-radius:99px;padding:8px 15px;cursor:pointer;display:inline-flex;align-items:center;gap:7px;transition:background .2s,border-color .2s,color .2s,opacity .2s}
+button:hover{border-color:var(--ivory);background:rgba(236,233,227,.06)}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+button[aria-pressed="true"]{background:var(--ivory);border-color:var(--ivory);color:#151517}
+button[aria-pressed="true"] i{color:#3E2F66}
+button:disabled{opacity:.38;cursor:not-allowed}
+button i{font-family:var(--serif);font-style:italic;color:var(--lilac);font-size:15px}
+button.go{background:var(--gold);border-color:var(--gold);color:#1A1612;font-weight:600}
+button.go:hover{background:#E6C485}
+.go i{color:#3E2F66}
+.seg2{display:inline-flex;border:1px solid rgba(236,233,227,.22);border-radius:99px;padding:3px;gap:2px;flex-wrap:wrap}
+.seg2 button{border:0;padding:7px 14px;min-height:36px}
+.seg2 button[aria-pressed="true"]{background:var(--ivory);color:#151517}
+.seg2 button[aria-pressed="true"] i{color:#3E2F66}
+
+/* tall tablet (portrait): aside above the stage, in two columns */
+@media (min-width:861px) and (min-height:561px) and (max-aspect-ratio:4/5){
+  .scene{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto}
+  aside{align-self:start;display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:12px 32px;align-items:start}
+  aside>:first-child{grid-row:span 6}
+}
+@media (max-width:860px),(max-height:560px){
+  html,body{height:auto}
+  .app{height:auto;padding-inline:16px}
+  .scene{grid-template-columns:minmax(0,1fr)}
+  aside{order:1;align-self:start}
+  main{height:clamp(340px,100vw,600px);order:2}
+  footer{order:3}
+}
+@media (max-width:620px){
+  .seg{border-radius:20px;flex-wrap:wrap}
+  .seg button{flex:1 1 auto;justify-content:center}
+  .head-r,.seg{width:100%}
+  .tip{max-width:60%;font-size:12px}
+  .key{gap:4px 12px;font-size:11.5px;padding:7px 10px}
+  .key svg{width:32px}
+  main:has(.tip.up) .tag{display:none}
+}
+@media (prefers-reduced-motion:reduce){.big.swap{animation:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand"><img alt="" src="data:image/png;base64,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"><b>BOUNDLESS | ONLINESCHOOL</b><span>Science · Class 7/8 · Electricity</span></div>
+    <div class="head-r"><div class="seg" role="tablist" aria-label="Simulation">
+      <button id="tWire" role="tab" type="button" aria-selected="true">Inside the wire <i>Im Draht</i></button>
+      <button id="tTest" role="tab" type="button" aria-selected="false">Conductor or insulator? <i>Leiter oder Isolator?</i></button>
+      <button id="tAmp" role="tab" type="button" aria-selected="false">Measure the current <i>Strom messen</i></button>
+    </div></div>
+  </header>
+
+  <!-- ===================================================== INSIDE THE WIRE -->
+  <section class="scene" id="sWire">
+    <aside>
+      <div>
+        <div class="eyebrow">A simple circuit <i>(ein einfacher Stromkreis)</i></div>
+        <div class="big" id="aName">No current</div>
+        <div class="de" id="aDe">kein Strom</div>
+      </div>
+      <div class="verdict no" id="aVerdict"></div>
+      <ol class="steps" id="aSteps">
+        <li><b>1</b><span>The cell pushes the electrons <i>(Elektronen)</i>.</span></li>
+        <li><b>2</b><span>They leave the negative terminal (−).</span></li>
+        <li><b>3</b><span>They flow through the wires and the lamp. The lamp glows.</span></li>
+        <li><b>4</b><span>They flow back into the positive terminal (+). They are not used up.</span></li>
+      </ol>
+      <p class="small">Electric current <i>(Strom)</i> is a flow of electrons. Not to scale: real electrons are far too small to see.</p>
+      <div class="check" id="aCheck">
+        <p class="q">Which way do the electrons flow?</p>
+        <div class="answers">
+          <button type="button" data-a="1">From − to +</button>
+          <button type="button" data-a="0">From + to −</button>
+        </div>
+        <div class="res" id="aRes"></div>
+      </div>
+    </aside>
+    <main id="aMain">
+      <canvas id="cvA" aria-label="A cell, a switch and a lamp joined by wires. Small dots in the wires are electrons."></canvas>
+      <div class="tag" id="aTag">The switch is open</div>
+      <div class="pill" id="aPill"><span class="e"></span>electron <i>Elektron</i></div>
+      <div class="tip" id="aTip"></div>
+    </main>
+    <footer>
+      <div class="group">
+        <button type="button" class="go" id="aGo">Close the switch <i>Schalter schließen</i></button>
+        <button type="button" id="aShow" aria-pressed="true">Show electrons <i>Elektronen zeigen</i></button>
+      </div>
+    </footer>
+  </section>
+
+  <!-- ===================================================== CONDUCTOR OR INSULATOR -->
+  <section class="scene" id="sTest" hidden>
+    <aside>
+      <div>
+        <div class="eyebrow">Close the gap <i>(schließe die Lücke)</i></div>
+        <div class="big" id="bName">A gap</div>
+        <div class="de" id="bDe">eine Lücke</div>
+      </div>
+      <div class="verdict no" id="bVerdict">No current <i>kein Strom</i></div>
+      <p class="p" id="bNote"></p>
+      <div class="sort">
+        <div><div class="h">Conductors <i>Leiter</i></div><ul id="bCon"></ul></div>
+        <div><div class="h">Insulators <i>Isolatoren</i></div><ul id="bIns"></ul></div>
+      </div>
+      <p class="small" id="bProg"></p>
+      <div class="check" id="bCheck" hidden>
+        <p class="q">What do most conductors have in common?</p>
+        <div class="answers">
+          <button type="button" data-a="0">They are long</button>
+          <button type="button" data-a="1">They are metals</button>
+          <button type="button" data-a="2">They are shiny</button>
+        </div>
+        <div class="res" id="bRes"></div>
+      </div>
+    </aside>
+    <main id="bMain">
+      <canvas id="cvB" aria-label="A circuit with a gap between two clips, and nine objects to test"></canvas>
+      <div class="tag" id="bTag">Drag an object into the gap</div>
+      <div class="tip" id="bTip"></div>
+    </main>
+    <footer>
+      <div class="group">
+        <button type="button" class="go" id="bNext">Test the next one <i>nächster Gegenstand</i></button>
+        <button type="button" id="bOut" disabled>Take it out <i>herausnehmen</i></button>
+        <button type="button" id="bReset">Start again</button>
+      </div>
+    </footer>
+  </section>
+
+  <!-- ===================================================== MEASURE THE CURRENT -->
+  <section class="scene" id="sAmp" hidden>
+    <aside>
+      <div>
+        <div class="eyebrow">The ammeter reads <i>(das Amperemeter zeigt)</i></div>
+        <div class="big" id="cName">0.30 A</div>
+        <div class="de" id="cDe">0,30 Ampere</div>
+      </div>
+      <p class="p" id="cNote"></p>
+      <div class="tbl" id="cTbl"></div>
+      <div class="check" id="cCheck">
+        <p class="q">Three lamps in a series circuit. Where is the current biggest?</p>
+        <div class="answers">
+          <button type="button" data-a="0">Next to the cell</button>
+          <button type="button" data-a="1">Between the lamps</button>
+          <button type="button" data-a="2">The same everywhere</button>
+        </div>
+        <div class="res" id="cRes"></div>
+      </div>
+    </aside>
+    <main id="cMain">
+      <canvas id="cvC" aria-label="A series circuit with a cell, a switch, lamps and an ammeter that you can move"></canvas>
+      <div class="tag" id="cTag">Drag the ammeter</div>
+      <div class="tip" id="cTip"></div>
+      <div class="key" id="cKey" hidden>
+        <span class="kh">Symbols <i>Schaltzeichen</i></span>
+        <span><svg viewBox="0 0 44 20"><path d="M2 10h17M25 10h17M19 2v16"/><path class="th" d="M25 5.5v9"/></svg>cell <i>Zelle</i></span>
+        <span><svg viewBox="0 0 44 20"><path d="M2 10h14M28 10h14M17.8 5.8l8.4 8.4M26.2 5.8l-8.4 8.4"/><circle cx="22" cy="10" r="6"/></svg>lamp <i>Lampe</i></span>
+        <span><svg viewBox="0 0 44 20"><path d="M2 10h10.4M31.6 10H42M15.4 9.2l13.6-6.4"/><circle cx="14" cy="10" r="1.6"/><circle cx="30" cy="10" r="1.6"/></svg>switch, open <i>Schalter offen</i></span>
+        <span><svg viewBox="0 0 44 20"><path d="M2 10h10.4M31.6 10H42M15.6 10h12.8"/><circle cx="14" cy="10" r="1.6"/><circle cx="30" cy="10" r="1.6"/></svg>switch, closed <i>geschlossen</i></span>
+        <span><svg viewBox="0 0 44 20"><path d="M2 10h14M28 10h14"/><circle cx="22" cy="10" r="6"/><text x="22" y="13.5" text-anchor="middle">A</text></svg>ammeter <i>Amperemeter</i></span>
+        <span><svg viewBox="0 0 44 20"><path d="M2 10h40"/></svg>wire <i>Leitung</i></span>
+      </div>
+    </main>
+    <footer>
+      <div class="group">
+        <span class="glabel">Lamps <i>Lampen</i></span>
+        <div class="seg2" role="group" aria-label="Number of lamps">
+          <button type="button" data-n="1" aria-pressed="true">1</button>
+          <button type="button" data-n="2" aria-pressed="false">2</button>
+          <button type="button" data-n="3" aria-pressed="false">3</button>
+        </div>
+      </div>
+      <button type="button" id="cSw">Open the switch <i>Schalter öffnen</i></button>
+      <div class="seg2" role="group" aria-label="View">
+        <button type="button" data-m="pic" aria-pressed="true">Picture <i>Bild</i></button>
+        <button type="button" data-m="dia" aria-pressed="false">Circuit diagram <i>Schaltplan</i></button>
+      </div>
+    </footer>
+  </section>
+</div>
+
+<script>
+'use strict';
+const FONT = '"Instrument Sans","Helvetica Neue",Helvetica,Arial,sans-serif', SERIF = '"Instrument Serif",Georgia,serif', MONO = '"IBM Plex Mono",ui-monospace,Menlo,monospace';
+const W = 100;
+const $ = id => document.getElementById(id);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const ease = (v, t, k, dt) => v + (t - v) * Math.min(1, dt * k);
+const smooth = u => u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+function swapName(el, txt){ if (el.textContent !== txt){ el.textContent = txt; el.classList.remove('swap'); void el.offsetWidth; el.classList.add('swap'); } }
+function mkRnd(seed){ let t = seed * 9301 + 49297; return () => { t = (t * 9301 + 49297) % 233280; return t / 233280; }; }
+function rr(c, x, y, w, h, r){ c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+function roundPoly(c, P, rmax){ c.beginPath(); c.moveTo(P[0][0], P[0][1]);
+  for (let i = 1; i < P.length - 1; i++){ const a = P[i - 1], b = P[i], n = P[i + 1];
+    const r = Math.min(rmax, Math.hypot(b[0] - a[0], b[1] - a[1]) / 2, Math.hypot(n[0] - b[0], n[1] - b[1]) / 2); c.arcTo(b[0], b[1], n[0], n[1], r); }
+  const L = P[P.length - 1]; c.lineTo(L[0], L[1]); }
+function grad(c, x0, y0, x1, y1, stops){ const g = c.createLinearGradient(x0, y0, x1, y1); stops.forEach((s, i) => g.addColorStop(i / (stops.length - 1), s)); return g; }
+const STEEL = ['#4A5257', '#F2F5F6', '#A9B1B5', '#3A4146'], BRASS = ['#6A4E1C', '#FFF0C2', '#C9A257', '#5A4012'];
+const RED = ['#C24A3C', '#F59A88', '#5E1A12'], BLUE = ['#2F64B2', '#9CC0F5', '#122A52'];
+
+/* ---------- a stage: world 100 units wide, height follows the shape of the screen ---------- */
+class Stage {
+  constructor(id, minH, maxH){ this.cv = $(id); this.c = this.cv.getContext('2d'); this.minH = minH; this.maxH = maxH; this.H = minH; this.s = 1; this.d = 1; this.ox = 0; this.oy = 0; this.onsize = null; }
+  size(){ const r = this.cv.getBoundingClientRect(); if (r.width < 2 || r.height < 2) return; const d = Math.min(window.devicePixelRatio || 1, 2); this.d = d;
+    this.cv.width = Math.round(r.width * d); this.cv.height = Math.round(r.height * d);
+    this.H = clamp(W * r.height / r.width, this.minH, this.maxH);
+    this.s = Math.min(this.cv.width / W, this.cv.height / this.H); this.ox = (this.cv.width - W * this.s) / 2; this.oy = (this.cv.height - this.H * this.s) / 2;
+    if (this.onsize) this.onsize(); }
+  X(x){ return this.ox + x * this.s; } Y(y){ return this.oy + y * this.s; }
+  toW(e){ const r = this.cv.getBoundingClientRect(); return {x: ((e.clientX - r.left) * this.d - this.ox) / this.s, y: ((e.clientY - r.top) * this.d - this.oy) / this.s}; }
+  local(x, y){ const c = this.c; c.save(); c.translate(this.X(x), this.Y(y)); c.scale(this.s, this.s); return c; }
+  bg(){ const c = this.c, w = this.cv.width, h = this.cv.height; c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
+    const g = c.createRadialGradient(w * .5, h * .42, 10, w * .5, h * .5, Math.max(w, h) * .75); g.addColorStop(0, '#1C1B1C'); g.addColorStop(1, '#080808'); c.fillStyle = g; c.fillRect(0, 0, w, h); }
+  fs(u, min){ return Math.round(Math.max(min * this.d, u * this.s)); }
+  text(x, y, str, o = {}){ const c = this.c; c.font = `${o.italic ? 'italic ' : ''}${o.weight || 500} ${this.fs(o.size || 1.45, o.min || 11)}px ${o.font || FONT}`;
+    c.fillStyle = o.col || 'rgba(238,235,229,.8)'; c.textAlign = o.align || 'left'; c.textBaseline = o.base || 'middle'; c.fillText(str, this.X(x), this.Y(y)); }
+  label(x, y, en, de, align = 'left', alpha = 1){ const c = this.c, h = this.fs(1.45, 11); c.globalAlpha = alpha; this.text(x, y, en, {align});
+    c.font = `italic 400 ${Math.round(h * 1.1)}px ${SERIF}`; c.fillStyle = '#BCA9EA'; c.fillText(de, this.X(x), this.Y(y) + h * 1.15); c.globalAlpha = 1; }
+}
+
+/* ---------- the loop of wire: rounded corners, measured along its length ---------- */
+function makeLoop(pts, r){
+  const n = pts.length, K = [];
+  for (let i = 0; i < n; i++){ const P = pts[(i + n - 1) % n], C = pts[i], N = pts[(i + 1) % n];
+    const a = [C[0] - P[0], C[1] - P[1]], b = [N[0] - C[0], N[1] - C[1]], la = Math.hypot(a[0], a[1]), lb = Math.hypot(b[0], b[1]);
+    if (r <= 0 || Math.abs(a[0] * b[1] - a[1] * b[0]) / (la * lb) < 1e-3){ K.push([C[0], C[1]]); continue; }
+    const s = [C[0] - a[0] / la * r, C[1] - a[1] / la * r], e = [C[0] + b[0] / lb * r, C[1] + b[1] / lb * r];
+    for (let k = 0; k <= 10; k++){ const t = k / 10, m = 1 - t; K.push([m * m * s[0] + 2 * m * t * C[0] + t * t * e[0], m * m * s[1] + 2 * m * t * C[1] + t * t * e[1]]); } }
+  K.push([K[0][0], K[0][1]]);
+  const U = [0]; for (let i = 1; i < K.length; i++) U.push(U[i - 1] + Math.hypot(K[i][0] - K[i - 1][0], K[i][1] - K[i - 1][1]));
+  const len = U[U.length - 1];
+  return {len,
+    at(u){ u = ((u % len) + len) % len; let lo = 0, hi = U.length - 1; while (hi - lo > 1){ const m = (lo + hi) >> 1; if (U[m] <= u) lo = m; else hi = m; }
+      const t = (u - U[lo]) / ((U[hi] - U[lo]) || 1); return [K[lo][0] + (K[hi][0] - K[lo][0]) * t, K[lo][1] + (K[hi][1] - K[lo][1]) * t]; },
+    near(x, y){ let best = 0, bd = 1e9;
+      for (let i = 1; i < K.length; i++){ const A = K[i - 1], B = K[i], dx = B[0] - A[0], dy = B[1] - A[1], L2 = dx * dx + dy * dy || 1e-9;
+        const t = clamp(((x - A[0]) * dx + (y - A[1]) * dy) / L2, 0, 1), d = Math.hypot(A[0] + dx * t - x, A[1] + dy * t - y);
+        if (d < bd){ bd = d; best = U[i - 1] + (U[i] - U[i - 1]) * t; } }
+      return best >= len - 1e-6 ? 0 : best; },
+    pts(u0, u1){ const out = [this.at(u0)]; for (const k of [0, 1]) for (let i = 0; i < K.length; i++){ const uu = U[i] + k * len; if (uu > u0 && uu < u1) out.push(K[i]); } out.push(this.at(u1)); return out; }
+  };
+}
+const cdist = (u, v, len) => { const d = ((u - v) % len + len) % len; return Math.min(d, len - d); };
+/* the wire pieces between the parts; key = which half-length to use (picture or diagram) */
+function wireSegs(L, comps, key = 'half', uk = 'u'){
+  const cs = comps.slice().sort((a, b) => a[uk] - b[uk]), out = [];
+  for (let i = 0; i < cs.length; i++){ const a = cs[i], b = cs[(i + 1) % cs.length];
+    const u0 = a[uk] + a[key]; let u1 = b[uk] - b[key]; if (i === cs.length - 1) u1 += L.len; if (u1 > u0) out.push({a, b, pts: L.pts(u0, u1)}); }
+  return out;
+}
+
+/* ---------- drawing the parts (in world units) ---------- */
+function wire(st, pts, col, cut){
+  const c = st.c, s = st.s, w = 1.15 * s;
+  const path = (dy = 0) => { c.beginPath(); pts.forEach((p, i) => { const x = st.X(p[0]), y = st.Y(p[1]) + dy; if (i) c.lineTo(x, y); else c.moveTo(x, y); }); };
+  c.save(); c.lineCap = 'round'; c.lineJoin = 'round';
+  path(s * .55); c.strokeStyle = 'rgba(0,0,0,.42)'; c.lineWidth = w * 1.25; c.stroke();
+  if (!cut){
+    path(); c.strokeStyle = col[2]; c.lineWidth = w; c.stroke();
+    path(); c.strokeStyle = col[0]; c.lineWidth = w * .72; c.stroke();
+    path(-w * .17); c.globalAlpha = .5; c.strokeStyle = col[1]; c.lineWidth = w * .2; c.stroke();
+  } else {   // see-through plastic coat, the copper inside
+    path(); c.globalAlpha = .6; c.strokeStyle = col[0]; c.lineWidth = w * 1.1; c.stroke();
+    c.globalAlpha = 1; path(); c.strokeStyle = '#141213'; c.lineWidth = w * .84; c.stroke();
+    path(); c.globalAlpha = .16; c.strokeStyle = col[0]; c.stroke();
+    c.globalAlpha = 1; path(); c.strokeStyle = '#6E3A1C'; c.lineWidth = w * .36; c.stroke();
+    path(); c.strokeStyle = '#C98450'; c.lineWidth = w * .24; c.stroke();
+    path(-w * .06); c.strokeStyle = 'rgba(255,214,170,.55)'; c.lineWidth = w * .07; c.stroke();
+  }
+  c.restore();
+}
+function screw(c, x, y, r){ const g = c.createRadialGradient(x - r * .35, y - r * .35, r * .1, x, y, r); g.addColorStop(0, '#FFF0C2'); g.addColorStop(.5, '#C9A257'); g.addColorStop(1, '#5A4012');
+  c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); c.strokeStyle = 'rgba(60,40,10,.75)'; c.lineWidth = r * .2; c.beginPath(); c.moveTo(x - r * .6, y + r * .25); c.lineTo(x + r * .6, y - r * .25); c.stroke(); }
+function pool(st, x, y, b, R = 34){ if (b < .01) return; const c = st.c, px = st.X(x), py = st.Y(y), r = R * st.s;
+  const g = c.createRadialGradient(px, py, 0, px, py, r); g.addColorStop(0, `rgba(255,196,120,${.17 * b})`); g.addColorStop(.4, `rgba(255,160,80,${.06 * b})`); g.addColorStop(1, 'rgba(255,150,70,0)');
+  c.fillStyle = g; c.fillRect(px - r, py - r, 2 * r, 2 * r); }
+
+/* a 1.5 V cell lying on its side: + on the left, − on the right */
+function drawCell(st, x, y){
+  const c = st.local(x, y), s = st.s, L = 16, h = 3.1;
+  c.save(); c.shadowColor = 'rgba(0,0,0,.6)'; c.shadowBlur = s * 1.6; c.shadowOffsetY = s * .7; rr(c, -L / 2, -h, L, 2 * h, .9); c.fillStyle = '#111'; c.fill(); c.restore();
+  c.fillStyle = grad(c, 0, -1.1, 0, 1.1, STEEL); rr(c, -L / 2 - 1.1, -1.1, 1.6, 2.2, .35); c.fill();
+  c.fillStyle = grad(c, 0, -h, 0, h, ['#5A5D63', '#2B2D31', '#17181B', '#060607']); rr(c, -L / 2, -h, L, 2 * h, .9); c.fill();
+  c.save(); rr(c, -L / 2, -h, L, 2 * h, .9); c.clip();
+  c.fillStyle = grad(c, 0, -h, 0, h, ['#F6DFA4', '#D7AE5C', '#8E6A2A', '#3E2C0E']); c.fillRect(-L / 2, -h, L * .34, 2 * h);
+  c.fillStyle = grad(c, 0, -h, 0, h, STEEL); c.fillRect(L / 2 - .55, -h, .55, 2 * h); c.fillRect(-L / 2, -h, .45, 2 * h);
+  c.fillStyle = grad(c, 0, -h + .3, 0, -h + 2, ['rgba(255,255,255,0)', 'rgba(255,255,255,.24)', 'rgba(255,255,255,0)']); c.fillRect(-L / 2, -h + .3, L, 1.7);
+  c.restore(); c.restore();
+  st.text(x - L / 2 + 2.6, y + .2, '+', {size: 3.4, min: 13, weight: 600, col: '#2A1E08', align: 'center'});
+  st.text(x + L / 2 - 2.3, y, '−', {size: 3.4, min: 13, weight: 600, col: '#EEEBE5', align: 'center'});
+  st.text(x + 1.8, y + .15, '1.5 V', {size: 1.45, min: 9, col: 'rgba(238,235,229,.55)', align: 'center', font: MONO});
+}
+/* a small lamp in a holder; the wire goes into the holder, the glass bulb is above. b = brightness 0..1 */
+function drawLamp(st, x, y, b){
+  const c = st.local(x, y), s = st.s, R = 3.7, cy = -9.4;
+  if (b > .01){ c.save(); c.globalCompositeOperation = 'lighter'; const r = 4 + 15 * b, g = c.createRadialGradient(0, cy, 0, 0, cy, r);
+    g.addColorStop(0, `rgba(255,226,170,${.5 * b})`); g.addColorStop(.3, `rgba(255,170,80,${.16 * b})`); g.addColorStop(1, 'rgba(255,140,60,0)'); c.fillStyle = g; c.beginPath(); c.arc(0, cy, r, 0, 7); c.fill(); c.restore(); }
+  c.save(); c.shadowColor = 'rgba(0,0,0,.55)'; c.shadowBlur = s * 1.2; c.shadowOffsetY = s * .5; rr(c, -4.6, -1.7, 9.2, 3.4, .9);
+  c.fillStyle = grad(c, 0, -1.7, 0, 1.7, ['#4A4B50', '#26272B', '#141416']); c.fill(); c.restore();
+  c.strokeStyle = 'rgba(255,255,255,.12)'; c.lineWidth = .12; c.beginPath(); c.moveTo(-3.8, -1.55); c.lineTo(3.8, -1.55); c.stroke();
+  screw(c, -3.3, 0, .7); screw(c, 3.3, 0, .7);
+  c.fillStyle = grad(c, -1.9, 0, 1.9, 0, ['#5E5A53', '#E8E2D6', '#A7A197', '#3E3A33']); c.fillRect(-1.9, -4.75, 3.8, 3.1);
+  c.strokeStyle = 'rgba(0,0,0,.35)'; c.lineWidth = .12; for (let k = 0; k < 3; k++){ c.beginPath(); c.moveTo(-1.9, -4.3 + k * .9); c.lineTo(1.9, -3.95 + k * .9); c.stroke(); }
+  const a0 = Math.PI / 2 + .62, a1 = Math.PI / 2 - .62 + 2 * Math.PI;
+  const bulb = () => { c.beginPath(); c.moveTo(-1.55, -4.75); c.lineTo(R * Math.cos(a0), cy + R * Math.sin(a0)); c.arc(0, cy, R, a0, a1); c.lineTo(1.55, -4.75); c.closePath(); };
+  bulb(); let g = c.createRadialGradient(-1.2, cy - 1.3, .2, 0, cy, R); g.addColorStop(0, 'rgba(255,255,255,.17)'); g.addColorStop(1, 'rgba(255,255,255,.035)'); c.fillStyle = g; c.fill();
+  if (b > .01){ bulb(); g = c.createRadialGradient(0, cy, 0, 0, cy, R); g.addColorStop(0, `rgba(255,236,190,${.75 * b})`); g.addColorStop(1, `rgba(255,190,110,${.25 * b})`); c.fillStyle = g; c.fill(); }
+  c.strokeStyle = 'rgba(190,184,176,.8)'; c.lineWidth = .1; c.beginPath(); c.moveTo(-.6, -4.75); c.lineTo(-1.3, cy + .3); c.moveTo(.6, -4.75); c.lineTo(1.3, cy + .3); c.stroke();
+  const fil = () => { c.beginPath(); for (let k = 0; k <= 40; k++){ const t = k / 40, xx = -1.3 + 2.6 * t, yy = cy + .3 + .26 * Math.sin(t * Math.PI * 14); if (k) c.lineTo(xx, yy); else c.moveTo(xx, yy); } };
+  const lit = (a, d) => Math.round(a + (d - a) * Math.min(1, b * 1.4));
+  c.save(); if (b > .01){ c.shadowColor = '#FFD27A'; c.shadowBlur = s * 1.4 * b; }
+  fil(); c.strokeStyle = `rgb(${lit(92, 255)},${lit(74, 246)},${lit(64, 220)})`; c.lineWidth = .15; c.stroke(); c.restore();
+  bulb(); c.strokeStyle = 'rgba(230,236,240,.36)'; c.lineWidth = .13; c.stroke();
+  c.beginPath(); c.arc(0, cy, R * .76, Math.PI * 1.12, Math.PI * 1.42); c.strokeStyle = 'rgba(255,255,255,.6)'; c.lineWidth = .28; c.lineCap = 'round'; c.stroke();
+  if (b > .01){ c.globalCompositeOperation = 'lighter'; g = c.createRadialGradient(0, cy + .3, 0, 0, cy + .3, 2.4); g.addColorStop(0, `rgba(255,244,210,${.85 * b})`); g.addColorStop(1, 'rgba(255,200,120,0)'); c.fillStyle = g; c.fillRect(-2.4, cy - 2.1, 4.8, 4.8); }
+  c.restore();
+}
+/* a knife switch on a wooden base. open: 0 = closed (blade down), 1 = open (blade up) */
+function drawSwitch(st, x, y, open){
+  const c = st.local(x, y), s = st.s;
+  c.save(); c.shadowColor = 'rgba(0,0,0,.55)'; c.shadowBlur = s * 1.2; c.shadowOffsetY = s * .5; rr(c, -6.2, -1.4, 12.4, 3, .8);
+  c.fillStyle = grad(c, 0, -1.4, 0, 1.6, ['#80593B', '#57391F', '#2E1E10']); c.fill(); c.restore();
+  c.strokeStyle = 'rgba(0,0,0,.2)'; c.lineWidth = .08; for (let k = 0; k < 4; k++){ c.beginPath(); c.moveTo(-5.8, -.9 + k * .6); c.bezierCurveTo(-2, -1 + k * .62, 2, -.55 + k * .6, 5.8, -.85 + k * .6); c.stroke(); }
+  screw(c, -4.9, 0, .68); screw(c, 4.9, 0, .68);
+  c.fillStyle = grad(c, -3.7, 0, -2.3, 0, BRASS); rr(c, -3.7, -2.9, 1.4, 1.75, .2); c.fill();
+  c.fillStyle = grad(c, 2, 0, 2.45, 0, BRASS); c.fillRect(2.0, -3.3, .45, 2.1);
+  c.save(); c.translate(-3, -2.3); c.rotate(-open * .62);
+  c.fillStyle = grad(c, 0, -.3, 0, .3, BRASS); rr(c, 0, -.28, 6.6, .56, .2); c.fill();
+  c.fillStyle = grad(c, 0, -.78, 0, .78, ['#5C5C61', '#1F1F22', '#0A0A0B']); rr(c, 6.2, -.78, 2.8, 1.56, .75); c.fill();
+  c.fillStyle = 'rgba(255,255,255,.18)'; rr(c, 6.6, -.62, 2, .3, .15); c.fill();
+  c.fillStyle = grad(c, -.35, -.35, .35, .35, STEEL); c.beginPath(); c.arc(0, 0, .36, 0, 7); c.fill();
+  c.restore();
+  c.fillStyle = grad(c, 2.75, 0, 3.2, 0, BRASS); c.fillRect(2.75, -3.3, .45, 2.1);
+  c.restore();
+}
+/* electrons: small bright dots inside the copper */
+const eCache = new Map();
+function eSprite(st){ const r = Math.max(2.3 * st.d, .36 * st.s), key = r.toFixed(1); if (eCache.has(key)) return eCache.get(key);
+  const S = Math.ceil(r * 5), cv = document.createElement('canvas'); cv.width = cv.height = S; const x = cv.getContext('2d'), m = S / 2;
+  let g = x.createRadialGradient(m, m, 0, m, m, m); g.addColorStop(0, 'rgba(150,200,255,.5)'); g.addColorStop(1, 'rgba(150,200,255,0)'); x.fillStyle = g; x.fillRect(0, 0, S, S);
+  g = x.createRadialGradient(m - r * .3, m - r * .35, r * .1, m, m, r); g.addColorStop(0, '#FFFFFF'); g.addColorStop(.5, '#CFE4FF'); g.addColorStop(1, '#5E8FD6'); x.fillStyle = g; x.beginPath(); x.arc(m, m, r, 0, 7); x.fill();
+  if (eCache.size > 8) eCache.clear(); eCache.set(key, cv); return cv; }
+
+/* =====================================================================================
+   1  INSIDE THE WIRE: cell, switch and lamp. Close the switch: the electrons flow from
+   the negative terminal round to the positive terminal, all at the same time.
+   ===================================================================================== */
+const A = {st: null, open: 1, tgt: 1, show: true, flow: 0, off: 0, b: 0, t: 0, closed1: false, opened1: false, answered: false};
+function aLayout(){
+  const H = A.st.H, cy = H / 2 + 1.5, x0 = 17, x1 = 83; A.y0 = cy - 13; A.y1 = cy + 13.5;
+  A.L = makeLoop([[50, A.y1], [x1, A.y1], [x1, A.y0], [x0, A.y0], [x0, A.y1]], 4.5);
+  A.cell = {x: 50, y: A.y1, half: 8}; A.lamp = {x: 62, y: A.y0, half: 3.3}; A.sw = {x: 35, y: A.y0, half: 5.2};
+  A.comps = [A.cell, A.lamp, A.sw]; for (const p of A.comps) p.u = A.L.near(p.x, p.y);
+  A.segs = wireSegs(A.L, A.comps);
+  A.ne = Math.floor(A.L.len / 2.05); A.sp = A.L.len / A.ne; A.ph = Array.from({length: A.ne}, (_, i) => mkRnd(i + 3)() * 6.283);
+  A.x0 = x0; A.x1 = x1;
+}
+function electrons(st, S){
+  const c = st.c, spr = eSprite(st), len = S.L.len, t = S.t;
+  for (let i = 0; i < S.ne; i++){ const u = ((i * S.sp + S.off) % len + len) % len;
+    if (S.comps.some(p => cdist(u, p.u, len) < p.half + .4)) continue;
+    const [x, y] = S.L.at(u), j = .09, ph = S.ph[i];
+    c.drawImage(spr, st.X(x + j * Math.sin(t * 7 + ph)) - spr.width / 2, st.Y(y + j * Math.cos(t * 5.3 + ph * 1.7)) - spr.height / 2); }
+}
+function aDraw(){
+  const st = A.st, c = st.c; st.bg();
+  pool(st, A.lamp.x, A.lamp.y - 9.4, A.b);
+  for (const g of A.segs) wire(st, g.pts, g.a === A.cell ? BLUE : RED, A.show);
+  if (A.show) electrons(st, A);
+  drawCell(st, A.cell.x, A.cell.y); drawSwitch(st, A.sw.x, A.sw.y, A.open); drawLamp(st, A.lamp.x, A.lamp.y, A.b);
+  // labels
+  st.label(A.lamp.x + 5, A.y0 - 11.2, 'lamp', 'Lampe');
+  st.label(A.sw.x - 7.4, A.y0 - 5, 'switch', 'Schalter', 'right');
+  st.label(A.cell.x, A.y1 + 5.2, 'cell', 'Zelle', 'center');
+  st.label(A.cell.x - 9.6, A.y1 + 5.2, '+ positive terminal', 'Pluspol', 'right');
+  st.label(A.cell.x + 9.6, A.y1 + 5.2, '− negative terminal', 'Minuspol', 'left');
+  st.label(A.x1 + 2.2, (A.y0 + A.y1) / 2 - 1, 'wire', 'Draht');
+  // direction of flow: soft arrows on the wire while the current flows
+  if (A.flow > .05){ c.save(); c.globalAlpha = A.flow * .8; c.fillStyle = '#F3DDB0';
+    for (const u0 of [A.L.len * .1, A.L.len * .42, A.L.len * .62, A.L.len * .9]){ const [x, y] = A.L.at(u0), [x2, y2] = A.L.at(u0 + .5), a = Math.atan2(y2 - y, x2 - x);
+      const px = st.X(x) + Math.sin(a) * st.s * -2.1, py = st.Y(y) - Math.cos(a) * st.s * -2.1, k = Math.max(5 * st.d, st.s * .75);
+      c.save(); c.translate(px, py); c.rotate(a); c.beginPath(); c.moveTo(k, 0); c.lineTo(-k * .7, -k * .62); c.lineTo(-k * .35, 0); c.lineTo(-k * .7, k * .62); c.closePath(); c.fill(); c.restore(); }
+    c.restore(); }
+}
+function aInfo(){
+  const closed = A.tgt === 0;
+  swapName($('aName'), closed ? 'Current flows' : 'No current'); $('aDe').textContent = closed ? 'Strom fließt' : 'kein Strom';
+  const v = $('aVerdict'); v.className = 'verdict ' + (closed ? 'el' : 'no');
+  v.innerHTML = closed ? '<b>Complete circuit</b> no gaps <i>geschlossener Stromkreis</i>' : '<b>Broken circuit</b> a gap at the switch <i>unterbrochener Stromkreis</i>';
+  document.querySelectorAll('#aSteps li').forEach(li => li.classList.toggle('on', closed));
+  $('aGo').innerHTML = closed ? 'Open the switch <i>Schalter öffnen</i>' : 'Close the switch <i>Schalter schließen</i>';
+  $('aTag').textContent = closed ? 'The switch is closed: electrons flow from − to +' : (A.closed1 ? 'The switch is open: the electrons stop everywhere at once' : 'The switch is open: no current');
+  $('aPill').classList.toggle('off', !A.show);
+  let tip;
+  if (!A.closed1) tip = 'Close the switch. Watch the electrons in the wires.';
+  else if (!A.opened1) tip = 'Now open the switch. Where do the electrons stop?';
+  else if (!A.show) tip = 'Turn on Show electrons again.';
+  else if (!A.answered) tip = 'Which way do the electrons flow? Answer on the left.';
+  else tip = 'Close and open the switch again. Does the lamp wait, or light at once?';
+  $('aTip').innerHTML = '<b>Try this</b>' + tip;
+}
+function aToggle(){ A.tgt = A.tgt ? 0 : 1; if (A.tgt === 0) A.closed1 = true; else if (A.closed1) A.opened1 = true; aInfo(); }
+function aInit(){
+  A.st = new Stage('cvA', 62, 96); A.st.onsize = aLayout;
+  const cv = A.st.cv;
+  cv.addEventListener('pointerdown', e => { const p = A.st.toW(e); if (Math.abs(p.x - A.sw.x) < 8 && p.y > A.y0 - 10 && p.y < A.y0 + 4) aToggle(); });
+  cv.addEventListener('pointermove', e => { const p = A.st.toW(e); cv.style.cursor = Math.abs(p.x - A.sw.x) < 8 && p.y > A.y0 - 10 && p.y < A.y0 + 4 ? 'pointer' : ''; });
+  $('aGo').onclick = aToggle;
+  $('aShow').onclick = () => { A.show = !A.show; $('aShow').setAttribute('aria-pressed', String(A.show)); aInfo(); };
+  document.querySelectorAll('#aCheck button').forEach(b => b.onclick = () => {
+    const ok = b.dataset.a === '1'; A.answered = true;
+    document.querySelectorAll('#aCheck button').forEach(q => { q.disabled = true; q.className = q.dataset.a === '1' ? 'right' : (q === b ? 'wrong' : ''); });
+    const r = $('aRes'); r.className = 'res' + (ok ? '' : ' bad');
+    r.textContent = ok ? 'Right! Electrons leave the negative terminal (−) and flow back into the positive terminal (+).' : 'Not quite. Look again: the electrons leave the negative terminal (−) and go to the positive terminal (+).';
+    aInfo(); });
+  new ResizeObserver(() => A.st.size()).observe($('aMain'));
+  aInfo();
+}
+function aTick(dt){
+  A.t += dt; A.open = ease(A.open, A.tgt, 10, dt);
+  const contact = A.tgt === 0 && A.open < .04;
+  A.flow = contact ? 1 : ease(A.flow, 0, 30, dt); if (A.flow < .02) A.flow = 0;   // stops everywhere at once
+  A.b = ease(A.b, contact ? 1 : 0, contact ? 18 : 22, dt);
+  A.off += A.flow * 6.5 * dt;
+  aDraw();
+}
+
+/* =====================================================================================
+   2  CONDUCTOR OR INSULATOR? A gap between two clips. Drag an object into it.
+   ===================================================================================== */
+const OBJ = [
+  {id: 'cu', en: 'Copper wire', short: 'copper wire', de: 'Kupferdraht', cond: 1, b: 1, th: .55, why: 'Copper is a metal. Electrons flow through it easily, so the lamp lights. Wires are made of copper.'},
+  {id: 'clip', en: 'Paper clip', short: 'paper clip', de: 'Büroklammer aus Stahl', cond: 1, b: 1, th: .5, why: 'The paper clip is made of steel. Steel is a metal. Electrons flow through it, so the lamp lights.'},
+  {id: 'al', en: 'Aluminium foil', short: 'aluminium foil', de: 'Alufolie', cond: 1, b: 1, th: .6, why: 'Aluminium is a metal. Even thin foil lets the electrons flow, so the lamp lights.'},
+  {id: 'gr', en: 'Pencil lead', short: 'pencil lead', de: 'Bleistiftmine (Graphit)', cond: 1, b: .42, th: .7, why: 'Pencil lead is graphite, a form of carbon. Graphite is not a metal, but it is a conductor. The lamp is dimmer: graphite does not conduct as well as a metal.'},
+  {id: 'ruler', en: 'Plastic ruler', short: 'plastic ruler', de: 'Plastiklineal', cond: 0, th: .5, why: 'Electrons cannot flow through plastic. The gap is still there, so the lamp stays off. That is why wires have a plastic coat.'},
+  {id: 'band', en: 'Rubber band', short: 'rubber band', de: 'Gummiband', cond: 0, th: .5, why: 'Rubber is an insulator. Electrons cannot flow through it, so the lamp stays off.'},
+  {id: 'wood', en: 'Wooden stick', short: 'wooden stick', de: 'Holzstäbchen', cond: 0, th: .6, why: 'Dry wood is an insulator. No current flows, so the lamp stays off.'},
+  {id: 'glass', en: 'Glass rod', short: 'glass rod', de: 'Glasstab', cond: 0, th: .9, why: 'Glass is an insulator. No current flows, so the lamp stays off.'},
+  {id: 'paper', en: 'Paper', short: 'paper', de: 'Papier', cond: 0, th: .4, why: 'Paper is an insulator. No current flows, so the lamp stays off.'}
+];
+const FOIL = (() => { const r = mkRnd(11), top = [], bot = [], f = []; for (let i = 0; i <= 14; i++){ top.push([-7 + i, -1.25 + r() * .45]); bot.push([-7 + i, 1.25 - r() * .45]); f.push(r(), r()); } return {top, bot, f}; })();
+const CLIP = [[-1.6, -.4], [4.35, -.4], [4.35, .3], [-4.6, .3], [-4.6, -1.0], [5.6, -1.0], [5.6, 1.0], [-2.4, 1.0]].map(([x, y]) => [x - .5, y]);
+function drawObj(st, id, x, y, lift = 0){
+  const c = st.local(x, y), s = st.s;
+  c.shadowColor = 'rgba(0,0,0,.5)'; c.shadowBlur = s * (.7 + lift * 2); c.shadowOffsetY = s * (.35 + lift * 1.3);
+  const off = () => { c.shadowColor = 'transparent'; };
+  c.lineCap = 'round'; c.lineJoin = 'round';
+  if (id === 'cu'){ const wv = (dy = 0) => { c.beginPath(); for (let k = 0; k <= 28; k++){ const xx = -7 + k * .5, yy = .28 * Math.sin(xx * .75) + dy; if (k) c.lineTo(xx, yy); else c.moveTo(xx, yy); } };
+    wv(); c.strokeStyle = '#5E2C10'; c.lineWidth = .64; c.stroke(); off(); wv(); c.strokeStyle = '#C8783A'; c.lineWidth = .44; c.stroke(); wv(-.1); c.strokeStyle = '#FFD3A6'; c.lineWidth = .12; c.stroke(); }
+  else if (id === 'clip'){ roundPoly(c, CLIP, 1); c.strokeStyle = '#3A4146'; c.lineWidth = .44; c.stroke(); off();
+    roundPoly(c, CLIP, 1); c.strokeStyle = '#B9C2C7'; c.lineWidth = .3; c.stroke(); c.save(); c.translate(-.04, -.07); roundPoly(c, CLIP, 1); c.strokeStyle = 'rgba(255,255,255,.75)'; c.lineWidth = .09; c.stroke(); c.restore(); }
+  else if (id === 'al'){ const shape = () => { c.beginPath(); FOIL.top.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); for (let i = FOIL.bot.length - 1; i >= 0; i--) c.lineTo(FOIL.bot[i][0], FOIL.bot[i][1]); c.closePath(); };
+    shape(); c.fillStyle = grad(c, 0, -1.3, 0, 1.3, ['#F4F6F7', '#B8C0C4', '#E2E6E8', '#7E878C']); c.fill(); off();
+    c.save(); shape(); c.clip();
+    for (let i = 0; i < 14; i++){ const a = FOIL.top[i], b = FOIL.top[i + 1], d = FOIL.bot[i + 1], e = FOIL.bot[i], k1 = FOIL.f[2 * i], k2 = FOIL.f[2 * i + 1];
+      c.fillStyle = k1 > .5 ? `rgba(255,255,255,${(k1 - .5) * .7})` : `rgba(40,48,52,${(.5 - k1) * .5})`; c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.lineTo(e[0] + .3, e[1]); c.closePath(); c.fill();
+      c.fillStyle = k2 > .5 ? `rgba(255,255,255,${(k2 - .5) * .6})` : `rgba(40,48,52,${(.5 - k2) * .45})`; c.beginPath(); c.moveTo(b[0], b[1]); c.lineTo(d[0], d[1]); c.lineTo(e[0] + .3, e[1]); c.closePath(); c.fill(); }
+    c.restore(); shape(); c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = .06; c.stroke(); }
+  else if (id === 'gr'){ rr(c, -6.2, -.36, 12.4, .72, .36); c.fillStyle = grad(c, 0, -.36, 0, .36, ['#9AA0A6', '#4A4E53', '#26282B', '#121315']); c.fill(); off();
+    c.strokeStyle = 'rgba(255,255,255,.45)'; c.lineWidth = .08; c.beginPath(); c.moveTo(-5.8, -.17); c.lineTo(5.8, -.17); c.stroke(); }
+  else if (id === 'ruler'){ rr(c, -7.2, -1.45, 14.4, 2.9, .25); c.fillStyle = 'rgba(140,195,240,.30)'; c.fill(); off();
+    rr(c, -7.2, -1.45, 14.4, 2.9, .25); c.strokeStyle = 'rgba(200,232,255,.6)'; c.lineWidth = .08; c.stroke();
+    c.strokeStyle = 'rgba(235,245,255,.75)'; c.lineWidth = .055; for (let k = 0; k <= 26; k++){ const xx = -6.5 + k * .5, l = k % 10 === 0 ? .95 : k % 2 === 0 ? .6 : .35; c.beginPath(); c.moveTo(xx, -1.45); c.lineTo(xx, -1.45 + l); c.stroke(); }
+    c.fillStyle = 'rgba(255,255,255,.14)'; c.fillRect(-7, -1.3, 14, .35); c.beginPath(); c.arc(6.3, .65, .32, 0, 7); c.strokeStyle = 'rgba(200,232,255,.55)'; c.stroke(); }
+  else if (id === 'band'){ rr(c, -6.4, -.85, 12.8, 1.7, .85); c.strokeStyle = '#6E2812'; c.lineWidth = .46; c.stroke(); off();
+    rr(c, -6.4, -.85, 12.8, 1.7, .85); c.strokeStyle = '#D2683F'; c.lineWidth = .32; c.stroke(); rr(c, -6.4, -.9, 12.8, 1.7, .85); c.strokeStyle = 'rgba(255,200,170,.35)'; c.lineWidth = .08; c.stroke(); }
+  else if (id === 'wood'){ rr(c, -7, -1, 14, 2, 1); c.fillStyle = grad(c, 0, -1, 0, 1, ['#EDCC97', '#D3A766', '#B9894C', '#7E5628']); c.fill(); off();
+    c.save(); rr(c, -7, -1, 14, 2, 1); c.clip(); c.strokeStyle = 'rgba(110,70,30,.35)'; c.lineWidth = .06;
+    for (let k = 0; k < 5; k++){ c.beginPath(); c.moveTo(-7, -.7 + k * .35); c.bezierCurveTo(-3, -.8 + k * .37, 2, -.5 + k * .33, 7, -.72 + k * .36); c.stroke(); } c.restore(); }
+  else if (id === 'glass'){ rr(c, -6.8, -.55, 13.6, 1.1, .55); c.fillStyle = 'rgba(190,225,240,.16)'; c.fill(); off();
+    c.strokeStyle = 'rgba(225,245,255,.55)'; c.lineWidth = .08; rr(c, -6.8, -.55, 13.6, 1.1, .55); c.stroke();
+    c.strokeStyle = 'rgba(255,255,255,.8)'; c.lineWidth = .12; c.beginPath(); c.moveTo(-6.1, -.27); c.lineTo(6.1, -.27); c.stroke();
+    c.strokeStyle = 'rgba(160,210,230,.4)'; c.lineWidth = .1; c.beginPath(); c.moveTo(-6, .3); c.lineTo(6, .3); c.stroke(); }
+  else if (id === 'paper'){ rr(c, -7, -1.6, 14, 3.2, .08); c.fillStyle = grad(c, 0, -1.6, 0, 1.6, ['#F4EFE4', '#E4DDCD', '#CFC7B5']); c.fill(); off();
+    c.strokeStyle = 'rgba(110,140,200,.4)'; c.lineWidth = .05; for (const yy of [-.75, .05, .85]){ c.beginPath(); c.moveTo(-7, yy); c.lineTo(7, yy); c.stroke(); }
+    c.strokeStyle = 'rgba(220,90,90,.45)'; c.beginPath(); c.moveTo(-5.4, -1.6); c.lineTo(-5.4, 1.6); c.stroke(); }
+  c.restore();
+}
+/* a crocodile clip: back end at (x,y), jaws towards dir; open = how far the jaws are apart */
+function drawClip(st, x, y, dir, col, open){
+  const c = st.local(x, y), s = st.s; c.scale(dir, 1);
+  c.save(); c.shadowColor = 'rgba(0,0,0,.5)'; c.shadowBlur = s; c.shadowOffsetY = s * .4;
+  c.beginPath(); c.moveTo(0, -.7); c.lineTo(3.8, -1.35); c.quadraticCurveTo(4.4, -1.35, 4.4, -.9); c.lineTo(4.4, .9); c.quadraticCurveTo(4.4, 1.35, 3.8, 1.35); c.lineTo(0, .7); c.closePath();
+  c.fillStyle = grad(c, 0, -1.35, 0, 1.35, [col[1], col[0], col[2]]); c.fill(); c.restore();
+  c.fillStyle = 'rgba(255,255,255,.22)'; c.beginPath(); c.moveTo(.4, -.55); c.lineTo(3.7, -1.1); c.lineTo(3.7, -.85); c.lineTo(.4, -.4); c.closePath(); c.fill();
+  const o = open / 2;
+  for (const sg of [-1, 1]){
+    c.beginPath(); c.moveTo(4.1, sg * 1.25); c.lineTo(7.7, sg * (o + .5)); c.lineTo(7.7, sg * (o + .02)); c.lineTo(4.1, sg * .32); c.closePath();
+    c.fillStyle = grad(c, 0, sg * 1.25, 0, sg * o, sg < 0 ? STEEL : STEEL.slice().reverse()); c.fill();
+    c.strokeStyle = 'rgba(0,0,0,.35)'; c.lineWidth = .06; c.stroke();
+    c.fillStyle = '#7E878C'; for (let k = 0; k < 4; k++){ const xx = 4.9 + k * .7, yy = sg * (.32 + (o + .02 - .32) * (xx - 4.1) / 3.6); c.beginPath(); c.moveTo(xx, yy); c.lineTo(xx + .35, yy); c.lineTo(xx + .17, yy - sg * .22); c.closePath(); c.fill(); } }
+  c.fillStyle = grad(c, 4.5, -.4, 5.3, .4, STEEL); c.beginPath(); c.arc(4.9, 0, .38, 0, 7); c.fill();
+  c.restore();
+}
+const B = {st: null, items: [], gap: null, drag: null, b: 0, grip: 0, hold: 0, done: new Set(), order: [], answered: false, cur: null};
+function bLayout(){
+  const H = B.st.H, tall = H >= 99, need = tall ? 99 : 70, top = Math.max(0, (H - need) / 2);
+  B.tall = tall; B.y0 = top + 15.5; B.y1 = B.y0 + (tall ? 24 : 21.5); const x0 = 16, x1 = 84;
+  B.L = makeLoop([[32, B.y1], [x1, B.y1], [x1, B.y0], [x0, B.y0], [x0, B.y1]], 4.5);
+  B.cell = {x: 32, y: B.y1, half: 8}; B.lamp = {x: 50, y: B.y0, half: 3.3}; B.gapC = {x: 62, y: B.y1, half: 12};
+  B.comps = [B.cell, B.lamp, B.gapC]; for (const p of B.comps) p.u = B.L.near(p.x, p.y);
+  B.segs = wireSegs(B.L, B.comps);
+  const cols = tall ? 3 : 5, dx = tall ? 29 : 19, dy = tall ? 14.5 : 11.4, ty = B.y1 + (tall ? 15 : 10);
+  B.tray = {x: 3, y: ty - 5.2, w: 94, h: Math.ceil(9 / cols) * dy + 1.6};
+  OBJ.forEach((o, i) => { const row = Math.floor(i / cols), col = i % cols, inRow = Math.min(cols, 9 - row * cols);
+    let it = B.items[i]; if (!it){ it = B.items[i] = {o, i, st: 'tray'}; }
+    it.hx = 50 + (col - (inRow - 1) / 2) * dx; it.hy = ty + row * dy;
+    if (it.st === 'tray'){ it.x = it.hx; it.y = it.hy; }
+    if (it.st === 'gap'){ it.x = B.gapC.x; it.y = B.gapC.y; } });
+}
+function fly(it, tx, ty, then){ it.st = 'fly'; it.fx = it.x; it.fy = it.y; it.tx = tx; it.ty = ty; it.ft = 0; it.then = then; }
+function bHome(it){ fly(it, it.hx, it.hy, 'tray'); }
+function bPlace(it){
+  if (B.gap && B.gap !== it) bHome(B.gap);
+  B.gap = it; B.hold = 0; fly(it, B.gapC.x, B.gapC.y, 'gap'); bInfo();
+}
+function bHit(p){ for (let i = B.items.length - 1; i >= 0; i--){ const it = B.items[i]; if (it.st === 'fly') continue; if (Math.abs(p.x - it.x) < 7.8 && Math.abs(p.y - it.y) < 3) return it; } return null; }
+function bInit(){
+  B.st = new Stage('cvB', 70, 112); B.st.onsize = bLayout; const cv = B.st.cv;
+  cv.addEventListener('pointerdown', e => { const p = B.st.toW(e), it = bHit(p); if (!it) return;
+    cv.setPointerCapture(e.pointerId); B.drag = {it, dx: it.x - p.x, dy: it.y - p.y, sx: p.x, sy: p.y, moved: false, was: it.st};
+    if (it === B.gap){ B.gap = null; bInfo(); } it.st = 'drag'; });
+  cv.addEventListener('pointermove', e => { const p = B.st.toW(e);
+    if (!B.drag){ cv.style.cursor = bHit(p) ? 'grab' : ''; return; }
+    const D = B.drag; D.it.x = p.x + D.dx; D.it.y = p.y + D.dy; if (Math.hypot(p.x - D.sx, p.y - D.sy) > 1.2) D.moved = true; cv.style.cursor = 'grabbing'; });
+  const up = () => { const D = B.drag; if (!D) return; B.drag = null; const it = D.it; cv.style.cursor = '';
+    if (!D.moved){ if (D.was === 'tray') bPlace(it); else bHome(it); }
+    else if (Math.abs(it.x - B.gapC.x) < 11 && Math.abs(it.y - B.gapC.y) < 7) bPlace(it);
+    else bHome(it);
+    bInfo(); };
+  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+  $('bNext').onclick = () => { let k = OBJ.findIndex(o => !B.done.has(o.id)); if (k < 0) k = B.gap ? (B.gap.i + 1) % 9 : 0; bPlace(B.items[k]); };
+  $('bOut').onclick = () => { if (B.gap){ const it = B.gap; B.gap = null; bHome(it); bInfo(); } };
+  $('bReset').onclick = () => { B.done.clear(); B.order = []; B.cur = null; B.answered = false; if (B.gap){ const it = B.gap; B.gap = null; bHome(it); }
+    document.querySelectorAll('#bCheck button').forEach(q => { q.disabled = false; q.className = ''; }); $('bRes').textContent = ''; bInfo(); };
+  document.querySelectorAll('#bCheck button').forEach(b => b.onclick = () => {
+    const ok = b.dataset.a === '1'; B.answered = true;
+    document.querySelectorAll('#bCheck button').forEach(q => { q.disabled = true; q.className = q.dataset.a === '1' ? 'right' : (q === b ? 'wrong' : ''); });
+    const r = $('bRes'); r.className = 'res' + (ok ? '' : ' bad');
+    r.textContent = (ok ? 'Right! ' : 'Not quite. ') + 'Most conductors are metals: copper, steel and aluminium. Graphite is not a metal, but it conducts too.';
+    bInfo(); });
+  new ResizeObserver(() => B.st.size()).observe($('bMain'));
+  bInfo();
+}
+function bInfo(){
+  const it = B.gap && B.gap.st === 'gap' && B.hold > .3 ? B.gap : null, o = it && it.o;
+  if (o){ swapName($('bName'), o.en); $('bDe').textContent = o.de; const v = $('bVerdict');
+    v.className = 'verdict ' + (o.cond ? 'el' : 'ins'); v.innerHTML = o.cond ? '<b>Conductor</b> the lamp lights <i>Leiter</i>' : '<b>Insulator</b> the lamp stays off <i>Isolator</i>';
+    $('bNote').textContent = o.why; $('bTag').textContent = o.cond ? 'A conductor closes the gap: current flows' : 'An insulator: the circuit is still broken'; }
+  else { swapName($('bName'), 'A gap'); $('bDe').textContent = 'eine Lücke'; const v = $('bVerdict'); v.className = 'verdict no'; v.innerHTML = 'No current <i>kein Strom</i>';
+    $('bNote').textContent = 'The circuit has a gap between the two clips. Electrons cannot jump across it. Put an object in the gap: does the lamp light?';
+    $('bTag').textContent = 'Drag an object into the gap'; }
+  const con = [], ins = []; for (const id of B.order){ const q = OBJ.find(x => x.id === id); (q.cond ? con : ins).push(q); }
+  const li = (arr, k) => arr.length ? arr.map(q => `<li><span class="mk ${k}"></span>${q.short}</li>`).join('') : '<li class="empty">none yet</li>';
+  $('bCon').innerHTML = li(con, 'c'); $('bIns').innerHTML = li(ins, 'i');
+  const n = B.done.size; $('bProg').innerHTML = n < 9 ? `Tested: ${n} of 9 <i>(getestet)</i>` : ''; $('bProg').hidden = n >= 9; $('bCheck').hidden = n < 9;
+  $('bOut').disabled = !B.gap;
+  let tip;
+  if (!n) tip = 'Drag an object into the gap between the clips. Or tap it.';
+  else if (!con.length) tip = 'Now try something made of metal.';
+  else if (!ins.length) tip = 'Now try something that is not a metal.';
+  else if (n < 9) tip = `Test all nine. ${9 - n} left.`;
+  else if (!B.answered) tip = 'Answer the question on the left.';
+  else tip = 'Look at the pencil lead again. Why is the lamp dimmer?';
+  $('bTip').innerHTML = '<b>Try this</b>' + tip;
+}
+function bTick(dt){
+  for (const it of B.items) if (it.st === 'fly'){ it.ft = Math.min(1, it.ft + dt / .38); const e = smooth(it.ft);
+    it.x = it.fx + (it.tx - it.fx) * e; it.y = it.fy + (it.ty - it.fy) * e - Math.sin(Math.PI * e) * 2.5; if (it.ft >= 1){ it.st = it.then; it.x = it.tx; it.y = it.ty; } }
+  const g = B.gap && B.gap.st === 'gap' ? B.gap : null;
+  B.grip = ease(B.grip, g ? g.o.th : 0, 14, dt);
+  if (g){ const before = B.hold; B.hold += dt; if (before <= .3 && B.hold > .3){ if (!B.done.has(g.o.id)){ B.done.add(g.o.id); B.order.push(g.o.id); } bInfo(); } } else B.hold = 0;
+  B.b = ease(B.b, g && B.hold > .3 && g.o.cond ? g.o.b : 0, 12, dt);
+  bDraw();
+}
+function bDraw(){
+  const st = B.st, c = st.c, s = st.s; st.bg();
+  pool(st, B.lamp.x, B.lamp.y - 9.4, B.b);
+  for (const g of B.segs) wire(st, g.pts, g.a === B.cell ? BLUE : RED, false);
+  // tray
+  const T = B.tray; c.save(); rr(c, st.X(T.x), st.Y(T.y), T.w * s, T.h * s, s * 1.4); c.fillStyle = 'rgba(236,233,227,.025)'; c.fill(); c.strokeStyle = 'rgba(236,233,227,.08)'; c.lineWidth = Math.max(1, s * .08); c.stroke(); c.restore();
+  for (const it of B.items){ const busy = it.st !== 'tray';
+    if (busy){ c.save(); c.setLineDash([s * .5, s * .5]); c.strokeStyle = 'rgba(236,233,227,.16)'; c.lineWidth = Math.max(1, s * .08); rr(c, st.X(it.hx - 7.6), st.Y(it.hy - 2), 15.2 * s, 4 * s, s * .8); c.stroke(); c.restore(); }
+    const done = B.done.has(it.o.id), ly = it.hy + 3.3;
+    st.text(it.hx, ly, it.o.short, {size: 1.3, min: 10.5, align: 'center', col: busy ? 'rgba(238,235,229,.4)' : 'rgba(238,235,229,.82)'});
+    if (done){ const w = c.measureText(it.o.short).width, px = st.X(it.hx) - w / 2 - Math.max(8 * st.d, s * .9), py = st.Y(ly), r = Math.max(3.2 * st.d, s * .32);
+      c.beginPath(); c.arc(px, py, r, 0, 7); if (it.o.cond){ c.fillStyle = '#D9B26B'; c.fill(); } else { c.strokeStyle = 'rgba(188,169,234,.85)'; c.lineWidth = Math.max(1.2, r * .4); c.stroke(); } }
+    c.font = `italic 400 ${Math.round(st.fs(1.3, 10.5) * 1.1)}px ${SERIF}`; c.fillStyle = busy ? 'rgba(188,169,234,.4)' : '#BCA9EA'; c.textAlign = 'center'; c.fillText(it.o.de, st.X(it.hx), st.Y(ly) + st.fs(1.3, 10.5) * 1.18); }
+  for (const it of B.items) if (it.st === 'tray') drawObj(st, it.o.id, it.x, it.y);
+  // the gap: two crocodile clips
+  const gx = B.gapC.x, gy = B.gapC.y, gp = B.gap && B.gap.st === 'gap';
+  if (!gp){ c.save(); c.setLineDash([s * .45, s * .45]); c.strokeStyle = 'rgba(217,178,107,.45)'; c.lineWidth = Math.max(1, s * .1); rr(c, st.X(gx - 4), st.Y(gy - 2.4), 8 * s, 4.8 * s, s * 1); c.stroke(); c.restore();
+    st.label(gx, gy - 6.4, 'gap', 'Lücke', 'center'); }
+  if (gp) drawObj(st, B.gap.o.id, B.gap.x, B.gap.y);
+  drawClip(st, gx - 12, gy, 1, BLUE, B.grip); drawClip(st, gx + 12, gy, -1, RED, B.grip);
+  drawCell(st, B.cell.x, B.cell.y); drawLamp(st, B.lamp.x, B.lamp.y, B.b);
+  st.label(B.lamp.x + 5, B.y0 - 11.2, 'lamp', 'Lampe'); st.label(B.cell.x - 9.6, B.y1 - 5.5, 'cell', 'Zelle', 'right');
+  for (const it of B.items) if (it.st === 'fly' || it.st === 'drag') drawObj(st, it.o.id, it.x, it.y, 1);
+}
+
+/* =====================================================================================
+   3  MEASURE THE CURRENT: a series circuit with 1, 2 or 3 lamps and an ammeter you can
+   move. Picture or circuit diagram.
+   ===================================================================================== */
+const C = {st: null, n: 1, closed: true, mode: 'pic', I: .3, needle: .3, nv: 0, b: [1, 1, 1], slot: 'B1', drag: null, read: {}, places: new Set(['B1']), lamps: new Set([1]), opened: false, dia: false, answered: false};
+const TOPX = {1: [26, 74], 2: [18, 50, 82], 3: [37, 63]}, LAMPX = {1: [50], 2: [34, 66], 3: [24, 50, 76]};
+function cLayout(){
+  const H = C.st.H, cy = H / 2 - .5, x0 = 6, x1 = 94; C.y0 = cy - 11; C.y1 = cy + 13;
+  const P = [[50, C.y1], [x1, C.y1], [x1, C.y0], [x0, C.y0], [x0, C.y1]];
+  C.L = makeLoop(P, 4); C.Ld = makeLoop(P, 0);
+  C.cell = {kind: 'cell', x: 50, y: C.y1, half: 8, dh: 1.1}; C.sw = {kind: 'sw', x: 80, y: C.y1, half: 5.2, dh: 3.4};
+  C.lampC = LAMPX[C.n].map(x => ({kind: 'lamp', x, y: C.y0, half: 3.3, dh: 2.6}));
+  const tops = TOPX[C.n].map((x, i) => ({id: 'T' + (i + 1), x, y: C.y0, side: -1})), bots = [22, 65].map((x, i) => ({id: 'B' + (i + 1), x, y: C.y1, side: 1}));
+  C.slots = [...tops, ...bots]; C.slots.forEach((q, i) => { q.letter = String.fromCharCode(65 + i); q.u = C.L.near(q.x, q.y); });
+  if (!C.slots.some(q => q.id === C.slot)) C.slot = 'B1';
+  cBuild();
+}
+function cBuild(){
+  C.comps = [C.cell, C.sw, ...C.lampC]; const q = C.drag ? null : C.slots.find(z => z.id === C.slot);
+  C.meter = q ? {kind: 'meter', x: q.x, y: q.y, side: q.side, half: 3.6, dh: 2.8, slot: q} : null; if (C.meter) C.comps.push(C.meter);
+  for (const p of C.comps){ p.u = C.L.near(p.x, p.y); p.du = C.Ld.near(p.x, p.y); }
+  C.segs = wireSegs(C.L, C.comps); C.dsegs = wireSegs(C.Ld, C.comps, 'dh', 'du');
+}
+const fmt = v => v.toFixed(2);
+/* the ammeter: a box with a dial and a small display, two terminals on the wire */
+function drawMeter(st, x, y, side, I, needle, lift, onWire){
+  const c = st.local(x, y), s = st.s, bw = 12, bh = 10.4, by = side < 0 ? -1 - bh : 1;
+  if (onWire){ for (const [px, col] of [[-3.6, side < 0 ? RED : ['#2F3034', '#77787D', '#0B0B0C']], [3.6, side < 0 ? ['#2F3034', '#77787D', '#0B0B0C'] : RED]]){
+    c.fillStyle = grad(c, px - .6, 0, px + .6, 0, STEEL); c.fillRect(px - .25, side < 0 ? by + bh - .2 : -.2, .5, Math.abs(by + (side < 0 ? bh : 0)) + .4);
+    c.fillStyle = grad(c, 0, -.9, 0, .9, [col[1], col[0], col[2]]); c.beginPath(); c.arc(px, 0, .95, 0, 7); c.fill(); c.fillStyle = 'rgba(255,255,255,.3)'; c.beginPath(); c.arc(px - .25, -.3, .3, 0, 7); c.fill(); } }
+  c.save(); c.shadowColor = 'rgba(0,0,0,.6)'; c.shadowBlur = s * (1.4 + lift * 2.4); c.shadowOffsetY = s * (.6 + lift * 1.4);
+  rr(c, -bw / 2, by, bw, bh, 1.1); c.fillStyle = grad(c, 0, by, 0, by + bh, ['#46474C', '#2A2B2F', '#18191C']); c.fill(); c.restore();
+  rr(c, -bw / 2 + .1, by + .1, bw - .2, bh - .2, 1); c.strokeStyle = 'rgba(255,255,255,.1)'; c.lineWidth = .12; c.stroke();
+  const fx = -bw / 2 + .9, fy = by + .9, fw = bw - 1.8, fh = 5.6;
+  rr(c, fx, fy, fw, fh, .5); c.fillStyle = grad(c, 0, fy, 0, fy + fh, ['#F4EEE1', '#E3DACA', '#CDC3AF']); c.fill();
+  const pvx = 0, pvy = fy + fh - .7, R = 4.2, ang = v => (-150 + clamp(v, 0, .5) / .5 * 120) * Math.PI / 180;
+  c.strokeStyle = '#2A2622'; c.lineWidth = .1; c.beginPath(); c.arc(pvx, pvy, R, ang(0), ang(.5)); c.stroke();
+  for (let k = 0; k <= 10; k++){ const a = ang(k * .05), l = k % 2 ? .45 : .8; c.lineWidth = k % 2 ? .07 : .11;
+    c.beginPath(); c.moveTo(pvx + Math.cos(a) * R, pvy + Math.sin(a) * R); c.lineTo(pvx + Math.cos(a) * (R - l), pvy + Math.sin(a) * (R - l)); c.stroke(); }
+  c.fillStyle = '#B5372B'; c.beginPath(); const a = ang(needle);
+  c.moveTo(pvx + Math.cos(a) * (R - .2), pvy + Math.sin(a) * (R - .2)); c.lineTo(pvx + Math.cos(a + Math.PI / 2) * .14, pvy + Math.sin(a + Math.PI / 2) * .14); c.lineTo(pvx - Math.cos(a + Math.PI / 2) * .14, pvy - Math.sin(a + Math.PI / 2) * .14); c.closePath(); c.fill();
+  c.fillStyle = '#1A1714'; c.beginPath(); c.arc(pvx, pvy, .38, 0, 7); c.fill();
+  c.fillStyle = 'rgba(255,255,255,.22)'; rr(c, fx + .2, fy + .2, fw - .4, 1.2, .4); c.fill();
+  rr(c, -bw / 2 + 1.6, by + bh - 3.3, bw - 3.2, 2.5, .4); c.fillStyle = '#0B0C0B'; c.fill(); c.strokeStyle = 'rgba(255,255,255,.08)'; c.lineWidth = .08; c.stroke();
+  c.restore();
+  st.text(x + 3.9, y + by + 5.3, 'A', {size: 1.4, min: 9, weight: 600, col: '#3A332B', align: 'center'});
+  st.text(x, y + by + bh - 2.02, `${fmt(I)} A`, {size: 1.75, min: 10, weight: 500, col: '#F3DDB0', align: 'center', font: MONO});
+}
+function meterHit(p){
+  if (C.drag) return false;
+  const m = C.meter; if (!m) return false;
+  if (C.mode === 'dia') return Math.hypot(p.x - m.x, p.y - m.y) < 5;
+  const by = m.side < 0 ? m.y - 11.4 : m.y + 1; return Math.abs(p.x - m.x) < 7 && p.y > by - 1 && p.y < by + 11.4;
+}
+function swHit(p){ return Math.abs(p.x - C.sw.x) < 7 && Math.abs(p.y - (C.sw.y - 2)) < 5; }
+function cInit(){
+  C.st = new Stage('cvC', 62, 100); C.st.onsize = cLayout; const cv = C.st.cv;
+  cv.addEventListener('pointerdown', e => { const p = C.st.toW(e);
+    if (meterHit(p)){ cv.setPointerCapture(e.pointerId); const m = C.meter;
+      const cx = m.x, cyy = C.mode === 'dia' ? m.y : m.y + (m.side < 0 ? -6.2 : 6.2);
+      C.drag = {dx: cx - p.x, dy: cyy - p.y, x: cx, y: cyy, from: C.slot, near: null}; cBuild(); return; }
+    if (swHit(p)) cSwitch(); });
+  cv.addEventListener('pointermove', e => { const p = C.st.toW(e);
+    if (!C.drag){ cv.style.cursor = meterHit(p) ? 'grab' : swHit(p) ? 'pointer' : ''; return; }
+    const D = C.drag; D.x = p.x + D.dx; D.y = p.y + D.dy; cv.style.cursor = 'grabbing';
+    let best = null, bd = 18; for (const q of C.slots){ const qy = C.mode === 'dia' ? q.y : q.y + q.side * 6.2, d = Math.hypot(q.x - D.x, qy - D.y); if (d < bd){ bd = d; best = q; } } D.near = best; });
+  const up = () => { const D = C.drag; if (!D) return; C.drag = null; cv.style.cursor = '';
+    C.slot = D.near ? D.near.id : D.from; C.places.add(C.slot); C.needle = 0; cBuild(); cInfo(); };
+  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+  document.querySelectorAll('[data-n]').forEach(b => b.onclick = () => { C.n = +b.dataset.n; C.lamps.add(C.n); C.read = {}; C.places = new Set([C.slot]);
+    document.querySelectorAll('[data-n]').forEach(q => q.setAttribute('aria-pressed', String(q === b))); cLayout(); cInfo(); });
+  $('cSw').onclick = cSwitch;
+  document.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { const m = b.dataset.m; if (m === C.mode) return;
+    document.querySelectorAll('[data-m]').forEach(q => q.setAttribute('aria-pressed', String(q === b)));
+    cv.classList.add('fade'); setTimeout(() => { C.mode = m; if (m === 'dia') C.dia = true; cv.classList.remove('fade'); cInfo(); }, 170); });
+  document.querySelectorAll('#cCheck button').forEach(b => b.onclick = () => {
+    const ok = b.dataset.a === '2'; C.answered = true;
+    document.querySelectorAll('#cCheck button').forEach(q => { q.disabled = true; q.className = q.dataset.a === '2' ? 'right' : (q === b ? 'wrong' : ''); });
+    const r = $('cRes'); r.className = 'res' + (ok ? '' : ' bad');
+    r.textContent = ok ? 'Right! In a series circuit, the current is the same everywhere.' : 'Not quite. Move the ammeter and look: in a series circuit, the current is the same everywhere.';
+    cInfo(); });
+  new ResizeObserver(() => C.st.size()).observe($('cMain'));
+  cInfo();
+}
+function cSwitch(){ C.closed = !C.closed; if (!C.closed) C.opened = true; C.read = {}; C.places = new Set([C.slot]); cInfo(); }
+function cInfo(){
+  const I = C.closed ? .3 / C.n : 0; C.I = I;
+  swapName($('cName'), `${fmt(I)} A`); $('cDe').textContent = `${fmt(I).replace('.', ',')} Ampere`;
+  const lampW = ['One lamp', 'Two lamps', 'Three lamps'][C.n - 1];
+  let note;
+  if (!C.closed) note = 'The switch is open. There is a gap, so there is no current anywhere. The ammeter reads 0 A, and the lamps are off.';
+  else if (C.n === 1) note = 'One lamp. The ammeter measures the current in amperes (A). It is in series: the current flows through it.';
+  else note = `${lampW} in series. It is harder for the current to flow, so the current is smaller. ${C.n === 2 ? 'Both lamps are dimmer.' : 'The lamps are very dim.'}`;
+  if (C.closed && C.places.size > 1) note += ' Look at the table: the current is the same everywhere.';
+  $('cNote').textContent = note;
+  const rows = (C.slots || []).filter(q => q.id in C.read);
+  $('cTbl').innerHTML = '<span class="h">Place <i>Ort</i></span><span class="h r">Current <i>Stromstärke</i></span>' +
+    (rows.length ? rows.map(q => `<span class="n"><span class="lt">${q.letter}</span>${q.side < 0 ? 'top' : 'bottom'}</span><b>${fmt(C.read[q.id])} A</b>`).join('') : '<span class="n" style="color:var(--muted)">not measured yet</span><b></b>');
+  $('cSw').innerHTML = C.closed ? 'Open the switch <i>Schalter öffnen</i>' : 'Close the switch <i>Schalter schließen</i>';
+  $('cKey').hidden = C.mode !== 'dia'; $('cTip').classList.toggle('up', C.mode === 'dia');
+  $('cTag').textContent = C.mode === 'dia' ? 'Circuit diagram (Schaltplan): drag the A' : 'Drag the ammeter (Amperemeter)';
+  let tip;
+  if (C.places.size < 2) tip = 'Drag the ammeter to another place in the circuit.';
+  else if (C.places.size < 3 && C.lamps.size < 2) tip = 'Measure in one more place. Is the current different?';
+  else if (C.lamps.size < 3) tip = 'Now add lamps. What happens to the current?';
+  else if (!C.opened) tip = 'Open the switch. What does the ammeter read?';
+  else if (!C.dia) tip = 'Show the circuit diagram.';
+  else if (!C.answered) tip = 'Answer the question on the left.';
+  else tip = 'Move the ammeter between the lamps. Same reading?';
+  $('cTip').innerHTML = '<b>Try this</b>' + tip;
+}
+let cInfoT = 0;
+function cTick(dt){
+  const on = C.closed && !C.drag && C.meter, target = on ? C.I : 0;
+  C.nv += ((target - C.needle) * 70 - C.nv * 10) * dt; C.needle += C.nv * dt;
+  const bt = C.closed ? Math.pow(C.I / .3, 1.5) : 0; for (let i = 0; i < 3; i++) C.b[i] = ease(C.b[i], bt, 10, dt);
+  if (C.meter && !C.drag && !(C.meter.slot.id in C.read)){ C.read[C.meter.slot.id] = C.I; cInfo(); }
+  cInfoT -= dt;
+  if (C.mode === 'pic') cPic(); else cDia();
+}
+function slotMarks(st, dia){
+  const c = st.c, s = st.s;
+  for (const q of C.slots){ const busy = C.meter && C.meter.slot === q; if (busy && !C.drag) continue;
+    const hot = C.drag && C.drag.near === q, x = st.X(q.x), y = st.Y(q.y - q.side * 3), r = Math.max(9 * st.d, s * 1.15);
+    c.save(); c.globalAlpha = hot ? 1 : C.drag ? .75 : .5; c.setLineDash(hot ? [] : [r * .35, r * .3]); c.strokeStyle = hot ? '#F3DDB0' : 'rgba(217,178,107,.7)'; c.lineWidth = Math.max(1.2, s * .11);
+    c.beginPath(); c.arc(x, y, r, 0, 7); c.stroke(); c.restore();
+    st.text(q.x, q.y - q.side * 3, q.letter, {size: 1.25, min: 10, weight: 500, col: hot ? '#F3DDB0' : 'rgba(243,221,176,.75)', align: 'center', font: MONO}); }
+  if (C.meter && !C.drag){ const q = C.meter.slot; const yy = dia ? q.y - q.side * 4.4 : q.y - q.side * 3;
+    st.text(q.x + (dia ? 0 : 0), yy, q.letter, {size: 1.25, min: 10, weight: 500, col: '#F3DDB0', align: 'center', font: MONO}); }
+}
+function cPic(){
+  const st = C.st, c = st.c; st.bg();
+  C.lampC.forEach((l, i) => pool(st, l.x, l.y - 9.4, C.b[i], 26));
+  for (const g of C.segs) wire(st, g.pts, (g.a === C.cell || g.a === C.sw && g.b === C.cell) ? BLUE : RED, false);
+  slotMarks(st, false);
+  drawCell(st, C.cell.x, C.cell.y); drawSwitch(st, C.sw.x, C.sw.y, C.closed ? 0 : 1);
+  C.lampC.forEach((l, i) => drawLamp(st, l.x, l.y, C.b[i]));
+  st.label(C.cell.x, C.y1 + 5.2, 'cell', 'Zelle', 'center'); st.label(C.sw.x, C.y1 + 5.2, 'switch', 'Schalter', 'center');
+  if (C.meter && !C.drag) drawMeter(st, C.meter.x, C.meter.y, C.meter.side, C.closed ? C.I : 0, C.needle, 0, true);
+  if (C.drag) drawMeter(st, C.drag.x, C.drag.y + 6.2, -1, 0, C.needle, 1, false);
+}
+function cDia(){
+  const st = C.st, c = st.c, s = st.s, lw = Math.max(1.6 * st.d, .3 * s), INK = '#E7E0D0'; st.bg();
+  C.lampC.forEach((l, i) => { if (C.b[i] < .02) return; const r = s * 7, g = c.createRadialGradient(st.X(l.x), st.Y(l.y), 0, st.X(l.x), st.Y(l.y), r);
+    g.addColorStop(0, `rgba(255,200,120,${.22 * C.b[i]})`); g.addColorStop(1, 'rgba(255,200,120,0)'); c.fillStyle = g; c.fillRect(st.X(l.x) - r, st.Y(l.y) - r, 2 * r, 2 * r); });
+  c.save(); c.strokeStyle = INK; c.lineWidth = lw; c.lineCap = 'square'; c.lineJoin = 'miter';
+  for (const g of C.dsegs){ c.beginPath(); g.pts.forEach((p, i) => i ? c.lineTo(st.X(p[0]), st.Y(p[1])) : c.moveTo(st.X(p[0]), st.Y(p[1]))); c.stroke(); }
+  c.restore();
+  slotMarks(st, true);
+  const L = (x, y) => { const k = st.local(x, y); k.strokeStyle = INK; k.fillStyle = INK; k.lineWidth = lw / s; k.lineCap = 'butt'; return k; };
+  let k = L(C.cell.x, C.cell.y); k.beginPath(); k.moveTo(-1.1, -3.6); k.lineTo(-1.1, 3.6); k.stroke(); k.fillRect(.7, -1.8, .8, 3.6); k.restore();
+  st.text(C.cell.x - 2.9, C.cell.y - 3.8, '+', {size: 1.8, min: 11, col: INK, align: 'center'}); st.text(C.cell.x + 2.9, C.cell.y - 3.8, '−', {size: 1.8, min: 11, col: INK, align: 'center'});
+  for (const l of C.lampC){ k = L(l.x, l.y); k.beginPath(); k.arc(0, 0, 2.6, 0, 7); k.stroke(); const q = 2.6 * Math.SQRT1_2; k.beginPath(); k.moveTo(-q, -q); k.lineTo(q, q); k.moveTo(q, -q); k.lineTo(-q, q); k.stroke(); k.restore(); }
+  k = L(C.sw.x, C.sw.y); const a = C.closed ? 0 : -.5; k.beginPath(); k.moveTo(-3.4, 0); k.lineTo(-3.4 + Math.cos(a) * 6.8, Math.sin(a) * 6.8); k.stroke();
+  for (const sx of [-3.4, 3.4]){ k.beginPath(); k.arc(sx, 0, .6, 0, 7); k.fillStyle = '#141414'; k.fill(); k.stroke(); } k.restore();
+  const meterSym = (x, y, lift) => { const kk = L(x, y); if (lift){ kk.shadowColor = 'rgba(0,0,0,.6)'; kk.shadowBlur = s * 1.5; kk.shadowOffsetY = s * .8; }
+    kk.fillStyle = '#121213'; kk.beginPath(); kk.arc(0, 0, 2.8, 0, 7); kk.fill(); kk.shadowColor = 'transparent'; kk.stroke(); kk.restore();
+    st.text(x, y + .1, 'A', {size: 2.4, min: 12, weight: 600, col: INK, align: 'center'}); };
+  if (C.meter && !C.drag) meterSym(C.meter.x, C.meter.y, false);
+  if (C.drag) meterSym(C.drag.x, C.drag.y, true);
+  // reading next to the meter symbol
+  if (C.meter && !C.drag){ const m = C.meter; st.text(m.x, m.y + m.side * 5.2, `${fmt(C.closed ? C.I : 0)} A`, {size: 1.7, min: 11, col: '#F3DDB0', align: 'center', font: MONO}); }
+}
+
+/* =====================================================================================
+   tabs and loop
+   ===================================================================================== */
+const TABS = {wire: ['tWire', 'sWire'], test: ['tTest', 'sTest'], amp: ['tAmp', 'sAmp']};
+let tab = 'wire';
+function setTab(t){ tab = t;
+  for (const [k, [b, sc]] of Object.entries(TABS)){ $(sc).hidden = k !== t; $(b).setAttribute('aria-selected', String(k === t)); }
+  ({wire: A, test: B, amp: C})[t].st.size(); try { localStorage.setItem('circuitlab-tab', t); } catch (e) {} }
+for (const k of Object.keys(TABS)) $(TABS[k][0]).onclick = () => setTab(k);
+aInit(); bInit(); cInit();
+try { const t = localStorage.getItem('circuitlab-tab'); if (t && TABS[t]) setTab(t); } catch (e) {}
+A.st.size(); B.st.size(); C.st.size();
+document.addEventListener('keydown', e => { if (e.code !== 'Space' || (e.target && e.target.closest && e.target.closest('button'))) return;
+  if (tab === 'wire'){ e.preventDefault(); aToggle(); } else if (tab === 'amp'){ e.preventDefault(); cSwitch(); } });
+let last = performance.now();
+function loop(now){ const dt = Math.min(.05, Math.max(0, (now - last) / 1000)); last = now;
+  if (tab === 'wire'){ if (A.L) aTick(dt); } else if (tab === 'test'){ if (B.L) bTick(dt); } else if (C.L) cTick(dt);
+  requestAnimationFrame(loop); }
+requestAnimationFrame(loop);
+</script>
+</body></html>

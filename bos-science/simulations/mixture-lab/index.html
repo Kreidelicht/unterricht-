@@ -1,0 +1,822 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Mixture Lab</title>
+<link rel="stylesheet" href="../../assets/fonts/instrument-sans.css"><link rel="stylesheet" href="../../assets/fonts/instrument-serif.css"><link rel="stylesheet" href="../../assets/fonts/ibm-plex-mono.css">
+<style>
+
+/* Layout: the graphite lab bench of the Atoms Lab. Left: the name of what you see and whether it is an element or a compound. Right: one stage where atoms move, meet and join. One quiet rail of controls at the bottom. */
+:root{
+  --bg:#0C0C0D;
+  --line:rgba(236,233,227,.10);
+  --text:#EEEBE5;
+  --muted:#9D988F;
+  --ivory:#E7E0D0;
+  --heat:#F08A5D;
+  --lilac:#BCA9EA;
+  --gold:#D9B26B;
+  --sans:"Instrument Sans","Helvetica Neue",Helvetica,Arial,sans-serif;
+  --serif:"Instrument Serif",Georgia,"Times New Roman",serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:dark;
+}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+.app{box-sizing:border-box;height:100%;display:grid;grid-template-rows:auto minmax(0,1fr);gap:12px;padding-inline:28px;padding-block:16px 14px;
+  background:radial-gradient(120% 90% at 62% 40%,#1B1A1A 0%,var(--bg) 62%)}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;min-width:0;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand img{width:30px;height:30px;border-radius:50%}
+.brand b{font-weight:600;font-size:13px;letter-spacing:.06em;color:var(--ivory)}
+.brand span{color:var(--muted);font-size:13px}
+.seg{display:inline-flex;border:1px solid rgba(236,233,227,.22);border-radius:99px;padding:3px;gap:2px}
+.seg button{border:0;padding:7px 16px}
+.seg button[aria-selected="true"]{background:var(--ivory);color:#151517}
+.head-r{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.seg button[aria-selected="true"] i{color:#3E2F66}
+
+.scene{display:grid;grid-template-columns:minmax(240px,310px) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:14px 28px;min-height:0}
+aside{display:flex;flex-direction:column;gap:18px;min-width:0;align-self:center}
+.eyebrow{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.eyebrow i{font-family:var(--serif);font-style:italic;letter-spacing:0;text-transform:none;color:var(--lilac);font-size:14px}
+.big{margin:4px 0 0;font-family:var(--serif);font-weight:400;font-size:clamp(42px,5vw,70px);line-height:.98;letter-spacing:-.01em;text-wrap:balance}
+.big.swap{animation:swap .55s cubic-bezier(.2,.7,.2,1)}
+@keyframes swap{from{opacity:0;transform:translateY(10px);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
+.de{font-family:var(--serif);font-style:italic;color:var(--lilac);font-size:22px;line-height:1.1;margin-top:4px}
+.made{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;font-size:15px;color:#CFCAC1}
+.made span{display:inline-flex;align-items:center;gap:7px}
+.dot{width:13px;height:13px;border-radius:50%;flex:none;box-shadow:inset -2px -3px 4px rgba(0,0,0,.35),inset 2px 2px 3px rgba(255,255,255,.35)}
+.verdict{display:inline-flex;align-items:baseline;gap:8px;align-self:flex-start;border-radius:99px;padding:6px 14px;font-size:14px;border:1px solid rgba(236,233,227,.25)}
+.verdict b{font-weight:600}
+.verdict i{font-family:var(--serif);font-style:italic;color:var(--lilac);font-size:16px}
+.verdict.el{border-color:rgba(217,178,107,.6);color:#F3DDB0}
+.verdict.cp{border-color:rgba(240,138,93,.6);color:#FFD2BE}
+.verdict.no{color:var(--muted)}
+.p{margin:0;font-size:15px;line-height:1.45;color:#CFCAC1;max-width:32ch}
+.small{font-size:13px;color:var(--muted);line-height:1.45}
+.list{display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--line);padding-top:12px}
+.list div{display:flex;justify-content:space-between;gap:12px;font-size:14px;color:#CFCAC1}
+.list div b{font-family:var(--mono);font-weight:500;color:var(--gold);font-variant-numeric:tabular-nums}
+.steps{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none}
+.steps li{display:flex;gap:10px;align-items:baseline;font-size:14.5px;line-height:1.4;color:var(--muted);transition:color .3s}
+.steps li b{font-family:var(--mono);font-weight:500;font-size:12px;width:16px;flex:none}
+.steps li.on{color:var(--text)}
+.steps li.on b{color:var(--gold)}
+.steps li.done{color:#B9B3A8}
+.props{display:flex;flex-direction:column;gap:7px}
+.props div{display:flex;gap:9px;align-items:center;font-size:14.5px;color:#CFCAC1;transition:opacity .4s}
+.props div.dim{opacity:.35}
+.props .arrow{font-family:var(--serif);color:var(--gold);font-size:20px;line-height:1;margin-left:2px}
+.count{display:grid;grid-template-columns:1fr auto auto;gap:4px 14px;font-size:14px;color:#CFCAC1;border-top:1px solid var(--line);padding-top:12px;align-items:center}
+.count .h{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.count b{font-family:var(--mono);font-weight:500;color:var(--gold);text-align:right;font-variant-numeric:tabular-nums}
+.ok{font-size:14px;color:#F3DDB0;min-height:1.4em}
+
+main{position:relative;min-width:0;min-height:0;border-radius:18px;overflow:hidden;background:#070707;box-shadow:0 0 0 1px var(--line),0 24px 60px rgba(0,0,0,.35)}
+main canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.tag{position:absolute;left:14px;top:12px;font-size:12.5px;color:rgba(238,235,229,.82);background:rgba(12,12,13,.62);border:1px solid rgba(236,233,227,.16);
+  padding:5px 11px;border-radius:99px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.tip{position:absolute;right:14px;bottom:12px;font-size:12.5px;color:rgba(238,235,229,.7);max-width:52%;text-align:right;line-height:1.35}
+
+footer{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px;justify-content:center;border-top:1px solid var(--line);padding-top:12px}
+.group{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.glabel{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-right:4px}
+button{font:inherit;font-size:13.5px;color:var(--text);background:transparent;border:1px solid rgba(236,233,227,.24);
+  border-radius:99px;padding:8px 15px;cursor:pointer;display:inline-flex;align-items:center;gap:7px;transition:background .2s,border-color .2s,color .2s,opacity .2s}
+button:hover{border-color:var(--ivory);background:rgba(236,233,227,.06)}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+button[aria-pressed="true"]{background:var(--ivory);border-color:var(--ivory);color:#151517}
+button[aria-pressed="true"] i{color:#3E2F66}
+button:disabled{opacity:.38;cursor:not-allowed}
+button i{font-family:var(--serif);font-style:italic;color:var(--lilac);font-size:15px}
+button.go{background:var(--gold);border-color:var(--gold);color:#1A1612;font-weight:600}
+button.go:hover{background:#E6C485}
+
+.energy{display:flex;gap:10px;align-items:flex-start;font-size:14.5px;line-height:1.4;color:#FFD2BE;transition:opacity .5s}
+.energy.dim{opacity:0}
+.energy .glow{width:12px;height:12px;border-radius:50%;flex:none;margin-top:4px;background:radial-gradient(circle,#FFF3D6 0%,#F2C66E 45%,#F08A5D 100%);box-shadow:0 0 10px 3px rgba(240,138,93,.55)}
+.energy i{font-family:var(--serif);font-style:italic;color:var(--lilac);font-size:16px}
+.thermo{position:absolute;right:14px;top:12px;display:flex;flex-direction:column;align-items:center;gap:0;pointer-events:none;padding:8px 10px 9px;border-radius:14px;background:rgba(12,12,13,.62);border:1px solid rgba(236,233,227,.12);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.thermo .tube{position:relative;width:10px;height:clamp(90px,24vh,150px);border-radius:6px 6px 0 0;border:1px solid rgba(236,233,227,.28);border-bottom:0;background:rgba(236,233,227,.04);overflow:hidden}
+.thermo .fill{position:absolute;left:2px;right:2px;bottom:0;border-radius:3px 3px 0 0;background:linear-gradient(to top,#F08A5D,#F2C66E);transition:height .25s linear}
+.thermo .bulb{width:20px;height:20px;border-radius:50%;margin-top:-2px;border:1px solid rgba(236,233,227,.28);background:radial-gradient(circle at 38% 35%,#FFD9B8,#F08A5D 55%,#B5491F)}
+.thermo .tl{margin-top:6px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);text-align:center;line-height:1.3}
+.thermo .tl i{display:block;font-family:var(--serif);font-style:italic;letter-spacing:0;text-transform:none;color:var(--lilac);font-size:13px}
+.thermo .hot{font-size:10.5px;color:rgba(238,235,229,.55);margin-bottom:4px;letter-spacing:.08em;text-transform:uppercase}
+.toast{position:absolute;left:14px;bottom:12px;display:flex;gap:9px;align-items:center;font-size:13px;color:#FFE3D2;background:rgba(12,12,13,.7);border:1px solid rgba(240,138,93,.45);
+  padding:6px 13px;border-radius:99px;opacity:0;transform:translateY(6px);transition:opacity .35s,transform .35s;pointer-events:none;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.toast.on{opacity:1;transform:none}
+.toast i{font-family:var(--serif);font-style:italic;color:var(--lilac);font-size:15px}
+.toast .glow{width:10px;height:10px;border-radius:50%;background:radial-gradient(circle,#FFF3D6 0%,#F2C66E 45%,#F08A5D 100%);box-shadow:0 0 8px 2px rgba(240,138,93,.55)}
+@media (max-width:860px),(max-height:560px){
+  html,body{height:auto}
+  .app{height:auto;padding-inline:16px}
+  .scene{grid-template-columns:minmax(0,1fr)}
+  main{height:clamp(340px,96vw,600px);order:1}
+  aside{order:2;align-self:start}
+  footer{order:3}
+}
+@media (prefers-reduced-motion:reduce){.big.swap{animation:none}}
+
+/* ---- Mixture Lab additions: a heat-proof tile on the lab bench, tools in one quiet rail ---- */
+.tools{display:inline-flex;border:1px solid rgba(236,233,227,.22);border-radius:99px;padding:3px;gap:2px;flex-wrap:wrap}
+.tools button{border:0;padding:7px 14px}
+.tools button[aria-pressed="true"]{background:var(--ivory);color:#151517}
+.tools button[aria-pressed="true"] i{color:#3E2F66}
+.tests{display:flex;flex-direction:column;gap:7px;border-top:1px solid var(--line);padding-top:12px}
+.tests div{display:grid;grid-template-columns:1fr auto;gap:12px;font-size:14px;color:#CFCAC1;align-items:baseline}
+.tests b{font-family:var(--mono);font-weight:500;font-size:13px;color:var(--muted);text-align:right}
+.tests b.yes{color:#F3DDB0}
+.tests b.no{color:#FFB79A}
+.verdict.mx{border-color:rgba(188,169,234,.6);color:#E3D9FF}
+.toast{position:absolute;left:14px;bottom:12px;display:flex;gap:9px;align-items:center;font-size:13px;color:#FFE3D2;background:rgba(12,12,13,.7);border:1px solid rgba(240,138,93,.45);
+  padding:6px 13px;border-radius:99px;opacity:0;transform:translateY(6px);transition:opacity .35s,transform .35s;pointer-events:none;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.toast.on{opacity:1;transform:none}
+.toast i{font-family:var(--serif);font-style:italic;color:var(--lilac);font-size:15px}
+.toast .glow{width:10px;height:10px;border-radius:50%;background:radial-gradient(circle,#FFF3D6 0%,#F2C66E 45%,#F08A5D 100%);box-shadow:0 0 8px 2px rgba(240,138,93,.55)}
+.answers{display:flex;flex-wrap:wrap;gap:8px}
+.answers button{padding:10px 18px;font-size:14.5px}
+.answers button.right{background:#F3DDB0;border-color:#F3DDB0;color:#151517}
+.answers button.wrong{border-color:#F08A5D;color:#FFB79A}
+.answers button:disabled{opacity:.35}
+.answers button.right:disabled,.answers button.wrong:disabled{opacity:1}
+.answers button.right i{color:#3E2F66}
+.prog{display:flex;gap:6px;margin-top:2px}
+.prog span{width:22px;height:4px;border-radius:2px;background:rgba(236,233,227,.16)}
+.prog span.ok{background:var(--gold)}
+.prog span.bad{background:#B5573A}
+.prog span.now{background:var(--ivory)}
+.legend{display:flex;flex-direction:column;gap:6px;font-size:14px;color:#CFCAC1}
+.legend span{display:inline-flex;align-items:center;gap:9px}
+.legend .ring{width:14px;height:14px;border-radius:50%;border:2px solid;flex:none}
+.res{font-family:var(--serif);font-style:italic;font-size:19px;color:#F3DDB0;min-height:1.2em}
+.res.bad{color:#FFB79A}
+</style>
+
+<div class="app">
+  <header>
+    <div class="brand"><img alt="" src="data:image/png;base64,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"><b>BOUNDLESS | ONLINESCHOOL</b><span>Science · Class 7/8 · Lesson 10 · Mixtures</span></div>
+    <div class="head-r"><div class="seg" role="tablist" aria-label="Simulation">
+      <button id="tLab" role="tab" type="button" aria-selected="true">Mix or join? <i>Mischen oder verbinden?</i></button>
+      <button id="tQuiz" role="tab" type="button" aria-selected="false">What is in the box? <i>Was ist in der Box?</i></button>
+    </div></div>
+  </header>
+
+  <!-- ===================================================== IRON AND SULFUR -->
+  <section class="scene" id="sLab">
+    <aside>
+      <div>
+        <div class="eyebrow">On the tile <i>(auf der Platte)</i></div>
+        <div class="big" id="gName">Iron and sulfur</div>
+        <div class="de" id="gDe">Eisen und Schwefel</div>
+      </div>
+      <div class="verdict no" id="gVerdict">Two elements, side by side</div>
+      <p class="p" id="gNote"></p>
+      <div class="tests" id="gTests"></div>
+    </aside>
+    <main id="gMain">
+      <canvas id="cvG" aria-label="Iron powder and sulfur powder on a tile. Stir, use the magnet, heat, or zoom in."></canvas>
+      <div class="tag" id="gTag">Stir: drag across the powders</div>
+      <div class="tip" id="gTip"></div>
+      <div class="toast" id="gToast"><span class="glow"></span>Energy is released: heat and light <i>Wärme und Licht</i></div>
+    </main>
+    <footer>
+      <div class="tools" role="group" aria-label="Tool">
+        <button type="button" data-tool="stir" aria-pressed="true">Stir <i>umrühren</i></button>
+        <button type="button" data-tool="magnet" aria-pressed="false">Magnet <i>Magnet</i></button>
+        <button type="button" data-tool="heat" aria-pressed="false">Heat <i>erhitzen</i></button>
+        <button type="button" data-tool="lens" aria-pressed="false">Zoom in <i>Lupe</i></button>
+      </div>
+      <div class="group">
+        <button type="button" id="gAuto">Mix it for me <i>mischen</i></button>
+        <button type="button" id="gReset">Start again</button>
+      </div>
+    </footer>
+  </section>
+
+  <!-- ===================================================== QUIZ -->
+  <section class="scene" id="sQuiz" hidden>
+    <aside>
+      <div>
+        <div class="eyebrow" id="qEye">Question 1 of 9 <i>(Frage 1 von 9)</i></div>
+        <div class="prog" id="qProg"></div>
+        <div class="big" id="qName">What is in the box?</div>
+        <div class="de" id="qDe">Was ist in der Box?</div>
+      </div>
+      <div class="res" id="qRes"></div>
+      <p class="p" id="qNote">Look at the particles. Are they all the same? Are their atoms joined?</p>
+      <div class="legend" id="qLegend"></div>
+    </aside>
+    <main id="qMain">
+      <canvas id="cvQ" aria-label="A box with moving particles"></canvas>
+      <div class="tag">Element, compound or mixture?</div>
+    </main>
+    <footer>
+      <div class="answers" id="qAns">
+        <button type="button" data-a="el">Element <i>Element</i></button>
+        <button type="button" data-a="cp">Compound <i>Verbindung</i></button>
+        <button type="button" data-a="mx">Mixture <i>Gemisch</i></button>
+      </div>
+      <div class="group">
+        <button type="button" class="go" id="qNext" hidden>Next question</button>
+        <button type="button" id="qAgain" hidden>Play again</button>
+      </div>
+    </footer>
+  </section>
+</div>
+
+<script>
+'use strict';
+const EL = {
+  H:  {name:'hydrogen', de:'Wasserstoff', r:.50, val:1, c:['#E9EFF0','#FFFFFF','#8C9AA0'], ink:'#2D3436'},
+  O:  {name:'oxygen',   de:'Sauerstoff',  r:.78, val:2, c:['#E8734A','#FFD6C4','#8F3315'], ink:'#FFFFFF'},
+  C:  {name:'carbon',   de:'Kohlenstoff', r:.80, val:4, c:['#4D585D','#B4BEC2','#1C2427'], ink:'#FFFFFF'},
+  He: {name:'helium',   de:'Helium',      r:.62, val:0, c:['#2AA8B5','#B5F0F5','#0B5E68'], ink:'#FFFFFF'},
+  N:  {name:'nitrogen', de:'Stickstoff',  r:.74, val:3, c:['#4C86E0','#CFE0FF','#1D4A8C'], ink:'#FFFFFF'},
+  Na: {name:'sodium',   de:'Natrium',     r:.70, val:1, c:['#9B8FD0','#E4DEFB','#4D4385'], ink:'#FFFFFF'},
+  Cl: {name:'chlorine', de:'Chlor',       r:.96, val:1, c:['#6DBA5C','#D2F0C8','#2E6B22'], ink:'#FFFFFF'}
+};
+const BL = (a, b) => {                      // bond length in world units
+  const k = [a, b].sort().join('');
+  return {HH:1.25, HO:1.45, OO:1.75, CO:1.8, CH:1.55, ClCl:1.95, CC:1.6, NN:1.5, HN:1.45, ClH:1.75, CN:1.6, NO:1.6}[k] || (EL[a].r + EL[b].r) * 1.5;
+};
+const MAXO = {NN:3, OO:2, CO:2};                 // double and triple bonds
+const maxOrder = (a, b) => MAXO[[a, b].sort().join('')] || 1;
+/* two looks: "ball and stick" shows the bonds; "realistic" shows atoms at their real sizes, overlapping like in a real particle */
+const RR = {He:1.1, H:.95, C:1.5, N:1.4, O:1.35, Na:.75, Cl:1.25};
+let MODEL = 'stick';
+const rad = el => MODEL === 'real' ? RR[el] : EL[el].r;
+const NAMES = {
+  'H2':   {en:'Hydrogen', de:'Wasserstoff', kind:'el', note:'Two hydrogen atoms, joined. Only one type of atom, so hydrogen is an element.'},
+  'O2':   {en:'Oxygen', de:'Sauerstoff', kind:'el', note:'Two oxygen atoms, joined by a double bond. Only one type of atom: an element.'},
+  'H2O':  {en:'Water', de:'Wasser', kind:'cp', note:'One oxygen atom holds two hydrogen atoms. The particle is bent, like a boomerang.'},
+  'CO2':  {en:'Carbon dioxide', de:'Kohlenstoffdioxid', kind:'cp', note:'One carbon atom in the middle, an oxygen atom on each side. We breathe it out.'},
+  'CH4':  {en:'Methane', de:'Methan', kind:'cp', note:'One carbon atom holds four hydrogen atoms. Methane is the gas in a gas cooker.'},
+  'H2O2': {en:'Hydrogen peroxide', de:'Wasserstoffperoxid', kind:'cp', note:'Like water, but with one more oxygen atom. It is used to bleach hair.'},
+  'Cl2':  {en:'Chlorine', de:'Chlor', kind:'el', note:'Two chlorine atoms, joined. Only one type of atom: an element.'},
+  'N2':   {en:'Nitrogen', de:'Stickstoff', kind:'el', note:'Two nitrogen atoms, joined by a triple bond. Most of the air is nitrogen.'},
+  'H3N':  {en:'Ammonia', de:'Ammoniak', kind:'cp', note:'One nitrogen atom holds three hydrogen atoms. Ammonia smells very strong, like some cleaning products.'},
+  'HCl':  {en:'Hydrogen chloride', de:'Chlorwasserstoff', kind:'cp', note:'One hydrogen atom and one chlorine atom. In water it makes an acid, like the acid in your stomach.'}
+};
+const ORDER = ['C', 'H', 'He', 'N', 'O', 'Na', 'Cl'];
+function formulaKey(cnt){ return ORDER.filter(e => cnt[e]).map(e => e + (cnt[e] > 1 ? cnt[e] : '')).join(''); }
+
+/* ---------- world ---------- */
+class World {
+  constructor(w, h){ this.w = w; this.h = h; this.atoms = []; this.fx = []; this.temp = 1; this.grav = 0; this.wall = null; this.stick = 0; this.time = 0; }
+  add(el, x, y, kick = 1){ const a = {id: World.nid = (World.nid || 0) + 1, el, x, y, px: x - (Math.random() - .5) * .04 * kick, py: y - (Math.random() - .5) * .04 * kick,
+    bonds: [], glow: 0, site: null, fixed: false, drag: false, mol: 0, born: this.time}; this.atoms.push(a); return a; }
+  free(a){ return EL[a.el].val - a.bonds.reduce((s, b) => s + b.o, 0); }
+  bonded(a, b){ return a.bonds.some(x => x.to === b); }
+  bond(a, b, o = 1){ a.bonds.push({to: b, o}); b.bonds.push({to: a, o}); a.glow = b.glow = 1; this.spark((a.x + b.x) / 2, (a.y + b.y) / 2, 10, '#F3DDB0'); }
+  unbondAll(){ for (const a of this.atoms){ if (a.bonds.length) this.spark(a.x, a.y, 3, '#F08A5D'); a.bonds = []; } }
+  /* energy that is released when atoms join: a warm wave (heat) and fast rays (light) */
+  energy(x, y, col = '#F08A5D', k = 1){
+    this.fx.push({wave: true, x, y, life: 1, col, k});
+    const n = Math.round(5 + 5 * k), t0 = Math.random() * 6.283;
+    for (let i = 0; i < n; i++){ const t = t0 + i / n * 6.283 + (Math.random() - .5) * .3, s = .16 + Math.random() * .1; this.fx.push({ray: true, x, y, vx: Math.cos(t) * s, vy: Math.sin(t) * s, life: 1}); }
+  }
+  spark(x, y, n, col){ for (let i = 0; i < n; i++){ const t = Math.random() * 6.283, s = .03 + Math.random() * .07; this.fx.push({x, y, vx: Math.cos(t) * s, vy: Math.sin(t) * s, life: 1, col}); } }
+  comps(){ // connected particles
+    let id = 0; for (const a of this.atoms) a.mol = -1;
+    const out = [];
+    for (const a of this.atoms){ if (a.mol >= 0) continue; const list = []; const st = [a]; a.mol = id;
+      while (st.length){ const q = st.pop(); list.push(q); for (const b of q.bonds) if (b.to.mol < 0){ b.to.mol = id; st.push(b.to); } }
+      out.push(list); id++; }
+    return out;
+  }
+  step(dt){
+    this.time += dt;
+    const A = this.atoms, n = A.length, T = this.temp;
+    // integrate (Verlet with damping and random kicks: atoms always jiggle and drift)
+    for (const a of A){
+      if (a.drag){ a.px = a.x; a.py = a.y; continue; }
+      if (a.fixed){ const vx = (a.x - a.px), vy = (a.y - a.py); a.px = a.x; a.py = a.y;
+        a.x += vx * .6 + (a.site[0] - a.x) * .25 + (Math.random() - .5) * .006 * Math.max(1, T * 3); a.y += vy * .6 + (a.site[1] - a.y) * .25 + (Math.random() - .5) * .006 * Math.max(1, T * 3); continue; }
+      const damp = this.liquid ? .90 : .992;
+      let vx = (a.x - a.px) * damp, vy = (a.y - a.py) * damp;
+      const kick = .0042 * T / Math.sqrt(a.bonds.length + 1);
+      a.nx = (a.nx || 0) * .985 + (Math.random() - .5) * kick * .09; a.ny = (a.ny || 0) * .985 + (Math.random() - .5) * kick * .09;   // smooth, drifting motion
+      vx += a.nx + (Math.random() - .5) * kick * .25; vy += a.ny + (Math.random() - .5) * kick * .25;
+      vy -= this.grav * dt * dt; if (this.liquid) vx += (this.w / 2 - a.x) * .00002;
+      if (a.pull){ const dx = a.pull.x - a.x, dy = a.pull.y - a.y, d = Math.hypot(dx, dy) + 1e-6; const k = Math.min(.009, .003 * d); vx += dx / d * k; vy += dy / d * k; }
+      if (a.site){ vx += (a.site[0] - a.x) * .004; vy += (a.site[1] - a.y) * .004; vx *= .95; vy *= .95; }
+      const v = Math.hypot(vx, vy), vm = .09 * Math.sqrt(T); if (v > vm){ vx *= vm / v; vy *= vm / v; }
+      a.px = a.x; a.py = a.y; a.x += vx; a.y += vy;
+    }
+    // constraints
+    for (let it = 0; it < 4; it++){
+      for (const a of A) for (const b of a.bonds){ const c = b.to; if (c.id < a.id) continue;
+        this.dist(a, c, BL(a.el, c.el) * (b.o === 2 ? .96 : 1), .5); }
+      for (const a of A){ let nb = a.bonds.map(b => b.to); const m = nb.length; if (m < 2) continue;
+        // partners sorted around the atom, so neighbours keep equal gaps (a cross for 4, a star for 3)
+        nb = nb.slice().sort((p, q) => Math.atan2(p.y - a.y, p.x - a.x) - Math.atan2(q.y - a.y, q.x - a.x));
+        const pairs = [];
+        if (m === 2) pairs.push([0, 1, a.el === 'O' ? 104.5 : 180]);
+        else { for (let i = 0; i < m; i++) pairs.push([i, (i + 1) % m, 360 / m]); if (m === 4){ pairs.push([0, 2, 180]); pairs.push([1, 3, 180]); } }
+        for (const [i, j, ang] of pairs){
+          const L1 = BL(a.el, nb[i].el), L2 = BL(a.el, nb[j].el);
+          const target = Math.sqrt(L1 * L1 + L2 * L2 - 2 * L1 * L2 * Math.cos(ang * Math.PI / 180));
+          this.dist(nb[i], nb[j], target, .5); } }
+      // atoms must not overlap (except bonded ones), and stay in the box
+      for (let i = 0; i < n; i++){ const a = A[i];
+        for (let j = i + 1; j < n; j++){ const b = A[j];
+          const dx = b.x - a.x, dy = b.y - a.y; const md = (MODEL === 'real' ? (RR[a.el] + RR[b.el]) * .86 : (EL[a.el].r + EL[b.el].r) * 1.12) * (this.liquid && a.mol !== b.mol ? .94 : 1);
+          if (dx > md || dx < -md || dy > md || dy < -md) continue;
+          if (this.bonded(a, b)) continue;
+          if (this.ignore && ((this.ignore[0] === a && this.ignore[1] === b) || (this.ignore[0] === b && this.ignore[1] === a))) continue;
+          const d = Math.hypot(dx, dy) || 1e-6; if (d < md && !(a.bonds.some(x => this.bonded(x.to, b)))) this.push(a, b, dx, dy, d, md); }
+        const r = rad(a.el); if (a.drag) continue;
+        if (a.x < r){ a.x = r; a.px = a.x + (a.x - a.px) * .3; } if (a.x > this.w - r){ a.x = this.w - r; a.px = a.x + (a.x - a.px) * .3; }
+        if (a.y < r){ a.y = r; a.py = a.y + (a.y - a.py) * .3; } if (a.y > this.h - r){ a.y = this.h - r; a.py = a.y + (a.y - a.py) * .3; }
+        if (this.wall !== null && !a.fixed){ const side = a.side; if (side === 0 && a.x > this.wall - r){ a.x = this.wall - r; a.px = a.x; } if (side === 1 && a.x < this.wall + r){ a.x = this.wall + r; a.px = a.x; } }
+      }
+    }
+    // water likes water: weak pull between nearby particles after it forms
+    if (this.liquid){
+      for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++){ const a = A[i], b = A[j]; if (a.mol === b.mol) continue;
+        const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy); if (d > 3.2 || d < .01) continue;
+        const k = .0016 * (d - 2.0) / d; a.x += dx * k; a.y += dy * k; b.x -= dx * k; b.y -= dy * k; }
+    }
+    for (const a of A) a.glow = Math.max(0, a.glow - dt * .9);
+    for (const f of this.fx){ if (f.ring){ f.life -= dt * .9; continue; } if (f.wave){ f.life -= dt * 1.1; continue; } if (f.ray){ f.x += f.vx; f.y += f.vy; f.life -= dt * 2.4; continue; } f.x += f.vx; f.y += f.vy; f.vx *= .93; f.vy *= .93; f.life -= dt * 1.6; }
+    this.fx = this.fx.filter(f => f.life > 0);
+  }
+  dist(a, b, L, k){ const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1e-6, e = (d - L) / d * k;
+    const wa = a.drag || a.fixed ? 0 : 1, wb = b.drag || b.fixed ? 0 : 1, s = wa + wb; if (!s) return;
+    a.x += dx * e * wa / s * 2 * .5; a.y += dy * e * wa / s * 2 * .5; b.x -= dx * e * wb / s * 2 * .5; b.y -= dy * e * wb / s * 2 * .5; }
+  push(a, b, dx, dy, d, md){ const e = (md - d) / d * .5; const wa = a.drag || a.fixed ? 0 : 1, wb = b.drag || b.fixed ? 0 : 1, s = wa + wb; if (!s) return;
+    a.x -= dx * e * wa / s * 2 * .5; a.y -= dy * e * wa / s * 2 * .5; b.x += dx * e * wb / s * 2 * .5; b.y += dy * e * wb / s * 2 * .5; }
+}
+
+/* ---------- drawing ---------- */
+const spriteCache = new Map();
+function sphereSprite(r, c){
+  const key = r.toFixed(1) + c[0]; if (spriteCache.has(key)) return spriteCache.get(key);
+  const s = Math.ceil(r * 2 + 6), cv = document.createElement('canvas'); cv.width = cv.height = s; const x = cv.getContext('2d');
+  const g = x.createRadialGradient(s/2 - r*.35, s/2 - r*.38, r*.06, s/2, s/2, r*1.02);
+  g.addColorStop(0, c[1]); g.addColorStop(.45, c[0]); g.addColorStop(1, c[2]);
+  x.fillStyle = g; x.beginPath(); x.arc(s/2, s/2, r, 0, 7); x.fill();
+  x.save(); x.beginPath(); x.arc(s/2, s/2, r, 0, 7); x.clip();
+  const rim = x.createRadialGradient(s/2 + r*.5, s/2 + r*.55, r*.1, s/2 + r*.5, s/2 + r*.55, r*.9);
+  rim.addColorStop(0, 'rgba(255,255,255,.22)'); rim.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = rim; x.fillRect(0, 0, s, s); x.restore();
+  x.fillStyle = 'rgba(255,255,255,.55)'; x.beginPath(); x.ellipse(s/2 - r*.34, s/2 - r*.4, r*.27, r*.16, -.6, 0, 7); x.fill();
+  x.fillStyle = 'rgba(255,255,255,.8)'; x.beginPath(); x.arc(s/2 - r*.42, s/2 - r*.44, r*.06, 0, 7); x.fill();
+  if (spriteCache.size > 300) spriteCache.clear(); spriteCache.set(key, cv); return cv;
+}
+const shadowCache = new Map();
+function shadowSprite(r){
+  const key = r.toFixed(1); if (shadowCache.has(key)) return shadowCache.get(key);
+  const s = Math.ceil(r * 3.2), cv = document.createElement('canvas'); cv.width = cv.height = s; const x = cv.getContext('2d');
+  const g = x.createRadialGradient(s/2, s/2, r * .2, s/2, s/2, r * 1.5); g.addColorStop(0, 'rgba(0,0,0,.55)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+  x.fillStyle = g; x.fillRect(0, 0, s, s); if (shadowCache.size > 100) shadowCache.clear(); shadowCache.set(key, cv); return cv;
+}
+class View {
+  constructor(cv, world){ this.cv = cv; this.ctx = cv.getContext('2d'); this.w = world; this.s = 30; this.ox = 0; this.oy = 0; this.labels = true; this.names = true; }
+  size(){ const r = this.cv.getBoundingClientRect(), d = Math.min(window.devicePixelRatio || 1, 2);
+    this.cv.width = Math.max(2, Math.round(r.width * d)); this.cv.height = Math.max(2, Math.round(r.height * d)); this.d = d;
+    this.s = Math.min(this.cv.width / this.w.w, this.cv.height / this.w.h); this.ox = (this.cv.width - this.w.w * this.s) / 2; this.oy = (this.cv.height - this.w.h * this.s) / 2; }
+  X(x){ return this.ox + x * this.s; } Y(y){ return this.oy + (this.w.h - y) * this.s; }
+  toWorld(px, py){ return [(px * this.d - this.ox) / this.s, this.w.h - (py * this.d - this.oy) / this.s]; }
+  draw(extra){
+    const c = this.ctx, W = this.cv.width, H = this.cv.height, s = this.s, w = this.w;
+    c.clearRect(0, 0, W, H);
+    const g = c.createRadialGradient(W * .5, H * .42, 10, W * .5, H * .5, Math.max(W, H) * .75);
+    g.addColorStop(0, '#1C1B1C'); g.addColorStop(1, '#080808'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+    if (extra && extra.under) extra.under(c, this);
+    // bonds: bright sticks under the atoms (hidden inside the atoms in the realistic look)
+    if (MODEL === 'stick') for (const a of w.atoms) for (const b of a.bonds){ const o = b.to; if (o.id < a.id) continue;
+      const x1 = this.X(a.x), y1 = this.Y(a.y), x2 = this.X(o.x), y2 = this.Y(o.y);
+      const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L;
+      const glow = Math.max(a.glow, o.glow), off = b.o === 2 ? s * .13 : b.o === 3 ? s * .17 : 0, wid = s * (b.o === 1 ? .2 : b.o === 2 ? .14 : .1);
+      for (const k of (b.o === 2 ? [-1, 1] : b.o === 3 ? [-1, 0, 1] : [0])){
+        const ax = x1 + nx * off * k, ay = y1 + ny * off * k, bx = x2 + nx * off * k, by = y2 + ny * off * k;
+        if (glow > 0){ c.save(); c.globalAlpha = glow; c.strokeStyle = 'rgba(242,198,110,.85)'; c.shadowColor = '#F2C66E'; c.shadowBlur = s * .9; c.lineCap = 'round'; c.lineWidth = wid * 1.6; c.beginPath(); c.moveTo(ax, ay); c.lineTo(bx, by); c.stroke(); c.restore(); }
+        c.strokeStyle = 'rgba(20,18,16,.85)'; c.lineWidth = wid * 1.35; c.lineCap = 'round'; c.beginPath(); c.moveTo(ax, ay); c.lineTo(bx, by); c.stroke();
+        const lg = c.createLinearGradient(ax + nx * wid / 2, ay + ny * wid / 2, ax - nx * wid / 2, ay - ny * wid / 2);
+        lg.addColorStop(0, '#FFFFFF'); lg.addColorStop(.35, glow > .05 ? '#F7E2B5' : '#E4DED2'); lg.addColorStop(1, '#6E685F');
+        c.strokeStyle = lg; c.lineWidth = wid; c.beginPath(); c.moveTo(ax, ay); c.lineTo(bx, by); c.stroke();
+      }
+    }
+    // soft shadows first, so every atom seems to float a little above the floor
+    for (const a of w.atoms){ const r = rad(a.el) * s, sh = shadowSprite(r); c.globalAlpha = .55; c.drawImage(sh, this.X(a.x) + r * .18 - sh.width / 2, this.Y(a.y) + r * .32 - sh.height / 2); }
+    c.globalAlpha = 1;
+    // atoms
+    const order = w.atoms.slice().sort((p, q) => rad(q.el) - rad(p.el));
+    for (const a of order){
+      const r = rad(a.el) * s, spr = sphereSprite(r, EL[a.el].c), x = this.X(a.x), y = this.Y(a.y);
+      if (a.glow > 0){ c.save(); c.globalAlpha = a.glow * .5; const gg = c.createRadialGradient(x, y, r * .6, x, y, r * 2.2); gg.addColorStop(0, 'rgba(242,198,110,.9)'); gg.addColorStop(1, 'rgba(242,198,110,0)'); c.fillStyle = gg; c.fillRect(x - r * 2.2, y - r * 2.2, r * 4.4, r * 4.4); c.restore(); }
+      c.drawImage(spr, x - spr.width / 2, y - spr.height / 2);
+      if (this.labels && r > 9){ c.fillStyle = EL[a.el].ink; c.font = `600 ${Math.round(Math.min(r * .78, s * .62))}px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(a.el, x, y + r * .04); }
+    }
+    // sparks
+    for (const f of w.fx){
+      if (f.wave){ const u = 1 - f.life, R = s * (.6 + u * 3.4 * (.7 + .3 * f.k)), x = this.X(f.x), y = this.Y(f.y);
+        const g = c.createRadialGradient(x, y, R * .55, x, y, R); g.addColorStop(0, 'rgba(240,138,93,0)'); g.addColorStop(.75, f.col); g.addColorStop(1, 'rgba(240,138,93,0)');
+        c.globalAlpha = Math.max(0, f.life) * .38 * (.5 + .5 * f.k); c.fillStyle = g; c.beginPath(); c.arc(x, y, R, 0, 7); c.fill();
+        const h = c.createRadialGradient(x, y, 0, x, y, s * 1.4); h.addColorStop(0, 'rgba(255,243,214,.9)'); h.addColorStop(1, 'rgba(255,243,214,0)');
+        c.globalAlpha = Math.max(0, f.life - .55) * 1.6 * f.k; c.fillStyle = h; c.fillRect(x - s * 1.4, y - s * 1.4, s * 2.8, s * 2.8); continue; }
+      if (f.ray){ const x = this.X(f.x), y = this.Y(f.y), tx = this.X(f.x - f.vx * 4), ty = this.Y(f.y - f.vy * 4);
+        const g = c.createLinearGradient(tx, ty, x, y); g.addColorStop(0, 'rgba(255,243,214,0)'); g.addColorStop(1, 'rgba(255,243,214,1)');
+        c.globalAlpha = Math.max(0, f.life); c.strokeStyle = g; c.lineWidth = Math.max(1.5, s * .06); c.lineCap = 'round'; c.beginPath(); c.moveTo(tx, ty); c.lineTo(x, y); c.stroke(); continue; }
+      if (f.ring){ const u = 1 - f.life; c.globalAlpha = Math.max(0, f.life) * .8; c.strokeStyle = '#F2C66E'; c.lineWidth = s * .06 * f.life + 1;
+        c.beginPath(); c.arc(this.X(f.x), this.Y(f.y), s * (1.2 + u * 2.6), 0, 7); c.stroke(); continue; }
+      c.globalAlpha = Math.max(0, f.life); c.fillStyle = f.col; c.beginPath(); c.arc(this.X(f.x), this.Y(f.y), s * .07 * (.5 + f.life), 0, 7); c.fill(); }
+    c.globalAlpha = 1;
+    if (extra && extra.over) extra.over(c, this);
+  }
+}
+const FONT = '"Instrument Sans","Helvetica Neue",Helvetica,Arial,sans-serif';
+
+
+const REDUCED = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* =====================================================================================
+   MIX OR JOIN?  Iron powder and sulfur powder on a heat-proof tile (seen from above).
+   Every grain is drawn and moved. Stir mixes them, the magnet pulls only iron,
+   heat starts a glowing reaction that only runs where iron and sulfur grains touch.
+   ===================================================================================== */
+const G = {W: 100, H: 62, gr: .46, grains: [], tool: 'stir', down: false, p: null, pp: null, mag: null, lens: {x: 40, y: 31},
+  auto: 0, sparks: [], toastT: 0, flags: {}, cv: null, ctx: null, s: 1, ox: 0, oy: 0, d: 1, mix: 0, stats: null, t: 0};
+const MAT = {x: 5, y: 5, w: 66, h: 52}, DISH = {x: 86, y: 31, r: 9.5}, AUTO = 1.8;
+function gReset(){
+  G.grains = []; G.sparks = []; G.flags = {}; G.auto = 0; G.mag = null;
+  const pile = (type, cx, cy, n) => { for (let i = 0; i < n; i++){ const a = Math.random() * 6.283, d = 11.5 * Math.sqrt(Math.random()) * (0.55 + 0.45 * Math.random());
+    G.grains.push({type, x: cx + Math.cos(a) * d, y: cy + Math.sin(a) * d * .92, vx: 0, vy: 0, st: 0, heat: 0, t: 0, v: Math.floor(Math.random() * 6), stuck: false, fixed: false}); } };
+  pile('Fe', 22, 31, 1000); pile('S', 53, 31, 1000);
+  G.lens = {x: 38, y: 31}; gInfo(true);
+}
+/* ---- neighbour grid ---- */
+const CELL = 1.6; let GRID = new Map();
+function gGrid(){ GRID = new Map(); for (const g of G.grains){ if (g.stuck) continue; const k = Math.floor(g.x / CELL) + 1000 * Math.floor(g.y / CELL); let a = GRID.get(k); if (!a){ a = []; GRID.set(k, a); } a.push(g); } }
+function near(x, y, R, fn){ const r = Math.ceil(R / CELL), cx = Math.floor(x / CELL), cy = Math.floor(y / CELL);
+  for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++){ const a = GRID.get(cx + i + 1000 * (cy + j)); if (a) for (const g of a) fn(g); } }
+/* ---- the reaction: a grain only reacts if a partner of the other element touches it ---- */
+function tryIgnite(g){
+  if (g.st !== 0 || g.stuck) return false;
+  let best = null, bd = 2.3;
+  near(g.x, g.y, 2.3, q => { if (q.st === 0 && !q.stuck && q.type !== g.type){ const d = Math.hypot(q.x - g.x, q.y - g.y); if (d < bd){ bd = d; best = q; } } });
+  if (!best) return false;
+  for (const q of [g, best]){ q.st = 1; q.t = 0; q.heat = 1; q.fixed = true; q.vx = q.vy = 0; }
+  if (Math.random() < .35) for (let i = 0; i < 2; i++){ const a = Math.random() * 6.283, sp = 6 + Math.random() * 10; G.sparks.push({x: g.x, y: g.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 1}); }
+  G.toastT = 2.5; return true;
+}
+function gStep(dt){
+  G.t += dt; gGrid();
+  const A = G.grains;
+  // tools
+  if (G.down && G.p){
+    if (G.tool === 'stir' && G.pp){
+      const dx = G.p.x - G.pp.x, dy = G.p.y - G.pp.y, sp = Math.min(3, Math.hypot(dx, dy)), R = 4.5;
+      near(G.p.x, G.p.y, R, g => { if (g.fixed || g.dish) return; const ex = g.x - G.p.x, ey = g.y - G.p.y, d = Math.hypot(ex, ey); if (d > R) return; const w = 1 - d / R;
+        g.x += dx * w * .85 + (Math.random() - .5) * sp * 2.2 * w; g.y += dy * w * .85 + (Math.random() - .5) * sp * 2.2 * w; });
+    }
+    if (G.tool === 'heat'){ near(G.p.x, G.p.y, 1.6, g => { if (Math.hypot(g.x - G.p.x, g.y - G.p.y) < 1.6) tryIgnite(g); }); }
+    if (G.tool === 'lens'){ G.lens.x += (G.p.x - G.lens.x) * .5; G.lens.y += (G.p.y - G.lens.y) * .5; }
+  }
+  // magnet: pulls iron grains (only free iron, not iron sulfide)
+  if (G.mag && G.mag.on){
+    const m = G.mag; let k = m.n || 0;
+    near(m.x, m.y, 7, g => { if (g.type !== 'Fe' || g.st !== 0 || g.stuck || g.dish) return; const ex = m.x - g.x, ey = m.y - g.y, d = Math.hypot(ex, ey) || 1e-3; if (d > 7) return;
+      const f = 70 * (1 - d / 7) * (1 - d / 7) + 8; g.vx += ex / d * f * dt; g.vy += ey / d * f * dt;
+      if (d < 2.6){ g.stuck = true; k++; const pole = Math.random() < .5 ? -1 : 1, a = Math.random() * 6.283, rb = .35 + .11 * Math.sqrt(k) * Math.random();
+        g.ox = pole * 2.5 + Math.cos(a) * rb * .9; g.oy = .5 + Math.abs(Math.sin(a)) * rb; G.flags.pulled = (G.flags.pulled || 0) + 1; if (G.flags.reacted) G.flags.pulledAfter = (G.flags.pulledAfter || 0) + 1; } });
+    m.n = k;
+  }
+  // move grains
+  const damp = Math.pow(.0009, dt);
+  for (const g of A){
+    if (g.stuck){ const tx = G.mag.x + g.ox, ty = G.mag.y + g.oy; g.x += (tx - g.x) * Math.min(1, dt * 14); g.y += (ty - g.y) * Math.min(1, dt * 14); continue; }
+    if (g.fixed) continue;
+    if (G.auto > 0 && g.to){ const u = 1 - G.auto / AUTO, e = u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2, cx = 38, cy = 31;
+      const bx = g.from[0] + (g.to[0] - g.from[0]) * e - cx, by = g.from[1] + (g.to[1] - g.from[1]) * e - cy, a = Math.sin(Math.PI * e) * g.spin;
+      g.x = cx + bx * Math.cos(a) - by * Math.sin(a); g.y = cy + bx * Math.sin(a) + by * Math.cos(a); g.vx = g.vy = 0; if (G.auto - dt <= 0) g.to = null; continue; }
+    g.x += g.vx * dt; g.y += g.vy * dt; g.vx *= damp; g.vy *= damp;
+    if (g.dish){ const ex = g.x - DISH.x, ey = g.y - DISH.y, d = Math.hypot(ex, ey), m = DISH.r - 1; if (d > m){ g.x = DISH.x + ex / d * m; g.y = DISH.y + ey / d * m; } }
+    else { g.x = Math.max(MAT.x + 1, Math.min(MAT.x + MAT.w - 1, g.x)); g.y = Math.max(MAT.y + 1, Math.min(MAT.y + MAT.h - 1, g.y)); }
+  }
+  // grains do not sit fully on top of each other: a soft push (powder still overlaps a little)
+  const md = G.gr * 1.25;
+  for (const [, a] of GRID){ for (const g of a){ if (g.fixed) continue;
+    near(g.x, g.y, md, q => { if (q === g) return; const ex = g.x - q.x, ey = g.y - q.y, d = Math.hypot(ex, ey); if (d >= md || d < 1e-4) return;
+      const e = (md - d) / d * (q.fixed ? .5 : .25); g.x += ex * e; g.y += ey * e; }); } }
+  // the reaction spreads from glowing grains to grains that touch them
+  for (const g of A){
+    if (g.st === 1){ g.t += dt;
+      if (g.t > .15 && g.t < .9) near(g.x, g.y, 1.9, q => { if (q.st === 0 && Math.random() < dt * 2.4 && Math.hypot(q.x - g.x, q.y - g.y) < 1.9) tryIgnite(q); });
+      if (g.t > 1.1){ g.st = 2; G.flags.reacted = true; } }
+    if (g.st >= 1) g.heat = Math.max(0, g.st === 1 ? 1 - g.t * .45 : g.heat - dt * .45);
+  }
+  for (const s of G.sparks){ s.x += s.vx * dt; s.y += s.vy * dt; s.vx *= .9; s.vy *= .9; s.life -= dt * 2.2; }
+  G.sparks = G.sparks.filter(s => s.life > 0);
+  G.auto = Math.max(0, G.auto - dt);
+  G.pp = G.p ? {x: G.p.x, y: G.p.y} : null;
+}
+/* how well are the powders mixed? 0 = two separate piles, about 0.8 = well mixed */
+function gStats(){
+  const cells = new Map(); let fe = 0, s = 0, prod = 0, burning = 0, onMat = 0, feMat = 0;
+  for (const g of G.grains){
+    if (g.st === 1) burning++;
+    if (g.st >= 1){ prod++; continue; }
+    if (g.stuck) continue;
+    if (g.type === 'Fe') fe++; else s++;
+    const inMat = g.x > MAT.x && g.x < MAT.x + MAT.w && g.y > MAT.y && g.y < MAT.y + MAT.h; if (!inMat) continue;
+    onMat++; if (g.type === 'Fe') feMat++;
+    const k = Math.floor(g.x / 5) + 100 * Math.floor(g.y / 5); let c = cells.get(k); if (!c){ c = [0, 0]; cells.set(k, c); } c[g.type === 'Fe' ? 0 : 1]++;
+  }
+  let w = 0, pur = 0; for (const [, c] of cells){ const n = c[0] + c[1]; if (n < 4) continue; pur += n * Math.abs(c[0] / n - .5) * 2; w += n; }
+  return {fe, s, prod, burning, onMat, feMat, mix: w ? 1 - pur / w : 0, total: G.grains.length};
+}
+function gInfo(force){
+  const S = G.stats = gStats(), F = G.flags;
+  if (S.mix > .5 && S.prod === 0) F.mixed = true;
+  let name, de, vcls, verdict, note, tag;
+  if (S.burning > 6){ name = 'It glows!'; de = 'es glüht'; vcls = 'cp'; verdict = 'Energy is released <i>Wärme und Licht</i>';
+    note = 'Iron atoms and sulfur atoms join. Energy is released as heat and light. The glow moves on by itself, from grain to grain.'; }
+  else if (S.prod > S.total * .25){ name = 'Iron sulfide'; de = 'Eisensulfid'; vcls = 'cp'; verdict = '<b>Compound</b> joined, something new <i>Verbindung</i>';
+    const left = (S.fe + S.s) / S.total;
+    note = 'The iron atoms and sulfur atoms are joined now. Iron sulfide is a new substance: black, hard, and the magnet does not pull it.' +
+      (left > .25 ? ' Some grains did not react: no partner was touching them. That is why we mix first!' : ''); }
+  else if (F.mixed && S.mix > .3){ name = 'A mixture'; de = 'ein Gemisch'; vcls = 'mx'; verdict = '<b>Mixture</b> mixed, not joined <i>Gemisch</i>';
+    note = F.pulled > 25 ? 'The magnet pulls the iron out of the mixture. In a mixture, iron is still iron: it keeps its properties.'
+      : 'Grey iron grains and yellow sulfur grains, mixed together. Each grain is still iron or still sulfur.'; }
+  else { name = 'Iron and sulfur'; de = 'Eisen und Schwefel'; vcls = 'no'; verdict = 'Two elements, side by side';
+    note = 'Iron is a grey powder. Sulfur is a yellow powder. Choose Stir and drag across the powders to mix them.'; }
+  const nm = document.getElementById('gName');
+  if (nm.textContent !== name){ nm.textContent = name; nm.classList.remove('swap'); void nm.offsetWidth; nm.classList.add('swap'); }
+  document.getElementById('gDe').textContent = de;
+  const v = document.getElementById('gVerdict'); v.className = 'verdict ' + vcls; v.innerHTML = verdict;
+  document.getElementById('gNote').textContent = note;
+  // three tests
+  const reacted = S.prod > S.total * .25;
+  const t1 = reacted ? ['no, it is black now', 'no'] : ['yes', 'yes'];
+  const t2 = reacted ? (F.magAfter ? ((F.pulledAfter || 0) > 25 ? ['only the leftover iron', 'yes'] : ['no', 'no']) : ['try it', '']) : (F.pulled > 15 ? ['yes', 'yes'] : ['try it', '']);
+  const t3 = reacted ? ['yes', 'yes'] : ['no', 'no'];
+  document.getElementById('gTests').innerHTML = '<div class="eyebrow">Test it <i>(teste es)</i></div>' +
+    [['Can you see grey and yellow bits?', t1], ['Does the magnet pull out iron?', t2], ['Is it a new substance?', t3]]
+      .map(([q, [a, c]]) => `<div><span>${q}</span><b class="${c}">${a}</b></div>`).join('');
+  // next step
+  let tip;
+  if (S.burning > 6) tip = 'Watch: the glow moves on by itself, from grain to grain.';
+  else if (!F.mixed) tip = 'Step 1: Stir. Mix the two powders well.';
+  else if (!(F.pulled > 15) && !reacted) tip = 'Step 2: Magnet. Pull some iron out, and drop it in the dish.';
+  else if (!reacted && S.burning === 0) tip = 'Step 3: Heat. Touch the mixture with the hot wire.';
+  else if (reacted && !F.magAfter) tip = 'Step 4: Magnet again. Does it still pull?';
+  else tip = 'Now choose Zoom in and look at the particles.';
+  document.getElementById('gTip').textContent = tip;
+}
+const TAGS = {stir: 'Stir: drag across the powders', magnet: 'Magnet: drag it over the powder, let go above the dish', heat: 'Heat: touch the powder with the hot wire', lens: 'Zoom in: drag the lens'};
+function setTool(t){
+  G.tool = t; document.querySelectorAll('[data-tool]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tool === t)));
+  document.getElementById('gTag').textContent = TAGS[t];
+  if (t === 'magnet' && !G.mag) G.mag = {x: DISH.x, y: 12, on: false, n: 0};
+}
+
+/* ---------- drawing ---------- */
+const GS = {key: '', spr: {}, glow: null, lensSpr: {}};
+function polyGrain(x, s, r, rnd, fillFn){
+  const n = 7 + Math.floor(rnd() * 3), pts = [];
+  for (let i = 0; i < n; i++){ const a = i / n * 6.283 + rnd() * .5, rr = r * (.72 + rnd() * .32); pts.push([s / 2 + Math.cos(a) * rr, s / 2 + Math.sin(a) * rr]); }
+  x.beginPath(); x.moveTo(...pts[0]); for (const p of pts.slice(1)) x.lineTo(...p); x.closePath(); fillFn(x);
+}
+function mkRnd(seed){ let t = seed * 9301 + 49297; return () => { t = (t * 9301 + 49297) % 233280; return t / 233280; }; }
+const LOOK = {
+  Fe: ['#9AA2A6', '#E2E7EA', '#3E4549'],
+  S:  ['#E8C537', '#FFF6BE', '#9C7A0C'],
+  P:  ['#3A3633', '#8D847A', '#141211']
+};
+function gSprites(){
+  const r = G.gr * G.s * 1.05, key = r.toFixed(2); if (GS.key === key) return; GS.key = key; GS.spr = {}; GS.lensSpr = {};
+  for (const t of ['Fe', 'S', 'P']){ GS.spr[t] = [];
+    for (let v = 0; v < 6; v++){
+      const s = Math.ceil(r * 3 + 4), cv = document.createElement('canvas'); cv.width = cv.height = s; const x = cv.getContext('2d'), rnd = mkRnd(v * 7 + t.length * 31);
+      x.save(); x.translate(r * .18, r * .3); x.globalAlpha = .45; polyGrain(x, s, r, mkRnd(v * 7 + t.length * 31), q => { q.fillStyle = 'rgba(0,0,0,.8)'; q.fill(); }); x.restore();
+      const c = LOOK[t];
+      polyGrain(x, s, r, rnd, q => { const g = q.createLinearGradient(s / 2 - r, s / 2 - r, s / 2 + r, s / 2 + r); g.addColorStop(0, c[1]); g.addColorStop(.42, c[0]); g.addColorStop(1, c[2]); q.fillStyle = g; q.fill();
+        q.strokeStyle = 'rgba(0,0,0,.35)'; q.lineWidth = Math.max(.6, r * .08); q.stroke(); });
+      if (t === 'Fe' || t === 'P'){ x.fillStyle = 'rgba(255,255,255,' + (t === 'Fe' ? .55 : .22) + ')'; x.beginPath(); x.ellipse(s / 2 - r * .25, s / 2 - r * .3, r * .32, r * .12, -.6, 0, 7); x.fill(); }
+      GS.spr[t].push(cv); } }
+  const gs = Math.ceil(G.s * 7), gc = document.createElement('canvas'); gc.width = gc.height = gs; const gx = gc.getContext('2d');
+  const gg = gx.createRadialGradient(gs / 2, gs / 2, 0, gs / 2, gs / 2, gs / 2); gg.addColorStop(0, 'rgba(255,236,190,1)'); gg.addColorStop(.18, 'rgba(255,170,70,.75)'); gg.addColorStop(.5, 'rgba(230,90,30,.22)'); gg.addColorStop(1, 'rgba(200,60,20,0)');
+  gx.fillStyle = gg; gx.fillRect(0, 0, gs, gs); GS.glow = gc;
+}
+function lensSprite(t, R){
+  const key = t + R.toFixed(1); if (GS.lensSpr[key]) return GS.lensSpr[key];
+  const s = Math.ceil(R * 2.4), cv = document.createElement('canvas'); cv.width = cv.height = s; const x = cv.getContext('2d'), rnd = mkRnd(t.length * 13 + 5);
+  x.save(); polyGrain(x, s, R, rnd, q => q.clip());
+  x.fillStyle = t === 'S' ? '#3A3410' : '#1E1E20'; x.fillRect(0, 0, s, s);
+  const a = R / 4.6, rows = Math.ceil(s / (a * 1.73)) + 1, cols = Math.ceil(s / (a * 2)) + 1;
+  for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++){
+    const px = i * a * 2 + (j % 2) * a, py = j * a * 1.73;
+    let el = t === 'Fe' ? 'Fe' : t === 'S' ? 'S' : ((i + j) % 2 ? 'Fe' : 'S');
+    const c = el === 'Fe' ? ['#9AA2A6', '#EEF2F4', '#4A5155'] : ['#E8C537', '#FFF7C8', '#9C7A0C'];
+    const g = x.createRadialGradient(px - a * .35, py - a * .38, a * .08, px, py, a * 1.02); g.addColorStop(0, c[1]); g.addColorStop(.5, c[0]); g.addColorStop(1, c[2]);
+    x.fillStyle = g; x.beginPath(); x.arc(px, py, a * .96, 0, 7); x.fill(); }
+  x.restore();
+  polyGrain(x, s, R, mkRnd(t.length * 13 + 5), q => { q.strokeStyle = t === 'P' ? 'rgba(242,198,110,.55)' : 'rgba(255,255,255,.35)'; q.lineWidth = 1.5; q.stroke(); });
+  GS.lensSpr[key] = cv; return cv;
+}
+function gSize(){ const cv = G.cv, r = cv.getBoundingClientRect(), d = Math.min(window.devicePixelRatio || 1, 2);
+  cv.width = Math.max(2, Math.round(r.width * d)); cv.height = Math.max(2, Math.round(r.height * d)); G.d = d;
+  G.s = Math.min(cv.width / G.W, cv.height / G.H); G.ox = (cv.width - G.W * G.s) / 2; G.oy = (cv.height - G.H * G.s) / 2; GS.key = ''; }
+const X = x => G.ox + x * G.s, Y = y => G.oy + y * G.s;
+function rr(c, x, y, w, h, r){ c.beginPath(); if (c.roundRect) c.roundRect(x, y, w, h, r); else c.rect(x, y, w, h); }
+function gDraw(){
+  gSprites();
+  const c = G.ctx, W = G.cv.width, H = G.cv.height, s = G.s, S = G.stats;
+  c.clearRect(0, 0, W, H);
+  let g = c.createRadialGradient(W * .45, H * .45, 10, W * .5, H * .5, Math.max(W, H) * .75); g.addColorStop(0, '#1C1B1C'); g.addColorStop(1, '#080808'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+  // heat-proof tile
+  c.save(); c.shadowColor = 'rgba(0,0,0,.55)'; c.shadowBlur = s * 2.2; c.shadowOffsetY = s * .6;
+  rr(c, X(MAT.x), Y(MAT.y), MAT.w * s, MAT.h * s, s * 1.6); g = c.createLinearGradient(0, Y(MAT.y), 0, Y(MAT.y + MAT.h)); g.addColorStop(0, '#3A3836'); g.addColorStop(1, '#2A2826'); c.fillStyle = g; c.fill(); c.restore();
+  rr(c, X(MAT.x) + .5, Y(MAT.y) + .5, MAT.w * s - 1, MAT.h * s - 1, s * 1.6); c.strokeStyle = 'rgba(236,233,227,.12)'; c.lineWidth = 1; c.stroke();
+  // warm light on the tile while it burns
+  let n0 = 0; for (const q of G.grains) if (q.st === 1) n0++;
+  if (n0 > 0){ let mx = 0, my = 0, n = 0; for (const q of G.grains) if (q.st === 1){ mx += q.x; my += q.y; n++; }
+    mx /= n; my /= n; const k = Math.min(1, n / 160); g = c.createRadialGradient(X(mx), Y(my), 0, X(mx), Y(my), s * 34); g.addColorStop(0, `rgba(255,140,60,${.22 * k})`); g.addColorStop(1, 'rgba(255,140,60,0)'); c.fillStyle = g; c.fillRect(0, 0, W, H); }
+  // the dish for separated iron
+  c.save(); const dx = X(DISH.x), dy = Y(DISH.y), dr = DISH.r * s;
+  g = c.createRadialGradient(dx - dr * .3, dy - dr * .3, dr * .1, dx, dy, dr); g.addColorStop(0, 'rgba(236,233,227,.10)'); g.addColorStop(1, 'rgba(236,233,227,.03)');
+  c.fillStyle = g; c.beginPath(); c.arc(dx, dy, dr, 0, 7); c.fill(); c.strokeStyle = 'rgba(236,233,227,.22)'; c.lineWidth = Math.max(1, s * .12); c.stroke();
+  c.fillStyle = 'rgba(238,235,229,.55)'; c.font = `500 ${Math.round(s * 1.25)}px ${FONT}`; c.textAlign = 'center'; c.fillText('dish', dx, dy + dr + s * 2.2);
+  c.fillStyle = '#BCA9EA'; c.font = `italic ${Math.round(s * 1.3)}px "Instrument Serif",Georgia,serif`; c.fillText('Schale', dx, dy + dr + s * 3.7); c.restore();
+  // grains
+  const sp = GS.spr;
+  for (const q of G.grains){ if (q.stuck) continue; const t = q.st ? 'P' : q.type, im = sp[t][q.v]; c.drawImage(im, X(q.x) - im.width / 2, Y(q.y) - im.height / 2); }
+  // glow (additive light)
+  c.save(); c.globalCompositeOperation = 'lighter';
+  for (const q of G.grains){ if (q.heat <= .02) continue; const k = q.heat, w = GS.glow.width * (.45 + .65 * k); c.globalAlpha = Math.min(1, k * k * (q.st === 1 ? .3 : .2)); c.drawImage(GS.glow, X(q.x) - w / 2, Y(q.y) - w / 2, w, w); }
+  for (const p of G.sparks){ c.globalAlpha = p.life; c.strokeStyle = '#FFE7B0'; c.lineWidth = Math.max(1, s * .12); c.lineCap = 'round'; c.beginPath(); c.moveTo(X(p.x), Y(p.y)); c.lineTo(X(p.x - p.vx * .05), Y(p.y - p.vy * .05)); c.stroke(); }
+  c.restore(); c.globalAlpha = 1;
+  // tools
+  if (G.tool === 'stir' && G.p && G.down){ const px = X(G.p.x), py = Y(G.p.y);
+    c.save(); c.strokeStyle = 'rgba(236,233,227,.35)'; c.lineWidth = 1.5; c.beginPath(); c.arc(px, py, s * 4.2, 0, 7); c.stroke();
+    g = c.createRadialGradient(px - s * .4, py - s * .4, 1, px, py, s * 1.1); g.addColorStop(0, 'rgba(255,255,255,.9)'); g.addColorStop(1, 'rgba(200,220,230,.25)'); c.fillStyle = g; c.beginPath(); c.arc(px, py, s * 1.1, 0, 7); c.fill(); c.restore(); }
+  if (G.tool === 'magnet' && G.mag) drawMagnet(c);
+  if (G.tool === 'heat' && G.p && G.down){ const px = X(G.p.x), py = Y(G.p.y);
+    c.save(); c.lineCap = 'round'; c.strokeStyle = '#6E6862'; c.lineWidth = s * .55; c.beginPath(); c.moveTo(px + s * 14, py - s * 12); c.lineTo(px + s * 2.6, py - s * 2.2); c.stroke();
+    const hg = c.createLinearGradient(px + s * 2.6, py - s * 2.2, px, py); hg.addColorStop(0, '#8A4A2A'); hg.addColorStop(1, '#FFD27A'); c.strokeStyle = hg; c.lineWidth = s * .45; c.beginPath(); c.moveTo(px + s * 2.6, py - s * 2.2); c.lineTo(px, py); c.stroke();
+    c.globalCompositeOperation = 'lighter'; c.globalAlpha = .9; const w = GS.glow.width * 1.2; c.drawImage(GS.glow, px - w / 2, py - w / 2, w, w); c.restore(); }
+  if (G.tool === 'lens') drawLens(c);
+}
+function drawMagnet(c){
+  const m = G.mag, s = G.s, x = X(m.x), y = Y(m.y);
+  // seen from above: a red horseshoe, the two silver poles point down onto the powder
+  c.save(); c.translate(x, y - s * .2);
+  c.shadowColor = 'rgba(0,0,0,.5)'; c.shadowBlur = s * 1.6; c.shadowOffsetY = s * .5;
+  const R = s * 3.2, t = s * 1.45, L = s * 4.2;
+  c.beginPath(); c.moveTo(-R, 0); c.lineTo(-R, -L); c.arc(0, -L, R, Math.PI, 0); c.lineTo(R, 0); c.lineTo(R - t, 0); c.lineTo(R - t, -L); c.arc(0, -L, R - t, 0, Math.PI, true); c.lineTo(-R + t, 0); c.closePath();
+  const g = c.createLinearGradient(-R, 0, R, 0); g.addColorStop(0, '#F06B5A'); g.addColorStop(.45, '#D63A2F'); g.addColorStop(1, '#8E1F17'); c.fillStyle = g; c.fill(); c.shadowColor = 'transparent';
+  for (const sx of [-R, R - t]){ const pg = c.createLinearGradient(sx, 0, sx + t, 0); pg.addColorStop(0, '#E6EAEC'); pg.addColorStop(.5, '#A7AFB3'); pg.addColorStop(1, '#5E676C'); c.fillStyle = pg; c.fillRect(sx, -s * .1, t, s * 1.0); }
+  c.restore();
+  // iron grains hanging on the poles
+  const sp = GS.spr.Fe; for (const q of G.grains) if (q.stuck){ const im = sp[q.v]; c.drawImage(im, X(q.x) - im.width / 2, Y(q.y) - im.height / 2); }
+  if (m.on){ c.save(); c.strokeStyle = 'rgba(217,178,107,.22)'; c.setLineDash([s * .4, s * .5]); c.lineWidth = 1.2; c.beginPath(); c.arc(x, y, s * 7, 0, 7); c.stroke(); c.restore(); }
+}
+function drawLens(c){
+  const s = G.s, L = G.lens, R = Math.min(G.cv.width, G.cv.height) * .2, cx = X(L.x), cy = Y(L.y), mg = 6;
+  c.save(); c.shadowColor = 'rgba(0,0,0,.6)'; c.shadowBlur = s * 3; c.beginPath(); c.arc(cx, cy, R, 0, 7); c.fillStyle = '#121212'; c.fill(); c.restore();
+  c.save(); c.beginPath(); c.arc(cx, cy, R, 0, 7); c.clip();
+  c.fillStyle = '#242322'; c.fillRect(cx - R, cy - R, 2 * R, 2 * R);
+  const ru = R / (s * mg) + 1.5, gr = G.gr * s * mg;
+  const list = G.grains.filter(q => !q.stuck && Math.abs(q.x - L.x) < ru && Math.abs(q.y - L.y) < ru);
+  for (const q of list){ const t = q.st ? 'P' : q.type, im = lensSprite(t, gr); c.drawImage(im, cx + (q.x - L.x) * s * mg - im.width / 2, cy + (q.y - L.y) * s * mg - im.height / 2);
+    if (q.heat > .05){ c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = q.heat * .8; const w = gr * 3.4; c.drawImage(GS.glow, cx + (q.x - L.x) * s * mg - w / 2, cy + (q.y - L.y) * s * mg - w / 2, w, w); c.restore(); } }
+  const sh = c.createRadialGradient(cx - R * .4, cy - R * .5, R * .1, cx, cy, R); sh.addColorStop(0, 'rgba(255,255,255,.10)'); sh.addColorStop(.6, 'rgba(255,255,255,0)'); sh.addColorStop(1, 'rgba(0,0,0,.35)'); c.fillStyle = sh; c.fillRect(cx - R, cy - R, 2 * R, 2 * R);
+  c.restore();
+  c.save(); c.strokeStyle = '#D9B26B'; c.lineWidth = Math.max(2, s * .35); c.beginPath(); c.arc(cx, cy, R, 0, 7); c.stroke();
+  // caption: what the particles tell us
+  let fe = 0, su = 0, pr = 0; for (const q of list){ if (q.st) pr++; else if (q.type === 'Fe') fe++; else su++; }
+  const txt = pr > (fe + su) ? 'iron and sulfur atoms joined, taking turns' : fe && su ? 'iron bits and sulfur bits: mixed, not joined' : fe ? 'only iron atoms' : su ? 'only sulfur atoms' : '';
+  const sub = pr > (fe + su) ? 'Eisen- und Schwefelatome verbunden' : fe && su ? 'gemischt, nicht verbunden' : '';
+  c.font = `500 ${Math.round(s * 1.35)}px ${FONT}`; c.textAlign = 'center';
+  const tw = c.measureText(txt).width, by = cy + R + s * 2.6; if (txt){ c.fillStyle = 'rgba(12,12,13,.75)'; rr(c, cx - tw / 2 - s * 1.2, by - s * 1.5, tw + s * 2.4, s * (sub ? 4.2 : 2.3), s * 1.1); c.fill();
+    c.fillStyle = '#F3DDB0'; c.fillText(txt, cx, by); if (sub){ c.fillStyle = '#BCA9EA'; c.font = `italic ${Math.round(s * 1.4)}px "Instrument Serif",Georgia,serif`; c.fillText(sub, cx, by + s * 1.9); } }
+  c.fillStyle = 'rgba(238,235,229,.6)'; c.font = `500 ${Math.round(s * 1.1)}px ${FONT}`; c.fillText('zoomed in a lot', cx, cy - R - s * 1.2);
+  c.restore();
+}
+function gInit(){
+  G.cv = document.getElementById('cvG'); G.ctx = G.cv.getContext('2d');
+  const toW = e => { const r = G.cv.getBoundingClientRect(); return {x: ((e.clientX - r.left) * G.d - G.ox) / G.s, y: ((e.clientY - r.top) * G.d - G.oy) / G.s}; };
+  G.cv.addEventListener('pointerdown', e => { G.down = true; G.p = toW(e); G.pp = {x: G.p.x, y: G.p.y}; G.cv.setPointerCapture(e.pointerId);
+    if (G.tool === 'magnet'){ G.mag = {x: G.p.x, y: G.p.y, on: true, n: 0}; if (G.flags.reacted) G.flags.magAfter = true; } });
+  G.cv.addEventListener('pointermove', e => { if (!G.down) return; G.p = toW(e); if (G.tool === 'magnet' && G.mag){ G.mag.x = G.p.x; G.mag.y = G.p.y; } });
+  const up = () => { if (!G.down) return; G.down = false;
+    if (G.tool === 'magnet' && G.mag){ G.mag.on = false; for (const q of G.grains) if (q.stuck){ q.stuck = false; q.vx = (Math.random() - .5) * 3; q.vy = (Math.random() - .5) * 3;
+      q.dish = Math.hypot(q.x - DISH.x, q.y - DISH.y) < DISH.r + 2; if (q.dish) G.flags.dished = (G.flags.dished || 0) + 1; } G.mag.n = 0; }
+    G.pp = null; };
+  G.cv.addEventListener('pointerup', up); G.cv.addEventListener('pointercancel', up);
+  document.querySelectorAll('[data-tool]').forEach(b => b.onclick = () => setTool(b.dataset.tool));
+  document.getElementById('gAuto').onclick = () => { let k = 0;
+    for (const g of G.grains){ if (g.fixed || g.stuck || g.dish) continue; const a = Math.random() * 6.283, d = Math.sqrt(Math.random());
+      g.from = [g.x, g.y]; g.to = [38 + Math.cos(a) * d * 21, 31 + Math.sin(a) * d * 17]; g.spin = 1.2 + Math.random() * .8; k++; }
+    if (k) G.auto = AUTO; };
+  document.getElementById('gReset').onclick = () => { gReset(); setTool('stir'); };
+  new ResizeObserver(gSize).observe(document.getElementById('gMain'));
+  gReset(); gSize();
+}
+let gInfoT = 0;
+function gTick(dt){
+  const n = 2; for (let i = 0; i < n; i++) gStep(dt / n);
+  gInfoT -= dt; if (gInfoT <= 0){ gInfoT = .3; gInfo(); }
+  G.toastT -= dt; document.getElementById('gToast').classList.toggle('on', G.toastT > 0);
+  gDraw();
+}
+
+/* =====================================================================================
+   WHAT IS IN THE BOX?  Nine boxes with moving particles. Element, compound or mixture?
+   ===================================================================================== */
+const PN = {He: 'helium atoms', O2: 'oxygen particles', N2: 'nitrogen particles', H2: 'hydrogen particles', Cl2: 'chlorine particles',
+  H2O: 'water particles', CO2: 'carbon dioxide particles', CH4: 'methane particles'};
+const RING = ['#D9B26B', '#BCA9EA', '#F08A5D'];
+const ROUNDS = [
+  {parts: [['He', 10]], a: 'el', en: 'Helium', de: 'Helium', why: 'Only one type of atom. Every particle is a helium atom.'},
+  {parts: [['H2O', 7]], a: 'cp', en: 'Water', de: 'Wasser', why: 'All the particles are the same. In each one, an oxygen atom is joined to two hydrogen atoms: two types of atom, joined.'},
+  {parts: [['N2', 6], ['O2', 2]], a: 'mx', en: 'Air', de: 'Luft', why: 'Two different types of particle: nitrogen and oxygen. They are mixed, but not joined to each other.'},
+  {parts: [['CO2', 6]], a: 'cp', en: 'Carbon dioxide', de: 'Kohlenstoffdioxid', why: 'All the particles are the same, and each one has two types of atom, joined: carbon and oxygen.'},
+  {parts: [['O2', 7]], a: 'el', en: 'Oxygen', de: 'Sauerstoff', why: 'Two atoms in each particle, but only one type of atom: oxygen. So it is an element.'},
+  {parts: [['H2O', 5], ['CO2', 3]], a: 'mx', en: 'Fizzy water', de: 'Sprudelwasser', why: 'Water particles and carbon dioxide particles, mixed together. Each particle stays as it is.'},
+  {parts: [['CH4', 5]], a: 'cp', en: 'Methane', de: 'Methan', why: 'All the particles are the same. Each one is a carbon atom joined to four hydrogen atoms.'},
+  {parts: [['H2', 5], ['O2', 3]], a: 'mx', en: 'Hydrogen and oxygen', de: 'Wasserstoff und Sauerstoff', why: 'Careful! The particles are only mixed, not joined. It is not water yet. They only join after a spark.'},
+  {parts: [['Cl2', 6]], a: 'el', en: 'Chlorine', de: 'Chlor', why: 'Only one type of atom: chlorine. Two chlorine atoms in each particle, but still one type.'}
+];
+const Q = {world: new World(22, 13.5), view: null, i: 0, res: [], answered: false, kinds: []};
+function mk(w, kind, x, y){
+  const t = Math.random() * 6.283, rot = (dx, dy) => [x + dx * Math.cos(t) - dy * Math.sin(t), y + dx * Math.sin(t) + dy * Math.cos(t)];
+  const A = (el, dx = 0, dy = 0) => { const [px, py] = rot(dx, dy); const a = w.add(el, px, py); a.kind = kind; return a; };
+  const two = (el, o) => { const L = BL(el, el); const a = A(el, -L / 2), b = A(el, L / 2); w.bond(a, b, o); };
+  if (kind === 'He') A('He');
+  else if (kind === 'O2') two('O', 2); else if (kind === 'N2') two('N', 3); else if (kind === 'H2') two('H', 1); else if (kind === 'Cl2') two('Cl', 1);
+  else if (kind === 'H2O'){ const o = A('O'), a = A('H', 1.15, .85), b = A('H', -1.15, .85); w.bond(o, a, 1); w.bond(o, b, 1); }
+  else if (kind === 'CO2'){ const c = A('C'), a = A('O', 1.8, 0), b = A('O', -1.8, 0); w.bond(c, a, 2); w.bond(c, b, 2); }
+  else if (kind === 'CH4'){ const c = A('C'); for (const [dx, dy] of [[1.55, 0], [-1.55, 0], [0, 1.55], [0, -1.55]]) w.bond(c, A('H', dx, dy), 1); }
+}
+function qSetup(){
+  const r = ROUNDS[Q.i], w = Q.world; w.atoms = []; w.fx = []; w.temp = .85; w.grav = 0; w.liquid = false;
+  const pts = []; Q.kinds = r.parts.map(p => p[0]);
+  for (const [kind, n] of r.parts) for (let k = 0; k < n; k++){ let x, y, t = 0;
+    do { x = 2 + Math.random() * (w.w - 4); y = 2 + Math.random() * (w.h - 4); t++; } while (t < 400 && pts.some(p => Math.hypot(p[0] - x, p[1] - y) < 4.2));
+    pts.push([x, y]); mk(w, kind, x, y); }
+  for (const a of w.atoms) a.glow = 0; w.fx = [];
+  Q.answered = false;
+  document.getElementById('qEye').innerHTML = `Question ${Q.i + 1} of ${ROUNDS.length} <i>(Frage ${Q.i + 1} von ${ROUNDS.length})</i>`;
+  const nm = document.getElementById('qName'); nm.textContent = 'What is in the box?'; nm.classList.remove('swap'); void nm.offsetWidth; nm.classList.add('swap');
+  document.getElementById('qDe').textContent = 'Was ist in der Box?';
+  document.getElementById('qRes').textContent = ''; document.getElementById('qRes').className = 'res';
+  document.getElementById('qNote').textContent = 'Look at the particles. Are they all the same? Are their atoms joined?';
+  document.getElementById('qLegend').innerHTML = '';
+  document.querySelectorAll('#qAns button').forEach(b => { b.disabled = false; b.className = ''; });
+  document.getElementById('qNext').hidden = true; document.getElementById('qAgain').hidden = true;
+  qProg();
+}
+function qProg(){ document.getElementById('qProg').innerHTML = ROUNDS.map((_, k) => `<span class="${k < Q.res.length ? (Q.res[k] ? 'ok' : 'bad') : k === Q.i ? 'now' : ''}"></span>`).join(''); }
+function qAnswer(a){
+  if (Q.answered) return; Q.answered = true; const r = ROUNDS[Q.i], ok = a === r.a; Q.res.push(ok);
+  document.querySelectorAll('#qAns button').forEach(b => { b.disabled = true; if (b.dataset.a === r.a) b.className = 'right'; else if (b.dataset.a === a) b.className = 'wrong'; });
+  const nm = document.getElementById('qName'); nm.textContent = r.en; nm.classList.remove('swap'); void nm.offsetWidth; nm.classList.add('swap');
+  document.getElementById('qDe').textContent = r.de;
+  const word = {el: 'an element', cp: 'a compound', mx: 'a mixture'}[r.a];
+  const res = document.getElementById('qRes'); res.textContent = ok ? 'Right! It is ' + word + '.' : 'Not quite. It is ' + word + '.'; res.className = 'res' + (ok ? '' : ' bad');
+  document.getElementById('qNote').textContent = r.why;
+  document.getElementById('qLegend').innerHTML = Q.kinds.map((k, i) => `<span><span class="ring" style="border-color:${RING[i]}"></span>${PN[k]}</span>`).join('');
+  const last = Q.i === ROUNDS.length - 1;
+  if (last){ const n = Q.res.filter(Boolean).length; document.getElementById('qAgain').hidden = false;
+    document.getElementById('qEye').innerHTML = `${n} of ${ROUNDS.length} right <i>(${n} von ${ROUNDS.length} richtig)</i>`; }
+  else document.getElementById('qNext').hidden = false;
+  qProg();
+}
+function qRings(c, v){
+  if (!Q.answered) return;
+  const comps = v.w.comps();
+  for (const cl of comps){ let mx = 0, my = 0; for (const a of cl){ mx += a.x; my += a.y; } mx /= cl.length; my /= cl.length;
+    let R = 0; for (const a of cl) R = Math.max(R, Math.hypot(a.x - mx, a.y - my) + rad(a.el)); R += .35;
+    const k = Math.max(0, Q.kinds.indexOf(cl[0].kind));
+    c.save(); c.strokeStyle = RING[k]; c.globalAlpha = .7; c.lineWidth = Math.max(1.5, v.s * .05); c.beginPath(); c.arc(v.X(mx), v.Y(my), R * v.s, 0, 7); c.stroke(); c.restore(); }
+}
+function qInit(){
+  Q.view = new View(document.getElementById('cvQ'), Q.world);
+  document.querySelectorAll('#qAns button').forEach(b => b.onclick = () => qAnswer(b.dataset.a));
+  document.getElementById('qNext').onclick = () => { Q.i++; qSetup(); };
+  document.getElementById('qAgain').onclick = () => { Q.i = 0; Q.res = []; qSetup(); };
+  new ResizeObserver(() => Q.view.size()).observe(document.getElementById('qMain'));
+  qSetup();
+}
+function qTick(dt){ const w = Q.world; w.comps(); for (let i = 0; i < 3; i++) w.step(dt / 3); Q.view.draw({over: qRings}); }
+
+/* =====================================================================================
+   tabs and loop
+   ===================================================================================== */
+let tab = 'lab';
+function setTab(t){ tab = t; document.getElementById('sLab').hidden = t !== 'lab'; document.getElementById('sQuiz').hidden = t !== 'quiz';
+  document.getElementById('tLab').setAttribute('aria-selected', String(t === 'lab')); document.getElementById('tQuiz').setAttribute('aria-selected', String(t === 'quiz'));
+  if (t === 'lab') gSize(); else Q.view.size(); try { localStorage.setItem('mixlab-tab', t); } catch (e) {} }
+document.getElementById('tLab').onclick = () => setTab('lab');
+document.getElementById('tQuiz').onclick = () => setTab('quiz');
+gInit(); qInit();
+try { if (localStorage.getItem('mixlab-tab') === 'quiz') setTab('quiz'); } catch (e) {}
+Q.view.size();
+let last = performance.now();
+function loop(now){ const dt = Math.min(.04, (now - last) / 1000); last = now; if (tab === 'lab') gTick(dt); else qTick(dt); requestAnimationFrame(loop); }
+requestAnimationFrame(loop);
+</script>
+
+</body></html>

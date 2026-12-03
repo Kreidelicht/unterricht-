@@ -1,0 +1,608 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Tiny Particles Lab</title>
+<link rel="stylesheet" href="../../assets/fonts/instrument-sans.css"><link rel="stylesheet" href="../../assets/fonts/instrument-serif.css"><link rel="stylesheet" href="../../assets/fonts/ibm-plex-mono.css">
+<style>
+/* Layout: one dark lab bench. Left: what we see and name; centre: the glass with real particle physics; right: the thermometer. Controls sit in one quiet rail. */
+:root{
+  --bg:#0A2E2C;          /* BOS ink, the bench */
+  --bg-2:#0E3B39;
+  --line:rgba(143,211,207,.14);
+  --text:#E7F3F1;
+  --muted:#8DB2AE;
+  --mint:#8FD3CF;
+  --teal:#23A69F;
+  --heat:#F08A5D;
+  --frost:#9ED6EE;
+  --lilac:#BCA9EA;       /* German words */
+  --gold:#F2B632;
+  --sans:"Instrument Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --serif:"Instrument Serif", Georgia, "Times New Roman", serif;
+  --mono:"IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  color-scheme:dark;
+}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+.app{box-sizing:border-box;height:100%;display:grid;grid-template-columns:minmax(230px,300px) minmax(0,1fr);
+  grid-template-rows:auto minmax(0,1fr) auto;gap:14px 28px;padding-inline:28px;padding-block:18px 16px;
+  background:radial-gradient(120% 90% at 62% 45%, #11504C 0%, var(--bg) 58%)}
+header{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:16px;min-width:0}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand img{width:30px;height:30px;border-radius:50%}
+.brand b{font-weight:600;font-size:13px;letter-spacing:.06em;color:var(--mint)}
+.brand span{color:var(--muted);font-size:13px}
+.head-r{display:flex;align-items:center;gap:16px}
+button.small{padding:6px 13px;font-size:12.5px}
+.keys{color:var(--muted);font-size:12px;font-family:var(--mono);white-space:nowrap}
+.keys kbd{font-family:var(--mono);border:1px solid var(--line);border-radius:5px;padding:1px 6px;margin:0 2px;color:var(--text)}
+
+aside{display:flex;flex-direction:column;gap:22px;min-width:0;align-self:center}
+.eyebrow{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.eyebrow i{font-family:var(--serif);font-style:italic;letter-spacing:0;text-transform:none;color:var(--lilac);font-size:14px}
+.state{display:flex;flex-direction:column;gap:6px}
+.state h1{margin:0;font-family:var(--serif);font-weight:400;font-size:clamp(52px,6.2vw,84px);line-height:.92;letter-spacing:-.01em;text-wrap:balance}
+.state .de{font-family:var(--serif);font-style:italic;color:var(--lilac);font-size:24px;line-height:1}
+.state p{margin:10px 0 0;font-size:16px;line-height:1.45;color:#CFE3E0;max-width:30ch;min-height:3em}
+.chip{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;border:1px solid rgba(240,138,93,.45);color:#FFD9C8;
+  border-radius:99px;padding:5px 12px 5px 10px;font-size:13px;transition:opacity .4s}
+.chip[data-cold]{border-color:rgba(158,214,238,.45);color:#D6EEF8}
+.chip .dot{width:7px;height:7px;border-radius:50%;background:var(--heat);box-shadow:0 0 0 0 rgba(240,138,93,.6);animation:pulse 1.6s infinite}
+.chip[data-cold] .dot{background:var(--frost);box-shadow:0 0 0 0 rgba(158,214,238,.6)}
+.chip i{font-family:var(--serif);font-style:italic;color:var(--lilac);font-size:15px}
+@keyframes pulse{70%{box-shadow:0 0 0 8px rgba(0,0,0,0)}100%{box-shadow:0 0 0 0 rgba(0,0,0,0)}}
+.see{display:flex;gap:16px;align-items:center}
+.see canvas{width:124px;height:124px;border-radius:50%;flex:none;background:#EAF4F3;box-shadow:0 0 0 1px var(--line),0 12px 30px rgba(0,0,0,.35)}
+.see div{font-size:13px;line-height:1.5;color:var(--muted);min-width:0}
+.see div b{display:block;color:var(--text);font-weight:500;font-size:14px}
+.see div i{font-family:var(--serif);font-style:italic;color:var(--lilac);font-size:15px}
+
+main{position:relative;min-width:0;min-height:0}
+#stage{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:default}
+
+footer{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;justify-content:center;
+  border-top:1px solid var(--line);padding-top:14px}
+.group{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.group-label{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-right:4px}
+button{font:inherit;font-size:13.5px;color:var(--text);background:transparent;border:1px solid rgba(143,211,207,.28);
+  border-radius:99px;padding:8px 15px;cursor:pointer;display:inline-flex;align-items:baseline;gap:7px;transition:background .2s,border-color .2s,color .2s}
+button:hover{border-color:var(--mint);background:rgba(143,211,207,.07)}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+button[aria-pressed="true"]{background:var(--mint);border-color:var(--mint);color:#0A2E2C}
+button[aria-pressed="true"] i{color:#3E2F66}
+button i{font-family:var(--serif);font-style:italic;color:var(--lilac);font-size:15px}
+button .t{font-family:var(--mono);font-size:12px;color:var(--muted)}
+button[aria-pressed="true"] .t{color:#1F4D4A}
+.count{font-family:var(--mono);font-size:12.5px;color:var(--muted);min-width:9ch;font-variant-numeric:tabular-nums}
+
+@media (max-width:860px),(max-height:560px){
+  html,body{height:auto}
+  .app{height:auto;grid-template-columns:minmax(0,1fr);grid-template-rows:auto;padding-inline:16px}
+  main{height:clamp(360px,104vw,620px);order:2}
+  aside{order:3;align-self:start}
+  footer{order:4;justify-content:flex-start}
+  .keys{display:none}
+}
+@media (max-width:1180px){.keys{display:none}}
+.state h1.swap{animation:swap .55s cubic-bezier(.2,.7,.2,1)}
+@keyframes swap{from{opacity:0;transform:translateY(10px);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
+@media (prefers-reduced-motion:reduce){.chip .dot,.state h1.swap{animation:none}}
+</style>
+
+<div class="app">
+  <header>
+    <div class="brand"><img alt="" src="data:image/png;base64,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"><b>BOUNDLESS | ONLINESCHOOL</b><span>Science · Class 7/8 · Lesson 7 · Tiny particles</span></div>
+    <div class="head-r"><div class="keys"><kbd>1</kbd>–<kbd>4</kbd> jump &nbsp; <kbd>↑</kbd><kbd>↓</kbd> heat &nbsp; <kbd>A</kbd> attraction &nbsp; <kbd>T</kbd> trails &nbsp; <kbd>F</kbd> follow &nbsp; <kbd>Space</kbd> pause</div>
+    <button id="bFull" type="button" class="small">Full screen</button></div>
+  </header>
+
+  <aside>
+    <div class="state" aria-live="polite">
+      <div class="eyebrow">State of matter &nbsp;<i>Aggregatzustand</i></div>
+      <h1 id="stateName">Solid</h1>
+      <div class="de" id="stateDe">fest</div>
+      <p id="stateText">The particles sit in fixed places. They only vibrate on the spot.</p>
+      <div class="chip" id="chip" hidden><span class="dot"></span><span id="chipEn">melting</span><i id="chipDe">Schmelzen</i></div>
+    </div>
+    <div class="see">
+      <canvas id="macro" width="248" height="248" aria-label="What you would see with your eyes"></canvas>
+      <div><b>What you see</b><i>Was du siehst</i><br>The glass shows the particles zoomed in millions of times.</div>
+    </div>
+  </aside>
+
+  <main><canvas id="stage" aria-label="Particles in a glass. Drag the lid or the thermometer."></canvas></main>
+
+  <footer>
+    <div class="group" role="group" aria-label="Temperature presets">
+      <span class="group-label">Jump to</span>
+      <button id="pIce" type="button">Ice <i>Eis</i> <span class="t">−50 °C</span></button>
+      <button id="pWater" type="button">Water <i>Wasser</i> <span class="t">25 °C</span></button>
+      <button id="pBoil" type="button">Boiling <i>Sieden</i> <span class="t">100 °C</span></button>
+      <button id="pSteam" type="button">Steam <i>Dampf</i> <span class="t">250 °C</span></button>
+    </div>
+    <div class="group" role="group" aria-label="View">
+      <span class="group-label">Show</span>
+      <button id="bLinks" type="button" aria-pressed="false">Attraction <i>Anziehung</i></button>
+      <button id="bTrails" type="button" aria-pressed="false">Trails <i>Spuren</i></button>
+      <button id="bFollow" type="button" aria-pressed="false">Follow one <i>verfolgen</i></button>
+      <button id="bSlow" type="button" aria-pressed="false">Slow motion</button>
+    </div>
+    <div class="group" role="group" aria-label="Pump">
+      <span class="group-label">Pump</span>
+      <button id="bOut" type="button">Pump out <i>abpumpen</i></button>
+      <button id="bIn" type="button">Let in</button>
+      <span class="count" id="count">144 particles</span>
+    </div>
+    <div class="group" role="group" aria-label="Simulation">
+      <button id="bPause" type="button" aria-pressed="false">Pause</button>
+      <button id="bReset" type="button">Reset</button>
+    </div>
+  </footer>
+</div>
+
+<script>
+(()=>{
+/* ================================================================ physics
+   2D molecular dynamics. Units: particle diameter = 1, bond energy = 1, mass = 1.
+   Lennard-Jones forces, gravity, Langevin heat bath, walls and a movable lid. */
+const CAP=260, BW=24, BH=22, G=0.12, DT=0.004, RC2=3.0*3.0;
+const X=new Float64Array(CAP),Y=new Float64Array(CAP),VX=new Float64Array(CAP),VY=new Float64Array(CAP),FX=new Float64Array(CAP),FY=new Float64Array(CAP);
+let N=0, bath=0.33, clock=0; const NEAR=new Uint8Array(CAP), hits=[];
+const lid={y:BH, v:0, target:BH, force:0}, PX=BW*.8;
+let seed=7; const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const gauss=()=>{const u=rnd()||1e-9,v=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(6.283185*v)};
+
+// temperature scale: simulation units <-> degrees Celsius (0 °C melting, 100 °C boiling)
+const CP=[[-100,.08],[0,.42],[100,.85],[200,1.55],[300,2.4]];
+function toSim(c){for(let i=0;i<CP.length-1;i++){const[a,b]=CP[i],[d,e]=CP[i+1];if(c<=d||i===CP.length-2)return b+(e-b)*(c-a)/(d-a)}}
+function toC(t){for(let i=0;i<CP.length-1;i++){const[a,b]=CP[i],[d,e]=CP[i+1];if(t<=e||i===CP.length-2)return a+(d-a)*(t-b)/(e-b)}}
+const TMIN=-60, TMAX=300;
+let targetC=-50; bath=toSim(-50);
+
+function lattice(){
+  N=144; const cols=12,d=1.12; let k=0;
+  for(let j=0;k<N;j++)for(let i=0;i<cols&&k<N;i++,k++){
+    X[k]=BW/2-(cols-1)*d/2+i*d+(j%2?d/2:0)-d/4; Y[k]=.62+j*d*.866; VX[k]=gauss()*.2; VY[k]=gauss()*.2;
+  }
+  lid.y=lid.target=BH; lid.v=0; forces(); step(1500); trailReset(); hits.length=0;
+}
+function wallF(d){ if(d>1) return 0; if(d<.3) d=.3; const i=1/d, i2=i*i, i4=i2*i2; return 4*(i4*i4*i2-1); }
+function forces(){
+  let lf=0;
+  for(let i=0;i<N;i++){FX[i]=0;FY[i]=-G}
+  for(let i=0;i<N;i++){const xi=X[i],yi=Y[i];let fxi=FX[i],fyi=FY[i];
+    for(let j=i+1;j<N;j++){const dx=xi-X[j],dy=yi-Y[j],r2=dx*dx+dy*dy; if(r2>RC2) continue;
+      const q=r2<.64?.64:r2, i2=1/q, i6=i2*i2*i2, f=24*i6*(2*i6-1)*i2;
+      fxi+=f*dx;fyi+=f*dy;FX[j]-=f*dx;FY[j]-=f*dy;}
+    FX[i]=fxi;FY[i]=fyi;}
+  for(let i=0;i<N;i++){
+    FX[i]+=wallF(X[i])-wallF(BW-X[i]); FY[i]+=wallF(Y[i]);
+    const w=wallF(lid.y-Y[i]); FY[i]-=w; lf+=w;
+    if(w>0){ if(!NEAR[i]){ NEAR[i]=1; if(VY[i]>.4&&hits.length<90) hits.push({x:X[i],t:clock}); } } else NEAR[i]=0;
+  }
+  lid.force=lf;
+}
+function step(n){
+  // the heat plate: strong contact with the particles at the bottom, weak everywhere else
+  const cB=Math.exp(-2.8*DT), sB=Math.sqrt((1-cB*cB)*bath), cG=Math.exp(-.08*DT), sG=Math.sqrt((1-cG*cG)*bath);
+  for(let s=0;s<n;s++){ clock+=DT;
+    for(let i=0;i<N;i++){VX[i]+=.5*DT*FX[i];VY[i]+=.5*DT*FY[i];X[i]+=DT*VX[i];Y[i]+=DT*VY[i];
+      if(Y[i]>lid.y-.2){Y[i]=lid.y-.2; if(VY[i]>0)VY[i]=-VY[i]}
+      if(X[i]<.2){X[i]=.2;VX[i]=Math.abs(VX[i])} if(X[i]>BW-.2){X[i]=BW-.2;VX[i]=-Math.abs(VX[i])} if(Y[i]<.2){Y[i]=.2;VY[i]=Math.abs(VY[i])}}
+    // lid: pushed by the user (limited strength), pushed back by the particles
+    const push=Math.max(-30,Math.min(30,(lid.target-lid.y)*25));
+    lid.v+=DT*((lid.force+push)/14-lid.v*3.5); lid.v=Math.max(-.9,Math.min(.9,lid.v));
+    lid.y+=DT*lid.v; if(lid.y>BH){lid.y=BH;lid.v=0} if(lid.y<2.2){lid.y=2.2;lid.v=0}
+    forces();
+    for(let i=0;i<N;i++){VX[i]+=.5*DT*FX[i];VY[i]+=.5*DT*FY[i];
+      const bot=Y[i]<1.7, c1=bot?cB:cG, c2=bot?sB:sG;
+      VX[i]=c1*VX[i]+c2*gauss(); VY[i]=c1*VY[i]+c2*gauss();
+      const v2=VX[i]*VX[i]+VY[i]*VY[i]; if(v2>49){const k=7/Math.sqrt(v2);VX[i]*=k;VY[i]*=k}}
+  }
+}
+function kinT(){ if(!N) return bath; let s=0; for(let i=0;i<N;i++) s+=VX[i]*VX[i]+VY[i]*VY[i]; return s/(2*N); }
+function analyze(){
+  if(!N) return {gas:0,solid:0};
+  let gas=0,cond=0,cr=0; const R2=2.25;
+  for(let i=0;i<N;i++){let nb=0,re=0,im=0;
+    for(let j=0;j<N;j++){if(i===j)continue;const dx=X[j]-X[i],dy=Y[j]-Y[i],r2=dx*dx+dy*dy;
+      if(r2<R2){nb++;const a=6*Math.atan2(dy,dx);re+=Math.cos(a);im+=Math.sin(a)}}
+    if(nb<=2){gas++;continue} cond++; if(nb>=4&&Math.hypot(re,im)/nb>.72) cr++; }
+  return {gas:gas/N, solid:cond?cr/cond:0};
+}
+
+/* ================================================================ trails and following */
+const TL=14, tr=new Float32Array(CAP*TL*2); let trHead=0, trFill=0;
+const FL=160, ftr=new Float32Array(FL*2); let fHead=0,fFill=0, follow=-1;
+function trailReset(){trFill=0;fFill=0}
+function trailPush(){
+  for(let i=0;i<N;i++){const o=(i*TL+trHead)*2;tr[o]=X[i];tr[o+1]=Y[i]}
+  trHead=(trHead+1)%TL; trFill=Math.min(TL,trFill+1);
+  if(follow>=0){ftr[fHead*2]=X[follow];ftr[fHead*2+1]=Y[follow];fHead=(fHead+1)%FL;fFill=Math.min(FL,fFill+1)}
+}
+function removeParticle(k){
+  const last=N-1;
+  X[k]=X[last];Y[k]=Y[last];VX[k]=VX[last];VY[k]=VY[last];
+  for(let t=0;t<TL*2;t++) tr[k*TL*2+t]=tr[last*TL*2+t];
+  if(follow===k){follow=-1;fFill=0} else if(follow===last) follow=k;
+  N--; forces();
+}
+
+/* ================================================================ drawing */
+const cv=document.getElementById('stage'), ctx=cv.getContext('2d');
+const mc=document.getElementById('macro'), mx=mc.getContext('2d');
+let DPR=1, CW=0, CH=0, L={};
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+function sprite(r, stops){
+  const s=Math.ceil(r*2+4), c=document.createElement('canvas'); c.width=c.height=Math.ceil(s*DPR);
+  const g=c.getContext('2d'); g.scale(DPR,DPR); const m=s/2;
+  let rg=g.createRadialGradient(m-r*.38,m-r*.42,r*.05,m,m,r);
+  stops.forEach(([o,col])=>rg.addColorStop(o,col));
+  g.fillStyle=rg; g.beginPath(); g.arc(m,m,r,0,7); g.fill();
+  rg=g.createRadialGradient(m-r*.35,m-r*.45,0,m-r*.35,m-r*.45,r*.5);
+  rg.addColorStop(0,'rgba(255,255,255,.85)'); rg.addColorStop(1,'rgba(255,255,255,0)');
+  g.fillStyle=rg; g.beginPath(); g.arc(m,m,r,0,7); g.fill();
+  g.strokeStyle='rgba(5,40,42,.35)'; g.lineWidth=.8; g.beginPath(); g.arc(m,m,r-.4,0,7); g.stroke();
+  return {c,s};
+}
+let SPR,SPRO,BG;
+function layout(){
+  const r=cv.getBoundingClientRect(); DPR=Math.min(2.5,window.devicePixelRatio||1);
+  CW=r.width; CH=r.height; cv.width=Math.round(CW*DPR); cv.height=Math.round(CH*DPR);
+  const narrow=CW<560, thermoW=narrow?88:128, top=74, bottom=58;
+  const s=Math.max(6,Math.min((CW-thermoW-24)/BW,(CH-top-bottom)/BH));
+  const gw=s*BW, gh=s*BH;
+  const gx=Math.round((CW-thermoW-gw)/2+ (narrow?4:10)), gy=Math.round(top+(CH-top-bottom-gh)/2);
+  L={s,gx,gy,gw,gh,thermoX:gx+gw+(narrow?36:70),narrow};
+  SPR=sprite(s*.49,[[0,'#E9FFFC'],[.35,'#7FDAD2'],[.75,'#1FA39C'],[1,'#0B5D5E']]);
+  SPRO=sprite(s*.53,[[0,'#FFF1E8'],[.35,'#FFB08C'],[.75,'#E8734A'],[1,'#9E3A1A']]);
+  // static background: faint grid like the lesson cover
+  BG=document.createElement('canvas'); BG.width=cv.width; BG.height=cv.height;
+  const b=BG.getContext('2d'); b.scale(DPR,DPR);
+  b.strokeStyle='rgba(143,211,207,.055)'; b.lineWidth=1;
+  const st=Math.max(18,s*1.2);
+  for(let x=(gx%st);x<CW;x+=st){b.beginPath();b.moveTo(x+.5,0);b.lineTo(x+.5,CH);b.stroke()}
+  for(let y=(gy%st);y<CH;y+=st){b.beginPath();b.moveTo(0,y+.5);b.lineTo(CW,y+.5);b.stroke()}
+}
+const px=x=>L.gx+x*L.s, py=y=>L.gy+L.gh-y*L.s;
+
+function roundRectPath(g,x,y,w,h,r){g.beginPath();g.moveTo(x,y);g.lineTo(x,y+h-r);g.quadraticCurveTo(x,y+h,x+r,y+h);g.lineTo(x+w-r,y+h);g.quadraticCurveTo(x+w,y+h,x+w,y+h-r);g.lineTo(x+w,y)}
+
+let tempC=-50, heatGlow=0;
+function drawStage(){
+  const g=ctx; g.setTransform(DPR,0,0,DPR,0,0); g.clearRect(0,0,CW,CH);
+  g.drawImage(BG,0,0,CW,CH);
+  const {s,gx,gy,gw,gh}=L, pad=s*.35;
+  // table shadow
+  let rg=g.createRadialGradient(gx+gw/2,gy+gh+26,10,gx+gw/2,gy+gh+26,gw*.62);
+  rg.addColorStop(0,'rgba(0,0,0,.42)');rg.addColorStop(1,'rgba(0,0,0,0)'); g.fillStyle=rg;
+  g.fillRect(gx-gw*.2,gy+gh-20,gw*1.4,90);
+  // heat plate glow
+  const plateC=toC(bath), hot=Math.max(0,Math.min(1,plateC/250)), cold=Math.max(0,Math.min(1,-plateC/60));
+  heatGlow+=((hot>0?hot:cold)-heatGlow)*.08;
+  const plateY=gy+gh+pad+14, col=plateC>=0?'240,138,93':'158,214,238';
+  rg=g.createRadialGradient(gx+gw/2,plateY,4,gx+gw/2,plateY,gw*.55);
+  rg.addColorStop(0,`rgba(${col},${.55*heatGlow})`);rg.addColorStop(1,`rgba(${col},0)`);
+  g.fillStyle=rg; g.fillRect(gx-40,plateY-gw*.3,gw+80,gw*.4);
+  g.fillStyle='#113f3c'; roundRect(g,gx-pad-6,plateY-4,gw+2*pad+12,9,4.5); g.fill();
+  const pg=g.createLinearGradient(gx,0,gx+gw,0);
+  pg.addColorStop(0,`rgba(${col},0)`);pg.addColorStop(.5,`rgba(${col},${.25+.75*heatGlow})`);pg.addColorStop(1,`rgba(${col},0)`);
+  g.fillStyle=pg; roundRect(g,gx-pad,plateY-2,gw+2*pad,5,2.5); g.fill();
+  // glass body
+  const x0=gx-pad, x1=gx+gw+pad, y0=gy-s*.8, y1=gy+gh+pad, R=Math.min(28,s*1.4);
+  g.save(); roundRectPath(g,x0,y0,x1-x0,y1-y0,R); g.closePath();
+  const gf=g.createLinearGradient(x0,0,x1,0);
+  gf.addColorStop(0,'rgba(143,211,207,.10)');gf.addColorStop(.12,'rgba(143,211,207,.03)');gf.addColorStop(.85,'rgba(143,211,207,.025)');gf.addColorStop(1,'rgba(143,211,207,.09)');
+  g.fillStyle=gf; g.fill(); g.restore();
+  // vacuum hint
+  if(N===0){
+    g.textAlign='center'; g.fillStyle='rgba(231,243,241,.9)'; g.font=`400 ${Math.max(34,s*2.6)}px ${css('--serif')}`;
+    g.fillText('Vacuum',gx+gw/2,gy+gh*.47);
+    g.font=`italic 400 ${Math.max(18,s*1.1)}px ${css('--serif')}`; g.fillStyle=css('--lilac'); g.fillText('Vakuum',gx+gw/2,gy+gh*.47+s*1.6);
+    g.font=`400 ${Math.max(12,s*.62)}px ${css('--sans')}`; g.fillStyle=css('--muted'); g.fillText('No particles. Nothing at all, not even air.',gx+gw/2,gy+gh*.47+s*3.1);
+  }
+  // trails
+  if(showTrails && trFill>1){
+    g.lineCap='round'; g.lineWidth=Math.max(1.2,s*.12);
+    for(let k=1;k<trFill;k++){
+      const a=(k/trFill)*.42; g.strokeStyle=`rgba(143,211,207,${a})`; g.beginPath();
+      const i0=(trHead-trFill+k-1+TL*4)%TL, i1=(i0+1)%TL;
+      for(let i=0;i<N;i++){const o=i*TL*2;const ax=tr[o+i0*2],ay=tr[o+i0*2+1],bx=tr[o+i1*2],by=tr[o+i1*2+1];
+        if(Math.abs(ax-bx)+Math.abs(ay-by)>3) continue; g.moveTo(px(ax),py(ay)); g.lineTo(px(bx),py(by));}
+      g.stroke();
+    }
+  }
+  if(follow>=0 && fFill>1){
+    g.lineCap='round'; g.lineJoin='round';
+    for(let k=1;k<fFill;k++){
+      const i0=(fHead-fFill+k-1+FL*4)%FL,i1=(i0+1)%FL;
+      g.strokeStyle=`rgba(240,138,93,${(k/fFill)*.9})`; g.lineWidth=Math.max(1.5,s*.14);
+      g.beginPath(); g.moveTo(px(ftr[i0*2]),py(ftr[i0*2+1])); g.lineTo(px(ftr[i1*2]),py(ftr[i1*2+1])); g.stroke();
+    }
+  }
+  // attraction between neighbours
+  if(showLinks && N>1){
+    g.lineCap='round'; const lw=Math.max(1.2,s*.11);
+    const buckets=[[],[],[]];
+    for(let i=0;i<N;i++){const xi=X[i],yi=Y[i]; for(let j=i+1;j<N;j++){const dx=xi-X[j],dy=yi-Y[j],r2=dx*dx+dy*dy;
+      if(r2<2.1){ const r=Math.sqrt(r2), a=Math.max(0,Math.min(1,(1.45-r)/.33)); buckets[a>.66?2:a>.33?1:0].push(i,j); }}}
+    buckets.forEach((b,k)=>{ if(!b.length) return; g.strokeStyle=`rgba(143,211,207,${[.16,.32,.5][k]})`; g.lineWidth=lw*[.7,.9,1.1][k];
+      g.beginPath(); for(let m=0;m<b.length;m+=2){ g.moveTo(px(X[b[m]]),py(Y[b[m]])); g.lineTo(px(X[b[m+1]]),py(Y[b[m+1]])); } g.stroke(); });
+  }
+  // particles
+  const sw=SPR.s;
+  for(let i=0;i<N;i++){ if(i===follow) continue; g.drawImage(SPR.c,px(X[i])-sw/2,py(Y[i])-sw/2,sw,sw); }
+  if(follow>=0){
+    const fx=px(X[follow]),fy=py(Y[follow]), t=performance.now()/1000;
+    g.strokeStyle='rgba(240,138,93,.5)'; g.lineWidth=1.5; g.beginPath(); g.arc(fx,fy,s*(.9+.15*Math.sin(t*4)),0,7); g.stroke();
+    g.drawImage(SPRO.c,fx-SPRO.s/2,fy-SPRO.s/2,SPRO.s,SPRO.s);
+  }
+  // glass walls on top of the particles
+  g.save(); roundRectPath(g,x0,y0,x1-x0,y1-y0,R);
+  g.strokeStyle='rgba(205,240,236,.55)'; g.lineWidth=2; g.stroke();
+  g.strokeStyle='rgba(255,255,255,.10)'; g.lineWidth=7; g.stroke();
+  g.restore();
+  g.strokeStyle='rgba(255,255,255,.22)'; g.lineWidth=3; g.lineCap='round';
+  g.beginPath(); g.moveTo(x0+9,y0+18); g.lineTo(x0+9,y1-R*1.1); g.stroke();
+  g.strokeStyle='rgba(255,255,255,.08)'; g.lineWidth=10; g.beginPath(); g.moveTo(x1-12,y0+30); g.lineTo(x1-12,y0+gh*.45); g.stroke();
+  // lid (piston)
+  const ly=py(lid.y), press=Math.min(1,Math.max(0,(lid.force-2)/40));
+  const lg=g.createLinearGradient(0,ly-s*.55,0,ly);
+  lg.addColorStop(0,'#B9D8D4'); lg.addColorStop(1,'#5D8A86');
+  g.fillStyle=lg; roundRect(g,gx-pad+3,ly-s*.55,gw+2*pad-6,s*.55,4); g.fill();
+  g.fillStyle=`rgba(240,138,93,${.85*press})`; g.fillRect(gx-pad+6,ly-2,gw+2*pad-12,2);
+  // every hit of a particle on the lid: this is what pressure is
+  for(let i=hits.length-1;i>=0;i--){ const age=(clock-hits[i].t)/.35; if(age>1||age<0){hits.splice(i,1);continue}
+    const hx_=px(hits[i].x); g.strokeStyle=`rgba(242,182,50,${.8*(1-age)})`; g.lineWidth=1.6;
+    g.beginPath(); g.arc(hx_,ly,3+age*s*.55,Math.PI*.05,Math.PI*.95); g.stroke(); }
+  const hx=gx+gw/2, hy=ly-s*.55-40;
+  const rodg=g.createLinearGradient(hx-3,0,hx+3,0); rodg.addColorStop(0,'#5D8A86'); rodg.addColorStop(.5,'#A9CCC8'); rodg.addColorStop(1,'#5D8A86');
+  g.fillStyle=rodg; g.fillRect(hx-3,hy,6,40);
+  g.fillStyle=dragging==='lid'?css('--gold'):'#D9EFEC';
+  roundRect(g,hx-26,hy-12,52,14,7); g.fill();
+  L.handle={x:hx,y:hy-5};
+  // pump tube through the lid with a valve wheel
+  const vxp=px(PX), tw=Math.max(8,s*.5), tb=ly-s*.55, tt=tb-50;
+  g.fillStyle='#0F3F3C'; g.fillRect(vxp-tw/2,tt,tw,tb-tt);
+  g.strokeStyle='rgba(205,240,236,.32)'; g.lineWidth=1.2; g.strokeRect(vxp-tw/2+.5,tt,tw-1,tb-tt);
+  for(const f of fly){ // path: particle -> hole in the lid -> up the tube and out
+    const p0=[px(f.x0),py(f.y0)], p1=[vxp,ly], p2=[vxp,tt-6];
+    let q; if(f.t<.45){const u=f.t/.45; q=[p0[0]+(p1[0]-p0[0])*u,p0[1]+(p1[1]-p0[1])*u]} else {const u=(f.t-.45)/.55; q=[p1[0],p1[1]+(p2[1]-p1[1])*u]}
+    const k=f.t>.45?.6:1; g.globalAlpha=f.t>.8?Math.max(0,(1-f.t)/.2):1;
+    g.drawImage(SPR.c,q[0]-sw*k/2,q[1]-sw*k/2,sw*k,sw*k); g.globalAlpha=1; }
+  if(pumping<0){ g.fillStyle='rgba(143,211,207,.4)'; for(let k=0;k<3;k++){ const a=(performance.now()/320+k/3)%1; g.globalAlpha=1-a; g.beginPath(); g.arc(vxp+Math.sin(a*6+k)*5,tt-6-a*24,2+a*3,0,7); g.fill(); } g.globalAlpha=1; }
+  g.save(); g.translate(vxp,tt+14); g.rotate(pumpSpin);
+  g.strokeStyle=pumping?css('--gold'):'#8DB2AE'; g.lineWidth=2.2;
+  g.beginPath(); g.arc(0,0,9,0,7); g.moveTo(-9,0); g.lineTo(9,0); g.moveTo(0,-9); g.lineTo(0,9); g.stroke(); g.restore();
+  if(!lidUsed){ g.fillStyle=css('--muted'); g.font=`500 12px ${css('--sans')}`; g.textAlign='left';
+    g.fillText('Drag the lid',hx+36,hy-1); }
+  // legend and first hint under the glass
+  g.textBaseline='alphabetic';
+  const ly2=plateY+30, ss=Math.min(sw,18);
+  g.drawImage(SPR.c,x0,ly2-ss*.72,ss,ss);
+  g.font=`400 12px ${css('--sans')}`; g.fillStyle=css('--muted'); g.textAlign='left';
+  const lt='= 1 particle'; g.fillText(lt,x0+ss+6,ly2+1); const lw1=g.measureText(lt).width;
+  g.font=`italic 400 14px ${css('--serif')}`; g.fillStyle=css('--lilac'); g.fillText('Teilchen',x0+ss+12+lw1,ly2+1);
+  if(!followUsed && N>0 && !L.narrow){ g.font=`400 12px ${css('--sans')}`; g.fillStyle=css('--muted'); g.textAlign='right'; g.fillText('Tap a particle to follow it',x1,ly2+1); }
+  drawThermo(g);
+}
+function roundRect(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
+
+function thermoY(c){const {gy,gh}=L; const t0=gy+8, t1=gy+gh-10; return t1-(c-TMIN)/(TMAX-TMIN)*(t1-t0)}
+function drawThermo(g){
+  const x=L.thermoX, top=thermoY(TMAX)-10, bot=thermoY(TMIN)+6, w=L.narrow?10:12, br=L.narrow?13:16;
+  L.thermo={x,top,bot};
+  // tube
+  g.fillStyle='rgba(143,211,207,.10)'; roundRect(g,x-w/2-3,top-3,w+6,bot-top+br,(w+6)/2); g.fill();
+  g.strokeStyle='rgba(205,240,236,.35)'; g.lineWidth=1.2; roundRect(g,x-w/2-3,top-3,w+6,bot-top+br,(w+6)/2); g.stroke();
+  const liq=c=>c<0?'#9ED6EE':c<100?'#F2B632':'#F08A5D';
+  const fy=thermoY(Math.max(TMIN,Math.min(TMAX,tempC)));
+  const grd=g.createLinearGradient(0,bot,0,top); grd.addColorStop(0,'#9ED6EE'); grd.addColorStop(.3,'#8FD3CF'); grd.addColorStop(.55,'#F2B632'); grd.addColorStop(1,'#F08A5D');
+  g.fillStyle=grd; roundRect(g,x-w/2+1,fy,w-2,bot-fy+4,(w-2)/2); g.fill();
+  g.beginPath(); g.arc(x,bot+br*.55,br,0,7); g.fillStyle=liq(tempC); g.fill();
+  g.strokeStyle='rgba(205,240,236,.35)'; g.stroke();
+  g.fillStyle='rgba(255,255,255,.35)'; g.beginPath(); g.arc(x-br*.35,bot+br*.3,br*.28,0,7); g.fill();
+  // ticks
+  g.font=`400 ${L.narrow?10:11}px ${css('--mono')}`; g.textAlign='right';
+  for(let c=-50;c<=300;c+=50){const y=thermoY(c);
+    const key=c===0||c===100;
+    g.strokeStyle=key?'rgba(231,243,241,.8)':'rgba(143,211,207,.35)'; g.lineWidth=1;
+    g.beginPath(); g.moveTo(x-w/2-8,y); g.lineTo(x-w/2-3,y); g.stroke();
+    g.fillStyle=key?'#E7F3F1':'rgba(141,178,174,.8)';
+    if(L.narrow){ g.textAlign='left'; g.fillText((c<0?'−'+(-c):c)+'°',x+w/2+7,y+3.5); g.textAlign='right'; }
+    else g.fillText((c<0?'−'+(-c):c)+'°',x-w/2-12,y+3.5);
+  }
+  if(!L.narrow){
+    g.textAlign='left'; g.font=`italic 400 13px ${css('--serif')}`; g.fillStyle=css('--lilac');
+    g.fillText('melts',x+w/2+10,thermoY(0)+4); g.fillText('boils',x+w/2+10,thermoY(100)+4);
+  }
+  // target handle
+  const ty=thermoY(targetC);
+  g.fillStyle=dragging==='thermo'?css('--gold'):'#E7F3F1';
+  const hx0=L.narrow?x-w/2-4:x+w/2+4, hx1=L.narrow?x-w/2-14:x+w/2+14;
+  g.beginPath(); g.moveTo(hx0,ty); g.lineTo(hx1,ty-8); g.lineTo(hx1,ty+8); g.closePath(); g.fill();
+  if(dragging==='thermo'){ g.strokeStyle='rgba(242,182,50,.35)'; g.lineWidth=6; g.stroke(); }
+  const diff=targetC-tempC;
+  if(dragging==='thermo' || Math.abs(diff)>12){
+    g.font=`500 ${L.narrow?10:11.5}px ${css('--mono')}`; g.fillStyle=css('--gold');
+    const t0=Math.round(targetC), lab=(t0<0?'−'+(-t0):t0)+'°';
+    const lw_=g.measureText(lab).width+8, lx=L.narrow?hx1-4-lw_:hx1+3;
+    g.fillStyle='#0C3533'; roundRect(g,lx,ty-9,lw_,18,4); g.fill(); g.fillStyle=css('--gold');
+    g.textAlign='left'; g.fillText(lab,lx+4,ty+4);
+  }
+  if(Math.abs(diff)>12 && N){
+    const up=diff>0; g.textAlign='center';
+    g.font=`500 12px ${css('--sans')}`; g.fillStyle=up?'#F08A5D':'#9ED6EE';
+    if(L.narrow){ g.textAlign='center'; g.fillText(up?'heating':'cooling',x,top-12); }
+    else { g.textAlign='right'; g.fillText(up?'heating':'cooling',x+2,top-12);
+      g.font=`italic 400 14px ${css('--serif')}`; g.fillStyle=css('--lilac'); g.textAlign='left';
+      g.fillText(up?'Erhitzen':'Abkühlen',x+7,top-12); }
+  }
+  // readout
+  g.textAlign='center'; g.fillStyle='#E7F3F1'; g.font=`500 ${L.narrow?16:22}px ${css('--mono')}`;
+  const t=Math.round(tempC); g.fillText((t<0?'−'+(-t):t)+' °C',x,top-34);
+  g.font=`400 11px ${css('--sans')}`; g.fillStyle=css('--muted'); g.fillText('temperature',x,top-58);
+}
+
+/* macro view: what your eyes would see */
+function drawMacro(w){
+  const g=mx, S=248; g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,S,S);
+  let bgr=g.createLinearGradient(0,0,0,S); bgr.addColorStop(0,'#F4FAF9'); bgr.addColorStop(1,'#DCEBEA'); g.fillStyle=bgr; g.fillRect(0,0,S,S);
+  if(N===0){ g.fillStyle='#8DB2AE'; g.font=`italic 400 26px ${css('--serif')}`; g.textAlign='center'; g.fillText('empty',S/2,S/2+8); return; }
+  const gx=74,gy=58,gw=100,gh=136;
+  g.fillStyle='rgba(0,0,0,.10)'; g.beginPath(); g.ellipse(S/2,gy+gh+4,62,8,0,0,7); g.fill();
+  // water
+  const lvl=gh*.62*Math.min(1,w.liquid+w.solid*.08);
+  if(lvl>1){ const wg=g.createLinearGradient(gx,0,gx+gw,0); wg.addColorStop(0,'#2B8FC0');wg.addColorStop(.35,'#9ED8F0');wg.addColorStop(1,'#2380AE');
+    g.fillStyle=wg; g.fillRect(gx+6,gy+gh-lvl,gw-12,lvl-4); g.fillStyle='rgba(216,240,250,.9)'; g.beginPath(); g.ellipse(S/2,gy+gh-lvl,gw/2-6,4,0,0,7); g.fill(); }
+  // ice cube
+  if(lvl>8 && bath>.8 && w.solid<.3){ const t=performance.now()/1000; g.fillStyle='rgba(255,255,255,.75)';
+    for(let k=0;k<9;k++){ const ph=(t*.7+k*.37)%1, bx=gx+16+((k*37)%(gw-32)), by=gy+gh-6-ph*(lvl-10); g.beginPath(); g.arc(bx+Math.sin(t*3+k)*2,by,1.5+ph*2.5,0,7); g.fill(); } }
+  if(w.solid>.02){ g.globalAlpha=Math.min(1,w.solid*1.2); const c=26+20*Math.min(1,w.solid), cx=S/2, cy=gy+gh-8-lvl*.35;
+    const top=[[cx,cy-c*1.05],[cx+c*.72,cy-c*.7],[cx,cy-c*.35],[cx-c*.72,cy-c*.7]];
+    const poly=(p,f)=>{g.beginPath();g.moveTo(...p[0]);p.slice(1).forEach(q=>g.lineTo(...q));g.closePath();g.fillStyle=f;g.fill();g.strokeStyle='rgba(255,255,255,.9)';g.lineWidth=1.2;g.stroke()};
+    poly([[cx-c*.72,cy-c*.7],[cx,cy-c*.35],[cx,cy+c*.25],[cx-c*.72,cy-c*.1]],'#BEE6F6');
+    poly([[cx,cy-c*.35],[cx+c*.72,cy-c*.7],[cx+c*.72,cy-c*.1],[cx,cy+c*.25]],'#8FD0EC');
+    poly(top,'#EEF9FE'); g.globalAlpha=1; }
+  // steam
+  if(w.gas>.05){ g.globalAlpha=Math.min(.9,w.gas); g.strokeStyle='#9AA9AE'; g.lineWidth=5; g.lineCap='round';
+    const t=performance.now()/900;
+    for(let k=0;k<3;k++){const sx=S/2-26+k*26, sy=gy+gh-20; g.beginPath(); g.moveTo(sx,sy);
+      for(let j=1;j<=12;j++){ g.lineTo(sx+Math.sin(t+j*.6+k)*7, sy-j*12);} g.stroke();}
+    g.globalAlpha=1; }
+  // glass
+  g.strokeStyle='#7FA7B4'; g.lineWidth=2.4; g.beginPath(); g.moveTo(gx,gy); g.lineTo(gx+7,gy+gh-6); g.quadraticCurveTo(gx+8,gy+gh,gx+14,gy+gh);
+  g.lineTo(gx+gw-14,gy+gh); g.quadraticCurveTo(gx+gw-8,gy+gh,gx+gw-7,gy+gh-6); g.lineTo(gx+gw,gy); g.stroke();
+  g.strokeStyle='rgba(255,255,255,.9)'; g.lineWidth=4; g.beginPath(); g.moveTo(gx+16,gy+14); g.lineTo(gx+20,gy+gh-18); g.stroke();
+}
+
+/* ================================================================ state readout */
+const TEXT={
+  Solid:['fest','The particles sit in fixed places. They only vibrate on the spot.'],
+  Liquid:['flüssig','The particles still touch, but they slide past each other.'],
+  Gas:['gasförmig','The particles are far apart and fly fast in all directions.'],
+  Vacuum:['Vakuum','There are no particles in the glass. Nothing at all, not even air.']};
+let met={gas:0,solid:1}, label='Solid', frame=0;
+const elName=document.getElementById('stateName'), elDe=document.getElementById('stateDe'), elTx=document.getElementById('stateText');
+const chip=document.getElementById('chip'), chipEn=document.getElementById('chipEn'), chipDe=document.getElementById('chipDe');
+function updateState(){
+  const a=analyze(); met.gas+=(a.gas-met.gas)*.25; met.solid+=(a.solid-met.solid)*.25;
+  let nl;
+  if(N===0) nl='Vacuum';
+  else if(label==='Solid') nl = met.solid<.5 ? (met.gas>.5?'Gas':'Liquid') : 'Solid';
+  else if(label==='Gas') nl = met.gas<.38 ? (met.solid>.62?'Solid':'Liquid') : 'Gas';
+  else nl = met.solid>.62 ? 'Solid' : met.gas>.48 ? 'Gas' : 'Liquid';
+  if(nl!==label){ label=nl; elName.textContent=nl; elName.classList.remove('swap'); void elName.offsetWidth; elName.classList.add('swap'); elDe.textContent=TEXT[nl][0]; elTx.textContent=TEXT[nl][1]; }
+  // what is happening right now
+  let ch=null;
+  if(label==='Solid' && bath>.43) ch=['melting','Schmelzen',0];
+  else if(label==='Liquid' && bath<.40 && met.solid>.2) ch=['freezing','Erstarren',1];
+  else if(label==='Liquid' && bath>.83) ch=['boiling','Sieden',0];
+  else if(label==='Liquid' && met.gas>.12 && bath>.5) ch=['evaporating','Verdampfen',0];
+  else if(label==='Gas' && bath<.8) ch=['condensing','Kondensieren',1];
+  if(ch){ chip.hidden=false; chipEn.textContent=ch[0]; chipDe.textContent=ch[1]; if(ch[2]) chip.setAttribute('data-cold',''); else chip.removeAttribute('data-cold'); }
+  else chip.hidden=true;
+}
+
+/* ================================================================ interaction */
+let showLinks=false, followUsed=false, grabOff=0, dragging=null, lidUsed=false, showTrails=false, slow=false, paused=false, pumping=0, pumpSpin=0;
+const fly=[];
+function setTarget(c){ targetC=Math.max(TMIN,Math.min(TMAX,c)); bathTarget=toSim(targetC); }
+let bathTarget=bath;
+cv.addEventListener('pointerdown',e=>{
+  const r=cv.getBoundingClientRect(), x=e.clientX-r.left, y=e.clientY-r.top;
+  const th=L.thermo;
+  if(th && Math.abs(x-th.x)<34 && y>th.top-30 && y<th.bot+30){ dragging='thermo'; }
+  else if(L.handle && ((Math.abs(x-L.handle.x)<44 && Math.abs(y-L.handle.y)<26) || (x>L.gx && x<L.gx+L.gw && Math.abs(y-py(lid.y))<L.s*1.2))){ dragging='lid'; lidUsed=true; grabOff=py(lid.y)-y; }
+  else if(x>L.gx-10&&x<L.gx+L.gw+10&&y>py(lid.y)&&y<L.gy+L.gh+10){
+    // follow the particle that was tapped
+    let best=-1,bd=1e9; for(let i=0;i<N;i++){const d=(px(X[i])-x)**2+(py(Y[i])-y)**2; if(d<bd){bd=d;best=i}}
+    if(best>=0 && bd<(L.s*1.6)**2){ follow=best; fFill=0; followUsed=true; setPressed(bFollow,true); }
+    return;
+  } else return;
+  cv.setPointerCapture(e.pointerId); if(dragging==='thermo') move(x,y);
+});
+function move(x,y){
+  if(dragging==='thermo'){ const {gy,gh}=L, t0=gy+8,t1=gy+gh-10; setTarget(TMIN+(t1-y)/(t1-t0)*(TMAX-TMIN)); }
+  if(dragging==='lid'){ const yy=(L.gy+L.gh-(y+grabOff))/L.s; lid.target=Math.max(2.2,Math.min(BH,yy)); }
+}
+cv.addEventListener('pointermove',e=>{
+  const r=cv.getBoundingClientRect(), x=e.clientX-r.left, y=e.clientY-r.top;
+  if(dragging){ move(x,y); return; }
+  const th=L.thermo; let cur='default';
+  if(th && Math.abs(x-th.x)<34 && y>th.top-30 && y<th.bot+30) cur='ns-resize';
+  else if(L.handle && ((Math.abs(x-L.handle.x)<44 && Math.abs(y-L.handle.y)<26) || (x>L.gx && x<L.gx+L.gw && Math.abs(y-py(lid.y))<L.s*1.2))) cur='grab';
+  else if(x>L.gx&&x<L.gx+L.gw&&y>py(lid.y)&&y<L.gy+L.gh) cur='pointer';
+  cv.style.cursor=cur;
+});
+const end=()=>{dragging=null}; cv.addEventListener('pointerup',end); cv.addEventListener('pointercancel',end);
+
+const $=id=>document.getElementById(id);
+const bTrails=$('bTrails'), bFollow=$('bFollow'), bSlow=$('bSlow'), bPause=$('bPause'), countEl=$('count');
+function setPressed(b,v){b.setAttribute('aria-pressed',v?'true':'false')}
+$('pIce').onclick=()=>setTarget(-50); $('pWater').onclick=()=>setTarget(25); $('pBoil').onclick=()=>setTarget(100); $('pSteam').onclick=()=>setTarget(250);
+const bLinks=$('bLinks'); bLinks.onclick=()=>{showLinks=!showLinks; setPressed(bLinks,showLinks)};
+const bFull=$('bFull');
+bFull.onclick=()=>{ const d=document; try{
+  if(d.fullscreenElement){ d.exitFullscreen&&d.exitFullscreen(); }
+  else { const p=d.documentElement.requestFullscreen&&d.documentElement.requestFullscreen(); if(p&&p.catch) p.catch(()=>{bFull.hidden=true}); }
+ }catch(e){ bFull.hidden=true } };
+document.addEventListener('fullscreenchange',()=>{bFull.textContent=document.fullscreenElement?'Exit full screen':'Full screen'});
+if(!document.documentElement.requestFullscreen) bFull.hidden=true;
+bTrails.onclick=()=>{showTrails=!showTrails; trFill=0; setPressed(bTrails,showTrails)};
+bFollow.onclick=()=>{ if(follow>=0){follow=-1;setPressed(bFollow,false)} else if(N){ // pick one from the middle
+    let best=0,bd=1e9; for(let i=0;i<N;i++){const d=(X[i]-BW/2)**2+(Y[i]-3)**2; if(d<bd){bd=d;best=i}} follow=best; fFill=0; followUsed=true; setPressed(bFollow,true);} };
+bSlow.onclick=()=>{slow=!slow;setPressed(bSlow,slow)};
+bPause.onclick=()=>{paused=!paused;setPressed(bPause,paused);bPause.textContent=paused?'Play':'Pause'};
+$('bReset').onclick=()=>{ lattice(); setTarget(-50); bath=bathTarget; label='Solid'; met={gas:0,solid:1}; follow=-1; setPressed(bFollow,false); lidUsed=false; fly.length=0; countEl.textContent=N+' particles'; updateState(); };
+function holdButton(b,dir){
+  let t=null; const go=()=>{pumping=dir; pumpOnce(dir);}; const stop=()=>{clearInterval(t);t=null;pumping=0};
+  b.addEventListener('pointerdown',e=>{e.preventDefault(); if(t) return; go(); t=setInterval(go,70)});
+  ['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,stop));
+  b.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault(); pumpOnce(dir)}});
+}
+function pumpOnce(dir){
+  if(dir<0 && N>0){ // the particle closest to the valve in the lid leaves through the tube
+    let best=0,bd=1e9; for(let i=0;i<N;i++){const d=(X[i]-PX)**2+(Y[i]-lid.y)**2*.5; if(d<bd){bd=d;best=i}}
+    fly.push({x0:X[best],y0:Y[best],t:0}); removeParticle(best);
+  } else if(dir>0 && N<CAP-1 && lid.y>2.6){
+    const x=PX,y=lid.y-.75; for(let i=0;i<N;i++){ if((X[i]-x)**2+(Y[i]-y)**2<1.1) return; }
+    X[N]=x;Y[N]=y; const sp=Math.sqrt(Math.max(bath,.3))*1.6; VX[N]=(rnd()-.5)*sp; VY[N]=-sp;
+    for(let t=0;t<TL;t++){tr[(N*TL+t)*2]=x;tr[(N*TL+t)*2+1]=y} N++; forces();
+  }
+  countEl.textContent=N+(N===1?' particle':' particles');
+}
+holdButton($('bOut'),-1); holdButton($('bIn'),1);
+window.addEventListener('keydown',e=>{
+  if(e.target.closest('button') && (e.key===' '||e.key==='Enter')) return;
+  const k=e.key.toLowerCase();
+  if(k==='1') setTarget(-50); else if(k==='2') setTarget(25); else if(k==='3') setTarget(100); else if(k==='4') setTarget(250);
+  else if(k==='a') bLinks.click();
+  else if(k==='arrowup'){setTarget(targetC+10);e.preventDefault()} else if(k==='arrowdown'){setTarget(targetC-10);e.preventDefault()}
+  else if(k==='t') bTrails.click(); else if(k==='f') bFollow.click(); else if(k==='s') bSlow.click();
+  else if(k===' '){bPause.click();e.preventDefault()}
+});
+
+/* ================================================================ loop */
+let last=performance.now(), trTick=0;
+function loop(now){
+  const dtR=Math.min(.05,(now-last)/1000); last=now;
+  // the heat bath follows the thermometer at a limited rate, so changes unfold visibly
+  const rate=.35*dtR; bath+= Math.max(-rate,Math.min(rate,bathTarget-bath));
+  if(!paused){ step(slow?3:20); if(++trTick%(slow?3:1)===0) trailPush(); }
+  const kt=kinT(), wN=Math.min(1,N/40), tk=toC(kt)*wN+toC(bath)*(1-wN); tempC+=(tk-tempC)*.06;
+  pumpSpin+=pumping?dtR*9:0;
+  for(let i=fly.length-1;i>=0;i--){const f=fly[i]; f.t+=dtR*1.6; if(f.t>=1) fly.splice(i,1);}
+  if(++frame%8===0){ updateState(); }
+  drawStage(); drawMacro({solid:N?Math.max(0,Math.min(1,(met.solid-.35)/.4)):0, gas:N?Math.max(0,Math.min(1,(met.gas-.25)/.35)):0,
+    get liquid(){return Math.max(0,1-this.solid-this.gas)}});
+  requestAnimationFrame(loop);
+}
+new ResizeObserver(()=>layout()).observe(cv);
+layout(); lattice(); tempC=toC(bath); updateState();
+document.fonts && document.fonts.ready.then(()=>{});
+requestAnimationFrame(loop);
+})();
+</script>
+
+</body></html>

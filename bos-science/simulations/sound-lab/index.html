@@ -1,0 +1,851 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sound Lab</title>
+<link rel="stylesheet" href="../../assets/fonts/instrument-sans.css">
+<link rel="stylesheet" href="../../assets/fonts/instrument-serif.css">
+<link rel="stylesheet" href="../../assets/fonts/ibm-plex-mono.css">
+<style>
+/* Layout: the graphite lab bench of the Atoms Lab. Left: the name of what you see. Right: one stage where the sound happens. One quiet rail of controls at the bottom. */
+:root{
+  --bg:#0C0C0D;
+  --line:rgba(236,233,227,.10);
+  --text:#EEEBE5;
+  --muted:#9D988F;
+  --ivory:#E7E0D0;
+  --heat:#F08A5D;
+  --lilac:#BCA9EA;
+  --gold:#D9B26B;
+  --sans:"Instrument Sans","Helvetica Neue",Helvetica,Arial,sans-serif;
+  --serif:"Instrument Serif",Georgia,"Times New Roman",serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:dark;
+}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);-webkit-font-smoothing:antialiased;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);box-sizing:border-box}
+.app{box-sizing:border-box;height:100%;display:grid;grid-template-rows:auto minmax(0,1fr);gap:12px;padding-inline:28px;padding-block:16px 14px;
+  background:radial-gradient(120% 90% at 62% 40%,#1B1A1A 0%,var(--bg) 62%)}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;min-width:0;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand img{width:30px;height:30px;border-radius:50%}
+.brand b{font-weight:600;font-size:13px;letter-spacing:.06em;color:var(--ivory)}
+.brand span{color:var(--muted);font-size:13px}
+.seg{display:inline-flex;border:1px solid rgba(236,233,227,.22);border-radius:99px;padding:3px;gap:2px;flex-wrap:wrap}
+.seg button{border:0;padding:7px 16px}
+.seg button[aria-selected="true"]{background:var(--ivory);color:#151517}
+.head-r{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.seg button[aria-selected="true"] i{color:#3E2F66}
+
+.scene{display:grid;grid-template-columns:minmax(240px,310px) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:14px 28px;min-height:0}
+aside{display:flex;flex-direction:column;gap:16px;min-width:0;align-self:center;max-height:100%;overflow-y:auto;scrollbar-width:none}
+aside::-webkit-scrollbar{display:none}
+.eyebrow{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.eyebrow i{font-family:var(--serif);font-style:italic;letter-spacing:0;text-transform:none;color:var(--lilac);font-size:14px}
+.big{margin:4px 0 0;font-family:var(--serif);font-weight:400;font-size:clamp(42px,4.6vw,64px);line-height:.98;letter-spacing:-.01em;text-wrap:balance}
+.big.swap{animation:swap .55s cubic-bezier(.2,.7,.2,1)}
+@keyframes swap{from{opacity:0;transform:translateY(10px);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
+.de{font-family:var(--serif);font-style:italic;color:var(--lilac);font-size:22px;line-height:1.1;margin-top:4px}
+.p{margin:0;font-size:15px;line-height:1.45;color:#CFCAC1;max-width:32ch}
+.p i,.steps i,.recipe i,.small i{font-family:var(--serif);font-style:italic;color:var(--lilac);font-size:1.07em}
+.small{font-size:13px;color:var(--muted);line-height:1.45;margin:0}
+.steps{display:flex;flex-direction:column;gap:9px;margin:0;padding:0;list-style:none}
+.steps li{display:flex;gap:10px;align-items:baseline;font-size:14.5px;line-height:1.4;color:var(--text)}
+.steps li b{font-family:var(--mono);font-weight:500;font-size:12px;width:16px;flex:none;color:var(--gold)}
+
+main{position:relative;min-width:0;min-height:0;border-radius:18px;overflow:hidden;background:#070707;box-shadow:0 0 0 1px var(--line),0 24px 60px rgba(0,0,0,.35)}
+main canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.tag{position:absolute;left:14px;top:12px;font-size:12.5px;color:rgba(238,235,229,.82);background:rgba(12,12,13,.62);border:1px solid rgba(236,233,227,.16);
+  padding:5px 11px;border-radius:99px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);max-width:calc(100% - 200px)}
+.tip{position:absolute;right:14px;bottom:12px;font-size:12.5px;color:rgba(238,235,229,.74);max-width:52%;text-align:right;line-height:1.35;pointer-events:none}
+.tip b{font-weight:600;color:var(--gold)}
+
+footer{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px;justify-content:center;border-top:1px solid var(--line);padding-top:12px}
+.group{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+button{font:inherit;font-size:13.5px;color:var(--text);background:transparent;border:1px solid rgba(236,233,227,.24);min-height:40px;
+  border-radius:99px;padding:8px 15px;cursor:pointer;display:inline-flex;align-items:center;gap:7px;transition:background .2s,border-color .2s,color .2s,opacity .2s}
+button:hover{border-color:var(--ivory);background:rgba(236,233,227,.06)}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+button[aria-pressed="true"]{background:var(--ivory);border-color:var(--ivory);color:#151517}
+button[aria-pressed="true"] i{color:#3E2F66}
+button:disabled{opacity:.38;cursor:not-allowed}
+button i{font-family:var(--serif);font-style:italic;color:var(--lilac);font-size:15px}
+button.go{background:var(--gold);border-color:var(--gold);color:#1A1612;font-weight:600}
+button.go:hover{background:#E6C485}
+button.go i{color:#3E2F66}
+button svg{width:16px;height:16px;flex:none}
+@media (max-width:860px),(max-height:560px){
+  html,body{height:auto}
+  .app{height:auto;padding-inline:16px}
+  .scene{grid-template-columns:minmax(0,1fr)}
+  main{height:clamp(340px,96vw,600px);order:1}
+  aside{order:2;align-self:start}
+  footer{order:3}
+  .tag{max-width:calc(100% - 28px)}
+}
+@media (max-height:820px) and (min-width:861px){
+  aside{gap:12px}
+  .big{font-size:clamp(40px,4.2vw,56px)}
+  .steps{gap:7px}.steps li{font-size:14px;line-height:1.36}
+  .p{font-size:14.5px;line-height:1.4}
+  .check{gap:7px;padding-top:10px}
+}
+/* tall iPad: the stage on top, the text in two columns under it */
+@media (orientation:portrait) and (min-width:861px) and (min-height:900px){
+  .scene{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto auto}
+  main{order:1}
+  aside{order:2;display:block;columns:2;column-gap:40px;align-self:start}
+  aside>*{break-inside:avoid;margin-bottom:16px}
+  aside .p,aside .recipe,aside .check .q,aside .res{max-width:none}
+  footer{order:3}
+}
+@media (prefers-reduced-motion:reduce){.big.swap{animation:none}}
+
+/* ---- Sound Lab additions: sliders in the rail, a small self-check, the echo sum ---- */
+.tbl{display:grid;grid-template-columns:1fr auto;gap:6px 16px;font-size:14px;color:#CFCAC1;border-top:1px solid var(--line);padding-top:12px;align-items:center}
+.tbl i{font-family:var(--serif);font-style:italic;color:var(--lilac);font-size:15px}
+.tbl b{font-family:var(--mono);font-weight:500;color:var(--gold);text-align:right;font-variant-numeric:tabular-nums}
+.recipe{margin:0;font-size:14px;line-height:1.45;color:#CFCAC1;border-left:2px solid rgba(217,178,107,.45);padding-left:12px;max-width:34ch;transition:color .4s,border-color .4s}
+.recipe.on{color:#F3DDB0;border-color:var(--gold)}
+.rng{display:flex;align-items:center;gap:10px}
+.rng label{font-size:13.5px;white-space:nowrap}
+.rng label i{font-family:var(--serif);font-style:italic;color:var(--lilac);font-size:15px}
+.rng output{font-family:var(--mono);font-size:12.5px;color:var(--gold);min-width:58px;font-variant-numeric:tabular-nums}
+input[type=range]{-webkit-appearance:none;appearance:none;width:150px;height:40px;background:transparent;margin:0;cursor:pointer;--v:50%}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(90deg,var(--gold) 0,var(--gold) var(--v),rgba(236,233,227,.2) var(--v))}
+input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:linear-gradient(90deg,var(--gold) 0,var(--gold) var(--v),rgba(236,233,227,.2) var(--v))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--text);margin-top:-9px;box-shadow:0 0 0 5px rgba(236,233,227,.18)}
+input[type=range]::-moz-range-thumb{width:22px;height:22px;border:0;border-radius:50%;background:var(--text);box-shadow:0 0 0 5px rgba(236,233,227,.18)}
+input[type=range]:focus-visible{outline:2px solid var(--gold);outline-offset:4px;border-radius:6px}
+.check{display:flex;flex-direction:column;gap:9px;border-top:1px solid var(--line);padding-top:12px;align-items:flex-start}
+.check .q{margin:0;font-size:14.5px;line-height:1.4;color:var(--text);max-width:34ch}
+.answers{display:flex;flex-wrap:wrap;gap:7px}
+.answers button{padding:7px 14px;font-size:13.5px}
+.answers button.right{background:#F3DDB0;border-color:#F3DDB0;color:#151517;opacity:1}
+.answers button.wrong{border-color:#F08A5D;color:#FFB79A;opacity:1}
+.answers button:disabled{opacity:.35}
+.answers button.right:disabled,.answers button.wrong:disabled{opacity:1}
+.res{margin:0;font-size:13.5px;line-height:1.4;color:#CFCAC1;max-width:34ch}
+.res b{font-family:var(--serif);font-style:italic;font-weight:400;font-size:17px;color:#F3DDB0}
+.res.bad b{color:#FFB79A}
+.more{border:0;padding:4px 0;min-height:32px;color:var(--gold);font-size:13px}
+.more:hover{background:none;text-decoration:underline}
+.calc{font-family:var(--mono);font-size:14px;line-height:1.75;color:#CFCAC1;border-left:2px solid var(--gold);padding-left:14px}
+.calc b{font-weight:500;color:var(--gold)}
+.calc .f{color:var(--text)}
+.calc .cde{font-family:var(--serif);font-style:italic;color:var(--lilac);font-size:15px;line-height:1.2;margin:-2px 0 4px}
+.calc .r{font-size:17px;color:var(--text)}
+.calc .r b{color:#F3DDB0}
+.timer{position:absolute;right:14px;top:12px;display:flex;flex-direction:column;align-items:flex-end;gap:2px;pointer-events:none;padding:8px 13px 9px;border-radius:14px;
+  background:rgba(12,12,13,.62);border:1px solid rgba(236,233,227,.14);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.timer .tl{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.timer .tl i{font-family:var(--serif);font-style:italic;letter-spacing:0;text-transform:none;color:var(--lilac);font-size:13px}
+.timer .tv{font-family:var(--mono);font-size:28px;line-height:1.1;color:var(--text);font-variant-numeric:tabular-nums;transition:color .3s}
+.timer.hit .tv{color:#F3DDB0}
+.timer .te{font-size:12px;color:var(--heat);min-height:1.2em}
+@media (max-width:1100px){input[type=range]{width:118px}.rng output{min-width:46px}footer{gap:10px 16px}}
+@media (max-width:860px){.timer .tv{font-size:22px}input[type=range]{width:130px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand"><img alt="" src="data:image/png;base64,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"><b>BOUNDLESS | ONLINESCHOOL</b><span>Science · Class 7/8 · Sound</span></div>
+    <div class="head-r"><div class="seg" role="tablist" aria-label="Simulation">
+      <button id="tVib" role="tab" type="button" aria-selected="true">Sound is a vibration <i>Schall ist Schwingung</i></button>
+      <button id="tJar" role="tab" type="button" aria-selected="false">Bell in a jar <i>Klingel im Glas</i></button>
+      <button id="tEcho" role="tab" type="button" aria-selected="false">Echo <i>Echo</i></button>
+    </div></div>
+  </header>
+
+  <!-- ===================================================== SOUND IS A VIBRATION -->
+  <section class="scene" id="sVib">
+    <aside>
+      <div>
+        <div class="eyebrow">A loudspeaker and the air in front of it <i>(Lautsprecher und Luft)</i></div>
+        <div class="big">Vibration</div>
+        <div class="de">Schwingung</div>
+      </div>
+      <ol class="steps">
+        <li><b>1</b><span>The cone vibrates: it moves forwards and backwards.</span></li>
+        <li><b>2</b><span>It pushes the air particles together: a compression <i>(Verdichtung)</i>. Then they spread apart: a rarefaction <i>(Verdünnung)</i>.</span></li>
+        <li><b>3</b><span>Each particle only moves back and forth. The vibration travels on, the air does not.</span></li>
+      </ol>
+      <p class="small" id="vHz"></p>
+      <div class="check" id="vCheck"></div>
+    </aside>
+    <main id="vMain">
+      <canvas id="cvV" aria-label="A loudspeaker cone vibrates and pushes air particles. Compressions and rarefactions travel away."></canvas>
+      <div class="tag">Slowed down a lot. Not to scale</div>
+      <div class="tip" id="vTip"></div>
+    </main>
+    <footer>
+      <div class="rng"><label for="vAmp">Loudness <i>Lautstärke</i></label><input type="range" id="vAmp" min="0" max="100" value="60"><output id="vAmpO"></output></div>
+      <div class="rng"><label for="vPit">Pitch <i>Tonhöhe</i></label><input type="range" id="vPit" min="0" max="100" value="50"><output id="vPitO"></output></div>
+      <div class="group">
+        <button type="button" id="vFreeze" aria-pressed="false">Freeze <i>anhalten</i></button>
+        <button type="button" class="snd" aria-pressed="false"></button>
+      </div>
+    </footer>
+  </section>
+
+  <!-- ===================================================== BELL IN A JAR -->
+  <section class="scene" id="sJar" hidden>
+    <aside>
+      <div>
+        <div class="eyebrow">An electric bell in a glass jar <i>(Klingel in einer Glasglocke)</i></div>
+        <div class="big" id="jName">Full of air</div>
+        <div class="de" id="jDe">voller Luft</div>
+      </div>
+      <p class="p" id="jNote"></p>
+      <div class="tbl" id="jTbl"></div>
+      <p class="recipe" id="jKey">Sound needs particles to travel. In a vacuum <i>(Vakuum)</i> there are no particles, so there is no sound.</p>
+      <div class="check" id="jCheck"></div>
+    </aside>
+    <main id="jMain">
+      <canvas id="cvJ" aria-label="An electric bell rings inside a glass jar. A vacuum pump takes the air out."></canvas>
+      <div class="tag" id="jTag">The bell rings</div>
+      <div class="tip" id="jTip"></div>
+    </main>
+    <footer>
+      <div class="group">
+        <button type="button" class="go" id="jPump">Pump out air <i>Luft abpumpen</i></button>
+        <button type="button" id="jIn" disabled>Let the air in <i>Luft hinein</i></button>
+      </div>
+      <div class="group">
+        <button type="button" id="jBell" aria-pressed="true">Bell on <i>Klingel an</i></button>
+        <button type="button" class="snd" aria-pressed="false"></button>
+      </div>
+    </footer>
+  </section>
+
+  <!-- ===================================================== ECHO -->
+  <section class="scene" id="sEcho" hidden>
+    <aside>
+      <div>
+        <div class="eyebrow">Clap in front of a cliff <i>(vor einer Felswand klatschen)</i></div>
+        <div class="big" id="eName">Echo</div>
+        <div class="de" id="eDe">Echo</div>
+      </div>
+      <p class="p" id="eNote"></p>
+      <div class="calc" id="eCalc"></div>
+      <div class="check" id="eCheck"></div>
+    </aside>
+    <main id="eMain">
+      <canvas id="cvE" aria-label="A person claps in front of a cliff. The sound travels to the cliff, reflects and comes back as an echo."></canvas>
+      <div class="tag" id="eTag">Person drawn much bigger than in real life</div>
+      <div class="timer" id="eTimer"><span class="tl">Timer <i>Stoppuhr</i></span><span class="tv" id="eTv">0.00 s</span><span class="te" id="eTe"></span></div>
+      <div class="tip" id="eTip"></div>
+    </main>
+    <footer>
+      <div class="group">
+        <button type="button" class="go" id="eClap">Clap! <i>klatschen</i></button>
+      </div>
+      <div class="rng"><label for="eDist">Distance <i>Entfernung</i></label><input type="range" id="eDist" min="50" max="340" step="10" value="170"><output id="eDistO">170 m</output></div>
+      <div class="group">
+        <button type="button" id="eSlow" aria-pressed="true">Slow motion <i>Zeitlupe</i></button>
+        <button type="button" class="snd" aria-pressed="false"></button>
+      </div>
+    </footer>
+  </section>
+</div>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const FONT = '"Instrument Sans","Helvetica Neue",Helvetica,Arial,sans-serif', SERIF = '"Instrument Serif",Georgia,serif', MONO = '"IBM Plex Mono",ui-monospace,Menlo,monospace';
+function rng(seed){ let s = seed >>> 0 || 1; return () => { s = (s ^ (s << 13)) >>> 0; s = (s ^ (s >>> 17)) >>> 0; s = (s ^ (s << 5)) >>> 0; return s / 4294967296; }; }
+function rr(c, x, y, w, h, r){ r = Math.min(r, w / 2, h / 2); c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+function setBig(id, deId, en, de){ const nm = $(id); if (nm.textContent !== en){ nm.textContent = en; nm.classList.remove('swap'); void nm.offsetWidth; nm.classList.add('swap'); } $(deId).textContent = de; }
+function setRange(el){ el.style.setProperty('--v', ((el.value - el.min) / (el.max - el.min) * 100) + '%'); }
+
+/* a canvas that fills its stage, in device pixels */
+class Cv {
+  constructor(id, mainId, onsize){ this.cv = $(id); this.c = this.cv.getContext('2d'); this.main = $(mainId); this.W = 2; this.H = 2; this.d = 1; this.onsize = onsize;
+    new ResizeObserver(() => this.size()).observe(this.main); }
+  size(){ const r = this.main.getBoundingClientRect(); if (r.width < 2 || r.height < 2) return; const d = Math.min(window.devicePixelRatio || 1, 2);
+    this.d = d; this.cv.width = this.W = Math.round(r.width * d); this.cv.height = this.H = Math.round(r.height * d); if (this.onsize) this.onsize(); }
+  pt(e){ const r = this.cv.getBoundingClientRect(); return [(e.clientX - r.left) * this.d, (e.clientY - r.top) * this.d]; }
+}
+function bg(c, W, H){ const g = c.createRadialGradient(W * .5, H * .42, 10, W * .5, H * .5, Math.max(W, H) * .75); g.addColorStop(0, '#1C1B1C'); g.addColorStop(1, '#080808'); c.fillStyle = g; c.fillRect(0, 0, W, H); }
+const SPR = new Map();
+function sphere(r, col){
+  const key = r.toFixed(1) + col[0]; let cv = SPR.get(key); if (cv) return cv;
+  const s = Math.ceil(r * 2 + 4); cv = document.createElement('canvas'); cv.width = cv.height = s; const x = cv.getContext('2d');
+  const g = x.createRadialGradient(s / 2 - r * .35, s / 2 - r * .38, r * .06, s / 2, s / 2, r * 1.02); g.addColorStop(0, col[1]); g.addColorStop(.45, col[0]); g.addColorStop(1, col[2]);
+  x.fillStyle = g; x.beginPath(); x.arc(s / 2, s / 2, r, 0, 7); x.fill();
+  x.fillStyle = 'rgba(255,255,255,.5)'; x.beginPath(); x.ellipse(s / 2 - r * .34, s / 2 - r * .4, r * .26, r * .15, -.6, 0, 7); x.fill();
+  if (SPR.size > 200) SPR.clear(); SPR.set(key, cv); return cv;
+}
+const AIRC = ['#8EA6BF', '#E6EEF7', '#3B4C63'], GOLDC = ['#D9B26B', '#FFF1CF', '#7A5A22'], STEELC = ['#9AA0A6', '#F4F6F8', '#3E4348'];
+function txt(c, x, y, en, de, px, al = 'center', col = 'rgba(238,235,229,.86)'){
+  c.textAlign = al; c.textBaseline = 'alphabetic'; c.fillStyle = col; c.font = `500 ${Math.round(px)}px ${FONT}`; c.fillText(en, x, y);
+  if (de){ c.fillStyle = '#BCA9EA'; c.font = `italic ${Math.round(px * 1.15)}px ${SERIF}`; c.fillText(de, x, y + px * 1.3); }
+}
+function note(c, S, s){ c.textAlign = 'left'; c.textBaseline = 'alphabetic'; c.fillStyle = 'rgba(157,152,143,.75)'; c.font = `500 ${Math.round(11 * S.d)}px ${FONT}`; c.fillText(s, 14 * S.d, S.H - 15 * S.d); }
+
+/* =====================================================================================
+   SOUND: off by default. The audio context starts only after a tap on a sound button.
+   ===================================================================================== */
+const SND = {on: false, ctx: null, out: null};
+const ICON_OFF = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 6h2.6L8.6 3v10L5.1 10H2.5z"/><path d="M11 6l3.5 4M14.5 6L11 10" stroke-linecap="round"/></svg>';
+const ICON_ON = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 6h2.6L8.6 3v10L5.1 10H2.5z"/><path d="M10.8 5.6a3.4 3.4 0 0 1 0 4.8M12.6 3.9a5.8 5.8 0 0 1 0 8.2" stroke-linecap="round"/></svg>';
+function actx(){
+  if (!SND.ctx){ const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
+    try { SND.ctx = new AC(); SND.out = SND.ctx.createGain(); SND.out.gain.value = .9; const k = SND.ctx.createDynamicsCompressor(); SND.out.connect(k); k.connect(SND.ctx.destination); } catch (e){ SND.ctx = null; return null; } }
+  if (SND.ctx.state === 'suspended') SND.ctx.resume(); return SND.ctx;
+}
+function setSound(on){
+  SND.on = !!on && !!actx();
+  document.querySelectorAll('.snd').forEach(b => { b.setAttribute('aria-pressed', String(SND.on)); b.innerHTML = SND.on ? ICON_ON + 'Sound on <i>Ton an</i>' : ICON_OFF + 'Sound off <i>Ton aus</i>'; });
+  if (SND.on) V.f.sound = true;
+}
+document.querySelectorAll('.snd').forEach(b => b.addEventListener('click', () => setSound(!SND.on)));
+function bellStrike(vol){
+  const ctx = SND.ctx; if (!ctx || !SND.on || vol < .004) return; const t = ctx.currentTime;
+  const g = ctx.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .004); g.gain.exponentialRampToValueAtTime(.0004, t + .34); g.connect(SND.out);
+  for (const [f, a] of [[1175, 1], [2930, .45], [4310, .22]]){ const o = ctx.createOscillator(), ga = ctx.createGain(); o.frequency.value = f; ga.gain.value = a; o.connect(ga); ga.connect(g); o.start(t); o.stop(t + .36); }
+}
+let NOISE = null;
+function clapSound(vol, echo){
+  const ctx = SND.ctx; if (!ctx || !SND.on) return;
+  if (!NOISE){ NOISE = ctx.createBuffer(1, Math.floor(ctx.sampleRate * .3), ctx.sampleRate); const d = NOISE.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+  const t = ctx.currentTime, src = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+  src.buffer = NOISE; f.type = 'bandpass'; f.frequency.value = echo ? 950 : 1500; f.Q.value = .8;
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0006, t + (echo ? .24 : .13));
+  src.connect(f); f.connect(g); g.connect(SND.out); src.start(t); src.stop(t + .3);
+}
+
+/* small self-check under the text: one question, a few answers, a short reason */
+function check(id, qs){
+  const root = $(id); let i = 0;
+  const show = () => { const q = qs[i];
+    root.innerHTML = `<div class="eyebrow">Check <i>(Teste dich)</i></div><p class="q">${q.q}</p><div class="answers">${q.a.map((a, k) => `<button type="button" data-k="${k}">${a}</button>`).join('')}</div>`;
+    root.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { const k = +b.dataset.k, ok = k === q.ok;
+      root.querySelectorAll('[data-k]').forEach(x => { x.disabled = true; if (+x.dataset.k === q.ok) x.className = 'right'; else if (x === b) x.className = 'wrong'; });
+      const r = document.createElement('p'); r.className = 'res' + (ok ? '' : ' bad'); r.innerHTML = `<b>${ok ? 'Right!' : 'Not quite.'}</b> ${q.why}`; root.appendChild(r);
+      if (qs.length > 1){ const n = document.createElement('button'); n.type = 'button'; n.className = 'more'; n.textContent = 'Next question'; n.onclick = () => { i = (i + 1) % qs.length; show(); }; root.appendChild(n); } }); };
+  show();
+}
+
+/* =====================================================================================
+   SOUND IS A VIBRATION. A loudspeaker cone vibrates. The air in front of it shows
+   compressions and rarefactions that travel away. The cone's movement is stored in a
+   short history, so the air at distance x does what the cone did x / speed seconds ago:
+   a change of loudness or pitch travels out with the wave.
+   ===================================================================================== */
+const V = {S: null, amp: .6, pitch: .5, A: 0, frozen: false, n: 0, acc: 0, ph: 0, buf: new Float32Array(720), pts: [], follow: -1, g: null,
+  lab: {c: {x: -1, a: 0, out: false}, r: {x: -1, a: 0, out: false}}, f: {}, tipT: 0, osc: null, last: ''};
+const VR = 120, VSPD = .30, AMAX = .026;
+const fVis = () => .6 + V.pitch, fReal = () => Math.round(220 * Math.pow(2, V.pitch * 2));
+function vStep(dt){ V.acc += dt; while (V.acc >= 1 / VR){ V.acc -= 1 / VR; V.ph += 2 * Math.PI * fVis() / VR; V.A += (V.amp * AMAX - V.A) * .05; V.buf[V.n % V.buf.length] = V.A * Math.sin(V.ph); V.n++; } }
+/* how far the air at rest place x (0 .. 1 of the field) is pushed right now */
+function xi(x){ const idx = V.n - 1 - x / VSPD * VR; if (idx < 0) return 0; const i0 = Math.floor(idx), f = idx - i0, L = V.buf.length; return V.buf[i0 % L] * (1 - f) + V.buf[(i0 + 1) % L] * f; }
+function strain(x){ const h = .004; return (xi(x + h) - xi(x - h)) / (2 * h); }
+function vGrid(){
+  const S = V.S, W = S.W, H = S.H, d = S.d, g = {};
+  g.hc = Math.min(H * .36, W * (W < H ? .27 : .19)); g.cy = H * .5;
+  g.x0 = Math.max(W * .035, 14 * d); g.rim = g.x0 + g.hc * .64; g.fx = g.rim + g.hc * .07;
+  g.FW = W - Math.max(W * .035, 14 * d) - g.fx;
+  const N = W / d < 640 ? 32 : W / d < 1000 ? 44 : 54; g.N = N; g.sp = g.FW / N;
+  g.BH = Math.min(H * .62, g.hc * 2.15); const rows = Math.max(5, Math.floor(g.BH / g.sp)); g.rows = rows; g.top = g.cy - g.BH / 2;
+  g.pr = Math.max(2 * d, g.sp * .26);
+  const R = rng(7); V.pts = [];
+  for (let j = 0; j < rows; j++) for (let i = 0; i < N; i++) V.pts.push({x: (i + .6 + (R() - .5) * .3) / N, y: g.top + (j + .5 + (R() - .5) * .45) * g.BH / rows});
+  if (V.g === null || V.g.N !== N || V.g.rows !== rows) V.follow = Math.floor(rows / 2) * N + Math.round(N * .3);
+  V.g = g;
+}
+function extrema(sg){
+  const out = [], M = 150; let pv = 0, cv = 0;
+  for (let k = 0; k <= M; k++){ const x = .03 + .94 * k / M, v = sg * strain(x);
+    if (k >= 2 && cv > pv && cv >= v && cv > .07) out.push(.03 + .94 * (k - 1) / M); pv = cv; cv = v; }
+  return out;
+}
+function vLabels(dt){
+  for (const [key, sg, start] of [['c', -1, .3], ['r', 1, .3]]){
+    const L = V.lab[key], ex = extrema(sg), near = t => ex.reduce((b, x) => Math.abs(x - t) < Math.abs(b - t) ? x : b, ex[0]);
+    if (L.x < 0 || L.out){ if (L.a <= .01){ L.out = false; L.x = ex.length ? near(start) : -1; } }
+    else if (ex.length){ const nx = near(L.x); if (Math.abs(nx - L.x) < .06) L.x = nx; else L.out = true; if (L.x > .8) L.out = true; }
+    else L.out = true;
+    L.a = clamp(L.a + ((L.out || L.x < 0) ? -dt * 3 : dt * 2.5), 0, 1);
+  }
+}
+function vSpeaker(c, g, disp){
+  const cy = g.cy, h = g.hc, x0 = g.x0, d = V.S.d;
+  const mx1 = x0 + h * .22, mh = h * .2, bx = mx1 + h * .08 + disp, fx = g.rim - h * .01 + disp, hb = h * .11, hf = h * .5;
+  // voice coil (copper) going into the magnet
+  let gr = c.createLinearGradient(0, cy - hb, 0, cy + hb); gr.addColorStop(0, '#E2A06A'); gr.addColorStop(.5, '#B8692F'); gr.addColorStop(1, '#6E3A16');
+  c.fillStyle = gr; c.fillRect(mx1 - h * .06 + disp, cy - hb * .78, h * .15, hb * 1.56);
+  // magnet
+  gr = c.createLinearGradient(0, cy - mh, 0, cy + mh); gr.addColorStop(0, '#62666B'); gr.addColorStop(.35, '#2B2D31'); gr.addColorStop(.8, '#3F4247'); gr.addColorStop(1, '#1D1F22');
+  c.fillStyle = gr; rr(c, x0, cy - mh, mx1 - x0, mh * 2, 4 * d); c.fill();
+  c.fillStyle = 'rgba(255,255,255,.12)'; c.fillRect(x0 + 4 * d, cy - mh + 2 * d, mx1 - x0 - 8 * d, Math.max(1, d));
+  gr = c.createLinearGradient(0, cy - mh * 1.2, 0, cy + mh * 1.2); gr.addColorStop(0, '#A9ADB2'); gr.addColorStop(.5, '#6A6E73'); gr.addColorStop(1, '#4A4D52');
+  c.fillStyle = gr; c.fillRect(mx1, cy - mh * 1.2, h * .035, mh * 2.4);
+  // basket (frame)
+  c.strokeStyle = '#5E5A55'; c.lineWidth = 2.2 * d; c.lineCap = 'round';
+  for (const s of [-1, 1]){ c.beginPath(); c.moveTo(mx1 + h * .035, cy + s * mh * 1.1); c.lineTo(g.rim, cy + s * h * .57); c.stroke(); }
+  // cone: inside, then the paper walls
+  c.beginPath(); c.moveTo(bx, cy - hb); c.lineTo(fx, cy - hf); c.lineTo(fx, cy + hf); c.lineTo(bx, cy + hb); c.closePath();
+  gr = c.createLinearGradient(bx, 0, fx, 0); gr.addColorStop(0, 'rgba(30,28,27,.96)'); gr.addColorStop(1, 'rgba(62,58,54,.6)'); c.fillStyle = gr; c.fill();
+  for (const s of [-1, 1]){ gr = c.createLinearGradient(bx, cy + s * hb, fx, cy + s * hf); gr.addColorStop(0, '#8A8277'); gr.addColorStop(.5, '#D3CBBE'); gr.addColorStop(1, '#A39A8D');
+    c.strokeStyle = gr; c.lineWidth = Math.max(2.5 * d, h * .032); c.lineCap = 'round'; c.beginPath(); c.moveTo(bx, cy + s * hb); c.lineTo(fx, cy + s * hf); c.stroke();
+    // surround: soft rubber between cone and rim
+    c.strokeStyle = '#3E3B37'; c.lineWidth = Math.max(3 * d, h * .045); c.beginPath(); c.moveTo(fx, cy + s * hf); c.quadraticCurveTo((fx + g.rim) / 2 + h * .05, cy + s * (hf + h * .05), g.rim + h * .02, cy + s * h * .57); c.stroke();
+    // rim of the frame
+    gr = c.createLinearGradient(g.rim, 0, g.rim + h * .06, 0); gr.addColorStop(0, '#8D9196'); gr.addColorStop(1, '#45484C');
+    c.fillStyle = gr; rr(c, g.rim - h * .005, cy + (s < 0 ? -h * .64 : h * .53), h * .06, h * .11, 2 * d); c.fill(); }
+  // dust cap
+  c.fillStyle = '#2C2A28'; c.strokeStyle = '#A0978A'; c.lineWidth = 1.5 * d; c.beginPath(); c.ellipse(bx, cy, h * .07, hb * .95, 0, -Math.PI / 2, Math.PI / 2); c.fill(); c.stroke();
+  return fx;
+}
+function vDraw(){
+  const S = V.S, c = S.c, W = S.W, H = S.H, d = S.d, g = V.g; if (!g) return;
+  bg(c, W, H);
+  const X = x => g.fx + x * g.FW;
+  // a soft warm haze where the particles are pushed together
+  const gr = c.createLinearGradient(X(0), 0, X(1), 0);
+  for (let k = 0; k <= 60; k++){ const x = k / 60; gr.addColorStop(x, `rgba(217,178,107,${(clamp(-strain(x) * .9, 0, 1) * .3).toFixed(3)})`); }
+  c.fillStyle = gr; rr(c, X(0) - g.sp * .4, g.top - g.sp * .5, g.FW + g.sp * .4, g.BH + g.sp, 12 * d); c.fill();
+  // air particles
+  const spr = sphere(g.pr, AIRC), o = spr.width / 2;
+  for (let i = 0; i < V.pts.length; i++){ if (i === V.follow) continue; const p = V.pts[i]; c.drawImage(spr, X(p.x + xi(p.x)) - o, p.y - o); }
+  // the particle we follow: its home place and how far it moves
+  const p = V.pts[V.follow];
+  if (p){ const hx = X(p.x), A = V.A * g.FW, px = X(p.x + xi(p.x)), y = p.y;
+    c.save(); c.strokeStyle = 'rgba(217,178,107,.75)'; c.lineWidth = 1.5 * d; c.lineCap = 'round';
+    const by = y + g.sp * .62; c.beginPath(); c.moveTo(hx - A, by); c.lineTo(hx + A, by); c.moveTo(hx - A, by - 3 * d); c.lineTo(hx - A, by + 3 * d); c.moveTo(hx + A, by - 3 * d); c.lineTo(hx + A, by + 3 * d); c.stroke();
+    c.setLineDash([2 * d, 3 * d]); c.globalAlpha = .6; c.beginPath(); c.moveTo(hx, y - g.sp * .7); c.lineTo(hx, by); c.stroke(); c.restore();
+    const gl = c.createRadialGradient(px, y, 0, px, y, g.pr * 3.2); gl.addColorStop(0, 'rgba(242,198,110,.45)'); gl.addColorStop(1, 'rgba(242,198,110,0)'); c.fillStyle = gl; c.fillRect(px - g.pr * 3.2, y - g.pr * 3.2, g.pr * 6.4, g.pr * 6.4);
+    const sg = sphere(g.pr * 1.5, GOLDC); c.drawImage(sg, px - sg.width / 2, y - sg.width / 2); }
+  const fx = vSpeaker(c, g, xi(0) * g.FW);
+  // labels
+  const fs = Math.max(11 * d, Math.min(14 * d, g.hc * .085));
+  txt(c, (g.x0 + g.rim) / 2, g.cy + g.hc * .64 + fs * 1.6, 'loudspeaker', 'Lautsprecher', fs);
+  txt(c, fx - g.hc * .12, g.cy - g.hc * .66 - fs * 1.9, 'cone', 'Membran', fs);
+  for (const [key, up, en, de] of [['c', true, 'compression', 'Verdichtung'], ['r', false, 'rarefaction', 'Verdünnung']]){
+    const L = V.lab[key]; if (L.x < 0 || L.a <= 0) continue; const x = X(L.x + xi(L.x)), w = Math.max(10 * d, g.sp * 1.6);
+    c.save(); c.globalAlpha = L.a; c.strokeStyle = key === 'c' ? 'rgba(242,198,110,.9)' : 'rgba(238,235,229,.6)'; c.lineWidth = 1.5 * d;
+    const yb = up ? g.top - g.sp * .7 : g.top + g.BH + g.sp * .7, t = up ? -1 : 1;
+    c.beginPath(); c.moveTo(x - w, yb); c.lineTo(x - w, yb + t * 5 * d); c.lineTo(x + w, yb + t * 5 * d); c.lineTo(x + w, yb); c.stroke();
+    if (up) txt(c, x, yb - 5 * d - fs * 1.55, en, de, fs, 'center', '#F3DDB0'); else txt(c, x, yb + 5 * d + fs * 1.25, en, de, fs);
+    c.restore(); }
+  if (p){ c.save(); const y = p.y - g.sp * .9 - 4 * d; c.font = `500 ${Math.round(fs * .9)}px ${FONT}`; const tw = c.measureText('this particle').width;
+    c.fillStyle = 'rgba(12,12,13,.72)'; rr(c, X(p.x) - tw / 2 - 7 * d, y - fs * 1.05, tw + 14 * d, fs * 1.45, 8 * d); c.fill();
+    c.fillStyle = '#F3DDB0'; c.textAlign = 'center'; c.fillText('this particle', X(p.x), y); c.restore(); }
+  if (W / d > 600) note(c, S, 'Tap any particle to follow it');
+}
+function vInfo(){
+  const a = V.amp, word = a < .05 ? 'none' : a < .3 ? 'small' : a < .7 ? 'medium' : 'big';
+  $('vAmpO').textContent = word; $('vPitO').textContent = fReal() + ' Hz';
+  $('vHz').innerHTML = V.amp < .05 ? 'No vibration, no sound. Move the loudness slider.' :
+    `${fReal()} Hz <i>(Hertz)</i>: the cone vibrates ${fReal()} times each second. Here it is slowed down a lot.`;
+}
+function vTip(){
+  const f = V.f; let t;
+  if (!f.loud) t = '<b>Try this:</b> make it louder. Watch the cone and the particles.';
+  else if (!f.pitch) t = '<b>Try this:</b> make the pitch higher. Are the compressions closer together?';
+  else if (!f.tap) t = '<b>Try this:</b> tap a particle. Does it travel away, or stay near its place?';
+  else if (!f.freeze) t = '<b>Try this:</b> freeze it and point to a compression.';
+  else if (!f.sound) t = '<b>Try this:</b> turn the sound on and move the sliders.';
+  else t = 'Loud and quiet: big and small vibrations. High and low: many and few vibrations each second.';
+  $('vTip').innerHTML = t;
+}
+function vAudio(active){
+  const ctx = SND.ctx; if (!ctx) return;
+  const gain = SND.on && active && !V.frozen ? Math.pow(V.amp, 1.6) * .22 : 0, fr = fReal(), key = gain.toFixed(3) + '|' + fr; if (key === V.last) return; V.last = key;
+  if (!V.osc){ if (!gain) return; V.osc = ctx.createOscillator(); V.osc2 = ctx.createOscillator(); V.og = ctx.createGain(); const g2 = ctx.createGain(); g2.gain.value = .16; V.og.gain.value = 0;
+    V.osc.connect(V.og); V.osc2.connect(g2); g2.connect(V.og); V.og.connect(SND.out); V.osc.start(); V.osc2.start(); }
+  const t = ctx.currentTime; V.osc.frequency.setTargetAtTime(fr, t, .03); V.osc2.frequency.setTargetAtTime(fr * 2, t, .03); V.og.gain.setTargetAtTime(gain, t, .06);
+}
+function vTick(dt){
+  if (!V.frozen){ vStep(dt); vLabels(dt); }
+  V.tipT -= dt; if (V.tipT <= 0){ V.tipT = .3; vTip(); }
+  vAudio(true); vDraw();
+}
+function vInit(){
+  V.S = new Cv('cvV', 'vMain', () => { vGrid(); vDraw(); });
+  const amp = $('vAmp'), pit = $('vPit');
+  amp.oninput = () => { V.amp = amp.value / 100; V.f.loud = true; setRange(amp); vInfo(); };
+  pit.oninput = () => { V.pitch = pit.value / 100; V.f.pitch = true; setRange(pit); vInfo(); };
+  setRange(amp); setRange(pit);
+  $('vFreeze').onclick = () => { V.frozen = !V.frozen; V.f.freeze = true; $('vFreeze').setAttribute('aria-pressed', String(V.frozen)); };
+  V.S.cv.addEventListener('pointerdown', e => { if (!V.g) return; const [x, y] = V.S.pt(e), g = V.g; let best = -1, bd = (g.sp * 1.6) ** 2;
+    V.pts.forEach((p, i) => { const dx = g.fx + (p.x + xi(p.x)) * g.FW - x, dy = p.y - y, q = dx * dx + dy * dy; if (q < bd){ bd = q; best = i; } });
+    if (best >= 0){ V.follow = best; V.f.tap = true; } });
+  check('vCheck', [
+    {q: 'Which change makes a higher sound?', a: ['More vibrations each second', 'Bigger vibrations'], ok: 0, why: 'Pitch depends on the frequency: how many vibrations there are each second.'},
+    {q: 'A sound gets louder. What changes?', a: ['The frequency', 'The amplitude'], ok: 1, why: 'Bigger vibrations, a bigger amplitude, make a louder sound.'},
+    {q: 'Does the air travel from the loudspeaker to your ear?', a: ['Yes', 'No'], ok: 1, why: 'Each particle only moves back and forth. Only the vibration travels to your ear.'}]);
+  vStep(4); for (let i = 0; i < 10; i++) vLabels(.2);
+  vInfo();
+}
+
+/* =====================================================================================
+   BELL IN A JAR. An electric bell rings inside a glass jar on a metal plate. A pump takes
+   the air particles out, a few at a time. Fewer particles carry less sound to the meter.
+   With no particles left (a vacuum) the hammer still moves, but there is no sound.
+   World units: 100 x 60, the bench top at y = 48.
+   ===================================================================================== */
+const BENCH = 48, PL = 45.5, CX = 44, JA = 15, SIDE = 33, TOP = 12, GONG = [41.2, 26], PIV = [38.8, 42], HAM = [9.1, -12.2];
+const TUBE = [[57, 45.2], [57, 46.8], [62, 46.8], [66, 46.8], [68.3, 46.3], [69.4, 44.9], [70.2, 44.2]];
+const VALVE = 2.9;                                       // the valve sits this far along the tube, past the plate
+const J = {S: null, P: [], N0: 150, bell: true, ph: 0, t: 0, rings: [], pend: 0, sel: 0, refill: false, airS: 1, loud: 1, ex: [], f: {}, valve: 0, work: 0, tipT: 0, k: 10, ox: 0, oy: 0, strike: 0};
+const TL = (() => { const L = [0]; for (let i = 1; i < TUBE.length; i++) L.push(L[i - 1] + Math.hypot(TUBE[i][0] - TUBE[i - 1][0], TUBE[i][1] - TUBE[i - 1][1])); return L; })();
+const VALVE_S = TL[2] + VALVE;
+function tubeAt(s){ s = clamp(s, 0, TL[TL.length - 1]); let i = 1; while (i < TL.length - 1 && TL[i] < s) i++; const u = (s - TL[i - 1]) / (TL[i] - TL[i - 1] || 1); return [lerp(TUBE[i - 1][0], TUBE[i][0], u), lerp(TUBE[i - 1][1], TUBE[i][1], u)]; }
+function inJar(x, y, m){ if (y > PL - m || y < TOP + m) return false; if (y >= SIDE) return Math.abs(x - CX) < JA - m; const ex = (x - CX) / (JA - m), ey = (y - SIDE) / (SIDE - TOP - m); return ex * ex + ey * ey < 1; }
+function jRand(){ let x, y; do { x = CX - JA + Math.random() * JA * 2; y = TOP + Math.random() * (PL - TOP); } while (!inJar(x, y, 1) || (x > 31.5 && x < 49 && y > 19.5 && y < 45.5 && Math.random() < .5)); return [x, y]; }
+function jParticle(x, y, st){ const a = Math.random() * 6.283, v = 2 + Math.random() * 3; return {x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, st, s: 0}; }
+function jSetup(){ J.P = []; for (let i = 0; i < J.N0; i++){ const [x, y] = jRand(); J.P.push(jParticle(x, y, 'in')); } J.pend = 0; J.refill = false; J.airS = 1; J.ex = []; }
+const inside = p => p.st === 'in' || p.st === 'go';
+function jStep(dt){
+  J.t += dt;
+  // bell: the hammer swings; at the end of each swing it hits the gong and sends out a sound wave
+  if (J.bell){ const before = Math.floor(J.ph); J.ph += dt * 6; if (Math.floor(J.ph) > before){ J.rings.push({t0: J.t, a: J.airS}); J.strike = 1; if (tab === 'jar') bellStrike(.42 * J.airS); } }
+  J.strike = Math.max(0, J.strike - dt * 5);
+  for (const r of J.rings) r.R = (J.t - r.t0) * 24; J.rings = J.rings.filter(r => r.R < 62);
+  // pump: send particles near the outlet into the tube
+  if (J.pend > 0){ J.sel += dt * 40; while (J.sel >= 1 && J.pend > 0){ J.sel--; let best = null, bd = 1e9;
+      for (const p of J.P) if (p.st === 'in'){ const q = (p.x - 57) ** 2 + (p.y - 45.2) ** 2; if (q < bd){ bd = q; best = p; } }
+      if (!best){ J.pend = 0; break; } best.st = 'go'; J.pend--; } } else J.sel = 0;
+  // let the air in: new particles come through the open valve and back into the jar
+  if (J.refill){ const have = J.P.filter(p => inside(p) || p.st === 'back').length; J.sel += dt * 70;
+    while (J.sel >= 1 && have + 0 < J.N0){ J.sel--; const p = jParticle(0, 0, 'back'); p.s = VALVE_S; J.P.push(p); if (J.P.filter(p => inside(p) || p.st === 'back').length >= J.N0) break; }
+    if (have >= J.N0 && !J.P.some(p => p.st === 'back')) J.refill = false; }
+  J.valve = clamp(J.valve + (J.refill ? dt * 4 : -dt * 3), 0, 1);
+  J.work = clamp(J.work + (J.P.some(p => p.st === 'go' || p.st === 'tube') || J.pend > 0 ? dt * 4 : -dt * 2), 0, 1);
+  for (const p of J.P){
+    if (p.st === 'in'){
+      p.vx += (Math.random() - .5) * 14 * dt; p.vy += (Math.random() - .5) * 14 * dt; const v = Math.hypot(p.vx, p.vy); if (v > 5.5){ p.vx *= 5.5 / v; p.vy *= 5.5 / v; }
+      const nx = p.x + p.vx * dt, ny = p.y + p.vy * dt;
+      if (inJar(nx, ny, .8)){ p.x = nx; p.y = ny; } else { if (!inJar(nx, p.y, .8)) p.vx *= -1; if (!inJar(p.x, ny, .8)) p.vy *= -1; if (!inJar(p.x, p.y, .8)){ const [x, y] = jRand(); p.x = x; p.y = y; } } }
+    else if (p.st === 'go'){ const dx = 57 - p.x, dy = 45.2 - p.y, D = Math.hypot(dx, dy); if (D < .7){ p.st = 'tube'; p.s = 0; } else { p.x += dx / D * 13 * dt; p.y += dy / D * 13 * dt; } }
+    else if (p.st === 'tube'){ p.s += 16 * dt; [p.x, p.y] = tubeAt(p.s); if (p.s >= TL[TL.length - 1]){ p.st = 'dead'; J.ex.push({x: 78.5 + (Math.random() - .5) * .6, y: 31.2, vx: (Math.random() - .5) * 2, vy: -3 - Math.random() * 2, life: 1}); } }
+    else if (p.st === 'back'){ p.s -= 15 * dt; [p.x, p.y] = tubeAt(p.s); if (p.s <= 0){ p.st = 'in'; p.x = 57; p.y = 44.4; p.vx = (Math.random() - .5) * 6; p.vy = -3 - Math.random() * 3; } }
+  }
+  J.P = J.P.filter(p => p.st !== 'dead');
+  for (const e of J.ex){ e.x += e.vx * dt; e.y += e.vy * dt; e.vy *= .98; e.life -= dt * .9; } J.ex = J.ex.filter(e => e.life > 0);
+  const air = J.P.filter(inside).length / J.N0; J.airS += (air - J.airS) * Math.min(1, dt * 5);
+  J.loud += ((J.bell ? J.airS : 0) - J.loud) * Math.min(1, dt * 6);
+}
+function jFit(){ const S = J.S; J.k = Math.min(S.W / 100, S.H / 60); J.ox = (S.W - 100 * J.k) / 2; J.oy = (S.H - 60 * J.k) * .55; }
+function jarPath(c, X, Y, s){ c.moveTo(X(CX - JA), Y(PL)); c.lineTo(X(CX - JA), Y(SIDE)); c.ellipse(X(CX), Y(SIDE), JA * s, (SIDE - TOP) * s, 0, Math.PI, 2 * Math.PI); c.lineTo(X(CX + JA), Y(PL)); c.closePath(); }
+function shadow(c, x, y, rx, a){ c.save(); c.translate(x, y); c.scale(1, .16); const g = c.createRadialGradient(0, 0, 0, 0, 0, rx); g.addColorStop(0, `rgba(0,0,0,${a})`); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.beginPath(); c.arc(0, 0, rx, 0, 7); c.fill(); c.restore(); }
+function jDraw(){
+  const S = J.S, c = S.c, W = S.W, H = S.H, d = S.d, s = J.k, X = x => J.ox + x * s, Y = y => J.oy + y * s, by = Y(BENCH);
+  bg(c, W, H);
+  // bench
+  let g = c.createLinearGradient(0, by, 0, H); g.addColorStop(0, '#2B2825'); g.addColorStop(.05, '#1D1B19'); g.addColorStop(1, '#0D0C0B'); c.fillStyle = g; c.fillRect(0, by, W, H - by);
+  c.fillStyle = 'rgba(231,224,208,.18)'; c.fillRect(0, by, W, Math.max(1, d));
+  shadow(c, X(CX), by + s * .3, 24 * s, .7); shadow(c, X(82), by + s * .3, 14 * s, .7); shadow(c, X(8), by + s * .3, 6 * s, .6); shadow(c, X(20), by + s * .3, 5 * s, .6);
+  // sound waves outside the jar: as strong as the air inside was when the wave started
+  c.save(); c.beginPath(); c.rect(0, 0, W, by); jarPath(c, X, Y, s); c.clip('evenodd');
+  for (const r of J.rings){ if (r.R < 4) continue; const a = r.a * clamp(1.08 - r.R / 56, 0, 1) * .34; if (a < .01) continue;
+    c.strokeStyle = `rgba(231,224,208,${a.toFixed(3)})`; c.lineWidth = Math.max(1.5 * d, s * .32); c.beginPath(); c.arc(X(GONG[0]), Y(GONG[1]), r.R * s, 0, 7); c.stroke(); }
+  c.restore();
+  // loudness meter
+  const sp = (x0, y0, x1, y1, c0, c1, r) => { const gg = c.createLinearGradient(X(x0), Y(y0), X(x1), Y(y0)); gg.addColorStop(0, c0); gg.addColorStop(1, c1); c.fillStyle = gg; rr(c, X(x0), Y(y0), (x1 - x0) * s, (y1 - y0) * s, r * s); c.fill(); };
+  sp(5, 47, 11, 48, '#4A4D52', '#2A2C30', .4); sp(7.6, 34, 8.4, 47, '#7D8186', '#3C3F43', .2);
+  sp(2.5, 25.5, 14.5, 34.5, '#3A3D42', '#202226', 1.2);
+  c.fillStyle = '#0B0C0D'; rr(c, X(3.6), Y(26.8), 9.8 * s, 6.4 * s, .5 * s); c.fill();
+  const lit = J.loud * 10;
+  for (let i = 0; i < 10; i++){ const x = 4.3 + i * .92, hgt = 1.4 + i * .43, on = clamp(lit - i, 0, 1);
+    c.fillStyle = 'rgba(236,233,227,.07)'; c.fillRect(X(x), Y(32.4 - hgt), .62 * s, hgt * s);
+    if (on > 0){ c.fillStyle = i < 6 ? `rgba(217,178,107,${on})` : `rgba(240,138,93,${on})`; c.fillRect(X(x), Y(32.4 - hgt), .62 * s, hgt * s); } }
+  sp(14.5, 29.3, 16.4, 30.7, '#55595E', '#2C2F33', .3);
+  const mic = sphere(1.3 * s, ['#4E5257', '#9DA2A7', '#1E2023']); c.drawImage(mic, X(17.3) - mic.width / 2, Y(30) - mic.width / 2);
+  // power supply with a switch
+  sp(16.5, 42, 23.5, 48, '#33363A', '#1F2124', .8);
+  for (const [x, col] of [[18, '#B5473A'], [22, '#1B1B1B']]){ sp(x - .6, 41, x + .6, 42.2, col, col, .2); }
+  c.save(); c.translate(X(19.6), Y(45.6)); c.rotate(J.bell ? -.5 : .5); c.fillStyle = '#C9C3B8'; rr(c, -.25 * s, -2 * s, .5 * s, 2 * s, .25 * s); c.fill(); c.restore();
+  c.fillStyle = '#121314'; c.beginPath(); c.arc(X(19.6), Y(45.6), .7 * s, 0, 7); c.fill();
+  if (J.bell){ const lg = c.createRadialGradient(X(22.2), Y(44.6), 0, X(22.2), Y(44.6), 1.4 * s); lg.addColorStop(0, 'rgba(255,214,140,.95)'); lg.addColorStop(1, 'rgba(255,214,140,0)'); c.fillStyle = lg; c.fillRect(X(20.8), Y(43.2), 2.8 * s, 2.8 * s); }
+  c.fillStyle = J.bell ? '#FFE3B0' : '#4A4440'; c.beginPath(); c.arc(X(22.2), Y(44.6), .35 * s, 0, 7); c.fill();
+  // wires to the bell
+  c.lineCap = 'round'; c.lineWidth = Math.max(1.2 * d, .32 * s);
+  for (const [x0, col, dy] of [[18, '#B5473A', 0], [22, '#2A2A2A', .5]]){ c.strokeStyle = col; c.beginPath(); c.moveTo(X(x0), Y(41.2)); c.bezierCurveTo(X(x0), Y(38 + dy), X(25), Y(44 + dy), X(26.5), Y(46.6 + dy * .4)); c.stroke(); }
+  // vacuum pump
+  const jit = J.work > .05 ? Math.sin(J.t * 70) * .05 * J.work : 0;
+  c.save(); c.translate(jit * s, 0);
+  sp(69.5, 47, 95.5, 48, '#2E3135', '#1A1C1F', .3);
+  // electric motor: a ribbed cylinder lying on its side
+  g = c.createLinearGradient(0, Y(37.4), 0, Y(46.6)); g.addColorStop(0, '#2A2E33'); g.addColorStop(.18, '#6C737A'); g.addColorStop(.45, '#3A3F45'); g.addColorStop(1, '#16181B');
+  c.fillStyle = g; rr(c, X(80.5), Y(37.4), 14.5 * s, 9.2 * s, 3.2 * s); c.fill();
+  for (let i = 0; i < 10; i++){ const x = X(83 + i * 1.05); c.fillStyle = 'rgba(0,0,0,.35)'; c.fillRect(x, Y(37.7), Math.max(1, .35 * s), 8.6 * s); c.fillStyle = 'rgba(255,255,255,.07)'; c.fillRect(x + .35 * s, Y(37.7), Math.max(1, .2 * s), 8.6 * s); }
+  sp(79.8, 39.5, 81.2, 44.5, '#7B8187', '#3A3E43', .3);
+  // pump block with the gauge and the air outlet on top
+  sp(70, 34.6, 80.2, 47, '#4A525A', '#252A2F', 1.2);
+  c.fillStyle = 'rgba(255,255,255,.1)'; c.fillRect(X(70.8), Y(35), 8.6 * s, Math.max(1, .22 * s));
+  sp(69.2, 43.4, 70.4, 45, '#7B8187', '#3A3E43', .2);
+  sp(77.9, 31.6, 79.1, 34.8, '#7B8187', '#34383C', .2);
+  // pressure gauge: how much air is left in the jar
+  const gx = X(75.1), gy = Y(40.2), gr = 3.9 * s;
+  let rg = c.createRadialGradient(gx - gr * .3, gy - gr * .3, 0, gx, gy, gr * 1.1); rg.addColorStop(0, '#9EA3A8'); rg.addColorStop(1, '#3C4045'); c.fillStyle = rg; c.beginPath(); c.arc(gx, gy, gr, 0, 7); c.fill();
+  c.fillStyle = '#16181A'; c.beginPath(); c.arc(gx, gy, gr * .86, 0, 7); c.fill();
+  const a0 = Math.PI * .8, a1 = Math.PI * 2.2;
+  c.strokeStyle = 'rgba(231,224,208,.75)'; c.lineWidth = Math.max(1, .18 * s);
+  for (let i = 0; i <= 10; i++){ const a = lerp(a0, a1, i / 10), r1 = gr * (i % 5 ? .7 : .62); c.beginPath(); c.moveTo(gx + Math.cos(a) * r1, gy + Math.sin(a) * r1); c.lineTo(gx + Math.cos(a) * gr * .78, gy + Math.sin(a) * gr * .78); c.stroke(); }
+  const na = lerp(a0, a1, J.airS); c.strokeStyle = '#F08A5D'; c.lineWidth = Math.max(1.5 * d, .3 * s); c.beginPath(); c.moveTo(gx - Math.cos(na) * gr * .12, gy - Math.sin(na) * gr * .12); c.lineTo(gx + Math.cos(na) * gr * .7, gy + Math.sin(na) * gr * .7); c.stroke();
+  c.fillStyle = '#C9C3B8'; c.beginPath(); c.arc(gx, gy, gr * .1, 0, 7); c.fill();
+  if (s * 1.1 > 8 * d){ c.fillStyle = 'rgba(188,169,234,.9)'; c.font = `italic ${Math.round(s * 1.15)}px ${SERIF}`; c.textAlign = 'center'; c.fillText('Luft', gx, gy + gr * .5); }
+  c.restore();
+  for (const e of J.ex){ c.globalAlpha = Math.max(0, e.life) * .8; const sp2 = sphere(Math.max(1.5 * d, .55 * s), AIRC); c.drawImage(sp2, X(e.x) - sp2.width / 2, Y(e.y) - sp2.width / 2); } c.globalAlpha = 1;
+  // rubber tube from the plate to the pump, with a valve to let air in
+  const tubePath = () => { c.beginPath(); c.moveTo(X(62), Y(46.8)); for (let i = 3; i < TUBE.length; i++) c.lineTo(X(TUBE[i][0]), Y(TUBE[i][1])); c.lineTo(X(70.8), Y(44.2)); };
+  c.lineJoin = 'round'; tubePath(); c.strokeStyle = 'rgba(92,58,36,.95)'; c.lineWidth = 1.6 * s; c.stroke(); tubePath(); c.strokeStyle = 'rgba(176,120,80,.35)'; c.lineWidth = .5 * s; c.stroke();
+  const [vx, vy] = tubeAt(VALVE_S); sp(vx - .8, vy - 1.1, vx + .8, vy + 1.1, '#D8B46C', '#7E6430', .3);
+  c.save(); c.translate(X(vx), Y(vy - 1.1)); c.rotate(-J.valve * Math.PI / 2); c.fillStyle = '#B5473A'; rr(c, -.3 * s, -2.2 * s, .6 * s, 2.2 * s, .3 * s); c.fill(); c.restore();
+  if (J.valve > .05){ c.strokeStyle = `rgba(231,224,208,${.5 * J.valve})`; c.lineWidth = Math.max(1, .15 * s); for (let i = 0; i < 3; i++){ const o = ((J.t * 3 + i / 3) % 1); c.beginPath(); c.moveTo(X(vx - 1 + i), Y(vy - 4 + o * 2)); c.lineTo(X(vx - 1 + i), Y(vy - 3 + o * 2)); c.stroke(); } }
+  // base plate
+  g = c.createLinearGradient(0, Y(PL), 0, Y(BENCH)); g.addColorStop(0, '#9A9EA3'); g.addColorStop(.25, '#5F6368'); g.addColorStop(1, '#2E3135'); c.fillStyle = g; rr(c, X(25), Y(PL), 38 * s, (BENCH - PL) * s, .4 * s); c.fill();
+  c.fillStyle = '#1A1B1D'; c.beginPath(); c.ellipse(X(57), Y(PL + .1), .8 * s, .25 * s, 0, 0, 7); c.fill();
+  // inside the jar: faint waves, the air particles, the bell
+  c.save(); c.beginPath(); jarPath(c, X, Y, s); c.clip();
+  for (const r of J.rings){ const a = J.airS * clamp(1 - r.R / 30, 0, 1) * .2; if (a < .01) continue; c.strokeStyle = `rgba(231,224,208,${a.toFixed(3)})`; c.lineWidth = Math.max(1.5 * d, .6 * s); c.beginPath(); c.arc(X(GONG[0]), Y(GONG[1]), r.R * s, 0, 7); c.stroke(); }
+  c.restore();
+  const ps = sphere(Math.max(1.6 * d, .58 * s), AIRC), po = ps.width / 2;
+  // the bell: wooden board, arm, brass gong, electromagnet and hammer
+  g = c.createLinearGradient(X(32.5), 0, X(34.5), 0); g.addColorStop(0, '#6A513E'); g.addColorStop(1, '#3A2B20'); c.fillStyle = g; rr(c, X(32.5), Y(20), 2 * s, (PL - 20) * s, .3 * s); c.fill();
+  sp(34.5, 20, 41.9, 20.8, '#B9BEC3', '#5D6166', .2);
+  const sh = J.strike * Math.sin(J.t * 90) * .08;
+  c.save(); c.translate(sh * s, 0);
+  sp(40.6, 20.6, 41.8, 21.6, '#8D9298', '#4A4E53', .15);
+  c.beginPath(); c.moveTo(X(35.4), Y(29)); c.bezierCurveTo(X(35.5), Y(23.2), X(38.3), Y(21.3), X(41.2), Y(21.3)); c.bezierCurveTo(X(44.1), Y(21.3), X(46.9), Y(23.2), X(47), Y(29)); c.closePath();
+  g = c.createLinearGradient(X(35.4), 0, X(47), 0); g.addColorStop(0, '#6B5A35'); g.addColorStop(.32, '#F4E3AE'); g.addColorStop(.55, '#C9A963'); g.addColorStop(1, '#5A4826'); c.fillStyle = g; c.fill();
+  c.fillStyle = 'rgba(255,250,235,.35)'; c.beginPath(); c.ellipse(X(38.7), Y(24.2), .9 * s, 1.8 * s, .5, 0, 7); c.fill();
+  c.fillStyle = '#2C2416'; c.beginPath(); c.ellipse(X(41.2), Y(29), 5.8 * s, .75 * s, 0, 0, 7); c.fill();
+  c.strokeStyle = 'rgba(255,240,200,.55)'; c.lineWidth = Math.max(1, .15 * s); c.beginPath(); c.ellipse(X(41.2), Y(29), 5.8 * s, .75 * s, 0, Math.PI * .05, Math.PI * .95); c.stroke();
+  if (J.strike > .02){ const lg = c.createRadialGradient(X(46.6), Y(29), 0, X(46.6), Y(29), 2.4 * s); lg.addColorStop(0, `rgba(255,236,190,${.5 * J.strike})`); lg.addColorStop(1, 'rgba(255,236,190,0)'); c.fillStyle = lg; c.fillRect(X(44.2), Y(26.6), 4.8 * s, 4.8 * s); }
+  c.restore();
+  g = c.createLinearGradient(0, Y(40.4), 0, Y(43.8)); g.addColorStop(0, '#E2A06A'); g.addColorStop(.5, '#A65C27'); g.addColorStop(1, '#5C300F'); c.fillStyle = g; rr(c, X(34.5), Y(40.4), 3.6 * s, 3.4 * s, .5 * s); c.fill();
+  c.strokeStyle = 'rgba(60,28,8,.55)'; c.lineWidth = Math.max(1, .12 * s); for (let i = 1; i < 6; i++){ c.beginPath(); c.moveTo(X(34.5 + i * .6), Y(40.5)); c.lineTo(X(34.5 + i * .6), Y(43.7)); c.stroke(); }
+  const th = J.bell ? .16 * (.5 - .5 * Math.cos(J.ph * 2 * Math.PI)) : 0, bx = PIV[0] + HAM[0] * Math.cos(th) - HAM[1] * Math.sin(th), byy = PIV[1] + HAM[0] * Math.sin(th) + HAM[1] * Math.cos(th);
+  c.strokeStyle = '#9AA0A6'; c.lineWidth = Math.max(1.5 * d, .42 * s); c.beginPath(); c.moveTo(X(PIV[0]), Y(PIV[1])); c.lineTo(X(bx), Y(byy)); c.stroke();
+  c.fillStyle = '#55595E'; c.beginPath(); c.arc(X(PIV[0]), Y(PIV[1]), .6 * s, 0, 7); c.fill();
+  const hb = sphere(1.1 * s, STEELC); c.drawImage(hb, X(bx) - hb.width / 2, Y(byy) - hb.width / 2);
+  // particles: each one is pushed out a little as a wave passes it
+  for (const p of J.P){ if (p.st === 'dead') continue; let x = p.x, y = p.y;
+    if (p.st === 'in' || p.st === 'go'){ const dx = x - GONG[0], dy = y - GONG[1], r = Math.hypot(dx, dy) || 1; let dd = 0; for (const q of J.rings){ const u = (r - q.R) / 1.3; if (u > -3 && u < 3) dd += .75 * Math.exp(-u * u); } x += dx / r * dd; y += dy / r * dd; }
+    c.drawImage(ps, X(x) - po, Y(y) - po); }
+  // glass jar
+  c.save(); c.beginPath(); jarPath(c, X, Y, s);
+  g = c.createLinearGradient(X(CX - JA), 0, X(CX + JA), 0); g.addColorStop(0, 'rgba(200,222,236,.10)'); g.addColorStop(.25, 'rgba(200,222,236,.03)'); g.addColorStop(.8, 'rgba(200,222,236,.02)'); g.addColorStop(1, 'rgba(200,222,236,.09)'); c.fillStyle = g; c.fill();
+  c.strokeStyle = 'rgba(214,232,244,.42)'; c.lineWidth = Math.max(1.2 * d, .32 * s); c.stroke();
+  c.beginPath(); c.moveTo(X(CX - JA + 1.4), Y(PL - 2)); c.lineTo(X(CX - JA + 1.4), Y(SIDE)); c.ellipse(X(CX), Y(SIDE), (JA - 1.4) * s, (SIDE - TOP - 1.4) * s, 0, Math.PI, Math.PI * 1.32);
+  g = c.createLinearGradient(0, Y(TOP), 0, Y(PL)); g.addColorStop(0, 'rgba(255,255,255,.0)'); g.addColorStop(.3, 'rgba(255,255,255,.32)'); g.addColorStop(1, 'rgba(255,255,255,.04)'); c.strokeStyle = g; c.lineWidth = Math.max(2 * d, .7 * s); c.lineCap = 'round'; c.stroke();
+  c.beginPath(); c.ellipse(X(CX), Y(SIDE), (JA - 2.2) * s, (SIDE - TOP - 2.2) * s, 0, Math.PI * 1.7, Math.PI * 1.86); c.strokeStyle = 'rgba(255,255,255,.18)'; c.lineWidth = Math.max(1.5 * d, .4 * s); c.stroke();
+  c.fillStyle = 'rgba(214,232,244,.22)'; rr(c, X(CX - JA - .7), Y(PL - .9), (JA * 2 + 1.4) * s, .9 * s, .3 * s); c.fill();
+  g = c.createRadialGradient(X(CX - .5), Y(TOP - 1.6), 0, X(CX), Y(TOP - 1.2), 1.8 * s); g.addColorStop(0, 'rgba(240,248,255,.6)'); g.addColorStop(1, 'rgba(200,222,236,.15)'); c.fillStyle = g; c.beginPath(); c.ellipse(X(CX), Y(TOP - 1), 1.7 * s, 1.2 * s, 0, 0, 7); c.fill();
+  c.restore();
+  // particles in the tube (on top of the rubber)
+  for (const p of J.P) if (p.st === 'tube' || p.st === 'back'){ const t = sphere(Math.max(1.3 * d, .45 * s), AIRC); c.drawImage(t, X(p.x) - t.width / 2, Y(p.y) - t.width / 2); }
+  // captions on the front of the bench
+  const fs = Math.max(10.5 * d, Math.min(14 * d, s * 1.2)), cy = by + Math.max(fs * 1.7, 4.2 * s), narrow = W / d < 600;
+  const cap = (x, en, de) => { c.font = `500 ${Math.round(fs)}px ${FONT}`; const w = Math.max(c.measureText(en).width, c.measureText(de).width * 1.05); txt(c, clamp(x, w / 2 + 8 * d, W - w / 2 - 8 * d), cy, en, de, fs); };
+  if (H - cy > fs * 1.6){ cap(X(9), narrow ? 'meter' : 'loudness meter', narrow ? 'Messgerät' : 'Lautstärkemesser'); cap(X(CX), narrow ? 'bell in a jar' : 'electric bell in a glass jar', narrow ? 'Klingel im Glas' : 'Klingel in einer Glasglocke'); cap(X(82), 'vacuum pump', 'Vakuumpumpe'); }
+  if (J.airS < .02 && J.bell){ c.save(); c.globalAlpha = .9; txt(c, X(CX), Y(TOP + 6), 'vacuum: no particles', 'Vakuum: keine Teilchen', fs, 'center', '#F3DDB0'); c.restore(); }
+  if (W / d > 600) note(c, S, 'Not to scale. Particles drawn much bigger');
+}
+function jInfo(){
+  const a = J.airS, inJ = J.P.filter(inside).length, pct = Math.round(inJ / J.N0 * 100);
+  let en, de, n;
+  if (J.refill){ en = 'Air flows back'; de = 'Luft strömt zurück'; n = 'The particles come back into the jar. Now they can carry the vibration again.'; }
+  else if (pct >= 99){ en = 'Full of air'; de = 'voller Luft'; n = 'The hammer hits the gong. The gong vibrates. The air particles carry the vibration to the glass, and then out to the meter.'; }
+  else if (pct > 45){ en = 'Less air'; de = 'weniger Luft'; n = 'There are fewer particles in the jar. Less vibration gets out, so the sound is quieter.'; }
+  else if (pct > 0){ en = 'Very little air'; de = 'sehr wenig Luft'; n = 'Only a few particles are left to carry the vibration. You can hardly hear the bell.'; }
+  else { en = 'Vacuum'; de = 'Vakuum'; n = 'No particles, no sound. The hammer still hits the gong, but the vibration cannot travel. Remember the Tiny Particles Lab: a vacuum is empty space.'; }
+  if (!J.bell && !J.refill) n = 'The bell is switched off. Nothing vibrates, so there is no sound.';
+  setBig('jName', 'jDe', en, de); $('jNote').textContent = n;
+  const loud = !J.bell ? 'silent' : a > .9 ? 'loud' : a > .5 ? 'quieter' : a > .04 ? 'very quiet' : 'silent';
+  $('jTbl').innerHTML = `<span>Air in the jar <i>Luft im Glas</i></span><b>${pct} %</b><span>Sound at the meter <i>Lautstärke</i></span><b>${loud}</b>`;
+  $('jKey').classList.toggle('on', pct === 0);
+  $('jPump').disabled = J.refill || J.P.filter(p => p.st === 'in').length <= 0 || J.pend >= J.P.filter(p => p.st === 'in').length;
+  $('jIn').disabled = J.refill || (pct >= 100 && !J.P.some(p => p.st === 'go' || p.st === 'tube'));
+  $('jTag').textContent = J.refill ? 'The valve is open. Air flows in' : J.work > .5 ? 'The pump takes air particles out' : !J.bell ? 'The bell is off' : pct === 0 ? 'The hammer still moves, but there is no sound' : 'The bell rings';
+  const f = J.f; let t;
+  if (!f.pump) t = '<b>Try this:</b> pump out some air. Watch the meter.';
+  else if (pct > 0 && !f.refill) t = '<b>Try this:</b> keep pumping until the jar is empty.';
+  else if (pct === 0 && !f.refill) t = '<b>Look:</b> the hammer still moves. Now let the air back in.';
+  else if (!f.bell) t = '<b>Try this:</b> switch the bell off and on. Tap the pump, the valve or the switch, too.';
+  else t = 'More particles carry more sound. No particles carry no sound.';
+  $('jTip').innerHTML = t;
+}
+function jPump(){ const free = J.P.filter(p => p.st === 'in').length - J.pend; if (free <= 0 || J.refill) return; J.pend += Math.min(30, free); J.f.pump = true; jInfo(); }
+function jIn(){ if (J.refill) return; J.pend = 0; for (const p of J.P) if (p.st === 'go') p.st = 'in'; J.refill = true; J.sel = 0; J.f.refill = true; jInfo(); }
+function jBell(){ J.bell = !J.bell; J.f.bell = true; const b = $('jBell'); b.setAttribute('aria-pressed', String(J.bell)); b.innerHTML = J.bell ? 'Bell on <i>Klingel an</i>' : 'Bell off <i>Klingel aus</i>'; jInfo(); }
+let jInfoT = 0;
+function jTick(dt){ jStep(dt); jInfoT -= dt; if (jInfoT <= 0){ jInfoT = .2; jInfo(); } jDraw(); }
+function jInit(){
+  J.S = new Cv('cvJ', 'jMain', () => { jFit(); jDraw(); });
+  $('jPump').onclick = jPump; $('jIn').onclick = jIn; $('jBell').onclick = jBell;
+  J.S.cv.addEventListener('pointerdown', e => { const [px, py] = J.S.pt(e), x = (px - J.ox) / J.k, y = (py - J.oy) / J.k; const [vx, vy] = tubeAt(VALVE_S);
+    if (Math.hypot(x - vx, y - vy) < 3) jIn(); else if (x > 69 && x < 96 && y > 30 && y < 49) jPump(); else if (x > 15.5 && x < 24.5 && y > 40 && y < 49) jBell(); });
+  check('jCheck', [
+    {q: 'On the Moon there is no air. An astronaut rings a bell next to you. What do you hear?', a: ['A loud ring', 'A quiet ring', 'Nothing'], ok: 2, why: 'There are no particles to carry the vibration, so there is no sound.'},
+    {q: 'Can sound travel through water and through solids?', a: ['Yes', 'No'], ok: 0, why: 'Water and solids are made of particles too. Sound travels through them, even faster than through air.'},
+    {q: 'You pump half of the air out of the jar. The bell is now ...', a: ['quieter', 'louder', 'silent'], ok: 0, why: 'Fewer particles carry less of the vibration to your ear.'}]);
+  jSetup(); for (let i = 0; i < 40; i++) jStep(1 / 30); jInfo();
+}
+
+/* =====================================================================================
+   ECHO. A person claps in front of a cliff. The sound travels to the cliff at 340 m/s,
+   reflects, and comes back. The reflected wave looks as if it came from a mirror image
+   of the person behind the cliff. time = 2 x distance / speed.
+   ===================================================================================== */
+const E = {S: null, dist: 170, slow: true, t: 0, run: false, echoed: false, f: {}, drag: false, clapA: 0, hit: 0, g: null, tipT: 0, phase: 'idle', moves: 0};
+const SPEED = 340, SLOW = 4;
+function eGeom(){ const S = E.S, W = S.W, H = S.H, d = S.d, g = {};
+  g.gy = H * .74; g.ph = Math.min(H * .34, W * (W / d < 600 ? .24 : .17)); $('eTag').textContent = W / d < 600 ? 'Not to scale' : 'Person drawn much bigger than in real life'; g.px = Math.max(W * .07, 30 * d);
+  g.hx = g.px + g.ph * .2; g.hy = g.gy - g.ph * .66; g.x340 = W - Math.max(W * .05, 22 * d); g.sc = (g.x340 - g.hx) / 340; E.g = g; }
+const wallX = () => E.g.hx + E.dist * E.g.sc;
+function eDraw(){
+  const S = E.S, c = S.c, W = S.W, H = S.H, d = S.d, g = E.g; if (!g) return;
+  // sky and ground
+  let gr = c.createLinearGradient(0, 0, 0, g.gy); gr.addColorStop(0, '#0B0C0E'); gr.addColorStop(1, '#1C1C1D'); c.fillStyle = gr; c.fillRect(0, 0, W, g.gy);
+  gr = c.createLinearGradient(0, g.gy, 0, H); gr.addColorStop(0, '#2A2622'); gr.addColorStop(1, '#100F0D'); c.fillStyle = gr; c.fillRect(0, g.gy, W, H - g.gy);
+  c.fillStyle = 'rgba(231,224,208,.16)'; c.fillRect(0, g.gy, W, Math.max(1, d));
+  const wx = wallX(), fs = Math.max(11 * d, Math.min(14 * d, g.ph * .085));
+  // low hills far away, for depth
+  c.beginPath(); c.moveTo(0, g.gy); for (let k = 0; k <= 40; k++){ const x = W * k / 40; c.lineTo(x, g.gy - H * (.05 + .025 * Math.sin(k * .55 + 1) + .015 * Math.sin(k * 1.7))); } c.lineTo(W, g.gy); c.closePath();
+  c.fillStyle = '#18191A'; c.fill();
+  // distance marks on the ground every 50 m
+  c.fillStyle = 'rgba(231,224,208,.28)'; c.font = `500 ${Math.round(10.5 * d)}px ${MONO}`; c.textAlign = 'center';
+  for (let m = 0; m <= 300; m += 50){ const x = g.hx + m * g.sc; if (x > wx - 14 * d) break; c.fillRect(x, g.gy, Math.max(1, d), 6 * d); if (m) c.fillText(m + ' m', x, g.gy + 18 * d); }
+  // cliff
+  const R = rng(11), top = H * .12;
+  c.beginPath(); c.moveTo(W + 2, top - 10 * d); c.lineTo(wx + 40 * d, top - 6 * d);
+  const face = []; for (let k = 0; k <= 14; k++){ const y = lerp(top, g.gy, k / 14); face.push([wx + (k === 0 ? 18 * d : (R() - .5) * 7 * d + (k < 3 ? (3 - k) * 4 * d : 0)), y]); }
+  for (const [x, y] of face) c.lineTo(x, y); c.lineTo(W + 2, g.gy); c.closePath();
+  gr = c.createLinearGradient(wx, 0, W, 0); gr.addColorStop(0, '#4A433C'); gr.addColorStop(.12, '#2F2A26'); gr.addColorStop(1, '#1A1816'); c.fillStyle = gr; c.fill();
+  c.save(); c.clip(); c.strokeStyle = 'rgba(0,0,0,.28)'; c.lineWidth = 1.5 * d;
+  for (let k = 1; k < 9; k++){ const y = lerp(top, g.gy, k / 9) + (R() - .5) * 8 * d; c.beginPath(); c.moveTo(wx - 10, y); c.bezierCurveTo(wx + 60 * d, y + 8 * d, W * .9, y - 10 * d, W + 4, y + 4 * d); c.stroke(); }
+  c.restore();
+  c.strokeStyle = 'rgba(231,224,208,.32)'; c.lineWidth = 1.5 * d; c.beginPath(); face.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.stroke();
+  txt(c, wx + Math.min(70 * d, (W - wx) / 2 + 6 * d), top + 26 * d, 'cliff', 'Felswand', fs, wx > W - 80 * d ? 'right' : 'center');
+  // sound waves: out to the cliff (gold), and back as an echo (warm orange)
+  if (E.run){ const r0 = E.t * SPEED * g.sc, mir = 2 * wx - g.hx;
+    c.save(); c.beginPath(); c.rect(0, 0, wx, g.gy); c.clip(); c.lineCap = 'round';
+    for (let k = 0; k < 3; k++){ const r = r0 - k * 7 * d; if (r <= 2) continue; const a = (1 - k * .3) * clamp(1.25 - r / (W * 1.3), .2, 1);
+      c.strokeStyle = `rgba(243,221,176,${(a * .85).toFixed(3)})`; c.lineWidth = 2.4 * d; c.beginPath(); c.arc(g.hx, g.hy, r, 0, 7); c.stroke();
+      if (r > wx - g.hx){ c.strokeStyle = `rgba(240,138,93,${(a * .8).toFixed(3)})`; c.beginPath(); c.arc(mir, g.hy, r, 0, 7); c.stroke(); } }
+    c.restore();
+    const arrow = (x, y, dir, col, en) => { c.fillStyle = col; c.beginPath(); c.moveTo(x + dir * 7 * d, y); c.lineTo(x - dir * 4 * d, y - 6 * d); c.lineTo(x - dir * 4 * d, y + 6 * d); c.closePath(); c.fill();
+      c.font = `500 ${Math.round(fs * .9)}px ${FONT}`; c.textAlign = 'center'; c.fillText(en, x, y - 12 * d); };
+    if (r0 < wx - g.hx) arrow(g.hx + r0, g.hy, 1, '#F3DDB0', 'there');
+    else if (r0 < 2 * (wx - g.hx)) arrow(mir - r0, g.hy, -1, '#F08A5D', 'back'); }
+  // dimension line between the person and the cliff
+  const dy = g.gy + Math.min(46 * d, (H - g.gy) * .55);
+  c.strokeStyle = 'rgba(217,178,107,.7)'; c.fillStyle = 'rgba(217,178,107,.85)'; c.lineWidth = 1.3 * d;
+  c.beginPath(); c.moveTo(g.hx, dy); c.lineTo(wx, dy); c.moveTo(g.hx, dy - 6 * d); c.lineTo(g.hx, dy + 6 * d); c.moveTo(wx, dy - 6 * d); c.lineTo(wx, dy + 6 * d); c.stroke();
+  const lab = E.dist + ' m'; c.font = `500 ${Math.round(fs * 1.05)}px ${MONO}`; const tw = c.measureText(lab).width, mx = (g.hx + wx) / 2;
+  c.fillStyle = '#121212'; c.fillRect(mx - tw / 2 - 8 * d, dy - fs, tw + 16 * d, fs * 2); c.fillStyle = '#F3DDB0'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(lab, mx, dy + d); c.textBaseline = 'alphabetic';
+  if (H - dy > fs * 2.2 && W / d > 600){ c.fillStyle = '#BCA9EA'; c.font = `italic ${Math.round(fs * 1.1)}px ${SERIF}`; c.fillText('distance (Entfernung)', mx, dy + fs * 2); }
+  ePerson(c, g, d);
+  if (E.hit > 0){ const hx = g.px + g.ph * .02, hy = g.gy - g.ph * .9, rr2 = g.ph * (.12 + (1 - E.hit) * .25);
+    c.strokeStyle = `rgba(240,138,93,${E.hit})`; c.lineWidth = 2 * d; c.beginPath(); c.arc(hx, hy, rr2, 0, 7); c.stroke();
+    c.globalAlpha = Math.min(1, E.hit * 2); txt(c, hx, hy - g.ph * .2, 'Echo!', '', fs * 1.3, 'center', '#FFB79A'); c.globalAlpha = 1; }
+  if (W / d > 600) note(c, S, 'Drag the cliff to move it');
+}
+function ePerson(c, g, d){
+  const h = g.ph, x = g.px, y = g.gy, sep = h * .07 * (1 - E.clapA);
+  const lim = (pts, w, col) => { c.strokeStyle = col; c.lineWidth = w; c.lineCap = 'round'; c.lineJoin = 'round'; c.beginPath(); pts.forEach(([a, b], i) => i ? c.lineTo(a, b) : c.moveTo(a, b)); c.stroke(); };
+  const far = '#78726A', gr = c.createLinearGradient(x - h * .14, y - h, x + h * .24, y - h * .2); gr.addColorStop(0, '#EEE7DA'); gr.addColorStop(1, '#978F83');
+  c.save(); c.translate(x, y); c.scale(1, .12); const sg = c.createRadialGradient(0, 0, 0, 0, 0, h * .2); sg.addColorStop(0, 'rgba(0,0,0,.6)'); sg.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = sg; c.beginPath(); c.arc(0, 0, h * .2, 0, 7); c.fill(); c.restore();
+  // the far leg and the far arm, behind the body
+  lim([[x + h * .015, y - h * .45], [x + h * .045, y - h * .24], [x + h * .07, y - h * .03]], h * .066, far);
+  c.fillStyle = far; c.beginPath(); c.ellipse(x + h * .095, y - h * .016, h * .048, h * .018, 0, 0, 7); c.fill();
+  lim([[x + h * .03, y - h * .735], [x + h * .095, y - h * .6], [g.hx - sep / 2, g.hy + h * .01]], h * .046, far);
+  c.beginPath(); c.ellipse(g.hx - sep / 2, g.hy, h * .024, h * .036, -.25, 0, 7); c.fill();
+  // the near leg
+  lim([[x - h * .01, y - h * .45], [x - h * .025, y - h * .24], [x - h * .04, y - h * .03]], h * .072, gr);
+  c.fillStyle = gr; c.beginPath(); c.ellipse(x - h * .012, y - h * .016, h * .05, h * .019, 0, 0, 7); c.fill();
+  // body, neck and head
+  c.beginPath(); c.moveTo(x - h * .062, y - h * .765); c.quadraticCurveTo(x - h * .088, y - h * .6, x - h * .058, y - h * .43); c.lineTo(x + h * .058, y - h * .43);
+  c.quadraticCurveTo(x + h * .092, y - h * .62, x + h * .062, y - h * .765); c.quadraticCurveTo(x, y - h * .8, x - h * .062, y - h * .765); c.fill();
+  lim([[x + h * .004, y - h * .77], [x + h * .012, y - h * .825]], h * .044, gr);
+  c.beginPath(); c.ellipse(x + h * .02, y - h * .888, h * .06, h * .07, .1, 0, 7); c.fill();
+  // the near arm: both hands meet in front of the chest for a clap
+  lim([[x - h * .005, y - h * .74], [x + h * .055, y - h * .575], [g.hx + sep / 2, g.hy + h * .012]], h * .05, gr);
+  c.fillStyle = gr; c.beginPath(); c.ellipse(g.hx + sep / 2, g.hy, h * .026, h * .038, .25, 0, 7); c.fill();
+  if (E.clapA > .05){ c.strokeStyle = `rgba(243,221,176,${E.clapA * .8})`; c.lineWidth = 1.5 * d;
+    for (const a of [-.7, 0, .7]){ const r1 = h * .07, r2 = h * (.1 + (1 - E.clapA) * .06); c.beginPath(); c.moveTo(g.hx + Math.cos(a) * r1, g.hy + Math.sin(a) * r1); c.lineTo(g.hx + Math.cos(a) * r2, g.hy + Math.sin(a) * r2); c.stroke(); } }
+}
+function eCalc(){
+  const d = E.dist, t = 2 * d / SPEED;
+  $('eCalc').innerHTML = `<div class="f">time = 2 × distance ÷ speed</div><div class="cde">Zeit = 2 × Entfernung ÷ Geschwindigkeit</div>` +
+    `<div>= 2 × <b>${d} m</b> ÷ <b>340 m/s</b></div><div>= <b>${2 * d} m</b> ÷ <b>340 m/s</b></div><div class="r">= <b>${t.toFixed(2)} s</b></div>` +
+    `<div class="small" style="font-family:var(--sans);margin-top:4px">Speed of sound in air: 340 m/s<br><i>Schallgeschwindigkeit in Luft</i></div>`;
+  $('eDistO').textContent = d + ' m';
+}
+function eState(){
+  let en, de, n; const d = E.dist, t = (2 * d / SPEED).toFixed(2);
+  if (E.phase === 'out'){ en = 'Sound travels'; de = 'Schall breitet sich aus'; n = `The clap makes the air vibrate. The sound travels ${d} m to the cliff, at 340 m/s.`; }
+  else if (E.phase === 'back'){ en = 'It reflects'; de = 'Er wird reflektiert'; n = `The hard cliff reflects the sound. Now it travels ${d} m back to you.`; }
+  else if (E.phase === 'done'){ en = 'Echo'; de = 'Echo'; n = `You hear the echo after ${t} s. The sound went ${d} m there and ${d} m back: ${2 * d} m.`; }
+  else { en = 'Echo'; de = 'Echo'; n = 'A big, hard surface reflects sound. The sound that comes back to you is an echo.'; }
+  setBig('eName', 'eDe', en, de); $('eNote').textContent = n;
+  const tm = $('eTimer'); tm.classList.toggle('hit', E.echoed);
+  $('eTv').textContent = (E.run || E.echoed ? (E.echoed ? 2 * d / SPEED : E.t) : 0).toFixed(2) + ' s';
+  $('eTe').textContent = E.echoed ? 'echo heard' : E.run ? (E.slow ? 'slow motion' : '') : '';
+  const f = E.f; let tip;
+  if (!f.clap) tip = '<b>Try this:</b> clap and watch the timer.';
+  else if (E.moves < 1) tip = '<b>Try this:</b> move the cliff closer. Does the echo come sooner or later?';
+  else if (!f.far) tip = '<b>Try this:</b> put the cliff at 340 m. How long does the echo take now?';
+  else if (!f.real) tip = '<b>Try this:</b> switch off slow motion and turn the sound on. Real speed!';
+  else tip = 'Twice as far away: the echo takes twice as long.';
+  $('eTip').innerHTML = tip;
+}
+function eClap(){ E.run = true; E.t = 0; E.echoed = false; E.clapA = 1; E.hit = 0; E.phase = 'out'; E.f.clap = true; if (E.dist >= 340) E.f.far = true; if (!E.slow && SND.on) E.f.real = true; clapSound(.9, false); eState(); }
+function eSetDist(v){ v = clamp(Math.round(v / 10) * 10, 50, 340); if (v === E.dist) return; E.dist = v; $('eDist').value = v; setRange($('eDist')); E.moves++;
+  E.run = false; E.echoed = false; E.phase = 'idle'; eCalc(); eState(); }
+let eInfoT = 0;
+function eTick(dt){
+  E.clapA = Math.max(0, E.clapA - dt * 3.5); E.hit = Math.max(0, E.hit - dt * .45);
+  if (E.run){ E.t += dt / (E.slow ? SLOW : 1); const tE = 2 * E.dist / SPEED;
+    E.phase = E.t < E.dist / SPEED ? 'out' : E.t < tE ? 'back' : 'done';
+    if (!E.echoed && E.t >= tE){ E.echoed = true; E.hit = 1; clapSound(.42 * clamp(1.3 - E.dist / 400, .35, 1), true); eState(); }
+    if (E.t * SPEED * E.g.sc > E.S.W * 2.2) E.run = false; }
+  eInfoT -= dt; if (eInfoT <= 0){ eInfoT = .1; eState(); }
+  eDraw();
+}
+function eInit(){
+  E.S = new Cv('cvE', 'eMain', () => { eGeom(); eDraw(); });
+  $('eClap').onclick = eClap;
+  const r = $('eDist'); r.oninput = () => eSetDist(+r.value); setRange(r);
+  $('eSlow').onclick = () => { E.slow = !E.slow; $('eSlow').setAttribute('aria-pressed', String(E.slow)); };
+  const cv = E.S.cv;
+  cv.addEventListener('pointerdown', e => { if (!E.g) return; const [x] = E.S.pt(e); if (Math.abs(x - wallX()) < 34 * E.S.d || x > wallX()){ E.drag = true; cv.setPointerCapture(e.pointerId); } else eClap(); });
+  cv.addEventListener('pointermove', e => { if (!E.drag) return; const [x] = E.S.pt(e); eSetDist((x - E.g.hx) / E.g.sc); });
+  const up = () => { E.drag = false; }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+  check('eCheck', [
+    {q: 'The cliff is 85 m away. When do you hear the echo?', a: ['0.25 s', '0.5 s', '1 s'], ok: 1, why: '2 × 85 m = 170 m. 170 m ÷ 340 m/s = 0.5 s.'},
+    {q: 'The echo comes back after 1 s. How far away is the cliff?', a: ['85 m', '170 m', '340 m'], ok: 1, why: 'In 1 s sound travels 340 m: 170 m there and 170 m back.'},
+    {q: 'The cliff is 340 m away. When do you hear the echo?', a: ['1 s', '2 s', '4 s'], ok: 1, why: '2 × 340 m = 680 m. 680 m ÷ 340 m/s = 2 s.'}]);
+  eCalc(); eState();
+}
+
+/* =====================================================================================
+   tabs and loop
+   ===================================================================================== */
+let tab = 'vib';
+const TABS = {vib: ['tVib', 'sVib'], jar: ['tJar', 'sJar'], echo: ['tEcho', 'sEcho']};
+function setTab(t){ if (!TABS[t]) return; tab = t;
+  for (const k in TABS){ $(TABS[k][1]).hidden = k !== t; $(TABS[k][0]).setAttribute('aria-selected', String(k === t)); }
+  if (t !== 'vib') vAudio(false);
+  ({vib: V, jar: J, echo: E})[t].S.size(); try { localStorage.setItem('soundlab-tab', t); } catch (e) {} }
+for (const k in TABS) $(TABS[k][0]).onclick = () => setTab(k);
+setSound(false);
+vInit(); jInit(); eInit();
+try { const s = localStorage.getItem('soundlab-tab'); if (s && TABS[s]) setTab(s); } catch (e) {}
+V.S.size();
+document.addEventListener('keydown', e => { if (e.code !== 'Space' || e.target.closest('button,input,a')) return; e.preventDefault();
+  if (tab === 'vib') $('vFreeze').click(); else if (tab === 'jar') jPump(); else eClap(); });
+let last = performance.now();
+function loop(now){ const dt = Math.min(.05, (now - last) / 1000); last = now;
+  if (tab === 'vib') vTick(dt); else { vAudio(false); if (tab === 'jar') jTick(dt); else eTick(dt); }
+  requestAnimationFrame(loop); }
+requestAnimationFrame(loop);
+</script>
+</body></html>

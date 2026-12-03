@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Science Lab · Boundless Onlineschool</title>
+<meta name="description" content="Interactive Science simulations for Class 7/8 at Boundless Onlineschool, Cambridge Lower Secondary Stage 7.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0D4442">
+<link rel="icon" href="assets/icon-32.png" type="image/png">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="assets/fonts/instrument-serif.css">
+<link rel="stylesheet" href="assets/fonts/instrument-sans.css">
+<link rel="stylesheet" href="assets/fonts/ibm-plex-mono.css">
+<link rel="stylesheet" href="assets/lab.css">
+</head>
+<body>
+
+<header class="top">
+  <a class="brand" href="index.html" aria-label="Science Lab, home">
+    <img src="assets/icon-192.png" alt="" width="46" height="46">
+    <span><b>Science Lab</b><span>Boundless Onlineschool</span></span>
+  </a>
+  <nav aria-label="Page sections">
+    <a href="#catalogue">All simulations</a>
+    <a href="#teachers">For teachers</a>
+  </nav>
+</header>
+
+<main>
+  <section class="hero" aria-labelledby="title">
+    <div class="hero-text">
+      <h1 id="title">Science Lab</h1>
+      <p class="lead" id="lead">Interactive Science simulations for Class 7/8, made for our lessons. Share your screen and explore them together, or let students try them on their iPads.</p>
+      <p class="curriculum">Class 7/8 · Cambridge Lower Secondary Science, Stage 7</p>
+    </div>
+    <div class="newest" id="newest" aria-label="Latest simulation"></div>
+  </section>
+
+  <section class="path" aria-labelledby="path-title">
+    <h2 id="path-title">Lessons so far</h2>
+    <ol class="path-list" id="path-list"></ol>
+  </section>
+
+  <div class="filter" id="catalogue">
+    <div class="filter-inner">
+      <div class="segment" role="radiogroup" aria-label="Strand" id="strand-filter"></div>
+      <label class="search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
+        <input id="search" type="search" placeholder="Search, e.g. atoms or 7Cm.04" autocomplete="off" aria-label="Search simulations">
+      </label>
+    </div>
+  </div>
+
+  <div class="catalogue" id="list" aria-live="polite"></div>
+
+  <section class="teachers" id="teachers" aria-labelledby="t-title">
+    <h2 id="t-title">For teachers</h2>
+    <div class="cols">
+      <div>
+        <h3>In a Zoom lesson</h3>
+        <p>Open a simulation and share only that browser window. <b>Full screen</b> in the top right hides the bar and everything else.</p>
+      </div>
+      <div>
+        <h3>On the iPad</h3>
+        <p>In Safari, tap <b>Share</b> and then <b>Add to Home Screen</b>. The lab then sits on the iPad like an app.</p>
+      </div>
+      <div>
+        <h3>Sharing with students</h3>
+        <p>Every simulation has its own short link. <b>Copy link</b> puts it in the Zoom chat or in GoodNotes, so students can explore on their own.</p>
+      </div>
+      <div>
+        <h3>German help</h3>
+        <p>All simulations are in English, with German words in brackets for the key terms, so students who are still learning English can follow.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <img src="assets/bos-logo.png" alt="Boundless Onlineschool" width="96" height="96">
+  <div>
+    <p>Science Lab, Boundless Onlineschool</p>
+    <p id="updated"></p>
+  </div>
+</footer>
+
+<script src="catalogue.js"></script>
+<script src="assets/start.js"></script>
+<script>/* Zurueck-Knopf, nur wenn als Web-App vom Home-Bildschirm geoeffnet */(function(){try{var s=navigator.standalone||window.matchMedia('(display-mode: standalone)').matches;if(!s)return;var a=document.createElement('a');a.href='../';a.setAttribute('aria-label','Zur Übersicht');a.textContent='‹ Übersicht';a.style.cssText='position:fixed;left:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:2147483647;padding:9px 15px;border-radius:999px;background:rgba(0,139,139,.94);color:#fff;font:600 14px/1 -apple-system,system-ui,sans-serif;text-decoration:none;box-shadow:0 2px 10px rgba(0,0,0,.25)';function add(){if(document.body&&!a.isConnected)document.body.appendChild(a)}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',add);else add();}catch(e){}})();</script>
+</body>
+</html>

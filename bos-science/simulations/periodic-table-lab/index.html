@@ -1,0 +1,967 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Periodic Table Lab</title>
+<link rel="stylesheet" href="../../assets/fonts/instrument-sans.css">
+<link rel="stylesheet" href="../../assets/fonts/instrument-serif.css">
+<link rel="stylesheet" href="../../assets/fonts/ibm-plex-mono.css">
+<style>
+/* Layout: the graphite lab bench of the newer labs. Left: what the colours mean. Right: one stage, the table.
+   Tap a tile: it flies open into a card with a photo of the element, where you meet it, one wow fact and a zoom into its particles. */
+:root{
+--bg:#0C0C0D;
+--line:rgba(236,233,227,.10);
+--text:#EEEBE5;
+--muted:#9D988F;
+--ivory:#E7E0D0;
+--heat:#F08A5D;
+--lilac:#BCA9EA;
+--gold:#D9B26B;
+--sans:"Instrument Sans","Helvetica Neue",Helvetica,Arial,sans-serif;
+--serif:"Instrument Serif",Georgia,"Times New Roman",serif;
+--mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+--ease:cubic-bezier(.2,.75,.15,1);
+color-scheme:dark;
+}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);-webkit-font-smoothing:antialiased;overflow:hidden}
+.app{box-sizing:border-box;height:100%;display:grid;grid-template-rows:auto minmax(0,1fr);gap:12px;padding-inline:28px;padding-block:16px 14px;
+background:radial-gradient(120% 90% at 62% 40%,#1B1A1A 0%,var(--bg) 62%)}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;min-width:0;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand img{width:30px;height:30px;border-radius:50%}
+.brand b{font-weight:600;font-size:13px;letter-spacing:.06em;color:var(--ivory)}
+.brand span{color:var(--muted);font-size:13px}
+.head-r{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+button.small{min-height:38px;padding:6px 14px}
+.find{display:flex;align-items:center;gap:8px;border:1px solid rgba(236,233,227,.22);border-radius:99px;padding:0 6px 0 13px;height:38px;transition:border-color .2s,background .2s}
+.find:focus-within{border-color:var(--ivory);background:rgba(236,233,227,.05)}
+.find svg{width:16px;height:16px;fill:none;stroke:var(--muted);stroke-width:2;stroke-linecap:round;flex:none}
+.find input{font:inherit;font-size:14px;color:var(--text);background:transparent;border:0;outline:0;width:190px;min-width:0}
+.find input::placeholder{color:var(--muted)}
+.find input::-webkit-search-cancel-button{display:none}
+.find kbd{font-family:var(--mono);font-size:11px;color:var(--muted);border:1px solid rgba(236,233,227,.18);border-radius:6px;padding:1px 6px}
+
+.scene{display:grid;grid-template-columns:minmax(220px,262px) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:14px 26px;min-height:0}
+aside{display:flex;flex-direction:column;gap:15px;min-width:0;align-self:center}
+.eyebrow{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.eyebrow i{font-family:var(--serif);font-style:italic;letter-spacing:0;text-transform:none;color:var(--lilac);font-size:14px}
+.big{margin:4px 0 0;font-family:var(--serif);font-weight:400;font-size:clamp(40px,4.6vw,64px);line-height:.98;letter-spacing:-.01em;text-wrap:balance}
+.big.swap{animation:swap .55s var(--ease)}
+@keyframes swap{from{opacity:0;transform:translateY(10px);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
+.de{font-family:var(--serif);font-style:italic;color:var(--lilac);font-size:22px;line-height:1.1;margin-top:4px}
+.p{margin:0;font-size:15px;line-height:1.45;color:#CFCAC1;max-width:34ch}
+.p i{font-family:var(--serif);font-style:italic;color:var(--lilac);font-size:17px}
+.p b{color:var(--text);font-weight:600}
+.legend{display:grid;grid-template-columns:1fr;gap:7px;border-top:1px solid var(--line);padding-top:13px}
+.legend.fam{gap:4px}
+.lg{display:flex;align-items:center;gap:9px;font-size:13.5px;color:#CFCAC1;min-width:0;border-radius:8px;padding:2px 4px;margin:-2px -4px;cursor:default;transition:background .2s}
+.lg:hover{background:rgba(236,233,227,.06)}
+.lg .sw{width:14px;height:14px;border-radius:4px;flex:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.lg .sw.gas{background:transparent!important;box-shadow:inset 0 0 0 1px rgba(236,233,227,.55);border-radius:4px;outline:1px dashed rgba(236,233,227,.0)}
+.lg span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lg i{font-family:var(--serif);font-style:italic;color:var(--lilac);font-size:15px}
+.lg b{margin-left:auto;font-family:var(--mono);font-weight:500;font-size:12px;color:var(--muted)}
+.legend.fam .lg{font-size:13px}
+.legend.fam .lg i{font-size:14.5px}
+.try{margin:0;font-size:13.5px;line-height:1.45;color:#E3D9FF;border-left:2px solid var(--lilac);padding-left:12px;max-width:34ch}
+.try b{color:var(--lilac);font-weight:600}
+
+main{position:relative;min-width:0;min-height:0;border-radius:18px;overflow:hidden;background:#070707;box-shadow:0 0 0 1px var(--line),0 24px 60px rgba(0,0,0,.35)}
+main::before{content:"";position:absolute;inset:0;background:radial-gradient(80% 70% at 50% 38%,#151515,#070707 70%);pointer-events:none}
+
+/* ---------------- the table ---------------- */
+.board{position:absolute;inset:0;transform-origin:50% 45%;transition:transform .6s var(--ease),filter .6s var(--ease),opacity .6s var(--ease)}
+.board.behind{transform:scale(.965);filter:blur(3px) saturate(.6);opacity:.28}
+.el{position:absolute;box-sizing:border-box;margin:0;padding:0;min-height:0;border:1px solid rgba(255,255,255,.07);border-radius:calc(var(--t) * .14);cursor:pointer;
+font:inherit;color:var(--ink,#EEEBE5);background-color:var(--bg2,#3a3631);
+background-image:linear-gradient(155deg,rgba(255,255,255,.11),rgba(255,255,255,0) 45%,rgba(0,0,0,.26));
+transition:background-color .5s ease var(--d,0s),color .5s ease var(--d,0s),border-color .5s ease var(--d,0s),transform .22s var(--ease),box-shadow .22s,opacity .3s;
+-webkit-tap-highlight-color:transparent;touch-action:manipulation;will-change:transform}
+.board.live .el{--d:0s!important}
+.el .n{position:absolute;left:calc(var(--t) * .09);top:calc(var(--t) * .06);font-family:var(--mono);font-size:max(7px,calc(var(--t) * .19));opacity:.66;line-height:1}
+.el .s{position:absolute;left:0;right:0;top:50%;transform:translateY(-42%);text-align:center;font-weight:600;font-size:calc(var(--t) * .4);line-height:1;letter-spacing:-.01em}
+.el .nm{position:absolute;left:2px;right:2px;bottom:calc(var(--t) * .07);text-align:center;font-size:max(7px,calc(var(--t) * .135));line-height:1.1;opacity:.72;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:none}
+.board.roomy .el .nm{display:block}
+.board.roomy .el .s{transform:translateY(-58%)}
+.el.st-g{background-color:rgba(255,255,255,.015)!important;border:1px dashed rgba(236,233,227,.42)}
+.el.st-u{opacity:.82}
+@media (hover:hover){.el:hover{transform:translateY(-3px) scale(1.14);z-index:5;box-shadow:0 10px 24px rgba(0,0,0,.6),0 0 0 1.5px var(--gold);border-color:transparent}}
+.el.hov{transform:translateY(-3px) scale(1.14);z-index:5;box-shadow:0 10px 24px rgba(0,0,0,.6),0 0 0 1.5px var(--gold);border-color:transparent}
+.el:focus-visible{outline:2px solid var(--gold);outline-offset:2px;z-index:6}
+.el.gone{visibility:hidden}
+.board.searching .el{opacity:.16}
+.board.searching .el.hit{opacity:1;box-shadow:0 0 0 1.5px var(--gold)}
+.board.dimfam .el{opacity:.2}
+.board.dimfam .el.hit{opacity:1}
+.el.enter{animation:enter .7s var(--ease) both;animation-delay:var(--e,0s)}
+@keyframes enter{from{opacity:0;transform:translateY(16px) scale(.6) rotateX(50deg);filter:blur(4px)}to{opacity:1;transform:none;filter:none}}
+.el.pulse{animation:pulse 1.1s ease-out}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(217,178,107,.75)}100%{box-shadow:0 0 0 14px rgba(217,178,107,0)}}
+.ph{position:absolute;box-sizing:border-box;border:1px dashed rgba(236,233,227,.22);border-radius:calc(var(--t) * .14);display:grid;place-items:center;
+font-family:var(--mono);font-size:max(8px,calc(var(--t) * .2));color:rgba(238,235,229,.5);pointer-events:none}
+.rowlab{position:absolute;font-family:var(--mono);font-size:max(8px,calc(var(--t) * .2));color:rgba(238,235,229,.42);text-align:right;pointer-events:none;display:flex;align-items:center;justify-content:flex-end}
+svg.stair{position:absolute;left:0;top:0;overflow:visible;pointer-events:none;transition:opacity .5s}
+.board:not(.m-type) svg.stair{opacity:0}
+.board.searching svg.stair,.board.dimfam svg.stair{opacity:.2}
+.stairlab{position:absolute;font-size:max(10px,calc(var(--t) * .24));font-weight:500;white-space:nowrap;pointer-events:none;transition:opacity .5s}
+.board:not(.m-type) .stairlab{opacity:0}
+
+/* the hover card in the empty space above the middle of the table */
+.peek{position:absolute;display:flex;align-items:center;gap:calc(var(--t) * .34);pointer-events:none;min-width:0}
+.peek .pt{flex:none;width:calc(var(--t) * 2.15);height:calc(var(--t) * 2.15);border-radius:calc(var(--t) * .26);position:relative;
+background-color:var(--bg2,#3a3631);color:var(--ink,#EEE);background-image:linear-gradient(155deg,rgba(255,255,255,.14),rgba(255,255,255,0) 45%,rgba(0,0,0,.28));
+box-shadow:0 12px 30px rgba(0,0,0,.45);transition:background-color .35s,color .35s}
+.peek .pt.st-g{background-color:rgba(255,255,255,.02);border:1px dashed rgba(236,233,227,.45)}
+.peek .pt b{position:absolute;inset:0;display:grid;place-items:center;font-weight:600;font-size:calc(var(--t) * .9);letter-spacing:-.02em}
+.peek .pt span{position:absolute;left:calc(var(--t) * .16);top:calc(var(--t) * .13);font-family:var(--mono);font-size:calc(var(--t) * .28);opacity:.7}
+.peek .pw{min-width:0}
+.peek .pn{font-family:var(--serif);font-size:calc(var(--t) * .78);line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.peek .pd{font-family:var(--serif);font-style:italic;color:var(--lilac);font-size:calc(var(--t) * .44);margin-top:2px;white-space:nowrap}
+.peek .pc{font-size:max(11px,calc(var(--t) * .26));color:#CFCAC1;margin-top:calc(var(--t) * .14);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.peek .pc i{font-family:var(--serif);font-style:italic;color:var(--lilac)}
+.peek.swap .pt,.peek.swap .pw{animation:swap .35s var(--ease)}
+.peek .hint{font-family:var(--serif);font-size:calc(var(--t) * .62);line-height:1.08;color:rgba(238,235,229,.86)}
+.peek .hint i{display:block;color:var(--lilac);font-size:calc(var(--t) * .4);margin-top:3px}
+.peek .hint small{display:block;font-family:var(--sans);font-size:max(11px,calc(var(--t) * .25));color:var(--muted);margin-top:calc(var(--t) * .18)}
+
+/* ---------------- the element card ---------------- */
+.detail{position:absolute;inset:0;z-index:20;pointer-events:none}
+.detail .veil{position:absolute;inset:0;background:radial-gradient(90% 80% at 40% 40%,rgba(18,17,17,.55),rgba(6,6,7,.86));opacity:0;transition:opacity .45s}
+.detail .card{visibility:hidden}
+.detail.open .card,.detail.closing .card{visibility:visible}
+.detail.open{pointer-events:auto}
+.detail.open .veil{opacity:1}
+.card{position:absolute;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr);gap:10px;padding:20px 22px 18px;box-sizing:border-box;overflow:hidden}
+.d-top{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:20px;align-items:center}
+.d-tile{position:relative;width:104px;height:104px;border-radius:15px;box-sizing:border-box;color:var(--ink);background-color:var(--bg2);
+background-image:linear-gradient(155deg,rgba(255,255,255,.16),rgba(255,255,255,0) 45%,rgba(0,0,0,.3));box-shadow:0 16px 40px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.08);transition:background-color .4s,color .4s}
+.d-tile.st-g{background-color:rgba(255,255,255,.03);border:1.5px dashed rgba(236,233,227,.5)}
+.d-tile .n{position:absolute;left:11px;top:9px;font-family:var(--mono);font-size:14px;opacity:.75}
+.d-tile b{position:absolute;inset:0;display:grid;place-items:center;font-weight:600;font-size:46px;letter-spacing:-.02em;padding-top:4px}
+.d-tile.hide{visibility:hidden}
+.fly{position:fixed;z-index:60;pointer-events:none;transform-origin:0 0;margin:0}
+.d-name{margin:2px 0 0;font-family:var(--serif);font-weight:400;font-size:clamp(38px,4.2vw,60px);line-height:.98;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
+.chip{display:inline-flex;align-items:baseline;gap:7px;border-radius:99px;padding:4px 12px;font-size:13px;border:1px solid rgba(236,233,227,.25);color:#CFCAC1;white-space:nowrap}
+.chip i{font-family:var(--serif);font-style:italic;color:var(--lilac);font-size:15px}
+.chip b{font-weight:600;color:var(--text)}
+.chip.mt{border-color:rgba(217,178,107,.6);color:#F3DDB0}.chip.mt b{color:#F3DDB0}
+.chip.nmc{border-color:rgba(188,169,234,.6);color:#E3D9FF}.chip.nmc b{color:#E3D9FF}
+.chip.md{border-color:rgba(140,200,184,.55);color:#D5EDE6}.chip.md b{color:#D5EDE6}
+.chip .dot{width:9px;height:9px;border-radius:3px;align-self:center}
+.d-nav{display:flex;gap:6px;align-self:start}
+.d-nav button{min-height:38px;padding:6px 12px;font-family:var(--mono);font-size:12.5px}
+.d-nav button b{font-family:var(--sans);font-weight:600;font-size:13px}
+.d-nav .x{font-family:var(--sans);font-size:18px;width:40px;justify-content:center;padding:0}
+.d-body{display:grid;grid-template-columns:minmax(0,46%) minmax(0,1fr);gap:22px;min-height:0}
+.photo{position:relative;margin:0;min-height:0;border-radius:16px;overflow:hidden;background:radial-gradient(70% 62% at 50% 46%,#262423,#100f0f 72%);box-shadow:inset 0 0 0 1px rgba(236,233,227,.08)}
+.photo .glow{position:absolute;left:50%;top:48%;width:80%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;
+background:radial-gradient(closest-side,var(--tint,#d9b26b),transparent);opacity:.16;filter:blur(10px);animation:breathe 6s ease-in-out infinite}
+@keyframes breathe{50%{opacity:.26;transform:translate(-50%,-50%) scale(1.06)}}
+.photo .floor{position:absolute;left:12%;right:12%;bottom:15%;height:16%;background:radial-gradient(closest-side,rgba(255,255,255,.05),transparent);pointer-events:none}
+.tilt{position:absolute;inset:4% 6% 13%;transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .5s var(--ease)}
+.float{position:absolute;inset:0;animation:float 7s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-6px)}}
+.photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0}
+.photo img.in{animation:reveal 1s var(--ease) forwards}
+@keyframes reveal{from{opacity:0;transform:scale(.84) translateY(22px);filter:blur(10px) brightness(1.6)}to{opacity:1;transform:none;filter:none}}
+.sheen{position:absolute;inset:0;pointer-events:none;-webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center;
+background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.55) 48%,rgba(255,255,255,.0) 60%) no-repeat;background-size:250% 100%;background-position:130% 0;mix-blend-mode:overlay;opacity:0}
+.sheen.go{animation:sheen 1.6s .55s ease-in-out forwards}
+@keyframes sheen{0%{opacity:1;background-position:130% 0}100%{opacity:1;background-position:-30% 0}}
+.photo canvas{position:absolute;inset:0;width:100%;height:100%}
+.photo figcaption{position:absolute;left:14px;right:14px;bottom:12px;font-size:12.5px;line-height:1.35;color:rgba(238,235,229,.74);text-align:center;text-wrap:balance}
+.photo figcaption i{font-family:var(--serif);font-style:italic;color:var(--lilac);font-size:14px}
+.photo .skel{position:absolute;inset:0;display:grid;place-items:center;color:rgba(238,235,229,.3);font-family:var(--mono);font-size:12px;transition:opacity .3s}
+.d-text{display:flex;flex-direction:column;gap:15px;min-height:0;overflow:auto;padding-right:4px;scrollbar-width:thin}
+.lbl{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:5px}
+.lbl i{font-family:var(--serif);font-style:italic;letter-spacing:0;text-transform:none;color:var(--lilac);font-size:14px;margin-left:4px}
+.d-text p{margin:0;font-size:15.5px;line-height:1.45;color:#DAD5CC;max-width:46ch}
+.wow p{font-family:var(--serif);font-size:21px;line-height:1.22;color:#F3DDB0;max-width:34ch}
+.wow .lbl{color:var(--gold)}
+.d-row{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center;border-top:1px solid var(--line);padding-top:14px;margin-top:auto}
+.lens{position:relative;width:150px;height:150px;border-radius:50%;flex:none;
+box-shadow:0 0 0 1px rgba(236,233,227,.25),0 0 0 6px rgba(236,233,227,.04),inset 0 0 30px rgba(0,0,0,.8);background:radial-gradient(circle at 40% 35%,#1d1c1c,#0a0a0b 70%)}
+.lens canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:50%}
+.lens::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.16),rgba(255,255,255,0) 32%);pointer-events:none}
+.temps{min-width:0;display:flex;flex-direction:column;gap:8px}
+.lensnote{font-size:13.5px;line-height:1.4;color:#CFCAC1}
+.lensnote b{color:var(--text);font-weight:600}
+.lensnote i{font-family:var(--serif);font-style:italic;color:var(--lilac);font-size:15px}
+.mp{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13.5px;color:#CFCAC1}
+.mp span{white-space:nowrap}
+.mp b{font-family:var(--mono);font-weight:500;color:var(--text);font-size:13px}
+.mp i{font-family:var(--serif);font-style:italic;color:var(--lilac);font-size:15px}
+.tbar{position:relative;height:16px;border-radius:5px;display:flex;overflow:visible;cursor:pointer;touch-action:none;margin-top:2px}
+.tbar span{height:100%;display:block}
+.tbar span:first-child{border-radius:5px 0 0 5px}.tbar span:last-child{border-radius:0 5px 5px 0}
+.tbar .mk{position:absolute;top:-5px;bottom:-5px;width:3px;margin-left:-1.5px;border-radius:2px;background:var(--gold);box-shadow:0 0 0 2px #0c0c0d,0 0 12px rgba(217,178,107,.7);transition:left .25s var(--ease)}
+.tbar.drag .mk{transition:none}
+.tbl{position:relative;height:14px;font-family:var(--mono);font-size:10.5px;color:var(--muted)}
+.tbl span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
+.tbl span:first-child{transform:none}.tbl span:last-child{transform:translateX(-100%)}
+.rise{opacity:0;transform:translateY(14px);filter:blur(3px);transition:opacity .5s var(--ease),transform .6s var(--ease),filter .5s}
+.detail.open .rise{opacity:1;transform:none;filter:none;transition-delay:calc(var(--i,0) * 55ms + 170ms)}
+.detail.closing .rise{transition-delay:0s!important;transition-duration:.25s}
+.d-body.out,.d-names.out{opacity:0;transform:translateX(calc(var(--dir,1) * -26px));transition:opacity .16s,transform .16s}
+.d-body.inn,.d-names.inn{animation:slidein .42s var(--ease)}
+@keyframes slidein{from{opacity:0;transform:translateX(calc(var(--dir,1) * 26px))}to{opacity:1;transform:none}}
+
+footer{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px;justify-content:center;border-top:1px solid var(--line);padding-top:12px}
+.group{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+button{font:inherit;font-size:13.5px;color:var(--text);background:transparent;border:1px solid rgba(236,233,227,.24);
+border-radius:99px;padding:8px 15px;min-height:40px;cursor:pointer;display:inline-flex;align-items:center;gap:7px;transition:background .2s,border-color .2s,color .2s,opacity .2s}
+button:not(.el):hover{border-color:var(--ivory);background:rgba(236,233,227,.06)}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+button[aria-pressed="true"]{background:var(--ivory);border-color:var(--ivory);color:#151517}
+button[aria-pressed="true"] i{color:#3E2F66}
+button[aria-pressed="true"]:hover{background:#F4EEE2;border-color:#F4EEE2}
+button i{font-family:var(--serif);font-style:italic;color:var(--lilac);font-size:15px}
+button.go{background:var(--gold);border-color:var(--gold);color:#1A1612;font-weight:600}
+button.go:hover{background:#E6C485}
+.go i{color:#3E2F66}
+.tools{display:inline-flex;border:1px solid rgba(236,233,227,.22);border-radius:99px;padding:3px;gap:2px;flex-wrap:wrap;justify-content:center}
+.tools button{border:0;padding:7px 13px;min-height:38px}
+.temp{display:flex;align-items:center;gap:10px}
+.temp .tl{font-size:13px;color:#CFCAC1;white-space:nowrap}
+.temp .tl i{font-family:var(--serif);font-style:italic;color:var(--lilac);font-size:15px}
+.temp output{font-family:var(--mono);font-size:14px;min-width:68px;text-align:right;color:var(--text)}
+.temp button{min-height:34px;padding:5px 11px;font-size:12.5px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:190px;height:28px;background:transparent;cursor:pointer;touch-action:none}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,#5E86D8 0%,#8FB1E8 34%,#CFCAC1 42%,#E7A26E 64%,#F08A5D 80%,#FFD08A 100%)}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:linear-gradient(90deg,#5E86D8 0%,#8FB1E8 34%,#CFCAC1 42%,#E7A26E 64%,#F08A5D 80%,#FFD08A 100%)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;margin-top:-7px;background:var(--ivory);border:3px solid #151517;box-shadow:0 0 0 1px rgba(236,233,227,.4)}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--ivory);border:3px solid #151517}
+input[type=range]:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:8px}
+
+@media (max-height:820px) and (min-width:861px){
+.big{font-size:clamp(38px,4.2vw,56px)}
+aside{gap:12px}
+.p{font-size:14.5px}
+.lens{width:132px;height:132px}
+.wow p{font-size:19.5px}
+.d-text{gap:12px}
+}
+.ca,.cb{display:contents}
+@media (min-width:861px) and (max-aspect-ratio:4/5){
+.scene{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto}
+main{order:1;height:auto;aspect-ratio:1.5}
+footer{order:3}
+aside{order:2;flex-direction:row;align-self:stretch;gap:40px}
+.ca,.cb{display:flex;flex-direction:column;gap:14px;flex:1;min-width:0}
+body{overflow:auto}
+.app{height:auto;min-height:100%}
+}
+@media (max-width:860px),(max-height:560px){
+html,body{height:auto}
+body{overflow:auto}
+.app{height:auto;padding-inline:14px}
+.scene{grid-template-columns:minmax(0,1fr)}
+main{height:auto;aspect-ratio:1.62;order:1}
+aside{order:2;align-self:start}
+footer{order:3}
+.find input{width:110px}
+.brand span{display:none}
+.app{overflow-x:hidden}
+.tools{width:100%;box-sizing:border-box;border-radius:22px}
+.tools button{flex:1 1 auto;justify-content:center;padding:7px 9px}
+.temp{width:100%;flex-wrap:wrap;justify-content:center}
+.temp .tl i{display:none}
+.board.tiny .el .n{display:none}
+.board.tiny .ph{font-size:0}
+.board.tiny .el .s{font-size:calc(var(--t) * .46)}
+.detail{position:fixed;inset:0}
+.detail .veil{background:#0C0C0D}
+.card{overflow:auto;grid-template-rows:auto auto;padding:16px 16px 28px}
+.d-top{grid-template-columns:auto minmax(0,1fr);gap:14px}
+.d-nav{grid-column:1/-1;grid-row:1;justify-self:end}
+.d-tile{grid-row:2}.d-names{grid-row:2;min-width:0}
+.d-row{margin-top:6px}
+.d-tile{width:78px;height:78px}.d-tile b{font-size:34px}
+.d-body{grid-template-columns:minmax(0,1fr)}
+.photo{height:min(78vw,380px)}
+.d-text{overflow:visible}
+.d-name{font-size:40px}
+input[type=range]{width:150px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+<div class="brand"><img alt="" src="data:image/png;base64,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"><b>BOUNDLESS | ONLINESCHOOL</b><span>Science · Class 7/8 · The periodic table</span></div>
+<div class="head-r"><button type="button" class="go small" id="surp">Surprise me <i>Überrasch mich</i></button>
+<label class="find"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
+<input id="q" type="search" placeholder="Find: gold, Eisen, Na, 26 …" autocomplete="off" spellcheck="false" aria-label="Find an element"><kbd>/</kbd></label></div>
+</header>
+
+<section class="scene">
+<aside><div class="ca">
+<div>
+<div class="eyebrow" id="aEye">The periodic table <i>(das Periodensystem)</i></div>
+<div class="big" id="aBig">118 elements</div>
+<div class="de" id="aDe">118 Elemente</div>
+</div>
+<p class="p" id="aNote"></p></div>
+<div class="cb"><div class="legend" id="aLeg"></div>
+<p class="try" id="aTry"></p></div>
+</aside>
+
+<main id="stage">
+<div class="board m-type" id="board" aria-label="The periodic table of the elements"></div>
+<div class="detail" id="detail" aria-hidden="true">
+<div class="veil" id="veil"></div>
+<div class="card" role="dialog" aria-modal="true" aria-labelledby="dName">
+<div class="d-top">
+<div class="d-tile" id="dTile"><span class="n" id="dTn"></span><b id="dTs"></b></div>
+<div class="d-names" id="dNames">
+<div class="eyebrow rise" style="--i:0" id="dEye"></div>
+<h2 class="d-name rise" style="--i:1" id="dName"></h2>
+<div class="de rise" style="--i:2" id="dDe"></div>
+<div class="chips rise" style="--i:3" id="dChips"></div>
+</div>
+<div class="d-nav rise" style="--i:2">
+<button type="button" id="dPrev" aria-label="Previous element">←<b></b></button>
+<button type="button" id="dNext" aria-label="Next element"><b></b>→</button>
+<button type="button" class="x" id="dClose" aria-label="Close (Esc)">✕</button>
+</div>
+</div>
+<div class="d-body" id="dBody">
+<figure class="photo rise" style="--i:3" id="dPhoto">
+<div class="glow"></div><div class="floor"></div>
+<div class="tilt" id="dTilt"><div class="float"><img id="dImg" alt=""><div class="sheen" id="dSheen"></div></div></div>
+<canvas id="dNuc" hidden></canvas>
+<div class="skel" id="dSkel">loading …</div>
+<figcaption id="dCap"></figcaption>
+</figure>
+<div class="d-text">
+<section class="rise" style="--i:4"><div class="lbl">Where you meet it <i>Wo begegnet es dir?</i></div><p id="dMeet"></p></section>
+<section class="wow rise" style="--i:5"><div class="lbl">Wow!</div><p id="dWow"></p></section>
+<div class="d-row rise" style="--i:6">
+<div class="lens" id="dLens"><canvas id="cvLens"></canvas></div>
+<div class="temps">
+<div class="lbl">Zoom in <i>Teilchen</i></div>
+<div class="lensnote" id="dLensNote"></div>
+<div class="mp" id="dMp"></div>
+<div class="tbar" id="dBar" title="Tap to change the temperature"></div>
+<div class="tbl"><span style="left:0">−273</span><span style="left:40%">0</span><span style="left:50%">100</span><span style="left:65%">1000</span><span style="left:100%">6000 °C</span></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+
+<footer>
+<div class="tools" role="group" aria-label="Colour the table by">
+<button type="button" data-mode="type" aria-pressed="true">Metal or non-metal <i>Metall oder Nichtmetall</i></button>
+<button type="button" data-mode="state" aria-pressed="false">Solid, liquid or gas <i>fest, flüssig, gasförmig</i></button>
+<button type="button" data-mode="fam" aria-pressed="false">Families <i>Familien</i></button>
+</div>
+<div class="temp">
+<span class="tl">Temperature <i>Temperatur</i></span>
+<input type="range" id="tR" min="0" max="1000" step="1" value="420" aria-label="Temperature">
+<output id="tO">20 °C</output>
+<button type="button" id="tRoom" title="Back to room temperature (Raumtemperatur)">↺ 20 °C</button>
+</div>
+</footer>
+</section>
+</div>
+
+<script>
+'use strict';
+/* z, symbol, English, German, family, melting point °C, boiling point °C, where you meet it, wow */
+const D = [
+[1,"H","Hydrogen","Wasserstoff","nm",-259,-253,"The Sun is mostly hydrogen. Water is made of hydrogen and oxygen.","The lightest element. About 9 out of 10 atoms in the universe are hydrogen atoms."],
+[2,"He","Helium","Helium","ng",null,-269,"Party balloons that float, and airships.","It was found on the Sun in 1868, before anyone found it on Earth. It never freezes at normal pressure, even at −273 °C."],
+[3,"Li","Lithium","Lithium","alk",181,1342,"Batteries in phones, laptops and electric cars.","The lightest metal. It is so light that it floats on oil, and so soft that you can cut it with a knife."],
+[4,"Be","Beryllium","Beryllium","ae",1287,2469,"Emeralds contain beryllium.","The mirrors of the James Webb Space Telescope are made of beryllium, with a thin layer of gold."],
+[5,"B","Boron","Bor","md",2076,3927,"Heat-proof glass, like lab glass and measuring jugs, contains boron.","Boron is very hard: almost as hard as diamond."],
+[6,"C","Carbon","Kohlenstoff","nm",3642,3642,"Pencil “lead” (graphite), charcoal, diamonds – and every living thing.","Diamond and graphite are both pure carbon. One is the hardest natural material, the other is so soft that you can write with it."],
+[7,"N","Nitrogen","Stickstoff","nm",-210,-196,"The air: about 78 out of 100 particles of air are nitrogen.","Liquid nitrogen is so cold (−196 °C) that a flower dipped into it breaks like glass."],
+[8,"O","Oxygen","Sauerstoff","nm",-218,-183,"In the air we breathe, and in water.","Liquid oxygen is pale blue – and a magnet pulls it."],
+[9,"F","Fluorine","Fluor","hal",-220,-188,"Toothpaste contains fluoride, a compound of fluorine.","The most reactive element of all. It reacts with almost everything."],
+[10,"Ne","Neon","Neon","ng",-249,-246,"Bright red-orange signs, called neon signs.","Neon does not react with anything. It glows red-orange when electricity flows through it."],
+[11,"Na","Sodium","Natrium","alk",98,883,"Table salt is sodium chloride. Old yellow street lamps use sodium.","A soft metal that you can cut with a knife. In water it fizzes and zooms around."],
+[12,"Mg","Magnesium","Magnesium","ae",650,1090,"Fireworks and sparklers. Green leaves contain magnesium too.","It burns with a dazzling white light. Never look straight at it!"],
+[13,"Al","Aluminium","Aluminium","pt",660,2519,"Drink cans, kitchen foil, window frames and planes.","The most common metal in the Earth's crust."],
+[14,"Si","Silicon","Silicium","md",1414,3265,"Computer chips and solar cells. Sand is made of silicon and oxygen.","After oxygen, it is the most common element in the Earth's crust."],
+[15,"P","Phosphorus","Phosphor","nm",44,281,"The strip on the side of a matchbox. Your bones and your DNA contain phosphorus.","White phosphorus glows in the dark. Its name means “bringer of light”."],
+[16,"S","Sulfur","Schwefel","nm",115,445,"Near volcanoes. Rotten eggs smell because of a sulfur compound.","Burning sulfur makes blue flames. At a volcano in Indonesia you can see blue fire at night."],
+[17,"Cl","Chlorine","Chlor","hal",-102,-34,"Swimming pools are cleaned with chlorine. Table salt is sodium chloride.","A poisonous yellow-green gas – but together with sodium it makes the salt on your chips."],
+[18,"Ar","Argon","Argon","ng",-189,-186,"Inside old light bulbs, and in welding.","About 1 in 100 particles of air is argon. Its name means “lazy”, because it does not react."],
+[19,"K","Potassium","Kalium","alk",64,759,"Bananas and fertiliser contain potassium compounds.","It reacts with water so fast that it bursts into a lilac flame."],
+[20,"Ca","Calcium","Calcium","ae",842,1484,"Bones, teeth, milk, chalk and limestone.","There is about 1 kg of calcium in an adult's body, most of it in the bones."],
+[21,"Sc","Scandium","Scandium","tm",1541,2836,"Light, strong bike frames and baseball bats (mixed with aluminium).","Mendeleev predicted this element before anyone found it. He called it “eka-boron”."],
+[22,"Ti","Titanium","Titan","tm",1668,3287,"Planes, bikes, artificial hips – and white paint.","As strong as steel, but much lighter. It does not rust."],
+[23,"V","Vanadium","Vanadium","tm",1910,3407,"Very strong tools like spanners are made of vanadium steel.","Named after Vanadis, a Norse goddess of beauty, because its compounds have beautiful colours."],
+[24,"Cr","Chromium","Chrom","tm",1907,2671,"Shiny chrome taps and car parts. Stainless steel contains chromium.","A ruby is red because of a tiny bit of chromium."],
+[25,"Mn","Manganese","Mangan","tm",1246,2061,"In steel, and in normal batteries.","Railway crossings and safes are made of very tough manganese steel."],
+[26,"Fe","Iron","Eisen","tm",1538,2862,"Steel for bridges, cars and nails. Your blood needs iron.","The Earth's core is mostly iron. Iron is one of only three magnetic metals."],
+[27,"Co","Cobalt","Cobalt","tm",1495,2927,"Phone and car batteries. Cobalt blue glass and paint.","One of only three magnetic metals: iron, nickel and cobalt."],
+[28,"Ni","Nickel","Nickel","tm",1455,2913,"1 euro and 2 euro coins, stainless steel and guitar strings.","Magnetic, like iron and cobalt. Many meteorites are made of iron and nickel."],
+[29,"Cu","Copper","Kupfer","tm",1085,2562,"Electric wires and water pipes. 1, 2 and 5 cent coins are steel with a copper coat.","The Statue of Liberty is made of copper. It slowly turned green in the air."],
+[30,"Zn","Zinc","Zink","tm",420,907,"A zinc layer stops steel from rusting. Sun cream contains zinc oxide.","Brass, the gold-coloured metal of trumpets, is copper mixed with zinc."],
+[31,"Ga","Gallium","Gallium","pt",30,2400,"LED lights and chips in phones.","It melts at 30 °C. A spoon made of gallium melts in a cup of warm tea."],
+[32,"Ge","Germanium","Germanium","md",938,2833,"Fibre-optic cables and night-vision cameras.","Named after Germany (Germania). Mendeleev predicted it 15 years before it was found."],
+[33,"As","Arsenic","Arsen","md",615,615,"Some LEDs and computer chips (gallium arsenide).","A famous poison in old crime stories. When you heat it, it turns straight into a gas."],
+[34,"Se","Selenium","Selen","nm",221,685,"Brazil nuts contain a lot of selenium. Our body needs a tiny bit of it.","It conducts electricity better in the light than in the dark. Old photocopiers used this."],
+[35,"Br","Bromine","Brom","hal",-7,59,"Flame retardants in old electronics and furniture.","Only two elements are liquid at room temperature: mercury and bromine."],
+[36,"Kr","Krypton","Krypton","ng",-157,-153,"Some energy-saving windows and very bright flash lamps.","Its name means “the hidden one”. Superman's home planet has the same name."],
+[37,"Rb","Rubidium","Rubidium","alk",39,688,"Very exact atomic clocks, for example in GPS satellites.","It melts at 39 °C. On a very hot summer day it would be a liquid."],
+[38,"Sr","Strontium","Strontium","ae",777,1377,"Red fireworks and red emergency flares.","Named after Strontian, a small village in Scotland."],
+[39,"Y","Yttrium","Yttrium","tm",1526,3345,"White LEDs and lasers.","One of four elements named after Ytterby, a tiny village in Sweden."],
+[40,"Zr","Zirconium","Zirconium","tm",1855,4409,"Cubic zirconia, a cheap “diamond” in jewellery. White ceramic knives.","The fuel in nuclear power stations is wrapped in tubes made of zirconium."],
+[41,"Nb","Niobium","Niob","tm",2477,4744,"The super-strong magnets of MRI scanners in hospitals.","Cooled to −264 °C, niobium wire carries electricity with no loss at all."],
+[42,"Mo","Molybdenum","Molybdän","tm",2623,4639,"Very strong steel for tools and bike frames.","Plants need a tiny bit of molybdenum to grow."],
+[43,"Tc","Technetium","Technetium","tm",2157,4265,"Hospitals use it to take pictures of bones inside the body.","The first element made by people, in 1937. All of it is radioactive."],
+[44,"Ru","Ruthenium","Ruthenium","tm",2334,4150,"Electrical contacts and computer hard disks.","Named after Ruthenia, an old Latin name for Russia."],
+[45,"Rh","Rhodium","Rhodium","tm",1964,3695,"Catalytic converters that clean the exhaust gases of cars.","One of the rarest metals. It is often more expensive than gold."],
+[46,"Pd","Palladium","Palladium","tm",1555,2963,"Catalytic converters in cars, and jewellery.","It soaks up hydrogen gas like a sponge: up to 900 times its own volume."],
+[47,"Ag","Silver","Silber","tm",962,2162,"Jewellery, cutlery, mirrors and medals.","The best conductor of electricity and heat of all elements."],
+[48,"Cd","Cadmium","Cadmium","tm",321,767,"Bright yellow and red artists' paints, and old rechargeable batteries.","It is poisonous, so most new products are not allowed to contain it."],
+[49,"In","Indium","Indium","pt",157,2072,"Every touchscreen has a thin, see-through layer that contains indium.","It is so soft that you can scratch it with your fingernail."],
+[50,"Sn","Tin","Zinn","pt",232,2602,"Food cans are steel with a thin layer of tin. Solder for electronics.","When you bend a bar of tin, it makes a crackling sound: the “tin cry”."],
+[51,"Sb","Antimony","Antimon","md",631,1587,"Flame retardants and car batteries.","In Ancient Egypt, people used a black antimony powder as eye make-up."],
+[52,"Te","Tellurium","Tellur","md",450,988,"Thin solar panels and rewritable DVDs.","Named after Tellus, the Latin word for Earth."],
+[53,"I","Iodine","Iod","hal",114,184,"Iodised salt, and brown iodine for cleaning wounds.","Warm the dark crystals gently and they turn into a beautiful violet gas."],
+[54,"Xe","Xenon","Xenon","ng",-112,-108,"Very bright car headlights and cinema projectors.","Its name means “stranger”. It glows blue in a glass tube."],
+[55,"Cs","Caesium","Caesium","alk",28,671,"Atomic clocks: one second is defined by caesium atoms.","A golden metal that melts at 28 °C. It explodes in water."],
+[56,"Ba","Barium","Barium","ae",727,1845,"Before an X-ray of the stomach, patients drink a barium drink, so the stomach shows up white.","Barium makes the green colour in fireworks."],
+[57,"La","Lanthanum","Lanthan","lan",920,3464,"Camera lenses, and batteries of hybrid cars.","Its name means “to lie hidden”, because it was so hard to find."],
+[58,"Ce","Cerium","Cer","lan",795,3443,"The “flint” in a lighter that makes the sparks.","Scratch it and sparks fly. Lighter flints are mostly cerium and iron."],
+[59,"Pr","Praseodymium","Praseodym","lan",935,3520,"Strong magnets, and yellow-green glass in welding goggles.","Its name means “green twin”, because it was found together with neodymium."],
+[60,"Nd","Neodymium","Neodym","lan",1024,3074,"The strongest magnets: in headphones, electric cars and wind turbines.","A small neodymium magnet can hold more than 1000 times its own weight."],
+[61,"Pm","Promethium","Promethium","lan",1042,3000,"Long ago, in glow-in-the-dark paint and tiny batteries.","Named after Prometheus, who stole fire from the gods. It is radioactive and very rare."],
+[62,"Sm","Samarium","Samarium","lan",1072,1794,"Strong magnets that still work when they get very hot.","The first element named after a person: a mining engineer called Samarsky."],
+[63,"Eu","Europium","Europium","lan",822,1529,"Euro banknotes: under UV light, europium makes marks glow.","Named after Europe – and it helps to protect the euro from fake notes."],
+[64,"Gd","Gadolinium","Gadolinium","lan",1312,3273,"MRI scans: patients get an injection with gadolinium to make the pictures clearer.","It is only magnetic when it is cold: below about 20 °C."],
+[65,"Tb","Terbium","Terbium","lan",1356,3230,"The green colour in old TV screens and energy-saving lamps.","Another element named after the village of Ytterby in Sweden."],
+[66,"Dy","Dysprosium","Dysprosium","lan",1407,2567,"Magnets in the motors of electric cars and in wind turbines.","Its name means “hard to get”."],
+[67,"Ho","Holmium","Holmium","lan",1461,2720,"Lasers that doctors use, for example to break up kidney stones.","Named after Holmia, the Latin name for Stockholm."],
+[68,"Er","Erbium","Erbium","lan",1529,2868,"Internet cables: erbium makes the light signals stronger.","It turns glass pink. And yes: it is named after Ytterby, too."],
+[69,"Tm","Thulium","Thulium","lan",1545,1950,"Some lasers and small, portable X-ray machines.","Named after Thule, an old name for the far north of Europe."],
+[70,"Yb","Ytterbium","Ytterbium","lan",824,1196,"Super-exact atomic clocks in research labs.","The fourth element named after Ytterby. No other place has more elements named after it."],
+[71,"Lu","Lutetium","Lutetium","lan",1652,3402,"A medicine against some kinds of cancer.","Named after Lutetia, the Latin name for Paris."],
+[72,"Hf","Hafnium","Hafnium","tm",2233,4603,"Computer chips, and control rods in nuclear reactors.","Named after Hafnia, the Latin name for Copenhagen."],
+[73,"Ta","Tantalum","Tantal","tm",3017,5458,"Tiny parts (capacitors) in phones and laptops.","It does not harm the body, so it is used for implants in bones."],
+[74,"W","Tungsten","Wolfram","tm",3422,5555,"The glowing wire in old light bulbs, drill bits and darts.","The highest melting point of all metals: 3422 °C. Its symbol W comes from the German name Wolfram."],
+[75,"Re","Rhenium","Rhenium","tm",3186,5596,"Jet engines of planes.","One of the last stable elements to be found, in 1925. Named after the river Rhine."],
+[76,"Os","Osmium","Osmium","tm",3033,5012,"The tips of expensive fountain pens.","The densest element: a 1-litre bottle of osmium would weigh 22.6 kg."],
+[77,"Ir","Iridium","Iridium","tm",2446,4428,"Spark plugs in cars.","A thin layer of rock full of iridium shows that a giant asteroid hit the Earth 66 million years ago – when the dinosaurs died out."],
+[78,"Pt","Platinum","Platin","tm",1768,3825,"Jewellery, catalytic converters and a medicine against cancer.","Its name means “little silver” in Spanish. It is rarer than gold."],
+[79,"Au","Gold","Gold","tm",1064,2856,"Jewellery, coins, and tiny wires inside phones.","All the gold ever mined would fit into one cube about 22 m wide – as high as a house with seven floors."],
+[80,"Hg","Mercury","Quecksilber","tm",-39,357,"Old thermometers. Today it is hardly used, because it is poisonous.","The only metal that is a liquid at room temperature."],
+[81,"Tl","Thallium","Thallium","pt",304,1473,"Special glass, and heart scans in hospitals.","Its name means “green twig”, because its light shows a bright green line."],
+[82,"Pb","Lead","Blei","pt",327,1749,"Car batteries, and the heavy apron at the dentist for X-rays.","The Romans made water pipes of lead. Its Latin name plumbum gave us Pb – and the word “plumber”."],
+[83,"Bi","Bismuth","Bismut","pt",271,1564,"Medicine for an upset stomach, and lead-free fishing weights.","Bismuth crystals grow like rainbow-coloured staircases."],
+[84,"Po","Polonium","Polonium","pt",254,962,"Hardly anywhere: it is extremely rare and very radioactive.","Discovered by Marie Curie and named after Poland, the country where she was born."],
+[85,"At","Astatine","Astat","hal",302,null,"Nowhere: at any moment there is less than 1 gram of it in the whole Earth's crust.","One of the rarest elements. Nobody has ever seen a piece of it."],
+[86,"Rn","Radon","Radon","ng",-71,-62,"In some areas it seeps out of the rocks into cellars.","A radioactive gas and the heaviest of all natural gases."],
+[87,"Fr","Francium","Francium","alk",27,677,"Nowhere: it falls apart within minutes.","Discovered by Marguerite Perey in 1939 and named after France."],
+[88,"Ra","Radium","Radium","ae",700,1737,"Long ago in glowing paint on clock faces. That was dangerous.","Discovered by Marie and Pierre Curie. It glows faintly in the dark."],
+[89,"Ac","Actinium","Actinium","act",1050,3198,"Research into new cancer treatments.","Its name means “ray”. It glows pale blue in the dark."],
+[90,"Th","Thorium","Thorium","act",1750,4788,"Old gas lamps, and some special glass.","Named after Thor, the Norse god of thunder."],
+[91,"Pa","Protactinium","Protactinium","act",1572,4000,"Only in research labs.","One of the rarest and most expensive natural elements."],
+[92,"U","Uranium","Uran","act",1132,4131,"The fuel in nuclear power stations.","Named after the planet Uranus. A small pellet of uranium fuel gives as much energy as about one tonne of coal."],
+[93,"Np","Neptunium","Neptunium","act",644,4174,"Only in nuclear power stations and research labs.","Named after the planet Neptune, because uranium was named after Uranus."],
+[94,"Pu","Plutonium","Plutonium","act",640,3228,"Batteries for space probes like Voyager, which have flown out of our solar system.","A pellet of plutonium is so radioactive that it glows red-hot from its own heat."],
+[95,"Am","Americium","Americium","act",1176,null,"Inside many smoke detectors at home – a tiny amount.","Named after America. A smoke detector contains less than a millionth of a gram."],
+[96,"Cm","Curium","Curium","act",1340,null,"Mars rovers use curium to find out what rocks are made of.","Named after Marie and Pierre Curie."],
+[97,"Bk","Berkelium","Berkelium","act",986,null,"Only in research labs.","Named after the city of Berkeley in California, where it was first made."],
+[98,"Cf","Californium","Californium","act",900,null,"Machines that check oil wells, and starting up nuclear reactors.","Named after California. One gram would cost millions of euros."],
+[99,"Es","Einsteinium","Einsteinium","act",860,null,"Only in research labs.","First found in the dust of a hydrogen bomb test in 1952. Named after Albert Einstein."],
+[100,"Fm","Fermium","Fermium","act",null,null,"Only in research labs.","Also found in the dust of the 1952 bomb test. Named after the physicist Enrico Fermi."],
+[101,"Md","Mendelevium","Mendelevium","act",null,null,"Only in research labs.","Named after Dmitri Mendeleev, who made the first periodic table in 1869."],
+[102,"No","Nobelium","Nobelium","act",null,null,"Only in research labs.","Named after Alfred Nobel, who started the Nobel Prizes."],
+[103,"Lr","Lawrencium","Lawrencium","act",null,null,"Only in research labs.","Named after Ernest Lawrence, who built a machine that speeds up tiny particles."],
+[104,"Rf","Rutherfordium","Rutherfordium","tm",null,null,"Only in research labs: a few atoms at a time.","Named after Ernest Rutherford, who found out that every atom has a tiny nucleus in the middle."],
+[105,"Db","Dubnium","Dubnium","tm",null,null,"Only in research labs: a few atoms at a time.","Named after Dubna, a town near Moscow with a famous research lab."],
+[106,"Sg","Seaborgium","Seaborgium","tm",null,null,"Only in research labs: a few atoms at a time.","Named after Glenn Seaborg while he was still alive. He helped to find ten elements."],
+[107,"Bh","Bohrium","Bohrium","tm",null,null,"Only in research labs: a few atoms at a time.","Named after Niels Bohr, who drew the famous model of the atom with electrons in shells."],
+[108,"Hs","Hassium","Hassium","tm",null,null,"Only in research labs: a few atoms at a time.","First made in Darmstadt, Germany, and named after the German state of Hessen."],
+[109,"Mt","Meitnerium","Meitnerium","tm",null,null,"Only in research labs: a few atoms at a time.","Named after Lise Meitner, a physicist from Austria who helped to explain how atoms split."],
+[110,"Ds","Darmstadtium","Darmstadtium","tm",null,null,"Only in research labs: a few atoms at a time.","Named after the city of Darmstadt in Germany, where it was first made in 1994."],
+[111,"Rg","Roentgenium","Roentgenium","tm",null,null,"Only in research labs: a few atoms at a time.","Named after Wilhelm Röntgen, the German scientist who discovered X-rays."],
+[112,"Cn","Copernicium","Copernicium","tm",null,null,"Only in research labs: a few atoms at a time.","Named after Copernicus, who said that the Earth moves around the Sun."],
+[113,"Nh","Nihonium","Nihonium","pt",null,null,"Only in research labs: a few atoms at a time.","The first element found in Asia. Nihon is the Japanese word for Japan."],
+[114,"Fl","Flerovium","Flerovium","pt",null,null,"Only in research labs: a few atoms at a time.","Named after the Flerov Laboratory in Dubna, Russia."],
+[115,"Mc","Moscovium","Moscovium","pt",null,null,"Only in research labs: a few atoms at a time.","Named after the region around Moscow."],
+[116,"Lv","Livermorium","Livermorium","pt",null,null,"Only in research labs: a few atoms at a time.","Named after Livermore, a famous laboratory in California."],
+[117,"Ts","Tennessine","Tenness","hal",null,null,"Only in research labs: a few atoms at a time.","Named after the US state of Tennessee. Only a few dozen atoms have ever been made."],
+[118,"Og","Oganesson","Oganesson","ng",null,null,"Only in research labs: a few atoms at a time.","The heaviest element so far. Only about five atoms have ever been made. Named after Yuri Oganessian."]
+];
+/* photo type and particle colour for each element with a photo */
+const PH = {1:["tube","#D77AD8"],2:["tube","#FFB08A"],3:["amp","#C9C9C3"],4:["cube"],5:["chunk","#8A8580"],6:["graphite","#9A9AA0"],7:["tube","#B98CF0"],8:["tube","#BFD3FF"],
+9:["flask","#EDE79A"],10:["tube","#FF6A3A"],11:["amp"],12:["cube"],13:["foil"],14:["chunk","#8A96A6"],15:["powder","#C2523A"],16:["sulfur","#E8CF3A"],17:["flask","#C9E05A"],
+18:["tube","#B48AFF"],19:["amp"],20:["chunk"],21:["cube"],22:["cube"],23:["cube"],24:["chunk"],25:["chunk"],26:["nails","#A8AEB3"],27:["chunk"],28:["cube"],29:["coil","#E3936A"],
+30:["cube"],31:["gallium"],32:["chunk"],33:["chunk"],34:["chunk","#7D7D85"],35:["bromine","#C2502A"],36:["tube","#E4DCFF"],37:["amp"],38:["chunk"],39:["cube"],40:["cube"],
+41:["cube"],42:["cube"],44:["cube"],45:["cube"],46:["cube"],47:["ingot","#E8E8E4"],48:["cube"],49:["cube"],50:["cube"],51:["chunk"],52:["chunk"],53:["iodine","#8D6FC7"],
+54:["tube","#8FB1FF"],55:["amp","#E3BB6C"],56:["chunk"],57:["cube"],58:["cube"],59:["cube"],60:["cube"],62:["cube"],63:["chunk"],64:["cube"],65:["cube"],66:["cube"],
+67:["cube"],68:["cube"],69:["cube"],70:["cube"],71:["cube"],72:["cube"],73:["cube"],74:["cube"],75:["cube"],76:["chunk","#A8B6C6"],77:["cube"],78:["ingot","#D8D5D0"],
+79:["ingot","#F2C05A"],80:["mercury","#D9DADC"],81:["cube"],82:["cube","#8D9299"],83:["bismuth","#C9A0D8"],90:["cube","#8A8E90"],92:["cube","#7C8084"],94:["pellet","#FF7A3A"]};
+
+const $ = id => document.getElementById(id);
+const REDUCED = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, u) => a + (b - a) * u;
+function swapBig(el, txt){ if (el.textContent !== txt){ el.textContent = txt; el.classList.remove('swap'); void el.offsetWidth; el.classList.add('swap'); } }
+
+/* ---------------------------------------------------------------- the elements */
+const FAM = {
+alk: ['Alkali metals', 'Alkalimetalle', '#7E4A36'], ae: ['Alkaline earth metals', 'Erdalkalimetalle', '#7A6233'],
+tm: ['Transition metals', 'Übergangsmetalle', '#4A535C'], pt: ['Other metals', 'weitere Metalle', '#5A5A4C'],
+lan: ['Lanthanides', 'Lanthanoide', '#6A5236'], act: ['Actinides', 'Actinoide', '#69393A'],
+md: ['Metalloids', 'Halbmetalle', '#2F5A54'], nm: ['Other non-metals', 'weitere Nichtmetalle', '#4C3F78'],
+hal: ['Halogens', 'Halogene', '#3F6331'], ng: ['Noble gases', 'Edelgase', '#6A3A63']};
+const FAM1 = {alk: ['Alkali metal', 'Alkalimetall'], ae: ['Alkaline earth metal', 'Erdalkalimetall'], tm: ['Transition metal', 'Übergangsmetall'],
+pt: ['Other metal', 'weiteres Metall'], lan: ['Lanthanide', 'Lanthanoid'], act: ['Actinide', 'Actinoid'], md: ['Metalloid', 'Halbmetall'],
+nm: ['Non-metal', 'Nichtmetall'], hal: ['Halogen', 'Halogen'], ng: ['Noble gas', 'Edelgas']};
+const CAT = {m: ['Metal', 'Metall', '#5C554B', '#F3E6CC', 'mt'], d: ['Metalloid', 'Halbmetall', '#33544F', '#D5EDE6', 'md'], n: ['Non-metal', 'Nichtmetall', '#463C66', '#E6DDFF', 'nmc']};
+const STC = {s: ['solid', 'fest', '#4D4943', '#EEEBE5'], l: ['liquid', 'flüssig', '#2F64A8', '#DCE8FF'], g: ['gas', 'gasförmig', 'transparent', '#EEEBE5'], u: ['not known', 'unbekannt', '#1E1E20', '#8C877F']};
+const DIAT = new Set([1, 7, 8, 9, 17, 35, 53]);
+function posOf(z){
+if (z === 1) return [0, 0]; if (z === 2) return [0, 17];
+if (z <= 10) return [1, z <= 4 ? z - 3 : z + 7]; if (z <= 18) return [2, z <= 12 ? z - 11 : z - 1];
+if (z <= 36) return [3, z - 19]; if (z <= 54) return [4, z - 37];
+if (z >= 57 && z <= 71) return [7.5, z - 55]; if (z >= 89 && z <= 103) return [8.5, z - 87];
+if (z <= 86) return [5, z <= 56 ? z - 55 : z - 69]; return [6, z <= 88 ? z - 87 : z - 101];
+}
+const ELS = D.map(([z, s, en, de, f, mp, bp, meet, wow]) => {
+const cat = (f === 'md' || z === 85 || z === 117) ? 'd' : (f === 'nm' || f === 'hal' || f === 'ng') ? 'n' : 'm';
+const ph = PH[z];
+const tint = ph && ph[1] ? ph[1] : cat === 'm' ? '#CFC9BE' : cat === 'd' ? '#A9C2BA' : '#C9B8F0';
+return {z, s, en, de, f, mp, bp, meet, wow, cat, pos: posOf(z), photo: ph ? ph[0] : null, tint};
+});
+const byZ = z => ELS[z - 1];
+
+/* ---------------------------------------------------------------- temperature */
+const TU = [0, 150, 300, 400, 500, 650, 800, 1000], TT = [-273, -200, -100, 0, 100, 1000, 3000, 6000];
+function u2t(u){ for (let i = 1; i < TU.length; i++) if (u <= TU[i]) return lerp(TT[i - 1], TT[i], (u - TU[i - 1]) / (TU[i] - TU[i - 1])); return 6000; }
+function t2u(t){ for (let i = 1; i < TT.length; i++) if (t <= TT[i]) return lerp(TU[i - 1], TU[i], (t - TT[i - 1]) / (TT[i] - TT[i - 1])); return 1000; }
+let TEMP = 20;
+function stateAt(e, T = TEMP){
+if (e.mp === null && e.bp === null) return 'u';
+if (e.mp === null) return T < e.bp ? 'l' : 'g';          // helium: never solid at normal pressure
+if (T < e.mp) return 's';
+if (e.bp === null) return 'l';
+if (e.mp === e.bp) return 'g';                            // carbon and arsenic go straight to a gas
+return T < e.bp ? 'l' : 'g';
+}
+const fmtT = t => (t < 0 ? '−' : '') + Math.abs(Math.round(t)) + ' °C';
+
+/* ---------------------------------------------------------------- state */
+const S = {mode: 'type', open: null, hov: null, busy: false, P: 0, T: 0, x0: 0, y0: 0, q: ''};
+const board = $('board'), stage = $('stage'), tiles = new Map();
+
+function colours(e, mode = S.mode){
+if (mode === 'type'){ const c = CAT[e.cat]; return {bg: c[2], ink: c[3], st: ''}; }
+if (mode === 'fam'){ const f = FAM[e.f]; return {bg: f[2], ink: '#F1ECE3', st: ''}; }
+const st = stateAt(e), c = STC[st]; return {bg: c[2], ink: c[3], st};
+}
+function paint(el, e, mode){ const c = colours(e, mode); el.style.setProperty('--bg2', c.bg); el.style.setProperty('--ink', c.ink);
+el.classList.toggle('st-g', c.st === 'g'); el.classList.toggle('st-u', c.st === 'u'); }
+
+/* ---------------------------------------------------------------- build the table */
+function build(){
+for (const e of ELS){
+const b = document.createElement('button'); b.type = 'button'; b.className = 'el enter'; b.dataset.z = e.z;
+b.setAttribute('aria-label', `${e.en} (${e.de}), ${e.s}, element ${e.z}`);
+b.innerHTML = `<span class="n">${e.z}</span><span class="s">${e.s}</span><span class="nm">${e.en}</span>`;
+const [r, c] = e.pos; b.style.setProperty('--e', ((c * 22 + r * 46) / 1000 + .05) + 's'); b.style.setProperty('--d', ((c * 14 + r * 22) / 1000) + 's');
+b.addEventListener('animationend', ev => { if (ev.animationName === 'enter') b.classList.remove('enter'); });
+b.addEventListener('pointerenter', () => setHov(e)); b.addEventListener('focus', () => setHov(e));
+b.addEventListener('pointerleave', () => { if (S.hov === e) setHov(null); });
+b.addEventListener('click', () => openEl(e, b));
+paint(b, e, 'type'); board.appendChild(b); tiles.set(e.z, b);
+}
+for (const [r, txt, cls] of [[5, '57–71', 'ph'], [6, '89–103', 'ph']]){ const d = document.createElement('div'); d.className = cls; d.textContent = txt; d.dataset.r = r; board.appendChild(d); }
+for (const [r, txt] of [[7.5, '57–71'], [8.5, '89–103']]){ const d = document.createElement('div'); d.className = 'rowlab'; d.textContent = txt; d.dataset.r = r; board.appendChild(d); }
+board.insertAdjacentHTML('beforeend', '<svg class="stair" id="stair" aria-hidden="true"><path id="stairG" fill="none" stroke="rgba(217,178,107,.2)" stroke-linecap="round"/><path id="stairP" fill="none" stroke="#D9B26B" stroke-linecap="round"/></svg>' +
+'<div class="stairlab" id="sl1" style="color:#F3DDB0">← metals</div><div class="stairlab" id="sl2" style="color:#E3D9FF">non-metals →</div>' +
+'<div class="peek" id="peek"></div>');
+}
+function layout(){
+const W = stage.clientWidth, H = stage.clientHeight, pad = W < 520 ? 8 : 16;
+const P = Math.min((W - 2 * pad) / 18, (H - 2 * pad) / 9.55), T = P * (P > 40 ? .915 : .9);
+const x0 = (W - (18 * P - (P - T))) / 2, y0 = (H - (9.5 * P - (P - T))) / 2 + (P > 30 ? P * .04 : 0);
+Object.assign(S, {P, T, x0, y0});
+board.style.setProperty('--t', T + 'px'); board.classList.toggle('roomy', T >= 62); board.classList.toggle('tiny', T < 26);
+for (const e of ELS){ const b = tiles.get(e.z), [r, c] = e.pos; Object.assign(b.style, {left: x0 + c * P + 'px', top: y0 + r * P + 'px', width: T + 'px', height: T + 'px'}); }
+board.querySelectorAll('.ph').forEach(d => Object.assign(d.style, {left: x0 + 2 * P + 'px', top: y0 + (+d.dataset.r) * P + 'px', width: T + 'px', height: T + 'px'}));
+board.querySelectorAll('.rowlab').forEach(d => Object.assign(d.style, {left: x0 + 'px', top: y0 + (+d.dataset.r) * P + 'px', width: 2 * P - P * .25 + 'px', height: T + 'px'}));
+// staircase between metals and the rest
+const at = (r, c) => ELS.find(e => e.pos[0] === r && e.pos[1] === c), g = P - T, segs = [];
+for (const e of ELS){ const [r, c] = e.pos; if (r > 6 || r < 1 || c < 11 || e.cat !== 'm') continue;
+const R = at(r, c + 1), U = at(r - 1, c), x = x0 + c * P, y = y0 + r * P;
+if (R && R.cat !== 'm') segs.push([x + T + g / 2, y - g / 2, x + T + g / 2, y + T + g / 2]);
+if (U && U.cat !== 'm') segs.push([x - g / 2, y - g / 2, x + T + g / 2, y - g / 2]); }
+const B = byZ(5), bx = x0 + 12 * P - g / 2, by = y0 + P; segs.push([bx, by - g / 2 - P * .3, bx, by + T + g / 2]);
+const dpath = segs.map(([a, b, c, d]) => `M${a.toFixed(1)} ${b.toFixed(1)}L${c.toFixed(1)} ${d.toFixed(1)}`).join('');
+$('stairP').setAttribute('d', dpath); $('stairG').setAttribute('d', dpath);
+$('stairP').setAttribute('stroke-width', Math.max(2, P * .07)); $('stairG').setAttribute('stroke-width', Math.max(5, P * .22));
+const sl1 = $('sl1'), sl2 = $('sl2'), ly = by - P * .5;
+Object.assign(sl1.style, {right: (W - bx + P * .18) + 'px', top: ly + 'px', transform: 'translateY(-50%)'}); Object.assign(sl2.style, {left: bx + P * .18 + 'px', top: ly + 'px', transform: 'translateY(-50%)'});
+// the peek card sits in the gap above the transition metals
+sl1.hidden = sl2.hidden = P < 30; if (!S.hov) peekIdle();
+Object.assign($('peek').style, {left: x0 + 2.25 * P + 'px', top: y0 + P * .55 + 'px', width: 9.6 * P + 'px', height: 2.35 * P + 'px'});
+if (S.open) placeOpen();
+}
+
+/* ---------------------------------------------------------------- the peek card and the aside */
+function stateWord(e){ const st = stateAt(e); return st === 'u' ? 'state not known <i>unbekannt</i>' : `${STC[st][0]} at ${fmtT(TEMP)} <i>${STC[st][1]}</i>`; }
+function setHov(e){
+if (S.hov === e) return; S.hov = e;
+const pk = $('peek');
+if (S.open) return;
+tiles.forEach(b => b.classList.remove('hov'));
+if (!e){ peekIdle(); return; }
+const c = colours(e);
+pk.innerHTML = `<div class="pt${c.st === 'g' ? ' st-g' : ''}" style="--bg2:${c.bg};--ink:${c.ink}"><span>${e.z}</span><b>${e.s}</b></div>
+<div class="pw"><div class="pn">${e.en}</div><div class="pd">${e.de}</div><div class="pc">${CAT[e.cat][0].toLowerCase()} <i>${CAT[e.cat][1]}</i> · ${stateWord(e)}</div></div>`;
+pk.classList.remove('swap'); void pk.offsetWidth; pk.classList.add('swap');
+}
+function peekIdle(){
+const pk = $('peek'); if (S.P < 28){ pk.innerHTML = ''; return; }
+const t = S.mode === 'type' ? ['Tap an element.', 'Tippe auf ein Element.'] : S.mode === 'state' ? [`The table at ${fmtT(TEMP)}`, 'Was ist fest, flüssig, gasförmig?'] : ['Families of elements', 'Elemente einer Spalte sind verwandt.'];
+pk.innerHTML = `<div class="hint">${t[0]}<i>${t[1]}</i><small>${S.mode === 'state' ? 'Move the temperature slider below.' : 'A photo, a wow fact and a zoom into its particles.'}</small></div>`;
+}
+const NOTE = {
+type: 'Most elements are <b>metals</b>. They are on the left of the staircase line. <b>Non-metals</b> are on the right. <b>Metalloids</b> <i>(Halbmetalle)</i> sit on the line and are a bit of both.',
+fam: 'Elements in one column belong to one <b>family</b> <i>(Gruppe)</i>. They react in a similar way. Tap a family to see it.'};
+const TRY = {type: '<b>Try this:</b> hydrogen is on the left. Is it a metal? Tap it.', fam: '<b>Try this:</b> open sodium and potassium. What do alkali metals do in water?',
+state: '<b>Try this:</b> warm the table up slowly. Which metal melts first?'};
+function aside(){
+const cnt = k => ELS.filter(k).length;
+const leg = $('aLeg'); leg.className = 'legend' + (S.mode === 'fam' ? ' fam' : '');
+if (S.mode === 'type'){
+swapBig($('aBig'), '118 elements'); $('aDe').textContent = '118 Elemente'; $('aEye').innerHTML = 'The periodic table <i>(das Periodensystem)</i>';
+$('aNote').innerHTML = NOTE.type;
+leg.innerHTML = ['m', 'd', 'n'].map(k => `<div class="lg" data-k="${k}"><span class="sw" style="background:${CAT[k][2]}"></span><span>${CAT[k][0]}s <i>${CAT[k][1] === 'Metall' ? 'Metalle' : CAT[k][1] === 'Halbmetall' ? 'Halbmetalle' : 'Nichtmetalle'}</i></span><b>${cnt(e => e.cat === k)}</b></div>`).join('');
+} else if (S.mode === 'state'){
+const n = k => cnt(e => stateAt(e) === k);
+$('aEye').innerHTML = 'At this temperature <i>(bei dieser Temperatur)</i>'; swapBig($('aBig'), fmtT(TEMP)); $('aDe').textContent = TEMP === 20 ? 'Raumtemperatur' : TEMP <= -273 ? 'absoluter Nullpunkt' : '';
+const nl = n('l'), ng = n('g');
+$('aNote').innerHTML = `<b>${n('s')}</b> solids, <b>${nl}</b> liquid${nl === 1 ? '' : 's'} and <b>${ng}</b> gas${ng === 1 ? '' : 'es'}. ` +
+(TEMP === 20 ? 'Only two elements are liquid at room temperature.' : TEMP < -260 ? 'Almost everything is frozen solid. Only helium stays a liquid.' : TEMP > 5600 ? 'Hotter than the surface of the Sun: everything is a gas.' : 'Move the temperature and watch the table change.');
+leg.innerHTML = ['s', 'l', 'g', 'u'].map(k => `<div class="lg" data-k="${k}"><span class="sw${k === 'g' ? ' gas' : ''}" style="background:${STC[k][2]}"></span><span>${STC[k][0]} <i>${STC[k][1]}</i></span><b>${n(k)}</b></div>`).join('');
+} else {
+swapBig($('aBig'), '10 families'); $('aDe').textContent = '10 Familien'; $('aEye').innerHTML = 'The periodic table <i>(das Periodensystem)</i>';
+$('aNote').innerHTML = NOTE.fam;
+leg.innerHTML = Object.entries(FAM).map(([k, f]) => `<div class="lg" data-k="${k}" style="cursor:pointer"><span class="sw" style="background:${f[2]}"></span><span>${f[0]} <i>${f[1]}</i></span></div>`).join('');
+}
+$('aTry').innerHTML = TRY[S.mode];
+leg.querySelectorAll('.lg').forEach(l => { l.onpointerenter = () => famHi(l.dataset.k); l.onpointerleave = () => famHi(null); l.onclick = () => famHi(l.dataset.k, true); });
+}
+let famPin = null;
+function famHi(k, pin){
+if (pin){ famPin = famPin === k ? null : k; k = famPin; } else if (!k) k = famPin;
+const test = !k ? null : S.mode === 'type' ? (e => e.cat === k) : S.mode === 'state' ? (e => stateAt(e) === k) : (e => e.f === k);
+board.classList.toggle('dimfam', !!test);
+ELS.forEach(e => tiles.get(e.z).classList.toggle('hit', !!test && test(e)));
+if (!test && S.q) search(S.q);
+}
+
+/* ---------------------------------------------------------------- colour modes and temperature */
+function setMode(m){
+if (S.mode === m) return; S.mode = m; famPin = null; famHi(null);
+board.classList.toggle('m-type', m === 'type');
+document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === m)));
+ELS.forEach(e => paint(tiles.get(e.z), e, m)); aside(); if (!S.hov) peekIdle(); else { const h = S.hov; S.hov = null; setHov(h); }
+}
+let liveT = null;
+function setTemp(t, fromSlider){
+TEMP = Math.round(clamp(t, -273, 6000)); $('tO').textContent = fmtT(TEMP);
+if (!fromSlider) $('tR').value = Math.round(t2u(TEMP));
+board.classList.add('live'); clearTimeout(liveT); liveT = setTimeout(() => board.classList.remove('live'), 300);
+if (S.mode !== 'state') setMode('state');
+else { ELS.forEach(e => paint(tiles.get(e.z), e, 'state')); aside(); if (!S.hov) peekIdle(); else { const h = S.hov; S.hov = null; setHov(h); } }
+if (S.open) detailState();
+}
+
+/* ---------------------------------------------------------------- search */
+function norm(s){ return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ß/g, 'ss'); }
+function matches(q){
+q = norm(q.trim()); if (!q) return [];
+if (/^\d+$/.test(q)) { const e = byZ(+q); return e ? [e] : []; }
+const exact = ELS.filter(e => norm(e.s) === q), pre = ELS.filter(e => norm(e.en).startsWith(q) || norm(e.de).startsWith(q)), inn = q.length > 2 ? ELS.filter(e => norm(e.en).includes(q) || norm(e.de).includes(q)) : [];
+return [...new Set([...exact, ...pre, ...inn])];
+}
+function search(q){
+S.q = q; const m = matches(q); board.classList.toggle('searching', !!q.trim());
+ELS.forEach(e => tiles.get(e.z).classList.toggle('hit', m.includes(e)));
+if (m.length) setHov(m[0]); else if (S.hov) setHov(null);
+}
+
+/* ---------------------------------------------------------------- open, close, step: the element card */
+const detail = $('detail'), dTile = $('dTile');
+function rectOf(el){ const r = el.getBoundingClientRect(); return {x: r.left, y: r.top, w: r.width, h: r.height}; }
+function flyClone(e, from, to, dur, back){
+// a copy of the tile that flies between the table and the card
+const f = document.createElement('div'); f.className = 'd-tile fly' + (dTile.classList.contains('st-g') ? ' st-g' : '');
+f.style.cssText = `left:${to.x}px;top:${to.y}px;width:${to.w}px;height:${to.h}px;--bg2:${dTile.style.getPropertyValue('--bg2')};--ink:${dTile.style.getPropertyValue('--ink')}`;
+f.innerHTML = dTile.innerHTML; document.body.appendChild(f);
+const sx = from.w / to.w, sy = from.h / to.h, dx = from.x - to.x, dy = from.y - to.y;
+const k = [{transform: `translate(${dx}px,${dy}px) scale(${sx},${sy})`, borderRadius: `${15 / sx}px`}, {transform: 'none', borderRadius: '15px'}];
+const a = f.animate(back ? k.slice().reverse() : k, {duration: REDUCED ? 1 : dur, easing: back ? 'cubic-bezier(.5,0,.2,1)' : 'cubic-bezier(.2,.8,.15,1)', fill: 'forwards'});
+return a.finished.then(() => f.remove(), () => f.remove());
+}
+function openEl(e, from){
+if (S.busy) return; if (S.open){ step(e); return; }
+S.busy = true; S.open = e; setHov(null); $('q').blur();
+fill(e); detail.setAttribute('aria-hidden', 'false'); detail.classList.remove('closing');
+const tile = from || tiles.get(e.z); const r0 = rectOf(tile);
+dTile.classList.add('hide'); detail.classList.add('open'); board.classList.add('behind');
+tile.classList.add('gone');
+requestAnimationFrame(() => {
+const r1 = rectOf(dTile);
+flyClone(e, r0, r1, 640).then(() => { dTile.classList.remove('hide'); tile.classList.remove('gone'); S.busy = false; });
+showMedia(e);
+});
+setTimeout(() => $('dClose').focus({preventScroll: true}), 650);
+}
+function closeEl(){
+if (!S.open || S.busy) return; const e = S.open; S.busy = true;
+const tile = tiles.get(e.z), r1 = rectOf(dTile);
+detail.classList.add('closing'); detail.classList.remove('open'); board.classList.remove('behind');
+dTile.classList.add('hide'); tile.classList.add('gone'); stopMedia();
+const r0 = rectOf(tile);
+flyClone(e, r0, r1, 520, true).then(() => { tile.classList.remove('gone'); dTile.classList.remove('hide'); detail.setAttribute('aria-hidden', 'true'); detail.classList.remove('closing');
+S.open = null; S.busy = false; tile.classList.add('pulse'); setTimeout(() => tile.classList.remove('pulse'), 1100); tile.focus({preventScroll: true}); });
+}
+function step(e, dir){
+if (!S.open || S.busy || e === S.open) return; S.busy = true;
+dir = dir || (e.z > S.open.z ? 1 : -1);
+const parts = [$('dBody'), $('dNames')]; parts.forEach(p => { p.style.setProperty('--dir', dir); p.classList.remove('inn'); p.classList.add('out'); });
+dTile.animate([{transform: 'none'}, {transform: 'rotateY(90deg) scale(.9)'}], {duration: REDUCED ? 1 : 160, easing: 'ease-in', fill: 'forwards'});
+stopMedia();
+setTimeout(() => {
+S.open = e; fill(e); parts.forEach(p => { p.classList.remove('out'); void p.offsetWidth; p.classList.add('inn'); });
+dTile.animate([{transform: 'rotateY(-90deg) scale(.9)'}, {transform: 'none'}], {duration: REDUCED ? 1 : 260, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'forwards'});
+showMedia(e); S.busy = false;
+}, 170);
+}
+function placeOpen(){ /* nothing to place: the card is laid out by CSS */ }
+
+function fill(e){
+const c = colours(e, S.mode === 'state' ? 'type' : S.mode), cat = CAT[e.cat], fam = FAM[e.f];
+dTile.style.setProperty('--bg2', c.bg); dTile.style.setProperty('--ink', c.ink); dTile.classList.remove('st-g');
+$('dTn').textContent = e.z; $('dTs').textContent = e.s;
+$('dEye').innerHTML = `Element ${e.z} · ${FAM1[e.f][0]} <i>(${FAM1[e.f][1]})</i>`;
+$('dName').textContent = e.en; $('dDe').textContent = e.de;
+$('dMeet').textContent = e.meet; $('dWow').textContent = e.wow;
+const prev = byZ(e.z === 1 ? 118 : e.z - 1), next = byZ(e.z === 118 ? 1 : e.z + 1);
+$('dPrev').querySelector('b').textContent = prev.s; $('dNext').querySelector('b').textContent = next.s;
+$('dPrev').setAttribute('aria-label', 'Previous: ' + prev.en); $('dNext').setAttribute('aria-label', 'Next: ' + next.en);
+$('dPhoto').style.setProperty('--tint', e.tint);
+// melting and boiling
+let mp;
+if (e.mp === null && e.bp === null) mp = '<span>Melting and boiling point: <b>not known</b> <i>unbekannt</i></span>';
+else if (e.mp === null) mp = `<span>Never freezes <i>wird nie fest</i></span><span>Boils at <b>${fmtT(e.bp)}</b> <i>siedet</i></span>`;
+else if (e.mp === e.bp) mp = `<span>Turns straight into a gas at <b>${fmtT(e.mp)}</b> <i>sublimiert</i></span>`;
+else mp = `<span>Melts at <b>${fmtT(e.mp)}</b> <i>schmilzt</i></span><span>Boils at <b>${e.bp === null ? 'not known' : fmtT(e.bp)}</b> <i>siedet</i></span>`;
+$('dMp').innerHTML = mp;
+// the temperature bar: solid, liquid and gas for this element
+const bar = $('dBar'), seg = [];
+if (e.mp === null && e.bp === null) seg.push([0, 1000, 'u']);
+else { const m = e.mp === null ? 0 : t2u(e.mp), b = e.bp === null ? 1000 : t2u(e.bp);
+if (m > 0) seg.push([0, m, 's']); if (b > m) seg.push([m, b, 'l']); if (b < 1000) seg.push([b, 1000, 'g']); }
+const col = {s: '#7A746A', l: '#3F78C4', g: 'rgba(236,233,227,.13)', u: 'repeating-linear-gradient(135deg,#232325 0 6px,#2b2b2e 6px 12px)'};
+bar.innerHTML = seg.map(([a, b, k]) => `<span style="flex:${(b - a).toFixed(2)};background:${col[k]}" title="${STC[k][0]}"></span>`).join('') + '<i class="mk" id="dMk"></i>';
+detailState();
+}
+function detailState(){
+const e = S.open; if (!e) return; const st = stateAt(e), cat = CAT[e.cat];
+const stc = st === 'u' ? `<span class="chip"><span class="dot" style="background:#2b2b2e"></span>state not known <i>unbekannt</i></span>`
+: `<span class="chip"><span class="dot" style="${st === 'g' ? 'border:1px dashed #EEEBE5' : 'background:' + STC[st][2]}"></span><b>${STC[st][0][0].toUpperCase() + STC[st][0].slice(1)}</b> at ${fmtT(TEMP)} <i>${STC[st][1]}</i></span>`;
+$('dChips').innerHTML = `<span class="chip ${cat[4]}"><b>${cat[0]}</b> <i>${cat[1]}</i></span>${stc}`;
+$('dMk').style.left = (t2u(TEMP) / 10) + '%';
+const words = {s: ['Solid:', 'the particles sit in fixed places and only vibrate.', 'fest'], l: ['Liquid:', 'the particles touch, but they slide past each other.', 'flüssig'],
+g: ['Gas:', 'the particles are far apart and move fast in all directions.', 'gasförmig'], u: ['Not known:', 'only a few atoms were ever made, so nobody knows.', 'unbekannt']}[st];
+let extra = '';
+if (DIAT.has(e.z) && st !== 'u') extra = ` Each particle is a pair of atoms: ${e.s}<sub>2</sub>.`;
+else if (e.f === 'ng' && st !== 'u') extra = ' Each particle is a single atom.';
+$('dLensNote').innerHTML = `<b>${words[0]}</b> ${words[1]}${extra}`;
+LENS.target(st);
+}
+
+/* ---------------------------------------------------------------- photo, sheen and tilt */
+const CAPS = {cube: e => `A polished cube of ${e.en.toLowerCase()}.`, chunk: e => `Pieces of ${e.en.toLowerCase()}.`, ingot: e => `A bar of ${e.en.toLowerCase()}.`,
+amp: e => `${e.en} in a sealed glass ampoule. Air would make it react.`, tube: e => `${e.en} glowing in a glass tube when electricity flows through it.`,
+flask: e => `${e.en} gas in a sealed glass flask.`, bromine: () => 'Liquid bromine in a sealed ampoule, filled with its red-brown vapour.',
+mercury: () => 'Drops of mercury: a liquid metal.', gallium: () => 'Gallium starting to melt: solid and liquid.', coil: () => 'Copper wire.',
+foil: () => 'Crumpled aluminium foil.', nails: () => 'Iron nails.', sulfur: () => 'Lumps of sulfur.', powder: () => 'Red phosphorus powder.',
+iodine: () => 'Iodine crystals.', graphite: () => 'Graphite, one form of carbon.', bismuth: () => 'A bismuth crystal. The colours come from a very thin layer on the surface.',
+pellet: () => 'A plutonium pellet, glowing from its own heat.'};
+function noPhotoText(e){
+if (e.z >= 100) return 'No photo: only a few atoms have ever been made. They fall apart in a moment.';
+if (e.z >= 97) return 'No photo: only tiny amounts have ever been made, and it is very radioactive.';
+if ([43, 61, 93, 95, 96].includes(e.z)) return 'No photo here: all of it is radioactive. It is made in nuclear reactors.';
+return 'No photo: it is very rare and strongly radioactive.';
+}
+function showMedia(e){
+const img = $('dImg'), sh = $('dSheen'), skel = $('dSkel'), cap = $('dCap');
+img.classList.remove('in'); sh.classList.remove('go'); NUC.stop();
+if (e.photo){
+const src = `img/${e.z}.webp`; $('dNuc').hidden = true; $('dTilt').hidden = false;
+cap.innerHTML = CAPS[e.photo](e); skel.style.opacity = 1;
+sh.style.webkitMaskImage = sh.style.maskImage = `url(${src})`;
+const go = () => { skel.style.opacity = 0; img.classList.remove('in'); void img.offsetWidth; img.classList.add('in'); sh.classList.remove('go'); void sh.offsetWidth; sh.classList.add('go'); };
+img.onload = go; img.onerror = () => { skel.textContent = 'photo missing'; };
+img.src = src; if (img.complete && img.naturalWidth) go();
+[e.z - 1, e.z + 1].forEach(z => { const n = byZ(z); if (n && n.photo){ const p = new Image(); p.src = `img/${z}.webp`; } });
+} else {
+img.removeAttribute('src'); $('dTilt').hidden = true; skel.style.opacity = 0; $('dNuc').hidden = false;
+cap.textContent = noPhotoText(e); NUC.start(e);
+}
+LENS.start(e);
+}
+function stopMedia(){ NUC.stop(); }
+(function tilt(){
+const ph = $('dPhoto'), t = $('dTilt');
+ph.addEventListener('pointermove', ev => { if (ev.pointerType !== 'mouse') return; const r = ph.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width - .5, y = (ev.clientY - r.top) / r.height - .5;
+t.style.setProperty('--ry', (x * 14).toFixed(2) + 'deg'); t.style.setProperty('--rx', (-y * 10).toFixed(2) + 'deg'); });
+ph.addEventListener('pointerleave', () => { t.style.setProperty('--ry', '0deg'); t.style.setProperty('--rx', '0deg'); });
+})();
+
+/* ---------------------------------------------------------------- zoom lens: particles in a solid, a liquid or a gas */
+const LENS = (() => {
+const cv = $('cvLens'), x = cv.getContext('2d'); let e = null, P = [], st = 's', mix = {s: 1, l: 0, g: 0, u: 0}, raf = 0, last = 0, W = 0, d = 1, spr = null;
+const N = 34, NG = 7, PR = .074;
+function size(){ const r = cv.getBoundingClientRect(); d = Math.min(window.devicePixelRatio || 1, 2); W = Math.max(10, Math.round(r.width * d)); cv.width = cv.height = W; spr = null; }
+function sites(){ // a hexagonal block that fills the lens
+const R = W / 2, pr = W * PR, out = [], dx = pr * 2.02, dy = dx * .866;
+for (let j = -6; j <= 6; j++) for (let i = -7; i <= 7; i++){ const px = R + (i + (j & 1) * .5) * dx, py = R + j * dy; if (Math.hypot(px - R, py - R) < R - pr * .95) out.push([px, py]); }
+out.sort((a, b) => Math.hypot(a[0] - R, a[1] - R * 1.08) - Math.hypot(b[0] - R, b[1] - R * 1.08)); return out.slice(0, N);
+}
+function sprite(){ // one shaded ball in the element's colour
+const pr = W * PR, s = document.createElement('canvas'), k = Math.ceil(pr * 2 + 4); s.width = s.height = k; const c = s.getContext('2d');
+const g = c.createRadialGradient(k / 2 - pr * .35, k / 2 - pr * .4, pr * .1, k / 2, k / 2, pr);
+const t = e ? e.tint : '#CFC9BE'; g.addColorStop(0, '#ffffff'); g.addColorStop(.18, t); g.addColorStop(.8, shade(t, -.45)); g.addColorStop(1, shade(t, -.7));
+c.fillStyle = g; c.beginPath(); c.arc(k / 2, k / 2, pr, 0, 7); c.fill(); return {s, k, pr};
+}
+function start(el){
+e = el; size(); spr = sprite(); const st0 = stateAt(e), H = sites();
+P = H.map((h, i) => ({hx: h[0], hy: h[1], x: h[0], y: h[1], vx: 0, vy: 0, a: Math.random() * 6.3, w: (Math.random() - .5) * 2, al: 1, i}));
+st = st0; mix = {s: 0, l: 0, g: 0, u: 0}; mix[st] = 1;
+if (st === 'l') for (let k = 0; k < 200; k++) phys(1 / 60); if (st === 'g') P.forEach((p, i) => { p.x = W * (.2 + Math.random() * .6); p.y = W * (.2 + Math.random() * .6); const a = Math.random() * 6.3; p.vx = Math.cos(a) * W * .5; p.vy = Math.sin(a) * W * .5; p.al = i < NG ? 1 : 0; });
+if (!raf){ last = performance.now(); raf = requestAnimationFrame(loop); }
+}
+function target(s){ st = s; }
+function heat(){ // how strongly the particles move, from the temperature
+if (!e || e.mp === null && e.bp === null) return .5; const T = TEMP + 273, m = (e.mp ?? e.bp) + 273; return clamp(T / Math.max(30, m), .05, 3); }
+function phys(dt){
+const R = W / 2, pr = W * PR, h = heat();
+for (const k of ['s', 'l', 'g', 'u']) mix[k] += ((st === k ? 1 : 0) - mix[k]) * Math.min(1, dt * 2.2);
+const kS = mix.s * 140, grav = mix.l * W * 2.6, coh = mix.l * 30, jig = (mix.s * .25 * h + mix.l * 1.0 + mix.u * .4) * W * 2.2, damp = mix.s * 6 + mix.l * 2.2 + mix.u * 1;
+const vt = W * (.35 + .25 * Math.min(h, 2)) * mix.g;
+for (const p of P){
+const on = p.i < NG || mix.g < .5; p.al += ((p.i < NG || mix.g < .5 ? 1 : 0) - p.al) * Math.min(1, dt * (mix.g > .5 ? 1.6 : 3));
+let ax = kS * (p.hx - p.x), ay = kS * (p.hy - p.y) + grav;
+ax += (Math.random() - .5) * jig; ay += (Math.random() - .5) * jig;
+ax -= damp * p.vx; ay -= damp * p.vy;
+p.vx += ax * dt; p.vy += ay * dt;
+if (mix.g > .02 && p.al > .2){ const sp = Math.hypot(p.vx, p.vy) || 1; const f = lerp(1, vt / sp, Math.min(1, dt * 2 * mix.g)); p.vx *= f; p.vy *= f; }
+p.a += p.w * dt * (1 + mix.g * 5);
+}
+// collisions between particles (and a little stickiness in a liquid)
+for (let i = 0; i < P.length; i++){ const a = P[i]; if (a.al < .25) continue;
+for (let j = i + 1; j < P.length; j++){ const b = P[j]; if (b.al < .25) continue;
+const dx = b.x - a.x, dy = b.y - a.y, dd = Math.hypot(dx, dy) || .01, mn = pr * 2;
+if (dd < mn){ const push = (mn - dd) / 2, nx = dx / dd, ny = dy / dd; a.x -= nx * push; a.y -= ny * push; b.x += nx * push; b.y += ny * push;
+const rv = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny; if (rv < 0){ a.vx += rv * nx; a.vy += rv * ny; b.vx -= rv * nx; b.vy -= rv * ny; } }
+else if (coh && dd < mn * 1.45){ const f = coh * (dd - mn) * dt; a.vx += dx / dd * f; a.vy += dy / dd * f; b.vx -= dx / dd * f; b.vy -= dy / dd * f; } } }
+// the round wall of the lens
+for (const p of P){ p.x += p.vx * dt; p.y += p.vy * dt; const dx = p.x - R, dy = p.y - R, dd = Math.hypot(dx, dy), lim = R - pr * 1.05;
+if (dd > lim){ const nx = dx / dd, ny = dy / dd; p.x = R + nx * lim; p.y = R + ny * lim; const vn = p.vx * nx + p.vy * ny; if (vn > 0){ p.vx -= 2 * vn * nx; p.vy -= 2 * vn * ny; } } }
+}
+function draw(){
+const c = x; c.clearRect(0, 0, W, W); if (!spr) spr = sprite();
+const pair = e && DIAT.has(e.z) && st !== 'u';
+for (const p of P){ if (p.al < .02) continue; c.globalAlpha = p.al * (st === 'u' ? .35 : 1);
+if (pair){ const o = spr.pr * .62, cx = Math.cos(p.a) * o, cy = Math.sin(p.a) * o; c.drawImage(spr.s, p.x - cx - spr.k / 2, p.y - cy - spr.k / 2); c.drawImage(spr.s, p.x + cx - spr.k / 2, p.y + cy - spr.k / 2); }
+else c.drawImage(spr.s, p.x - spr.k / 2, p.y - spr.k / 2); }
+c.globalAlpha = 1;
+if (st === 'u'){ c.fillStyle = 'rgba(238,235,229,.7)'; c.font = `400 ${W * .3}px ${getComputedStyle(document.body).getPropertyValue('--serif')}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('?', W / 2, W / 2); }
+}
+function loop(now){ const dt = Math.min(.033, (now - last) / 1000); last = now; if (!S.open){ raf = 0; return; }
+const sub = 2; for (let k = 0; k < sub; k++) phys(dt / sub); draw(); raf = requestAnimationFrame(loop); }
+new ResizeObserver(() => { if (e){ size(); const H = sites(); P.forEach((p, i) => { if (H[i]){ p.hx = H[i][0]; p.hy = H[i][1]; } }); } }).observe(cv);
+return {start, target};
+})();
+function shade(hex, k){ const n = parseInt(hex.slice(1), 16); let r = n >> 16, g = (n >> 8) & 255, b = n & 255; const f = v => Math.round(k < 0 ? v * (1 + k) : v + (255 - v) * k); return `rgb(${f(r)},${f(g)},${f(b)})`; }
+
+/* ---------------------------------------------------------------- no photo: a radioactive nucleus that falls apart */
+const NUC = (() => {
+const cv = $('dNuc'), x = cv.getContext('2d'); let raf = 0, e = null, balls = [], shots = [], t0 = 0, next = 0, W = 0, H = 0, d = 1;
+function start(el){
+e = el; const r = cv.getBoundingClientRect(); d = Math.min(window.devicePixelRatio || 1, 2); W = cv.width = Math.round(r.width * d); H = cv.height = Math.round(r.height * d);
+const n = clamp(Math.round(el.z / 2.6), 18, 46); balls = [];
+for (let i = 0; i < n; i++){ const f = i / n, rr = Math.sqrt(f), a = i * 2.39996; balls.push({x: Math.cos(a) * rr, y: Math.sin(a) * rr, z: Math.random(), p: i % 2 === 0, ph: Math.random() * 6.3}); }
+balls.sort((a, b) => a.z - b.z); shots = []; t0 = performance.now(); next = 900;
+cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
+}
+function stop(){ cancelAnimationFrame(raf); raf = 0; }
+function loop(now){
+const t = now - t0, c = x, cx = W / 2, cy = H * .44, R = Math.min(W, H) * .1, br = R * .36;
+c.clearRect(0, 0, W, H);
+// faint rings
+c.strokeStyle = 'rgba(236,233,227,.06)'; c.lineWidth = 1 * d; for (let i = 1; i <= 3; i++){ c.beginPath(); c.arc(cx, cy, R * (1.9 + i * 1.05), 0, 7); c.stroke(); }
+// glow
+let g = c.createRadialGradient(cx, cy, 0, cx, cy, R * 3); g.addColorStop(0, 'rgba(240,138,93,.22)'); g.addColorStop(1, 'rgba(240,138,93,0)'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+const kick = shots.length ? Math.max(0, 1 - (t - shots[shots.length - 1].t) / 300) : 0;
+for (const b of balls){ const j = Math.sin(t / 90 + b.ph) * br * .08 + kick * br * .3 * Math.sin(b.ph * 7 + t / 20);
+const px = cx + b.x * R + j, py = cy + b.y * R + Math.cos(t / 110 + b.ph) * br * .08;
+g = c.createRadialGradient(px - br * .35, py - br * .4, br * .1, px, py, br);
+if (b.p){ g.addColorStop(0, '#FFE1CF'); g.addColorStop(.35, '#F08A5D'); g.addColorStop(1, '#7A3016'); } else { g.addColorStop(0, '#FFFFFF'); g.addColorStop(.35, '#CFC9BE'); g.addColorStop(1, '#4E4A44'); }
+c.fillStyle = g; c.beginPath(); c.arc(px, py, br, 0, 7); c.fill(); }
+// every now and then the nucleus shoots out a particle (radiation)
+if (t > next){ const a = Math.random() * 6.3; shots.push({t, a, kind: Math.random() < .5}); next = t + 1100 + Math.random() * 1200; if (shots.length > 6) shots.shift(); }
+for (const s of shots){ const u = (t - s.t) / 900; if (u > 1) continue; const r0 = R * 1.05 + u * Math.max(W, H) * .6, px = cx + Math.cos(s.a) * r0, py = cy + Math.sin(s.a) * r0;
+const tg = c.createLinearGradient(cx + Math.cos(s.a) * (r0 - R * 1.6), cy + Math.sin(s.a) * (r0 - R * 1.6), px, py); tg.addColorStop(0, 'rgba(217,178,107,0)'); tg.addColorStop(1, `rgba(243,221,176,${.8 * (1 - u)})`);
+c.strokeStyle = tg; c.lineWidth = br * .5; c.lineCap = 'round'; c.beginPath(); c.moveTo(cx + Math.cos(s.a) * (r0 - R * 1.6), cy + Math.sin(s.a) * (r0 - R * 1.6)); c.lineTo(px, py); c.stroke();
+c.fillStyle = `rgba(255,240,210,${1 - u})`; c.beginPath(); c.arc(px, py, br * (s.kind ? .55 : .3), 0, 7); c.fill(); }
+c.fillStyle = 'rgba(238,235,229,.55)'; c.font = `500 ${11 * d}px ${getComputedStyle(document.body).getPropertyValue('--mono')}`; c.textAlign = 'center';
+c.fillText('radioactive · radioaktiv', cx, cy + R * 4.1);
+raf = requestAnimationFrame(loop);
+}
+return {start, stop};
+})();
+
+/* ---------------------------------------------------------------- wiring */
+build(); layout(); aside(); peekIdle();
+new ResizeObserver(layout).observe(stage);
+document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => setMode(b.dataset.mode));
+$('tR').addEventListener('input', ev => setTemp(u2t(+ev.target.value), true));
+$('tRoom').onclick = () => setTemp(20);
+$('surp').onclick = () => { const pool = ELS.filter(e => e.photo && e !== S.open); const e = pool[Math.floor(Math.random() * pool.length)]; if (S.open) step(e); else openEl(e); };
+$('dClose').onclick = closeEl; $('veil').onclick = closeEl;
+$('dPrev').onclick = () => step(byZ(S.open.z === 1 ? 118 : S.open.z - 1), -1);
+$('dNext').onclick = () => step(byZ(S.open.z === 118 ? 1 : S.open.z + 1), 1);
+$('q').addEventListener('input', ev => search(ev.target.value));
+$('q').addEventListener('keydown', ev => { if (ev.key === 'Enter'){ const m = matches(ev.target.value); if (m[0]) openEl(m[0]); } if (ev.key === 'Escape'){ ev.target.value = ''; search(''); ev.target.blur(); } });
+(function bar(){
+const b = $('dBar'); let on = false;
+const set = ev => { const r = b.getBoundingClientRect(); setTemp(u2t(clamp((ev.clientX - r.left) / r.width, 0, 1) * 1000)); };
+b.addEventListener('pointerdown', ev => { on = true; b.classList.add('drag'); b.setPointerCapture(ev.pointerId); set(ev); });
+b.addEventListener('pointermove', ev => { if (on) set(ev); });
+b.addEventListener('pointerup', () => { on = false; b.classList.remove('drag'); });
+})();
+document.addEventListener('keydown', ev => {
+if (ev.target === $('q')) return;
+if (ev.key === '/'){ ev.preventDefault(); $('q').focus(); return; }
+if (!S.open) return;
+if (ev.key === 'Escape') closeEl();
+else if (ev.key === 'ArrowRight') $('dNext').click();
+else if (ev.key === 'ArrowLeft') $('dPrev').click();
+});
+try { const m = localStorage.getItem('ptlab-mode'); if (m && m !== 'type' && FAM) setMode(m); } catch (e) {}
+document.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => { try { localStorage.setItem('ptlab-mode', b.dataset.mode); } catch (e) {} }));
+</script>
+</body>
+</html>

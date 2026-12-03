@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>if (/^\/s\//.test(location.pathname)) document.write('<base href="/">');</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Science Lab</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0D4442">
+<link rel="icon" href="assets/icon-32.png" type="image/png">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="assets/fonts/instrument-serif.css">
+<link rel="stylesheet" href="assets/fonts/instrument-sans.css">
+<style>
+  :root { --tinte: #0D4442; --leiste: #0D4442; --hell: #EAF2F0; --grau: #A9BAB7; --mint: #80C2B6; --orange: #F1855F;
+    --display: "Instrument Serif", Georgia, serif; --text: "Instrument Sans", system-ui, sans-serif; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { display: flex; flex-direction: column; background: var(--leiste); color: var(--hell); font: 15px/1.3 var(--text);
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left); }
+  .leiste { flex: none; height: 54px; display: flex; align-items: center; gap: 10px; padding: 0 10px 0 6px; }
+  .leiste a, .leiste button { font: 700 15px var(--text); color: var(--hell); background: none; border: 0; cursor: pointer; text-decoration: none;
+    display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px; border-radius: 999px; white-space: nowrap; }
+  .leiste a:hover, .leiste button:hover { background: rgba(255,255,255,.1); }
+  .leiste :focus-visible { outline: 3px solid var(--orange); outline-offset: 1px; }
+  .leiste svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  .zurueck .mark { width: 28px; height: 28px; stroke: none; }
+  .titel { flex: 1; min-width: 0; text-align: center; display: flex; align-items: baseline; justify-content: center; gap: 10px; }
+  .titel b { font: 400 22px var(--display); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .titel span { color: var(--grau); white-space: nowrap; }
+  .aktionen { display: flex; gap: 2px; }
+  .nur-symbol { padding: 0 10px !important; }
+  .hinweis { position: fixed; top: calc(62px + env(safe-area-inset-top)); right: 14px; background: #fff; color: var(--tinte); font-weight: 700;
+    padding: 10px 16px; border-radius: 999px; box-shadow: 0 10px 30px -10px rgba(0,0,0,.4); opacity: 0; transform: translateY(-6px);
+    transition: opacity .2s, transform .2s; pointer-events: none; z-index: 5; }
+  .hinweis.da { opacity: 1; transform: none; }
+  .rahmen { flex: 1; position: relative; background: #fff; border-radius: 14px 14px 0 0; overflow: hidden; }
+  iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; background: #fff; }
+  .rahmen:fullscreen, .rahmen:-webkit-full-screen { border-radius: 0; }
+  .fehlt { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; color: var(--tinte); padding: 24px; }
+  .fehlt h1 { font: 400 34px var(--display); margin: 0 0 8px; }
+  .fehlt a { color: #146360; font-weight: 700; }
+  @media (max-width: 760px) {
+    .titel span, .text-lang { display: none; }
+    .leiste a, .leiste button { padding: 0 9px; }
+  }
+  @media (max-width: 420px) { .titel b { font-size: 16px; } .aktionen .nachbar { display: none; } }
+</style>
+</head>
+<body>
+<header class="leiste">
+  <a class="zurueck" href="index.html" aria-label="Back to all simulations">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+    <span class="text-lang">All simulations</span>
+  </a>
+  <div class="titel"><b id="titel">Science Lab</b><span id="unter"></span></div>
+  <div class="aktionen">
+    <a class="nachbar nur-symbol" id="vorher" href="#" aria-label="Previous simulation in this strand" title="Previous" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
+    <a class="nachbar nur-symbol" id="nachher" href="#" aria-label="Next simulation in this strand" title="Next" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
+    <button type="button" id="kopieren" title="Copy link">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/></svg>
+      <span class="text-lang">Copy link</span></button>
+    <a id="einzeln" href="#" target="_blank" rel="noopener" class="nur-symbol" title="Open in its own window" aria-label="Open in its own window">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-8 8M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>
+    <button type="button" id="vollbild" title="Full screen" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+      <span class="text-lang">Full screen</span></button>
+  </div>
+</header>
+<div class="rahmen" id="rahmen"></div>
+<div class="hinweis" id="hinweis" role="status"></div>
+
+<script src="catalogue.js"></script>
+<script>
+window.addEventListener("hashchange", () => location.reload());
+(function () {
+  const K = window.CATALOGUE;
+  const p = location.pathname.match(/^\/s\/([a-z0-9-]+)/);
+  const slug = (p && p[1]) || new URLSearchParams(location.search).get("s") || decodeURIComponent(location.hash.slice(1));
+  const s = K.simulations.find(x => x.slug === slug);
+  const rahmen = document.getElementById("rahmen");
+
+  if (!s) {
+    document.title = "Not found · Science Lab";
+    rahmen.innerHTML = `<div class="fehlt"><h1>This simulation is not here</h1>
+      <p>It may have a new name. <a href="index.html">See all simulations</a></p></div>`;
+    return;
+  }
+
+  const lessonText = s.lesson ? "Lesson " + s.lesson + ": " + s.lessonTitle : s.topic;
+  const url = "simulations/" + s.slug + "/index.html";
+  document.title = s.title + " · Science Lab";
+  document.getElementById("titel").textContent = s.title;
+  document.getElementById("unter").textContent = lessonText;
+  document.getElementById("einzeln").href = url;
+
+  const f = document.createElement("iframe");
+  f.src = url;
+  f.title = s.title;
+  f.allow = "fullscreen; clipboard-write";
+  f.allowFullscreen = true;
+  f.addEventListener("load", () => { try { f.contentWindow.focus(); } catch (e) {} });
+  rahmen.appendChild(f);
+
+  /* Previous and next simulation in the same strand, in lesson order */
+  const geschwister = K.simulations.filter(x => x.strand === s.strand).sort((a, b) => (a.lesson || 999) - (b.lesson || 999) || K.simulations.indexOf(a) - K.simulations.indexOf(b));
+  if (geschwister.length > 1) {
+    const i = geschwister.indexOf(s);
+    const v = geschwister[(i - 1 + geschwister.length) % geschwister.length];
+    const n = geschwister[(i + 1) % geschwister.length];
+    const vor = document.getElementById("vorher"), nach = document.getElementById("nachher");
+    vor.href = "view.html?s=" + v.slug; vor.title = "Previous: " + v.title; vor.hidden = false;
+    nach.href = "view.html?s=" + n.slug; nach.title = "Next: " + n.title; nach.hidden = false;
+  }
+
+  const hinweis = document.getElementById("hinweis");
+  function zeige(text) {
+    hinweis.textContent = text; hinweis.classList.add("da");
+    clearTimeout(zeige.t); zeige.t = setTimeout(() => hinweis.classList.remove("da"), 1800);
+  }
+
+  document.getElementById("kopieren").addEventListener("click", async () => {
+    const adresse = new URL("view.html?s=" + s.slug, location.href).href;
+    try { await navigator.clipboard.writeText(adresse); zeige("Link copied"); }
+    catch (e) { prompt("Copy this link:", adresse); }
+  });
+
+  /* Full screen where the browser supports it (not on iPhone) */
+  const vb = document.getElementById("vollbild");
+  const anfordern = rahmen.requestFullscreen || rahmen.webkitRequestFullscreen;
+  if (anfordern) {
+    vb.hidden = false;
+    vb.addEventListener("click", () => { anfordern.call(rahmen); setTimeout(() => { try { f.contentWindow.focus(); } catch (e) {} }, 300); });
+  }
+})();
+</script>
+</body>
+</html>

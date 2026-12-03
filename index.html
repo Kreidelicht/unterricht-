@@ -3,117 +3,270 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Mathe &amp; Physik – Simulationen und Spiele</title>
-<meta name="description" content="Interaktive Simulationen, Spiele und Erklärseiten für Mathe und Physik, Klasse 4 bis 10.">
-<meta name="theme-color" content="#008B8B">
+<title>Experimente zum Anfassen – Mathe und Physik</title>
+<meta name="description" content="Interaktive Simulationen, Spiele und Erklärseiten für Mathe, Physik und Science, Klasse 4 bis 10.">
+<meta name="theme-color" content="#F7FAF9">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Mathe &amp; Physik">
+<meta name="apple-mobile-web-app-title" content="Experimente">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="assets/icon-180.png">
 <link rel="icon" href="assets/icon-32.png" type="image/png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="bos-science/assets/fonts/instrument-serif.css">
+<link rel="stylesheet" href="bos-science/assets/fonts/instrument-sans.css">
 <style>
 :root{
-  --teal:#008B8B; --teal-d:#006F6F; --teal-l:#E0F5F5;
-  --orange:#E8734A; --ink:#2D3436; --mute:#636E72; --line:#E3EBEB; --bg:#FAFCFC;
+  --tinte:#12302F;
+  --grau:#5B6F6D;
+  --papier:#F7FAF9;
+  --raster:#D7E7E5;
+  --teal:#008B8B;
+  --orange:#E8734A;
+  --serif:"Instrument Serif",Georgia,"Times New Roman",serif;
+  --sans:"Instrument Sans",system-ui,-apple-system,sans-serif;
+  --rand:clamp(20px,5vw,64px);
 }
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:Quicksand,system-ui,-apple-system,sans-serif;font-weight:500;line-height:1.45}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:96px}
+body{margin:0;background:var(--papier);color:var(--tinte);font:17px/1.5 var(--sans)}
 a{color:inherit}
-.wrap{max-width:880px;margin:0 auto;padding:0 22px}
+img{display:block;max-width:100%}
+:focus-visible{outline:3px solid var(--teal);outline-offset:3px;border-radius:6px}
 
-header.wrap{padding-top:calc(40px + env(safe-area-inset-top));padding-bottom:22px}
-.kicker{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--teal);font-weight:700}
-h1{font-size:clamp(30px,5vw,44px);line-height:1.1;margin:8px 0 0;font-weight:700;letter-spacing:-.01em}
-h1 span{color:var(--orange)}
+/* Bühne: Karopapier mit Pendel */
+.buehne{position:relative;overflow:hidden;
+  background:
+    linear-gradient(var(--raster) 1px,transparent 1px) 0 0/100% 120px,
+    linear-gradient(90deg,var(--raster) 1px,transparent 1px) 0 0/120px 100%,
+    linear-gradient(rgba(215,231,229,.55) 1px,transparent 1px) 0 0/100% 24px,
+    linear-gradient(90deg,rgba(215,231,229,.55) 1px,transparent 1px) 0 0/24px 100%,
+    var(--papier);
+  border-bottom:1px solid var(--raster)}
+.buehne-innen{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:24px;align-items:center;
+  max-width:1280px;margin:0 auto;padding:calc(44px + env(safe-area-inset-top)) var(--rand) 40px;min-height:min(78vh,720px)}
+h1{font:400 clamp(56px,8.6vw,124px)/.92 var(--serif);letter-spacing:-.015em;margin:0}
+.unterzeile{font-size:clamp(18px,1.6vw,21px);line-height:1.5;color:var(--grau);max-width:31em;margin:28px 0 0}
+.schubladen{display:flex;flex-wrap:wrap;gap:10px;margin-top:34px}
+.schubladen a{display:flex;align-items:baseline;gap:10px;text-decoration:none;background:var(--papier);
+  border:1.5px solid var(--tinte);border-radius:999px;padding:11px 20px 12px;font-weight:600;font-size:17px;transition:background .15s,color .15s}
+.schubladen a b{font:400 22px/1 var(--serif);color:var(--teal)}
+.schubladen a:hover{background:var(--tinte);color:var(--papier)}
+.schubladen a:hover b{color:#8FD3CC}
+.pendel{position:relative;height:min(64vh,560px);min-height:360px;margin:0}
+.pendel canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+.pendel canvas:active{cursor:grabbing}
+.pendel figcaption{position:absolute;right:0;bottom:0;font-size:14px;color:var(--grau);background:rgba(247,250,249,.85);padding:4px 8px;border-radius:6px}
 
-.bar{position:sticky;top:0;z-index:5;background:rgba(250,252,252,.94);backdrop-filter:saturate(1.4) blur(10px);-webkit-backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--line)}
-.bar .wrap{display:flex;gap:14px;align-items:center;padding-top:12px;padding-bottom:12px;flex-wrap:wrap}
-.tabs{display:flex;gap:4px;background:var(--teal-l);padding:4px;border-radius:12px}
-.tabs button,.tabs a{appearance:none;border:0;background:none;font:inherit;font-weight:700;font-size:15px;color:var(--teal-d);padding:9px 16px;border-radius:9px;cursor:pointer;text-decoration:none;white-space:nowrap}
-.tabs button[aria-selected="true"]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,60,60,.12)}
-.tabs a::after{content:" ↗";font-weight:600}
-.search{flex:1;min-width:180px;position:relative}
-.search input{width:100%;font:inherit;font-size:16px;padding:10px 14px 10px 38px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);outline:none}
-.search input:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(0,139,139,.15)}
-.search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);opacity:.5}
+/* Leiste */
+.leiste{position:sticky;top:0;z-index:10;background:rgba(247,250,249,.93);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid var(--raster)}
+.leiste-innen{max-width:1280px;margin:0 auto;padding:10px var(--rand);display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+.reiter{display:flex;gap:26px}
+.reiter button{appearance:none;background:none;border:0;padding:8px 0;font:400 25px/1 var(--serif);color:var(--grau);cursor:pointer;position:relative}
+.reiter button[aria-selected="true"]{color:var(--tinte)}
+.reiter button[aria-selected="true"]::after{content:"";position:absolute;left:0;right:0;bottom:-11px;height:3px;background:var(--orange);border-radius:3px}
+.suche{margin-left:auto;flex:0 1 330px;position:relative}
+.suche input{width:100%;font:inherit;font-size:16px;padding:10px 14px 10px 40px;border:1.5px solid var(--raster);border-radius:999px;background:#fff;color:var(--tinte);outline:none}
+.suche input:focus{border-color:var(--teal)}
+.suche svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--grau)}
 
-main{padding:10px 0 60px}
-section{margin-top:30px}
-h2{display:flex;align-items:baseline;gap:10px;font-size:14px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin:0 0 6px;font-weight:700}
-h2 small{font-size:12px;letter-spacing:0;color:#9AA5A8;font-weight:600}
-ul{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
-li a{display:grid;grid-template-columns:1fr auto;align-items:center;gap:16px;padding:14px 4px;border-bottom:1px solid var(--line);text-decoration:none;-webkit-tap-highlight-color:transparent}
-li a:hover,li a:focus-visible{background:linear-gradient(90deg,var(--teal-l),transparent 85%);outline:none}
-.t{font-size:18px;font-weight:700;color:var(--ink)}
-.d{font-size:15px;color:var(--mute);margin-top:2px}
-.go{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:var(--teal);border:1.5px solid var(--teal-l);transition:.15s}
-li a:hover .go{background:var(--teal);color:#fff;border-color:var(--teal)}
-.leer{color:var(--mute);padding:30px 0;display:none}
-footer.wrap{color:#9AA5A8;font-size:13px;padding-bottom:40px}
-@media (max-width:560px){.t{font-size:17px}.d{font-size:14px}.bar .wrap{gap:10px}}
+/* Kapitel */
+main{max-width:1280px;margin:0 auto;padding:10px var(--rand) 80px}
+.sprung{display:flex;flex-wrap:wrap;gap:8px 22px;padding:26px 0 6px;font-size:15px}
+.sprung a{text-decoration:none;color:var(--grau);border-bottom:1px solid transparent}
+.sprung a:hover{color:var(--tinte);border-color:var(--orange)}
+.kapitel{display:grid;grid-template-columns:220px minmax(0,1fr);gap:40px;padding:44px 0;border-top:1.5px solid var(--tinte)}
+.sprung + .kapitel{border-top:0}
+.kopf{position:sticky;top:96px;align-self:start}
+.kopf h2{font:400 clamp(38px,3.6vw,50px)/1 var(--serif);margin:0;letter-spacing:-.01em}
+.kopf p{color:var(--grau);margin:12px 0 0;font-size:16px;max-width:22em}
+.kopf .zahl{display:block;margin-top:14px;font-size:14px;color:var(--teal);font-weight:600}
+.reihe{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:34px 26px}
+.stueck{text-decoration:none;display:block}
+.bild{aspect-ratio:16/10;border-radius:10px;overflow:hidden;background:#E9F1F0;border:1px solid var(--raster)}
+.bild img{width:100%;height:100%;object-fit:cover;object-position:top center;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+.stueck:hover .bild img{transform:scale(1.035)}
+.stueck h3{font:400 25px/1.08 var(--serif);margin:14px 0 0}
+.stueck:hover h3{text-decoration:underline;text-decoration-color:var(--orange);text-decoration-thickness:2px;text-underline-offset:4px}
+.stueck p{margin:6px 0 0;font-size:15.5px;line-height:1.45;color:var(--grau)}
+.stueck .hinweis{display:inline-block;margin-top:8px;font-size:13px;color:var(--teal);font-weight:600}
+.reihe .stueck.gross{grid-column:span 2}
+.reihe .stueck.gross h3{font-size:32px}
+.leer{padding:60px 0;color:var(--grau);font-size:18px}
+footer{max-width:1280px;margin:0 auto;padding:0 var(--rand) calc(40px + env(safe-area-inset-bottom));color:var(--grau);font-size:14px}
+
+@media (max-width:900px){
+  .buehne-innen{grid-template-columns:1fr;min-height:0;padding-bottom:10px}
+  .pendel{height:340px;min-height:0}
+  .kapitel{grid-template-columns:1fr;gap:22px;padding:34px 0}
+  .kopf{position:static}
+  .reihe .stueck.gross{grid-column:auto}
+  .reihe .stueck.gross h3{font-size:25px}
+}
+@media (max-width:560px){
+  .suche{flex-basis:100%;margin-left:0}
+  .reiter{gap:20px}.reiter button{font-size:23px}
+  .reihe{grid-template-columns:1fr 1fr;gap:26px 16px}
+  .stueck h3{font-size:20px}.stueck p{font-size:14px}
+}
+@media (prefers-reduced-motion:reduce){.bild img{transition:none}}
 </style>
 </head>
 <body>
-<header class="wrap">
-  <div class="kicker">Mathe &amp; Physik · Klasse 4–10</div>
-  <h1>Simulationen, Spiele<br>und Erklärungen<span>.</span></h1>
+
+<header class="buehne">
+  <div class="buehne-innen">
+    <div>
+      <h1>Experimente<br>zum Anfassen</h1>
+      <p class="unterzeile">Simulationen, Spiele und Erklärseiten für Mathe und Physik von Klasse 4 bis 10. Zum Bildschirmteilen im Unterricht oder zum Ausprobieren auf dem iPad.</p>
+      <nav class="schubladen" aria-label="Fächer">
+        <a href="#physik">Physik <b id="nPhysik"></b></a>
+        <a href="#mathe">Mathematik <b id="nMathe"></b></a>
+        <a href="#science">Science Lab <b id="nScience"></b></a>
+      </nav>
+    </div>
+    <figure class="pendel" aria-label="Fadenpendel, das seine Schwingung auf Karopapier aufzeichnet">
+      <canvas id="pendel"></canvas>
+      <figcaption>Zieh an der Kugel.</figcaption>
+    </figure>
+  </div>
 </header>
 
-<div class="bar">
-  <div class="wrap">
-    <div class="tabs" role="tablist">
+<div class="leiste">
+  <div class="leiste-innen">
+    <div class="reiter" role="tablist" aria-label="Fach wählen">
       <button role="tab" data-fach="physik" aria-selected="true">Physik</button>
-      <button role="tab" data-fach="mathe" aria-selected="false">Mathe</button>
-      <a href="https://celebrated-sopapillas-d75062.netlify.app/" title="BOS Science Lab (Englisch)">Science</a>
+      <button role="tab" data-fach="mathe" aria-selected="false">Mathematik</button>
+      <button role="tab" data-fach="science" aria-selected="false">Science Lab</button>
     </div>
-    <label class="search">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-      <input id="q" type="search" placeholder="Suchen, z. B. Dreisatz oder Linse" autocomplete="off" aria-label="Suchen">
+    <label class="suche">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
+      <input id="q" type="search" placeholder="Suchen, zum Beispiel Linse" autocomplete="off" aria-label="Alle Seiten durchsuchen">
     </label>
   </div>
 </div>
 
-<main class="wrap" id="liste"></main>
-<p class="wrap leer" id="leer">Nichts gefunden.</p>
-<footer class="wrap" id="fuss"></footer>
+<main id="inhalt"></main>
+<footer id="fuss"></footer>
 
+<script src="bos-science/catalogue.js"></script>
 <script>
+/* Pendel auf Karopapier: schwingt, zeichnet seine Auslenkung als Kurve auf, Kugel lässt sich ziehen */
 (function(){
-  var daten=[], fach='physik';
-  var liste=document.getElementById('liste'), q=document.getElementById('q'), leer=document.getElementById('leer');
-  try{ var h=location.hash.slice(1); if(h==='mathe'||h==='physik') fach=h; }catch(e){}
-  function norm(s){return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/ß/g,'ss');}
-  function pfeil(){return '<span class="go" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span>';}
-  function esc(s){return s.replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
-  function zeigen(){
-    var such=norm(q.value.trim());
-    var rows=daten.filter(function(p){ return such ? norm(p.titel+' '+p.text+' '+p.gruppe).indexOf(such)>=0 : p.fach===fach; });
-    var gruppen=[], map={};
-    rows.forEach(function(p){ var g=(such?(p.fach==='mathe'?'Mathe · ':'Physik · '):'')+p.gruppe; if(!map[g]){map[g]=[];gruppen.push(g);} map[g].push(p); });
-    liste.innerHTML=gruppen.map(function(g){
-      return '<section><h2>'+esc(g)+' <small>'+map[g].length+'</small></h2><ul>'+map[g].map(function(p){
-        return '<li><a href="'+p.pfad+'"><div><div class="t">'+esc(p.titel)+'</div><div class="d">'+esc(p.text)+'</div></div>'+pfeil()+'</a></li>';
-      }).join('')+'</ul></section>';
-    }).join('');
-    leer.style.display=rows.length?'none':'block';
-    document.querySelectorAll('.tabs button').forEach(function(b){ b.setAttribute('aria-selected', String(!such && b.dataset.fach===fach)); });
+  var cv=document.getElementById('pendel'), cx=cv.getContext('2d');
+  var still=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var W,H,L,ox,oy, th=0.62, om=0, ziehen=false, spur=[], letzt=performance.now(), SCHRITT=1.6;
+  var T='#12302F', O='#E8734A', TL='#008B8B';
+  function groesse(){var dpr=Math.min(2,window.devicePixelRatio||1),r=cv.getBoundingClientRect();W=r.width;H=r.height;
+    cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0);ox=W*0.5;oy=18;L=Math.min(H*0.56,W*0.6);}
+  function zeichnen(){
+    cx.clearRect(0,0,W,H);
+    var bx=ox+L*Math.sin(th), by=oy+L*Math.cos(th);
+    var y0=oy+L+46, amp=Math.max(20,Math.min(70,(H-y0-24)/1.05));
+    cx.save();cx.strokeStyle='rgba(0,139,139,.35)';cx.setLineDash([4,6]);cx.lineWidth=1;
+    cx.beginPath();cx.moveTo(0,y0);cx.lineTo(W,y0);cx.stroke();cx.restore();
+    cx.lineWidth=2.4;cx.strokeStyle=TL;cx.lineJoin='round';cx.lineCap='round';cx.beginPath();
+    for(var i=0;i<spur.length;i++){var x=ox-(spur.length-1-i)*SCHRITT, y=y0-spur[i]*amp; if(i===0)cx.moveTo(x,y);else cx.lineTo(x,y);}
+    cx.stroke();
+    var sy=y0-Math.sin(th)*amp;
+    cx.strokeStyle='rgba(18,48,47,.22)';cx.lineWidth=1;cx.beginPath();cx.moveTo(bx,by);cx.lineTo(ox,sy);cx.stroke();
+    cx.fillStyle=TL;cx.beginPath();cx.arc(ox,sy,4,0,7);cx.fill();
+    cx.strokeStyle=T;cx.lineWidth=4;cx.beginPath();cx.moveTo(ox-46,oy);cx.lineTo(ox+46,oy);cx.stroke();
+    cx.lineWidth=1.6;cx.beginPath();cx.moveTo(ox,oy);cx.lineTo(bx,by);cx.stroke();
+    cx.strokeStyle='rgba(18,48,47,.35)';cx.lineWidth=1;cx.setLineDash([3,4]);cx.beginPath();cx.moveTo(ox,oy);cx.lineTo(ox,oy+L*0.42);cx.stroke();cx.setLineDash([]);
+    var a1=Math.PI/2, a2=Math.PI/2-th;cx.beginPath();cx.arc(ox,oy,L*0.3,Math.min(a1,a2),Math.max(a1,a2));cx.stroke();
+    var r=Math.max(18,L*0.075), g=cx.createRadialGradient(bx-r*.35,by-r*.4,r*.1,bx,by,r);
+    g.addColorStop(0,'#F7A07F');g.addColorStop(1,O);
+    cx.fillStyle=g;cx.beginPath();cx.arc(bx,by,r,0,7);cx.fill();
+    cx.lineWidth=1.5;cx.strokeStyle='rgba(18,48,47,.35)';cx.stroke();
   }
-  document.querySelectorAll('.tabs button').forEach(function(b){
-    b.addEventListener('click',function(){ fach=b.dataset.fach; q.value=''; try{history.replaceState(null,'','#'+fach);}catch(e){} zeigen(); window.scrollTo({top:0}); });
-  });
+  function schritt(jetzt){
+    var dt=Math.min(.033,(jetzt-letzt)/1000);letzt=jetzt;
+    if(!ziehen){om+=(-(9.81/1.1)*Math.sin(th)-0.04*om)*dt; th+=om*dt;}
+    spur.push(Math.sin(th)); var max=Math.ceil(ox/SCHRITT)+2; if(spur.length>max)spur.splice(0,spur.length-max);
+    zeichnen(); if(!still) requestAnimationFrame(schritt);
+  }
+  function punkt(e){var r=cv.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top};}
+  cv.addEventListener('pointerdown',function(e){var p=punkt(e);
+    if(Math.hypot(p.x-(ox+L*Math.sin(th)),p.y-(oy+L*Math.cos(th)))<70){ziehen=true;om=0;cv.setPointerCapture(e.pointerId);}});
+  cv.addEventListener('pointermove',function(e){if(!ziehen)return;var p=punkt(e);th=Math.max(-1.3,Math.min(1.3,Math.atan2(p.x-ox,p.y-oy)));if(still)zeichnen();});
+  function los(){if(!ziehen)return;ziehen=false;om=0;if(still){still=false;letzt=performance.now();requestAnimationFrame(schritt);}}
+  cv.addEventListener('pointerup',los);cv.addEventListener('pointercancel',los);
+  window.addEventListener('resize',function(){groesse();zeichnen();});
+  groesse(); if(still) zeichnen(); else requestAnimationFrame(schritt);
+})();
+
+/* Sammlung */
+(function(){
+  var KAPITEL={
+    'Mechanik':'Bewegung, Kräfte, einfache Maschinen, Dichte und Pendel.',
+    'Energie':'Wie Energie umgewandelt wird und was davon ankommt.',
+    'Elektrizität':'Vom Stromkreis bis zum Transformator.',
+    'Wärme':'Teilchen, Temperatur und Wärmetransport.',
+    'Optik':'Licht, Spiegel, Linsen und Farben.',
+    'Akustik':'Wie Töne entstehen und sich ausbreiten.',
+    'Atom- und Kernphysik':'Strahlung, Zerfall und Kernspaltung.',
+    'Astronomie':'Gravitation, Planeten und Schwarze Löcher.',
+    'MSA-Prüfung':'Üben für die schriftliche und mündliche Prüfung.',
+    'Klasse 4':'Schriftlich rechnen, Spiele und Rätsel.',
+    'Klasse 6':'Volumen und Rauminhalt.',
+    'Klasse 7':'Dreisatz, Prozente, Winkel und drei Escape Rooms.',
+    'Klasse 9':'Kreis, Zylinder und quadratische Gleichungen.',
+    'Für alle Klassen':'Einstiege und Spiele für jede Stufe.'
+  };
+  var SCI={biology:['Biologie','Zellen und Mikroorganismen.'],chemistry:['Chemie','Teilchenmodell, Atome, Stoffe und Gemische.'],physics:['Physik','Schall, Strom und Magnete.'],earth:['Erde und Weltall','Die Erde und das Sonnensystem.']};
+  var daten=[], fach='physik';
+  var inhalt=document.getElementById('inhalt'), q=document.getElementById('q');
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  function norm(s){return String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/ß/g,'ss');}
+  function id(s){return norm(s).replace(/[^a-z0-9]+/g,'-');}
+  function stueck(p,gross){
+    return '<a class="stueck'+(gross?' gross':'')+'" href="'+esc(p.pfad)+'"><div class="bild"><img src="'+esc(p.bild)+'" alt="" loading="lazy" width="800" height="500"></div>'+
+      '<h3>'+esc(p.titel)+'</h3><p>'+esc(p.text)+'</p>'+(p.hinweis?'<span class="hinweis">'+esc(p.hinweis)+'</span>':'')+'</a>';
+  }
+  function kapitel(name,text,liste,mitGross){
+    return '<section class="kapitel" id="k-'+id(name)+'"><div class="kopf"><h2>'+esc(name)+'</h2>'+(text?'<p>'+esc(text)+'</p>':'')+
+      '<span class="zahl">'+liste.length+(liste.length===1?' Seite':' Seiten')+'</span></div><div class="reihe">'+
+      liste.map(function(p,i){return stueck(p,mitGross&&i===0&&liste.length>3);}).join('')+'</div></section>';
+  }
+  function zeigen(){
+    var such=norm(q.value.trim()), html='';
+    if(such){
+      var rows=daten.filter(function(p){return norm(p.titel+' '+p.text+' '+p.gruppe+' '+p.fachname).indexOf(such)>=0;});
+      html = rows.length ? kapitel('Gefunden','Alle Seiten zu „'+q.value.trim()+'“.',rows,false)
+        : '<p class="leer">Keine Seite passt zu „'+esc(q.value.trim())+'“. Versuch ein Thema wie Kraft, Bruch oder Licht.</p>';
+    } else {
+      var g=[],m={};
+      daten.filter(function(p){return p.fach===fach;}).forEach(function(p){if(!m[p.gruppe]){m[p.gruppe]=[];g.push(p.gruppe);}m[p.gruppe].push(p);});
+      if(g.length>1) html+='<nav class="sprung" aria-label="Kapitel">'+g.map(function(n){return '<a href="#k-'+id(n)+'">'+esc(n)+'</a>';}).join('')+'</nav>';
+      g.forEach(function(n){ html+=kapitel(n,(fach==='science'?m[n][0].kapiteltext:KAPITEL[n])||'',m[n],true); });
+    }
+    inhalt.innerHTML=html;
+    document.querySelectorAll('.reiter button').forEach(function(b){b.setAttribute('aria-selected',String(!such&&b.dataset.fach===fach));});
+  }
+  function waehle(f){fach=f;q.value='';zeigen();try{history.replaceState(null,'','#'+f);}catch(e){}
+    var top=document.querySelector('.leiste').getBoundingClientRect().top+window.scrollY;window.scrollTo({top:top,behavior:'smooth'});}
+  document.querySelectorAll('.reiter button').forEach(function(b){b.addEventListener('click',function(){waehle(b.dataset.fach);});});
+  document.querySelectorAll('.schubladen a').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();waehle(a.getAttribute('href').slice(1));});});
   q.addEventListener('input',zeigen);
+  var h=(location.hash||'').slice(1); if(h==='mathe'||h==='physik'||h==='science') fach=h;
+
   fetch('seiten.json',{cache:'no-cache'}).then(function(r){return r.json();}).then(function(d){
-    daten=d;
-    var nP=d.filter(function(p){return p.fach==='physik';}).length, nM=d.length-nP;
-    document.getElementById('fuss').textContent=nP+' Seiten Physik · '+nM+' Seiten Mathe';
+    d.forEach(function(p){p.bild='assets/vorschau/'+p.pfad.replace(/\/$/,'').replace('/','--')+'.webp';p.fachname=p.fach==='mathe'?'Mathematik':'Physik';});
+    var sci=[];
+    try{(window.CATALOGUE.simulations||[]).forEach(function(s){
+      var st=SCI[s.strand]||[s.strand,''];
+      sci.push({fach:'science',fachname:'Science',gruppe:st[0],kapiteltext:st[1],pfad:'bos-science/view.html?s='+s.slug,
+        bild:'bos-science/previews/'+s.slug+'.webp',titel:s.title,text:s.text,hinweis:s.lesson?('Lesson '+s.lesson+': '+s.lessonTitle):''});
+    });}catch(e){}
+    daten=d.concat(sci);
+    var nP=d.filter(function(p){return p.fach==='physik';}).length;
+    document.getElementById('nPhysik').textContent=nP;
+    document.getElementById('nMathe').textContent=d.length-nP;
+    document.getElementById('nScience').textContent=sci.length;
+    document.getElementById('fuss').textContent='Das Science Lab ist auf Englisch und folgt Cambridge Lower Secondary Science, Stage 7.';
     zeigen();
-  }).catch(function(){ liste.innerHTML='<p class="leer" style="display:block">Die Liste konnte nicht geladen werden. Bitte Seite neu laden.</p>'; });
+  }).catch(function(){inhalt.innerHTML='<p class="leer">Die Liste konnte nicht geladen werden. Lade die Seite neu.</p>';});
 })();
 </script>
 </body>

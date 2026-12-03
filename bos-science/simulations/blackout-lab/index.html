@@ -1,0 +1,1051 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Blackout Lab</title>
+<link rel="stylesheet" href="../../assets/fonts/instrument-sans.css"><link rel="stylesheet" href="../../assets/fonts/instrument-serif.css"><link rel="stylesheet" href="../../assets/fonts/ibm-plex-mono.css">
+<style>
+/* Blackout Lab v2: an adventure escape room in the dark school lab (BOS Science 7/8, Lessons 14-15).
+   Left the case notes, right the stage: the room, close-ups over the whole stage, a bag (inventory) at the bottom. */
+@font-face{font-family:"Kalam";src:url(kalam.woff2) format("woff2");font-display:block}
+:root{
+  --bg:#0C0C0D; --line:rgba(236,233,227,.10); --text:#EEEBE5; --muted:#9D988F; --ivory:#E7E0D0;
+  --heat:#F08A5D; --lilac:#BCA9EA; --gold:#D9B26B; --ok:#7FD6A4;
+  --sans:"Instrument Sans","Helvetica Neue",Helvetica,Arial,sans-serif;
+  --serif:"Instrument Serif",Georgia,"Times New Roman",serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  --hand:"Kalam","Instrument Serif",Georgia,serif;
+  color-scheme:dark;
+}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+.app{box-sizing:border-box;height:100%;display:grid;grid-template-rows:auto minmax(0,1fr);gap:12px;padding-inline:28px;padding-block:16px 14px;
+  background:radial-gradient(120% 90% at 62% 40%,#1B1A1A 0%,var(--bg) 62%)}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;min-width:0;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand img{width:30px;height:30px;border-radius:50%}
+.brand b{font-weight:600;font-size:13px;letter-spacing:.06em;color:var(--ivory)}
+.brand span{color:var(--muted);font-size:13px}
+.clock{display:flex;align-items:baseline;gap:10px;border:1px solid rgba(236,233,227,.22);border-radius:99px;padding:6px 16px}
+.clock b{font-family:var(--mono);font-weight:500;font-size:20px;color:var(--gold);font-variant-numeric:tabular-nums;letter-spacing:.04em}
+.clock span{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.clock.late b{color:var(--heat)}
+.scene{display:grid;grid-template-columns:minmax(230px,280px) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:14px 28px;min-height:0}
+aside{display:flex;flex-direction:column;gap:15px;min-width:0;align-self:center}
+.eyebrow{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.eyebrow i{font-family:var(--serif);font-style:italic;letter-spacing:0;text-transform:none;color:var(--lilac);font-size:14px}
+.big{margin:4px 0 0;font-family:var(--serif);font-weight:400;font-size:clamp(40px,4.6vw,62px);line-height:.98;letter-spacing:-.01em}
+.big.swap{animation:swap .55s cubic-bezier(.2,.7,.2,1)}
+@keyframes swap{from{opacity:0;transform:translateY(10px);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
+.de{font-family:var(--serif);font-style:italic;color:var(--lilac);font-size:22px;line-height:1.1;margin-top:4px}
+.p{margin:0;font-size:15px;line-height:1.45;color:#CFCAC1;max-width:34ch}
+.p i,.steps i,.notes i{font-family:var(--serif);font-style:italic;color:var(--lilac);font-size:16px}
+.steps{display:flex;flex-direction:column;gap:6px;margin:0;padding:0;list-style:none;border-top:1px solid var(--line);padding-top:12px}
+.steps li{display:flex;gap:10px;align-items:center;font-size:13.5px;line-height:1.3;color:var(--muted);transition:color .3s}
+.steps li .lk{width:14px;height:14px;flex:none;border:1.5px solid currentColor;border-radius:4px;position:relative;opacity:.8}
+.steps li .lk::before{content:"";position:absolute;left:2px;right:2px;top:-6px;height:6px;border:1.5px solid currentColor;border-bottom:0;border-radius:6px 6px 0 0}
+.steps li.on{color:var(--text)}
+.steps li.on .lk{color:var(--gold);opacity:1}
+.steps li.done{color:var(--ok)}
+.steps li.done .lk::before{transform:translateY(-3px) rotate(-12deg);transform-origin:left bottom}
+.notes{display:flex;flex-direction:column;gap:5px;font-size:13.5px;color:#CFCAC1;min-height:1.2em}
+.notes b{font-family:var(--mono);font-weight:500;color:var(--gold);letter-spacing:.1em}
+main{position:relative;min-width:0;min-height:0;border-radius:18px;overflow:hidden;overflow:clip;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;background:#050607;box-shadow:0 0 0 1px var(--line),0 24px 60px rgba(0,0,0,.35)}
+main canvas.room{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
+.tag{position:absolute;left:14px;top:12px;font-size:12.5px;color:rgba(238,235,229,.86);background:rgba(12,12,13,.62);border:1px solid rgba(236,233,227,.16);
+  padding:5px 11px;border-radius:99px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);max-width:calc(100% - 40px);pointer-events:none}
+.toast{position:absolute;left:50%;bottom:84px;transform:translate(-50%,8px);font-size:14px;color:#FFE3D2;background:rgba(12,12,13,.84);border:1px solid rgba(240,138,93,.45);
+  padding:8px 16px;border-radius:14px;opacity:0;transition:opacity .35s,transform .35s;pointer-events:none;max-width:min(560px,86%);text-align:center;z-index:30;line-height:1.35}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.toast.good{color:#D8F5E4;border-color:rgba(127,214,164,.5)}
+.toast i{font-family:var(--serif);font-style:italic;color:var(--lilac);font-size:15px}
+
+/* ---- close-up: fills the whole stage */
+.cu{position:absolute;inset:0;z-index:10;background:#07080A;overflow:hidden;overflow:clip}
+.cu.zoom{animation:zoomIn .42s cubic-bezier(.2,.75,.25,1)}
+.cu.out{animation:zoomOut .3s ease-in forwards}
+@keyframes zoomIn{from{transform:scale(.22);opacity:0;border-radius:40px}to{transform:none;opacity:1}}
+@keyframes zoomOut{to{transform:scale(.3);opacity:0}}
+.cuBg{position:absolute;inset:-40px;background-size:cover;background-position:center;filter:blur(26px) brightness(.32) saturate(.8);transform:scale(1.08)}
+.cu canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.cu canvas.fade{animation:cvFade .5s ease}
+@keyframes cvFade{from{opacity:0}to{opacity:1}}
+.vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 95% at 50% 48%,rgba(0,0,0,0) 52%,rgba(0,0,0,.55) 100%)}
+.cuTop{position:absolute;left:12px;right:12px;top:12px;display:flex;gap:10px;align-items:flex-start;pointer-events:none}
+.cuTop>*{pointer-events:auto}
+.chip{background:rgba(12,12,13,.7);border:1px solid rgba(236,233,227,.16);border-radius:12px;padding:6px 13px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  font-family:var(--serif);font-size:24px;line-height:1.1;margin-right:auto;max-width:60%}
+.chip i{font-style:italic;color:var(--lilac);font-size:17px;margin-left:6px}
+.tools{display:flex;gap:4px;background:rgba(12,12,13,.7);border:1px solid rgba(236,233,227,.16);border-radius:99px;padding:3px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.tools button{border:0;min-height:32px;padding:6px 12px}
+.cuBack{background:rgba(12,12,13,.7)!important;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.cuMsg{position:absolute;left:228px;right:14px;bottom:14px;display:flex;justify-content:center;pointer-events:none}
+.cuMsg span{background:rgba(12,12,13,.8);border:1px solid rgba(236,233,227,.16);border-radius:14px;padding:8px 15px;font-size:14.5px;line-height:1.38;color:#DCD7CE;
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);max-width:640px;text-align:center}
+.cuMsg span.good{color:#D8F5E4;border-color:rgba(127,214,164,.5)}
+.cuMsg span.bad{color:#FFD9C8;border-color:rgba(240,138,93,.5)}
+.cuMsg span i{font-family:var(--serif);font-style:italic;color:var(--lilac);font-size:16px}
+.cuMsg.pop span{animation:pop .35s ease}
+@keyframes pop{from{transform:translateY(6px);opacity:.3}to{transform:none;opacity:1}}
+
+/* ---- the bag (inventory) */
+.inv{position:absolute;left:12px;bottom:12px;z-index:20;display:flex;gap:6px;padding:6px;border-radius:16px;background:rgba(12,12,13,.72);
+  border:1px solid rgba(236,233,227,.16);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.inv .lbl{position:absolute;left:12px;top:-9px;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);background:#121314;padding:0 6px;border-radius:6px}
+.slot{width:60px;height:52px;padding:0;border-radius:11px;border:1px dashed rgba(236,233,227,.2);background:rgba(255,255,255,.03);justify-content:center;touch-action:none;position:relative}
+.slot img,.slot svg{max-width:48px;max-height:34px;pointer-events:none;-webkit-user-drag:none;user-select:none}
+.slot.full{border-style:solid;border-color:rgba(236,233,227,.28);background:rgba(255,255,255,.06)}
+.slot.full:hover{border-color:var(--gold)}
+.slot.new{animation:newItem 1.2s ease}
+@keyframes newItem{0%,100%{box-shadow:none}30%{box-shadow:0 0 0 3px rgba(217,178,107,.75),0 0 24px rgba(217,178,107,.6)}}
+.fly{position:fixed;z-index:200;pointer-events:none;transition:transform .7s cubic-bezier(.5,0,.2,1),opacity .7s;filter:drop-shadow(0 6px 10px rgba(0,0,0,.5))}
+.ghost{position:fixed;z-index:200;pointer-events:none;width:120px;transform:translate(-50%,-50%) rotate(-8deg);filter:drop-shadow(0 10px 14px rgba(0,0,0,.55))}
+
+/* ---- notebook */
+.note{position:absolute;inset:0;z-index:25;background:rgba(5,6,8,.72);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:14px;box-sizing:border-box}
+.note .bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center}
+.note .bar b{font-family:var(--serif);font-weight:400;font-size:24px;margin-right:6px}
+.note .bar b i{color:var(--lilac);font-size:17px}
+.note canvas{touch-action:none;border-radius:6px;box-shadow:0 20px 50px rgba(0,0,0,.5);cursor:crosshair}
+
+footer{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px;justify-content:center;border-top:1px solid var(--line);padding-top:12px}
+.group{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+button{font:inherit;font-size:13.5px;color:var(--text);background:transparent;border:1px solid rgba(236,233,227,.24);
+  border-radius:99px;padding:8px 15px;cursor:pointer;display:inline-flex;align-items:center;gap:7px;transition:background .2s,border-color .2s,color .2s,opacity .2s;min-height:38px}
+button:hover{border-color:var(--ivory);background:rgba(236,233,227,.06)}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+button[aria-pressed="true"]{background:var(--ivory);border-color:var(--ivory);color:#151517}
+button:disabled{opacity:.38;cursor:not-allowed}
+button i{font-family:var(--serif);font-style:italic;color:var(--lilac);font-size:15px}
+button.go{background:var(--gold);border-color:var(--gold);color:#1A1612;font-weight:600}
+button.go:hover{background:#E6C485}
+button.go i,button[aria-pressed="true"] i{color:#3E2F66}
+.seg2{display:inline-flex;border:1px solid rgba(236,233,227,.22);border-radius:99px;padding:3px;gap:2px}
+.seg2 button{border:0;padding:7px 13px;min-height:32px}
+/* intro and end */
+.intro{position:absolute;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:radial-gradient(90% 90% at 50% 40%,rgba(10,14,20,.55),rgba(3,4,6,.92));padding:20px;box-sizing:border-box;text-align:center}
+.intro .in{max-width:580px;display:flex;flex-direction:column;align-items:center;gap:13px}
+.intro h1{margin:0;font-family:var(--serif);font-weight:400;font-size:clamp(54px,9vw,104px);line-height:.9;letter-spacing:-.01em;color:#F3EFE7;text-shadow:0 0 40px rgba(127,214,164,.18)}
+.intro .de{font-size:24px}
+.intro p{margin:0;font-size:15.5px;line-height:1.5;color:#D6D1C8}
+.intro p i{font-family:var(--serif);font-style:italic;color:var(--lilac);font-size:17px}
+.intro input{font:inherit;font-size:15px;background:rgba(236,233,227,.06);border:1px solid rgba(236,233,227,.24);border-radius:99px;color:var(--text);padding:9px 16px;width:220px;text-align:center}
+.intro .small{font-size:12.5px;color:var(--muted)}
+.stamp{display:inline-block;font-family:var(--mono);font-weight:500;letter-spacing:.14em;font-size:18px;color:var(--ok);border:2.5px solid var(--ok);border-radius:6px;padding:6px 14px;transform:rotate(-6deg);opacity:.95}
+.result{font-family:var(--mono);font-size:30px;color:var(--gold);font-variant-numeric:tabular-nums}
+@media (max-width:860px),(max-height:560px){
+  html,body{height:auto}
+  .app{height:auto;padding-inline:14px}
+  .scene{grid-template-columns:minmax(0,1fr)}
+  main{height:clamp(420px,112vw,640px);order:1}
+  aside{order:2;align-self:start}
+  footer{order:3}
+}
+@media (min-width:861px) and (max-width:1180px) and (orientation:portrait){
+  html,body{height:auto}
+  .app{height:auto}
+  .scene{grid-template-columns:minmax(0,1fr)}
+  main{height:min(80vw,66vh);order:1}
+  aside{order:2;align-self:start}
+  footer{order:3}
+}
+@media (max-width:620px){
+  .cuMsg{left:10px;right:10px;bottom:76px}
+  .cuMsg span{font-size:13.5px;padding:7px 12px}
+  .chip{font-size:19px;max-width:48%}
+  .chip i{display:block;margin-left:0;font-size:14px}
+  .toast{bottom:auto;top:58px}
+  main{height:clamp(500px,152vw,720px)}
+  .tools button{padding:6px 9px;font-size:12.5px}
+  .tools button i{display:none}
+}
+@media (prefers-reduced-motion:reduce){.big.swap,.cu.zoom,.cu.out,.slot.new{animation:none}}
+</style>
+
+<div class="app">
+  <header>
+    <div class="brand"><img alt="" src="data:image/png;base64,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"><b>BOUNDLESS | ONLINESCHOOL</b><span>Science · Class 7/8 · Lessons 14 and 15 · Escape room</span></div>
+    <div class="clock" id="clock"><span>Time left</span><b id="time">20:00</b></div>
+  </header>
+
+  <section class="scene">
+    <aside>
+      <div>
+        <div class="eyebrow">Escape room <i>(Fluchtraum)</i></div>
+        <div class="big" id="aName">Blackout</div>
+        <div class="de" id="aDe">Stromausfall</div>
+      </div>
+      <p class="p" id="aSay">The power is off and the door is locked. Get out of the lab!</p>
+      <ol class="steps" id="steps"></ol>
+      <div class="notes" id="notes"></div>
+    </aside>
+    <main id="stage">
+      <canvas class="room" id="cv" aria-label="A dark school science lab. Move the torch beam to look around. Tap things to look closer."></canvas>
+      <div class="tag" id="tag">Blackout</div>
+
+      <div class="cu" id="cu" hidden>
+        <div class="cuBg" id="cuBg"></div>
+        <canvas id="cuCv"></canvas>
+        <div class="vig"></div>
+        <div class="cuTop">
+          <div class="chip" id="cuTitle">Title</div>
+          <div class="tools" id="cuTools" hidden></div>
+          <button type="button" class="cuBack" id="cuBack">Back <i>zurück</i></button>
+        </div>
+        <div class="cuMsg" id="cuMsg"><span></span></div>
+      </div>
+
+      <div class="note" id="note" hidden>
+        <div class="bar"><b>Notebook <i>Notizbuch</i></b>
+          <span class="tools"><button type="button" id="nPen" aria-pressed="true">Pen <i>Stift</i></button><button type="button" id="nRub" aria-pressed="false">Eraser <i>Radierer</i></button><button type="button" id="nClr">Clear <i>alles weg</i></button></span>
+          <button type="button" id="nClose">Close <i>zu</i></button></div>
+        <canvas id="nCv"></canvas>
+      </div>
+
+      <div class="inv" id="inv" aria-label="Your bag">
+        <span class="lbl">Bag <i></i></span>
+        <button type="button" class="slot" id="sTorch" aria-label="Torch"></button>
+        <button type="button" class="slot" id="sCable" aria-label="Red cable"></button>
+        <button type="button" class="slot full" id="sNote" aria-label="Notebook"><svg viewBox="0 0 48 34" width="44" height="32"><rect x="9" y="2" width="30" height="30" rx="3" fill="#E8DFC8"/><rect x="9" y="2" width="6" height="30" rx="2" fill="#C4552E"/><g stroke="#8E8676" stroke-width="1.2"><path d="M19 11h15M19 16h15M19 21h11"/></g><path d="M31 25l9-11 3 2.4-9 11-4 1.4z" fill="#D9B26B" stroke="#2B3A55" stroke-width="1"/></svg></button>
+      </div>
+      <div class="toast" id="toast"></div>
+
+      <div class="intro" id="intro">
+        <div class="in" id="introIn">
+          <div class="eyebrow">Lessons 14 and 15 · Escape room <i>(Fluchtraum)</i></div>
+          <h1>Blackout</h1>
+          <div class="de">Stromausfall im Chemieraum</div>
+          <p>You stay in the lab after school. Suddenly the lights go out. The door has an electric lock <i>(elektrisches Schloss)</i>. Find things, fix circuits, crack the codes and get out!</p>
+          <input id="team" type="text" maxlength="24" placeholder="Team name (optional)" aria-label="Team name">
+          <div class="seg2" role="group" aria-label="Time">
+            <button type="button" data-min="15" aria-pressed="false">15 min</button>
+            <button type="button" data-min="20" aria-pressed="true">20 min</button>
+            <button type="button" data-min="25" aria-pressed="false">25 min</button>
+          </div>
+          <button type="button" class="go" id="start" disabled>Loading …</button>
+          <div class="small" id="load">Play alone or in a team of 2 to 4. A hint costs one minute. A pen or a finger works on the blackboard.</div>
+        </div>
+      </div>
+    </main>
+    <footer>
+      <div class="group">
+        <button type="button" id="hint" disabled>Hint <i>Tipp</i> (+1 min)</button>
+        <button type="button" id="sound" aria-pressed="true">Sound <i>Ton</i></button>
+        <button type="button" id="again">Start again <i>neu</i></button>
+      </div>
+    </footer>
+  </section>
+</div>
+
+<script>
+'use strict';
+const META = {"pts":{"room":{"board_tl":[513.9,295.8],"board_br":[1083.5,640.7],"locker_tl":[1393.7,422.2],"locker_br":[1562.0,674.3],"fuse_tl":[1178.5,324.2],"fuse_br":[1286.5,464.7],"kp_tl":[415.6,527.1],"kp_br":[457.9,586.5],"door_tl":[94.1,311.3],"door_br":[371.7,934.4],"torch":[469.1,747.0],"exit":[225.3,225.5],"cork_tl":[401.7,341.7],"cork_br":[498.5,461.5],"kps_tl":[420.7,529.4],"kps_br":[450.7,537.1],"lockopen_tl":[1309.2,395.6],"lockopen_br":[1476.0,927.9],"fuseopen_tl":[1101.6,304.7],"fuseopen_br":[1277.9,473.3],"dooropen_tl":[-134.8,234.1],"dooropen_br":[392.1,927.9]},"torch":{"tail":[333.3,283.3],"head":[1313.3,283.3],"switch":[880.0,283.3],"lamp":[1126.7,283.3],"body_l":[333.3,186.7],"body_r":[1066.7,380.0]},"board":{"tl":[83.0,43.4],"br":[1517.0,911.3],"sponge":[1267.9,930.2],"chalk":[211.3,930.2]},"padlock":{"w0":[429.5,609.1],"w1":[572.7,609.1],"w2":[715.9,609.1],"win_h":[429.5,497.7],"win_w":[486.8,609.1]},"locker":{"gap":[700.0,366.9],"bulb":[873.8,264.5],"tray_tl":[432.4,717.4],"tray_br":[917.0,583.1],"cable":[923.2,426.8],"clipL":[660.9,366.9],"clipR":[739.1,366.9]},"fusedoor":{"l0":[517.1,608.1],"l1":[639.0,608.1],"l2":[761.0,608.1],"l3":[882.9,608.1],"win_h":[517.1,523.4],"win_w":[562.3,608.1],"warn":[700.0,111.3]},"fuse":{"slot0":[376.7,250.0],"slot1":[556.7,250.0],"bulb":[1033.3,216.7],"hinge":[350.0,700.0],"postA":[800.0,700.0],"postB":[1133.3,700.0],"m0":[700.0,500.0],"m1":[1033.3,500.0],"eA0":[273.3,250.0],"eA1":[246.7,250.0],"eA2":[200.0,500.0],"eA3":[333.3,700.0],"eA4":[583.3,700.0],"eA5":[600.0,700.0],"eA6":[700.0,733.3],"eA7":[800.0,700.0],"eB0":[1133.3,700.0],"eB1":[1200.0,516.7],"eB2":[1100.0,350.0],"eB3":[1033.3,366.7],"eB4":[966.7,350.0],"eB5":[833.3,150.0],"eB6":[683.3,250.0],"eB7":[660.0,250.0]},"keypad":{"k0":[450.0,318.8],"k1":[600.0,318.8],"k2":[750.0,318.8],"k3":[450.0,453.8],"k4":[600.0,453.8],"k5":[750.0,453.8],"k6":[450.0,588.8],"k7":[600.0,588.8],"k8":[750.0,588.8],"k9":[450.0,723.8],"k10":[600.0,723.8],"k11":[750.0,723.8],"scr_tl":[375.0,65.6],"scr_br":[825.0,196.9],"key_w":[510.0,318.8]},"notice":{"c0":[435.0,260.0],"c0_tl":[292.5,95.0],"c1":[765.0,245.0],"c1_tl":[622.5,80.0],"c2":[435.0,665.0],"c2_tl":[292.5,500.0],"c3":[765.0,650.0],"c3_tl":[622.5,485.0]}},"spr":{"torch":{"ox":399,"oy":733,"w":138,"h":46},"cell":{"ox":40,"oy":25,"w":530,"h":150,"W":600,"H":200},"cap":{"ox":86,"oy":24,"w":128,"h":252,"W":300,"H":300},"lever_up":{"ox":100,"oy":33,"w":293,"h":332,"W":500,"H":500},"lever_down":{"ox":100,"oy":292,"w":360,"h":73,"W":500,"H":500},"cable":{"ox":25,"oy":106,"w":496,"h":110,"W":560,"H":340},"obj_nail":{"ox":70,"oy":113,"w":275,"h":47,"W":400,"H":260},"obj_coin":{"ox":149,"oy":105,"w":102,"h":73,"W":400,"H":260},"obj_fork":{"ox":36,"oy":113,"w":364,"h":54,"W":400,"H":260},"obj_foil":{"ox":146,"oy":48,"w":108,"h":111,"W":400,"H":260},"obj_eraser":{"ox":97,"oy":86,"w":206,"h":84,"W":400,"H":260},"obj_ruler":{"ox":31,"oy":113,"w":338,"h":55,"W":400,"H":260},"obj_peg":{"ox":71,"oy":101,"w":258,"h":66,"W":400,"H":260},"obj_marble":{"ox":163,"oy":81,"w":73,"h":73,"W":400,"H":260}},"patch":{"locker":[1291,377],"fuse":[1083,286]},"size":{"torch":[1600,900],"board":[1600,1000],"padlock":[1400,900],"locker":[1400,1000],"fusedoor":[1400,900],"fuse":[1600,1000],"keypad":[1200,900],"notice":[1200,1000]}};
+const P = META.pts, SZ = META.size, SP = META.spr;
+const $ = id => document.getElementById(id);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const ease = t => t < 0 ? 0 : t > 1 ? 1 : t * t * (3 - 2 * t);
+const dist = (x1, y1, x2, y2) => Math.hypot(x2 - x1, y2 - y1);
+const near = (a, b, k) => a + (b - a) * k;
+const PI = Math.PI;
+const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+const IMG_W = 1600, IMG_H = 1000;
+
+/* ================================================================ images */
+const OBJ = [
+  {id: 'nail', name: 'iron nail', de: 'Eisennagel', letter: 'W', cond: true}, {id: 'eraser', name: 'eraser', de: 'Radiergummi', letter: 'R', cond: false},
+  {id: 'coin', name: 'coin', de: 'Münze', letter: 'O', cond: true}, {id: 'ruler', name: 'plastic ruler', de: 'Plastiklineal', letter: 'A', cond: false},
+  {id: 'fork', name: 'steel fork', de: 'Gabel', letter: 'F', cond: true}, {id: 'peg', name: 'wooden peg', de: 'Holzklammer', letter: 'E', cond: false},
+  {id: 'foil', name: 'aluminium foil', de: 'Alufolie', letter: 'L', cond: true}, {id: 'marble', name: 'glass marble', de: 'Glasmurmel', letter: 'T', cond: false}];
+const FILES = ['room-dark', 'room-lit', 'room-end', 'patch-locker-dark', 'patch-locker-lit', 'patch-fuse-dark', 'patch-fuse-lit', 'torch-lit', 'torch-dark',
+  'cu-torch', 'cu-board', 'cu-padlock', 'cu-locker', 'cu-fusedoor', 'cu-fuse', 'cu-keypad', 'cu-notice',
+  'sp-cell', 'sp-cap', 'sp-lever-up', 'sp-lever-down', 'sp-cable'].concat(OBJ.map(o => 'sp-obj-' + o.id));
+const IMG = {}; let nLoaded = 0, nFailed = 0;
+for (const f of FILES){ const im = new Image(); im.onload = () => { nLoaded++; loadedOne(); }; im.onerror = () => { nLoaded++; nFailed++; loadedOne(); }; im.src = (window.EMBED && window.EMBED[f]) || f + '.webp'; IMG[f] = im; }
+function loadedOne(){
+  if (nFailed){ $('start').textContent = 'Images missing'; $('load').textContent = 'The pictures of this lab are missing here. Open it from the BOS Science Lab site.'; return; }
+  if (nLoaded < FILES.length){ $('start').textContent = 'Loading … ' + Math.round(nLoaded / FILES.length * 100) + ' %'; return; }
+  $('start').disabled = false; $('start').innerHTML = 'Start <i>los geht\'s</i>';
+  $('sTorch').dataset.src = IMG['torch-lit'].src; $('sCable').dataset.src = IMG['sp-cable'].src;
+  roomDirty = true; boardDirty = true;
+}
+/* a sprite; (ax, ay) = the point of the full sprite that sits at (x, y) */
+function spr(c, key, x, y, sc = 1, rot = 0, ax, ay, alpha = 1){
+  const m = SP[key], im = IMG['sp-' + key.replace(/_/g, '-')]; if (!m || !im || !im.naturalWidth) return;
+  if (ax === undefined){ ax = m.W / 2; ay = m.H / 2; }
+  c.save(); c.translate(x, y); c.rotate(rot); c.scale(sc, sc); c.globalAlpha *= alpha; c.drawImage(im, m.ox - ax, m.oy - ay, m.w, m.h); c.restore();
+}
+function shadow(c, x, y, rx, ry, a){ const g = c.createRadialGradient(x, y, 0, x, y, rx); g.addColorStop(0, 'rgba(0,0,0,' + a + ')'); g.addColorStop(1, 'rgba(0,0,0,0)');
+  c.save(); c.translate(x, y); c.scale(1, ry / rx); c.translate(-x, -y); c.fillStyle = g; c.beginPath(); c.arc(x, y, rx, 0, 7); c.fill(); c.restore(); }
+function glow(c, x, y, r, rgb, a){ const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, 'rgba(' + rgb + ',' + a + ')'); g.addColorStop(.35, 'rgba(' + rgb + ',' + a * .45 + ')'); g.addColorStop(1, 'rgba(' + rgb + ',0)');
+  c.save(); c.globalCompositeOperation = 'lighter'; c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); c.restore(); }
+function rr(c, x, y, w, h, r){ c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+function lin(c, x0, y0, x1, y1, stops){ const g = c.createLinearGradient(x0, y0, x1, y1); stops.forEach(([o, col]) => g.addColorStop(o, col)); return g; }
+const FONT = {sans: '"Instrument Sans",Helvetica,Arial,sans-serif', serif: '"Instrument Serif",Georgia,serif', mono: '"IBM Plex Mono",Menlo,monospace', hand: 'Kalam,"Instrument Serif",Georgia,serif'};
+function txt(c, t, x, y, size, col, align = 'center', font = 'sans', weight = 500){
+  c.font = (font === 'serif' ? 'italic ' : '') + weight + ' ' + size + 'px ' + FONT[font]; c.fillStyle = col; c.textAlign = align; c.textBaseline = 'middle'; c.fillText(t, x, y);
+}
+
+/* ================================================================ circuit symbols (same rules as in the PDFs) */
+function seg(c, x1, y1, x2, y2){ c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke(); }
+function sym(c, k, x, y, s, ang, col, bg){
+  c.save(); c.translate(x, y); c.rotate(ang); c.strokeStyle = col; c.fillStyle = col; c.lineCap = 'round'; c.lineJoin = 'round';
+  const lw = c.lineWidth, h = s / 2;
+  if (k === 'wire') seg(c, -h, 0, h, 0);
+  else if (k === 'cell' || k === 'battery'){
+    const n = k === 'cell' ? 1 : 2, g = s * .15, ln = s * .17, span = n * g + (n - 1) * ln, x0 = -span / 2;
+    seg(c, -h, 0, x0, 0); seg(c, x0 + span, 0, h, 0);
+    for (let i = 0; i < n; i++){ const a = x0 + i * (g + ln);
+      seg(c, a, -s * .3, a, s * .3); c.lineWidth = lw * 2.4; seg(c, a + g, -s * .14, a + g, s * .14); c.lineWidth = lw;
+      if (i < n - 1) seg(c, a + g, 0, a + g + ln, 0); }
+  } else if (k === 'lamp' || k === 'lamp0'){
+    const r = s * .26; seg(c, -h, 0, -r, 0); seg(c, r, 0, h, 0);
+    if (bg){ c.fillStyle = bg; c.beginPath(); c.arc(0, 0, r, 0, 7); c.fill(); }
+    c.beginPath(); c.arc(0, 0, r, 0, 7); c.stroke();
+    if (k === 'lamp'){ const d = r * .707; seg(c, -d, -d, d, d); seg(c, -d, d, d, -d); }
+  } else if (k === 'switch_open' || k === 'switch_closed'){
+    const a = s * .22, rc = Math.max(2.2, s * .055);
+    seg(c, -h, 0, -a - rc, 0); seg(c, a + rc, 0, h, 0);
+    if (k === 'switch_open') seg(c, -a + rc * .7, -rc * .7, a * .95, -s * .28); else seg(c, -a + rc, 0, a - rc, 0);
+    c.lineWidth = lw * .8; c.beginPath(); c.arc(-a, 0, rc, 0, 7); if (bg){ c.fillStyle = bg; c.fill(); } c.stroke();
+    c.beginPath(); c.arc(a, 0, rc, 0, 7); if (bg) c.fill(); c.stroke();
+  }
+  c.restore();
+}
+/* rectangular loop; sides = {top:[...], right:[...], bottom:[...], left:[...]} */
+function loop(c, x, y, w, h, sides, s, col, bg){
+  const S = [['top', x, y, x + w, y, 0], ['right', x + w, y, x + w, y + h, PI / 2], ['bottom', x, y + h, x + w, y + h, 0], ['left', x, y, x, y + h, PI / 2]];
+  c.save(); c.strokeStyle = col; c.lineCap = 'round';
+  for (const [nm, x1, y1, x2, y2] of S){
+    const it = sides[nm] || [], L = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / L, uy = (y2 - y1) / L, cuts = [0];
+    it.forEach((_, i) => { const t = (i + 1) / (it.length + 1) * L; cuts.push(t - s / 2, t + s / 2); }); cuts.push(L);
+    for (let i = 0; i < cuts.length; i += 2) if (cuts[i + 1] > cuts[i]) seg(c, x1 + ux * cuts[i], y1 + uy * cuts[i], x1 + ux * cuts[i + 1], y1 + uy * cuts[i + 1]);
+  }
+  c.restore();
+  for (const [nm, x1, y1, x2, y2, ang] of S) (sides[nm] || []).forEach((k, i) => { const t = (i + 1) / ((sides[nm] || []).length + 1); sym(c, k, x1 + (x2 - x1) * t, y1 + (y2 - y1) * t, s, ang, col, bg); });
+}
+
+/* ================================================================ state */
+const STEPS = [['Fix the torch', 'Taschenlampe reparieren'], ['Finish the circuit on the board', 'Schaltplan an der Tafel ergänzen'], ['Open the locker', 'Schrank öffnen'],
+  ['Test the things in the locker', 'Gegenstände testen'], ['Open the fuse box', 'Sicherungskasten öffnen'], ['Repair the door circuit', 'Türstromkreis reparieren'], ['Open the door', 'Tür öffnen']];
+const STEP_KEYS = ['torch', 'board', 'locker', 'test', 'fuse', 'power', 'door'];
+const HINTS = [
+  ['Tap the glowing thing on the bench. Two cells go into the torch, then the cap, then press the switch.', 'Both cells must point the same way: + touches −. Tap a cell to turn it round before you put it in.'],
+  ['Look at the blackboard. The circuit has two gaps, and the lamp symbol is not finished.', 'Draw one line across each gap. A lamp symbol is a circle with an X inside: draw two lines from corner to corner.'],
+  ['The blackboard shows the locker code when its circuit is finished.', 'The code is 5 7 3. Swipe the wheels of the padlock up or down.'],
+  ['Put each thing into the gap of the test circuit in the locker. Does the lamp light up?', 'The lamp lights up for the nail, the coin, the fork and the foil. Look at their letters.'],
+  ['The letters of the four conductors make a word. Electricity does this in a wire.', 'The word is F L O W.'],
+  ['Inside the fuse box there are three problems: a cell, a gap and a switch.', 'Tap the left cell to turn it round. Drag the red cable from your bag onto the gap. Push the lever down.'],
+  ['The keypad needs power and a code. Look at the notice board next to the door: which diagram shows the circuit in the fuse box?', 'The fuse box circuit has a battery of two cells, one lamp and a closed switch: 4 0 9 6.']];
+const G = {minutes: 20, left: 1200, running: false, done: false, team: '', sound: true, hints: 0, hl: {},
+  ok: {}, torch: false, lockerOpen: false, fuseOpen: false, power: false, inv: {torch: false, cable: false},
+  beam: {x: 800, y: 600, tx: 800, ty: 600}, flicker: 0, light: 1, endT: 0, cu: null, note: false};
+
+/* ================================================================ sound (made in the browser, no files) */
+let AC = null;
+function audio(){ if (!AC){ try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { AC = null; } } if (AC && AC.state === 'suspended') AC.resume(); return AC; }
+function tone(f, d, type = 'sine', v = .12, t0 = 0, f2 = null){
+  if (!G.sound) return; const a = audio(); if (!a) return;
+  const o = a.createOscillator(), g = a.createGain(), t = a.currentTime + t0;
+  o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + .01); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+  o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + d + .05);
+}
+function noise(d, v = .05, f = 2400){
+  if (!G.sound) return; const a = audio(); if (!a) return;
+  const n = Math.floor(a.sampleRate * d), b = a.createBuffer(1, n, a.sampleRate), ch = b.getChannelData(0); for (let i = 0; i < n; i++) ch[i] = (Math.random() * 2 - 1) * (1 - i / n);
+  const s = a.createBufferSource(), fl = a.createBiquadFilter(), g = a.createGain(); s.buffer = b; fl.type = 'bandpass'; fl.frequency.value = f; g.gain.value = v;
+  s.connect(fl); fl.connect(g); g.connect(a.destination); s.start();
+}
+const SND = {
+  click: () => tone(1500, .04, 'square', .04),
+  tick: () => tone(2600, .02, 'square', .025),
+  drop: () => { tone(220, .08, 'triangle', .08); noise(.05, .04, 900); },
+  good: () => { tone(660, .16, 'sine', .14); tone(990, .3, 'sine', .12, .12); },
+  bad: () => tone(140, .32, 'sawtooth', .07, 0, 90),
+  open: () => { tone(220, .08, 'square', .06); noise(.08, .08, 1800); tone(330, .5, 'triangle', .1, .08, 660); },
+  chalk: () => noise(.07, .03, 3800),
+  hum: () => { tone(110, .9, 'sawtooth', .03, 0, 120); tone(880, .4, 'sine', .07, .1); },
+  down: () => tone(420, 1.1, 'sawtooth', .06, 0, 40),
+  up: () => { tone(60, 1.4, 'sawtooth', .05, 0, 240); tone(480, .5, 'sine', .1, 1.1); tone(720, .7, 'sine', .1, 1.35); }
+};
+
+/* ================================================================ the room */
+const cv = $('cv'), ctx = cv.getContext('2d');
+const litC = mk(IMG_W, IMG_H), darkC = mk(IMG_W, IMG_H); let roomDirty = true;
+const beamCv = document.createElement('canvas'), bctx = beamCv.getContext('2d');
+let V = {s: 1, ox: 0, oy: 0, w: 0, h: 0, d: 1};
+function size(){
+  const r = cv.getBoundingClientRect(), d = Math.min(window.devicePixelRatio || 1, 2);
+  cv.width = Math.max(2, Math.round(r.width * d)); cv.height = Math.max(2, Math.round(r.height * d));
+  beamCv.width = cv.width; beamCv.height = cv.height;
+  const s = Math.min(cv.width / IMG_W, cv.height / IMG_H) * 1.0;
+  V = {s, ox: (cv.width - IMG_W * s) / 2, oy: (cv.height - IMG_H * s) / 2, w: cv.width, h: cv.height, d};
+  if (G.cu) cuSize(); if (G.note) noteSize();
+}
+const toImg = (px, py) => [(px * V.d - V.ox) / V.s, (py * V.d - V.oy) / V.s];
+const R = P.room;
+const box = (a, b, p = 0) => [a[0] - p, a[1] - p, b[0] - a[0] + 2 * p, b[1] - a[1] + 2 * p];
+const union = (A, B) => { const x = Math.min(A[0], B[0]), y = Math.min(A[1], B[1]); return [x, y, Math.max(A[0] + A[2], B[0] + B[2]) - x, Math.max(A[1] + A[3], B[1] + B[3]) - y]; };
+const HSN = {torch: ['torch', 'Taschenlampe'], board: ['blackboard', 'Tafel'], notice: ['notice board', 'Pinnwand'], keypad: ['keypad', 'Tastenfeld'], fuse: ['fuse box', 'Sicherungskasten'], locker: ['locker', 'Schrank'], door: ['door', 'Tür']};
+function hotspots(){
+  const t = SP.torch;
+  return {
+    keypad: box(R.kp_tl, R.kp_br, 16), notice: box(R.cork_tl, R.cork_br, 4),
+    fuse: G.fuseOpen ? union(box(R.fuse_tl, R.fuse_br), box(R.fuseopen_tl, R.fuseopen_br)) : box(R.fuse_tl, R.fuse_br, 6),
+    torch: G.torch ? null : [t.ox - 26, t.oy - 30, t.w + 52, t.h + 50],
+    locker: G.lockerOpen ? union(box(R.locker_tl, R.locker_br), box(R.lockopen_tl, [R.lockopen_br[0], R.locker_br[1]])) : box(R.locker_tl, R.locker_br, 6),
+    board: box(R.board_tl, R.board_br), door: box(R.door_tl, R.door_br)};
+}
+function hsAt(ix, iy){ const H = hotspots(); for (const k of ['keypad', 'notice', 'fuse', 'torch', 'locker', 'board', 'door']){ const h = H[k]; if (h && ix > h[0] && ix < h[0] + h[2] && iy > h[1] && iy < h[1] + h[3]) return k; } return null; }
+
+function compose(){
+  for (const [cvs, mode] of [[litC, 'lit'], [darkC, 'dark']]){
+    const c = cvs.getContext('2d'); c.clearRect(0, 0, IMG_W, IMG_H);
+    const end = G.done && mode === 'lit';
+    c.drawImage(IMG[end ? 'room-end' : 'room-' + mode], 0, 0, IMG_W, IMG_H);
+    if (!end){ if (G.lockerOpen) c.drawImage(IMG['patch-locker-' + mode], META.patch.locker[0], META.patch.locker[1]);
+      if (G.fuseOpen) c.drawImage(IMG['patch-fuse-' + mode], META.patch.fuse[0], META.patch.fuse[1]); }
+    const [x0, y0] = R.board_tl, [x1, y1] = R.board_br;
+    c.globalAlpha = mode === 'lit' ? .92 : .4; c.drawImage(boardCv, x0, y0, x1 - x0, y1 - y0); c.globalAlpha = 1;
+    if (!G.torch) c.drawImage(IMG['torch-' + mode], SP.torch.ox, SP.torch.oy);
+    if (G.power){ const [a, b] = [R.kps_tl, R.kps_br]; c.fillStyle = '#7FE0A8'; c.fillRect(a[0], a[1], b[0] - a[0], b[1] - a[1]); glow(c, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 40, '120,230,170', .55); }
+  }
+  roomDirty = false;
+}
+function drawRoom(t){
+  const c = ctx; c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = '#050607'; c.fillRect(0, 0, V.w, V.h);
+  if (nLoaded < FILES.length || nFailed) return;
+  if (roomDirty) compose();
+  const dx = V.ox, dy = V.oy, dw = IMG_W * V.s, dh = IMG_H * V.s;
+  let L = G.light; if (G.flicker > 0) L = Math.random() < .5 ? .9 : 0;
+  c.drawImage(darkC, dx, dy, dw, dh);
+  c.fillStyle = 'rgba(2,4,8,' + (0.6 * (1 - L)) + ')'; c.fillRect(dx, dy, dw, dh);
+  if (L > 0){ c.globalAlpha = L; c.drawImage(litC, dx, dy, dw, dh); c.globalAlpha = 1; }
+  if (!G.torch && G.running){ const p = .5 + .5 * Math.sin(t * 2.6), tx = dx + (SP.torch.ox + SP.torch.w / 2) * V.s, ty = dy + (SP.torch.oy + SP.torch.h / 2) * V.s;
+    glow(c, tx, ty, 110 * V.s, '150,200,255', .16 + .14 * p); }
+  const B = G.beam;
+  if (G.torch && L < .98){
+    const bx = dx + B.x * V.s, by = dy + B.y * V.s, Rb = 215 * V.s;
+    const b = bctx; b.setTransform(1, 0, 0, 1, 0, 0); b.globalCompositeOperation = 'source-over'; b.clearRect(0, 0, V.w, V.h);
+    b.drawImage(litC, dx, dy, dw, dh);
+    b.globalCompositeOperation = 'multiply';
+    const gw = b.createRadialGradient(bx, by, Rb * .1, bx, by, Rb); gw.addColorStop(0, '#FFF6E2'); gw.addColorStop(.7, '#F2C98E'); gw.addColorStop(1, '#B07A45');
+    b.fillStyle = gw; b.fillRect(0, 0, V.w, V.h);
+    b.globalCompositeOperation = 'destination-in';
+    const g = b.createRadialGradient(bx, by, Rb * .15, bx, by, Rb); g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(.72, 'rgba(0,0,0,.92)'); g.addColorStop(.88, 'rgba(0,0,0,.45)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    b.fillStyle = g; b.fillRect(0, 0, V.w, V.h); b.globalCompositeOperation = 'source-over';
+    c.globalAlpha = 1 - L; c.drawImage(beamCv, 0, 0); c.globalAlpha = 1;
+  }
+  const k = hsAt(B.x, B.y);
+  if (k && !G.cu && G.running && (G.torch || k === 'torch')){ const h = hotspots()[k]; c.strokeStyle = 'rgba(217,178,107,.85)'; c.lineWidth = 1.5 * V.d; c.setLineDash([6 * V.d, 5 * V.d]);
+    rr(c, dx + (h[0] - 6) * V.s, dy + (h[1] - 6) * V.s, (h[2] + 12) * V.s, (h[3] + 12) * V.s, 8 * V.d); c.stroke(); c.setLineDash([]);
+    const lx = dx + (h[0] + h[2] / 2) * V.s, ly = Math.max(16 * V.d, dy + (h[1] - 6) * V.s - 14 * V.d), nm = HSN[k][0];
+    c.font = '500 ' + 13 * V.d + 'px ' + FONT.sans; const tw = c.measureText(nm).width + 22 * V.d;
+    c.fillStyle = 'rgba(12,12,13,.78)'; rr(c, lx - tw / 2, ly - 12 * V.d, tw, 24 * V.d, 12 * V.d); c.fill(); txt(c, nm, lx, ly, 13 * V.d, '#F3DDB0'); }
+}
+
+/* ================================================================ close-ups (full stage) */
+const cuCv = $('cuCv'), cctx = cuCv.getContext('2d'); let CV = {s: 1, ox: 0, oy: 0, d: 1, w: 2, h: 2};
+const CU = {};
+function cuSize(){
+  const d = Math.min(window.devicePixelRatio || 1, 2), S = CU[G.cu], [iw, ih] = SZ[S.img];
+  cuCv.width = Math.max(2, Math.round(cuCv.clientWidth * d)); cuCv.height = Math.max(2, Math.round(cuCv.clientHeight * d));
+  const s = Math.min(cuCv.width / iw, cuCv.height / ih);
+  CV = {s, ox: (cuCv.width - iw * s) / 2, oy: (cuCv.height - ih * s) / 2, d, w: cuCv.width, h: cuCv.height};
+}
+const tol = (px = 22) => px * CV.d / CV.s;          /* a distance in screen px, measured in image px */
+function openCU(key, from){
+  const S = CU[key]; if (!S) return;
+  const el = $('cu'); el.hidden = false; el.classList.remove('out', 'zoom');
+  if (from){ const r = $('stage').getBoundingClientRect(); el.style.transformOrigin = from[0] + 'px ' + from[1] + 'px'; } else el.style.transformOrigin = '50% 50%';
+  void el.offsetWidth; el.classList.add('zoom');
+  setCU(key); SND.click(); $('toast').className = 'toast';
+}
+function setCU(key){
+  const S = CU[key]; G.cu = key;
+  $('cuBg').style.backgroundImage = 'url(' + IMG['cu-' + S.img].src + ')';
+  $('cuTitle').innerHTML = S.title[0] + ' <i>' + S.title[1] + '</i>';
+  const T = $('cuTools'); T.innerHTML = ''; T.hidden = !S.tools;
+  if (S.tools) S.tools.forEach(([html, id, fn]) => { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = html; b.id = id; b.onclick = fn; T.appendChild(b); });
+  cuSize(); if (S.enter) S.enter(); say(S.say(), '');
+  cuCv.classList.remove('fade'); void cuCv.offsetWidth; cuCv.classList.add('fade');
+}
+function goCU(key, delay = 0){ setTimeout(() => { if (G.cu) setCU(key); }, delay); }
+function closeCU(){ if (!G.cu) return; const S = CU[G.cu]; if (S.leave) S.leave(); G.cu = null; const el = $('cu'); el.classList.remove('zoom'); el.classList.add('out');
+  setTimeout(() => { if (!G.cu){ el.hidden = true; el.classList.remove('out'); } }, 300); aside(); }
+function say(t, kind){ const m = $('cuMsg'), s = m.firstChild; s.innerHTML = t; s.className = kind || ''; m.classList.remove('pop'); void m.offsetWidth; m.classList.add('pop'); }
+const cuPt = e => { const r = cuCv.getBoundingClientRect(), f = cuCv.clientWidth / Math.max(1, r.width); return [((e.clientX - r.left) * f * CV.d - CV.ox) / CV.s, ((e.clientY - r.top) * f * CV.d - CV.oy) / CV.s]; };
+cuCv.addEventListener('pointerdown', e => { e.preventDefault(); if (!G.cu || !G.running) return; const S = CU[G.cu]; try { cuCv.setPointerCapture(e.pointerId); } catch (_) {} if (S.down) S.down(...cuPt(e), e); });
+cuCv.addEventListener('pointermove', e => { if (!G.cu) return; const S = CU[G.cu]; if (S.move) S.move(...cuPt(e), e); });
+cuCv.addEventListener('pointerup', e => { if (!G.cu) return; const S = CU[G.cu]; if (S.up) S.up(...cuPt(e), e); });
+cuCv.addEventListener('pointercancel', e => { if (!G.cu) return; const S = CU[G.cu]; if (S.up) S.up(...cuPt(e), e); });
+function drawCU(t, dt){
+  if (!G.cu || nFailed) return; const S = CU[G.cu], c = cctx;
+  if (S.tick) S.tick(dt, t);
+  c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, CV.w, CV.h);
+  c.setTransform(CV.s, 0, 0, CV.s, CV.ox, CV.oy);
+  c.drawImage(IMG['cu-' + S.img], 0, 0, SZ[S.img][0], SZ[S.img][1]);
+  S.draw(c, t);
+}
+/* a simple mover: x, y, a follow the targets tx, ty, ta; path = more targets after that */
+function mover(x, y, a){ return {x, y, a, tx: x, ty: y, ta: a, path: [], lift: 0}; }
+function moveTo(o, x, y, a = o.ta){ o.tx = x; o.ty = y; o.ta = a; }
+function step(o, dt, k = 11){
+  const f = 1 - Math.exp(-dt * k);
+  o.x += (o.tx - o.x) * f; o.y += (o.ty - o.y) * f; o.a += (o.ta - o.a) * f;
+  if (o.path.length && Math.abs(o.tx - o.x) < 4 && Math.abs(o.ty - o.y) < 4 && Math.abs(o.ta - o.a) < .04){ const [x, y, a, cb] = o.path.shift(); moveTo(o, x, y, a); if (cb) cb(); }
+}
+const busy = o => o.path.length > 0 || Math.abs(o.tx - o.x) > 3 || Math.abs(o.ty - o.y) > 3 || Math.abs(o.ta - o.a) > .05;
+function local(o, x, y){ const dx = x - o.x, dy = y - o.y, ca = Math.cos(-o.a), sa = Math.sin(-o.a); return [dx * ca - dy * sa, dx * sa + dy * ca]; }
+/* an AA cell sprite with printed + and − (the sprite has + on the right) */
+function cellSpr(c, o, sc, alpha = 1){
+  const L = o.lift || 0;
+  if (alpha > .9) shadow(c, o.x + 10 + L * 16, o.y + 22 * sc / .67 + L * 18, 190 * sc / .67, 34 * sc / .67, .45 - L * .15);
+  const s2 = sc * (1 + L * .08);
+  spr(c, 'cell', o.x, o.y - L * 10, s2, o.a, undefined, undefined, alpha);
+  c.save(); c.translate(o.x, o.y - L * 10); c.rotate(o.a); c.scale(s2, s2); c.globalAlpha *= alpha;
+  c.shadowColor = 'rgba(0,0,0,.6)'; c.shadowBlur = 6;
+  txt(c, '+', 175, 2, 76, '#FFFFFF', 'center', 'sans', 700); txt(c, '−', -205, -2, 80, '#FFFFFF', 'center', 'sans', 700);
+  c.restore();
+}
+
+/* ---------------------------------------------------------------- 1 the torch */
+const TP = P.torch, T_PXM = SZ.torch[0] / 0.24, T_CELL = T_PXM / 10000, T_CAP = T_PXM / 7500;
+const TAIL = TP.tail, TSL = [800 + 0.0172 * T_PXM, 800 - 0.034 * T_PXM], T_HALF = SP.cell.w / 2 * T_CELL;
+const T_BODY = [TP.body_l[0], TP.body_l[1], TP.head[0] - TP.body_l[0], TP.body_r[1] - TP.body_l[1]];
+const TD = {cells: [], cap: null, n: 0, press: 0, lit: false, litT: 0, drag: null};
+const T_DESK = [[560, 690, PI - .14], [1060, 745, .08]], T_CAPDESK = [1340, 680, 1.25];
+function torchReset(){
+  TD.cells = T_DESK.map(([x, y, a]) => Object.assign(mover(x, y, a), {slot: -1}));
+  TD.cap = Object.assign(mover(...T_CAPDESK), {on: false}); TD.n = 0; TD.lit = false; TD.litT = 0;
+}
+CU.torch = {img: 'torch', title: ['The torch', 'die Taschenlampe'],
+  say: () => 'Put the two cells into the torch. Tap a cell to turn it round. Then put the cap on and press the switch.',
+  tick(dt){ for (const o of TD.cells) step(o, dt, 9); step(TD.cap, dt, 10); if (TD.press > 0) TD.press -= dt;
+    for (const o of TD.cells) o.lift = near(o.lift, (TD.drag && TD.drag.o === o) || Math.abs(o.ta - o.a) > .1 ? 1 : 0, 1 - Math.exp(-dt * 12));
+    if (TD.lit) TD.litT += dt; },
+  draw(c, t){
+    const cap = TD.cap;
+    // cells: inside the body they are seen as a faint X-ray, outside as they are
+    const inside = o => o.slot >= 0, ghost = new Path2D(); ghost.rect(...T_BODY);
+    const outer = new Path2D(); outer.rect(-50, -50, SZ.torch[0] + 100, SZ.torch[1] + 100); outer.addPath(ghost);
+    if (!cap.on) shadow(c, cap.x + 8, cap.y + 26, 90, 40, .4);
+    const drawCap = () => { spr(c, 'cap', cap.x, cap.y - cap.lift * 8, T_CAP, cap.a); };
+    for (const o of TD.cells){
+      if (inside(o)){ c.save(); c.clip(outer, 'evenodd'); cellSpr(c, o, T_CELL); c.restore();
+        c.save(); c.clip(ghost); cellSpr(c, o, T_CELL, .34); c.restore(); }
+    }
+    if (cap.on || !(TD.drag && TD.drag.o === cap)) drawCap();
+    for (const o of TD.cells) if (!inside(o)) cellSpr(c, o, T_CELL);
+    if (TD.drag && TD.drag.o === cap) drawCap();
+    // the switch: a soft ring, pressed when tapped
+    const sw = TP.switch, pr = TD.press > 0 ? 1 : 0;
+    if (!TD.lit){ c.save(); c.strokeStyle = 'rgba(255,214,150,' + (.25 + .2 * Math.sin(t * 3)) + ')'; c.lineWidth = 3; c.setLineDash([8, 7]); c.beginPath(); c.arc(sw[0], sw[1], 58 - pr * 6, 0, 7); c.stroke(); c.restore(); }
+    if (pr){ c.fillStyle = 'rgba(0,0,0,.25)'; c.beginPath(); c.arc(sw[0], sw[1], 42, 0, 7); c.fill(); }
+    if (TD.lit){ const e = ease(TD.litT / .4);
+      glow(c, TP.lamp[0], TP.lamp[1], 260 * e, '255,214,140', .9);
+      c.save(); c.globalCompositeOperation = 'lighter'; const g = c.createLinearGradient(TP.head[0], 0, SZ.torch[0], 0); g.addColorStop(0, 'rgba(255,226,160,' + .55 * e + ')'); g.addColorStop(1, 'rgba(255,226,160,0)');
+      c.fillStyle = g; c.beginPath(); c.moveTo(TP.head[0] - 20, TP.head[1] - 95); c.lineTo(SZ.torch[0], TP.head[1] - 380); c.lineTo(SZ.torch[0], TP.head[1] + 380); c.lineTo(TP.head[0] - 20, TP.head[1] + 95); c.fill(); c.restore(); }
+    // hints on the desk
+    if (TD.n === 0 && !TD.drag) txt(c, 'cells (Zellen)', 800, 860, 30, 'rgba(240,235,225,.55)', 'center', 'hand', 400);
+  },
+  hitCell(x, y){ for (let i = TD.cells.length - 1; i >= 0; i--){ const o = TD.cells[i], [lx, ly] = local(o, x, y); if (Math.abs(lx) < T_HALF + tol(6) && Math.abs(ly) < Math.max(62, tol(20))) return o; } return null; },
+  down(x, y){
+    if (TD.lit) return;
+    const cap = TD.cap, [clx, cly] = local(cap, x, y);
+    if (Math.abs(clx) < Math.max(60, tol(18)) && Math.abs(cly) < 110){ TD.drag = {o: cap, dx: x - cap.x, dy: y - cap.y, x0: x, y0: y, moved: false}; return; }
+    if (dist(x, y, ...TP.switch) < Math.max(62, tol(22))){ this.pressSwitch(); return; }
+    const o = this.hitCell(x, y);
+    if (o && o.slot >= 0){ this.eject(); return; }
+    if (o){ TD.drag = {o, dx: x - o.x, dy: y - o.y, x0: x, y0: y, moved: false}; return; }
+    if (x > T_BODY[0] - 40 && x < T_BODY[0] + 380 && Math.abs(y - TAIL[1]) < 110 && TD.n) this.eject();
+  },
+  move(x, y){ const d = TD.drag; if (!d) return; if (dist(x, y, d.x0, d.y0) > tol(7)) d.moved = true; if (d.moved){ d.o.path = []; moveTo(d.o, clamp(x - d.dx, 60, 1540), clamp(y - d.dy, 60, 860)); d.o.x = d.o.tx; d.o.y = d.o.ty; } },
+  up(x, y){
+    const d = TD.drag; if (!d) return; TD.drag = null; const o = d.o;
+    if (o === TD.cap){
+      if (!d.moved){ if (o.on){ o.on = false; o.path = [[TAIL[0] - 150, TAIL[1], 0], [...T_CAPDESK]]; SND.click(); say('The cap is off.'); } return; }
+      if (dist(o.x, o.y, TAIL[0] - 40, TAIL[1]) < Math.max(190, tol(40))){
+        if (TD.n < 2){ say('Put both cells in first.', 'bad'); SND.bad(); moveTo(o, ...T_CAPDESK); return; }
+        o.on = true; moveTo(o, TAIL[0] - SP.cap.w / 2 * T_CAP + 8, TAIL[1], 0); SND.drop(); say('The cap is on. It pushes the cells together. Now press the switch.');
+      }
+      return;
+    }
+    if (!d.moved){ o.ta += PI; SND.click(); return; }
+    if (dist(o.x, o.y, TAIL[0] - T_HALF, TAIL[1]) < Math.max(230, tol(50)) || (x > T_BODY[0] && x < T_BODY[0] + T_BODY[2] && Math.abs(y - TAIL[1]) < 120)){
+      if (TD.cap.on){ say('The cap is on. Tap the cap to take it off first.', 'bad'); SND.bad(); return; }
+      if (TD.n >= 2) return;
+      let a = ((o.ta % (2 * PI)) + 2 * PI) % (2 * PI); a = (a < PI / 2 || a > 1.5 * PI) ? 0 : PI;
+      const cur = o.ta, base = cur - (((cur % (2 * PI)) + 2 * PI) % (2 * PI)); const snap = base + a;
+      o.slot = TD.n++; o.path = [[TAIL[0] - T_HALF - 30, TAIL[1], snap], [TSL[o.slot], TAIL[1], snap]];
+      SND.drop(); say(TD.n < 2 ? 'One cell is in. Now the other one.' : 'Both cells are in. Now the cap.');
+    }
+  },
+  eject(){
+    if (TD.cap.on){ say('The cap is on. Tap the cap to take it off first.', 'bad'); SND.bad(); return; }
+    TD.cells.forEach((o, i) => { if (o.slot < 0) return; const dk = T_DESK[i]; o.path = [[TAIL[0] - T_HALF - 40 - (1 - o.slot) * 10, TAIL[1], o.ta], [dk[0], dk[1], o.ta + .12]]; o.slot = -1; });
+    TD.n = 0; SND.click(); say('The cells slide out of the torch.');
+  },
+  pressSwitch(){
+    TD.press = .25; SND.click();
+    if (TD.n < 2){ say('Click … nothing. The torch needs two cells.', 'bad'); SND.bad(); return; }
+    if (!TD.cap.on){ say('Click … nothing. The cap is missing, so the loop is not closed.', 'bad'); SND.bad(); return; }
+    const dirs = TD.cells.map(o => Math.cos(o.ta) > 0 ? 1 : -1);
+    if (dirs[0] !== dirs[1]){ say('Click … nothing. The cells point different ways. + must touch −.', 'bad'); SND.bad(); return; }
+    TD.lit = true; TD.litT = 0; SND.good(); say('Light! Both cells point the same way, and the loop is closed.', 'good');
+    setTimeout(() => { G.torch = true; G.inv.torch = true; roomDirty = true; done('torch');
+      const r = cuCv.getBoundingClientRect(); flyToInv('torch', r.left + (CV.ox + TP.lamp[0] * CV.s) / CV.d, r.top + (CV.oy + TP.lamp[1] * CV.s) / CV.d);
+      closeCU(); toast('The torch works. Move the beam to look around. Tap things to look closer.', true); }, 1700);
+  }
+};
+
+/* ---------------------------------------------------------------- 2 the blackboard: draw with chalk */
+const BP = P.board, BR = {x: BP.tl[0], y: BP.tl[1], w: BP.br[0] - BP.tl[0], h: BP.br[1] - BP.tl[1]};
+const boardCv = mk(Math.round(BR.w), Math.round(BR.h)), bx = boardCv.getContext('2d'); let boardDirty = true;
+const BS = BR.w / 1434;                                    /* the puzzle is laid out for a 1434 px wide board */
+const GAPS = [{a: [430 * BS, 250 * BS], b: [590 * BS, 250 * BS]}, {a: [1000 * BS, 560 * BS], b: [1000 * BS, 660 * BS]}], LMP = {x: 1000 * BS, y: 420 * BS, r: 47 * BS};
+const BD = {strokes: [], cur: null, tool: 'chalk', solved: false, solvedT: 0, ok: [false, false, false], plus: false, hover: null};
+function chalkPat(rgb){ const n = mk(96, 96), c = n.getContext('2d'), id = c.createImageData(96, 96);
+  for (let i = 0; i < 96 * 96; i++){ const r = Math.random(); id.data[i * 4] = rgb[0]; id.data[i * 4 + 1] = rgb[1]; id.data[i * 4 + 2] = rgb[2]; id.data[i * 4 + 3] = r < .16 ? 30 : 150 + r * 105; }
+  c.putImageData(id, 0, 0); return bx.createPattern(n, 'repeat'); }
+const CHALK = chalkPat([240, 244, 236]), CHALKY = chalkPat([250, 228, 140]);
+function renderBoard(){
+  const c = bx, s = BS; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, boardCv.width, boardCv.height);
+  c.lineCap = 'round'; c.lineJoin = 'round';
+  c.fillStyle = CHALK; c.textAlign = 'center'; c.textBaseline = 'alphabetic';
+  c.font = 64 * s + 'px ' + FONT.hand; c.fillText('Finish my circuit!', 717 * s, 112 * s);
+  c.font = 34 * s + 'px ' + FONT.hand; c.fillText('1. Draw the 2 missing wires.   2. Finish the lamp symbol.', 717 * s, 172 * s);
+  c.strokeStyle = CHALK; c.lineWidth = 7 * s;
+  const L = [[380, 250, 430, 250], [590, 250, 635, 250], [745, 250, 1000, 250], [1000, 250, 1000, 330], [1000, 510, 1000, 560], [1000, 660, 1000, 690],
+    [1000, 690, 745, 690], [635, 690, 380, 690], [380, 690, 380, 250]];
+  for (const [a, b, e, f] of L) seg(c, a * s, b * s, e * s, f * s);
+  sym(c, 'battery', 690 * s, 250 * s, 110 * s, 0, CHALK); sym(c, 'lamp0', LMP.x, LMP.y, 180 * s, PI / 2, CHALK); sym(c, 'switch_closed', 690 * s, 690 * s, 110 * s, 0, CHALK);
+  c.fillStyle = CHALK; for (const g of GAPS) for (const p of [g.a, g.b]){ c.beginPath(); c.arc(p[0], p[1], 8 * s, 0, 7); c.fill(); }
+  // dashed rings round what is missing (yellow chalk), a tick when it is done
+  c.strokeStyle = CHALKY; c.lineWidth = 3.5 * s; c.setLineDash([14 * s, 12 * s]);
+  const rings = [[510, 250, 120, 62], [1000, 610, 62, 92], [1000, 420, 80, 80]];
+  rings.forEach(([x, y, rx, ry], i) => { if (BD.ok[i]) return; c.beginPath(); c.ellipse(x * s, y * s, rx * s, ry * s, 0, 0, 7); c.stroke(); });
+  c.setLineDash([]); c.lineWidth = 6 * s;
+  rings.forEach(([x, y, rx, ry], i) => { if (!BD.ok[i]) return; const tx = (x + rx * .8 + 26) * s, ty = (y - ry * .7) * s; c.beginPath(); c.moveTo(tx - 16 * s, ty); c.lineTo(tx - 4 * s, ty + 14 * s); c.lineTo(tx + 20 * s, ty - 18 * s); c.stroke(); });
+  // the pupils' chalk
+  c.strokeStyle = CHALK;
+  for (const st of BD.strokes.concat(BD.cur ? [BD.cur] : [])){
+    for (let i = 1; i < st.length; i++){ const p = st[i - 1], q = st[i]; c.lineWidth = (4.5 + 8 * q.pr) * s; seg(c, p.x, p.y, q.x, q.y); }
+    if (st.length === 1){ c.fillStyle = CHALK; c.beginPath(); c.arc(st[0].x, st[0].y, 4 * s, 0, 7); c.fill(); }
+  }
+  if (BD.solved){
+    const e = clamp(BD.solvedT / 1.6, 0, 1);
+    c.strokeStyle = CHALKY; c.lineWidth = 5 * s;
+    for (let k = 0; k < 8; k++){ const a = k / 8 * 2 * PI + .2, r1 = LMP.r + 16 * s, r2 = LMP.r + (30 + 22 * e) * s; seg(c, LMP.x + Math.cos(a) * r1, LMP.y + Math.sin(a) * r1, LMP.x + Math.cos(a) * r2, LMP.y + Math.sin(a) * r2); }
+    c.save(); c.beginPath(); c.rect(1120 * s, 280 * s, 300 * s * ease(BD.solvedT / 1.2), 500 * s); c.clip();
+    c.fillStyle = CHALKY; c.font = 40 * s + 'px ' + FONT.hand; c.fillText('Locker:', 1265 * s, 400 * s);
+    c.font = 116 * s + 'px ' + FONT.hand; c.fillText('5 7 3', 1265 * s, 520 * s);
+    c.lineWidth = 5 * s; c.strokeStyle = CHALKY; c.beginPath(); c.moveTo(1150 * s, 560 * s); c.quadraticCurveTo(1265 * s, 590 * s, 1385 * s, 552 * s); c.stroke();
+    c.restore();
+  }
+  boardDirty = false; roomDirty = true;
+}
+function segDist(p, a, b){ const vx = b[0] - a[0], vy = b[1] - a[1], t = clamp(((p.x - a[0]) * vx + (p.y - a[1]) * vy) / (vx * vx + vy * vy), 0, 1); return dist(p.x, p.y, a[0] + vx * t, a[1] + vy * t); }
+function checkBoard(){
+  const S = BD.strokes, r = Math.max(46 * BS, tol(16)), before = BD.ok.slice();
+  const closes = g => S.some(st => { let na = false, nb = false, n = 0; for (const p of st){ if (dist(p.x, p.y, ...g.a) < r) na = true; if (dist(p.x, p.y, ...g.b) < r) nb = true; if (segDist(p, g.a, g.b) < r) n++; } return na && nb && n >= st.length * .7; });
+  BD.ok[0] = closes(GAPS[0]); BD.ok[1] = closes(GAPS[1]);
+  let d1 = false, d2 = false, plus = false;
+  for (const st of S){
+    if (st.length < 2) continue; const a = st[0], b = st[st.length - 1];
+    const inn = st.filter(p => dist(p.x, p.y, LMP.x, LMP.y) < LMP.r * 1.45).length;
+    if (inn < st.length * .75 || dist(a.x, a.y, b.x, b.y) < LMP.r * .9) continue;
+    let th = Math.atan2(b.y - a.y, b.x - a.x); th = ((th % PI) + PI) % PI;
+    if (Math.abs(th - PI / 4) < .5) d1 = true; else if (Math.abs(th - 3 * PI / 4) < .5) d2 = true; else plus = true;
+  }
+  BD.ok[2] = d1 && d2;
+  if (!BD.solved && BD.ok.every(Boolean)){ BD.solved = true; BD.solvedT = 0; SND.good(); say('The circuit is finished. The lamp lights up, and the board shows a code!', 'good'); done('board'); return; }
+  if (BD.ok[0] && !before[0] || BD.ok[1] && !before[1]){ SND.click(); say('Good! That gap is closed now.' + (BD.ok[0] && BD.ok[1] ? ' Now the lamp symbol.' : ''), 'good'); }
+  else if (BD.ok[2] && !before[2]){ SND.click(); say('Yes: a lamp is a circle with an X inside.', 'good'); }
+  else if (plus && !BD.ok[2]){ say('Careful: a lamp has an X inside, not a +. Wipe it with the sponge and try again.', 'bad'); }
+}
+function boardTool(k){ BD.tool = k; for (const [id, kk] of [['tChalk', 'chalk'], ['tSponge', 'sponge']]){ const b = $(id); if (b) b.setAttribute('aria-pressed', String(k === kk)); } }
+CU.board = {img: 'board', title: ['The blackboard', 'die Tafel'],
+  tools: [['Chalk <i>Kreide</i>', 'tChalk', () => boardTool('chalk')], ['Sponge <i>Schwamm</i>', 'tSponge', () => boardTool('sponge')], ['Wipe <i>alles weg</i>', 'tWipe', () => { if (BD.solved) return; BD.strokes = []; BD.ok = [false, false, false]; boardDirty = true; noise(.3, .05, 1200); }]],
+  say: () => BD.solved ? 'The board shows the locker code.' : 'Draw with your pen or finger. Finish the circuit on the board.',
+  enter(){ boardTool(BD.tool); },
+  tick(dt){ if (BD.solved && BD.solvedT < 2){ BD.solvedT += dt; boardDirty = true; } if (boardDirty) renderBoard(); },
+  draw(c){
+    c.drawImage(boardCv, BR.x, BR.y, BR.w, BR.h);
+    if (BD.solved) glow(c, BR.x + LMP.x, BR.y + LMP.y, 150 * ease(BD.solvedT), '255,226,140', .35);
+    if (BD.hover && BD.tool === 'sponge'){ const [x, y] = BD.hover; c.save(); c.translate(x, y); c.rotate(-.15); c.fillStyle = 'rgba(58,95,168,.92)'; rr(c, -56, -30, 112, 60, 10); c.fill(); c.fillStyle = 'rgba(255,255,255,.18)'; rr(c, -56, -30, 112, 16, 8); c.fill(); c.restore(); }
+  },
+  down(x, y, e){
+    if (dist(x, y, ...BP.sponge) < Math.max(90, tol(24))){ boardTool('sponge'); SND.click(); return; }
+    if (dist(x, y, ...BP.chalk) < Math.max(90, tol(24))){ boardTool('chalk'); SND.click(); return; }
+    if (BD.solved) return;
+    const lx = x - BR.x, ly = y - BR.y; if (lx < 0 || ly < 0 || lx > BR.w || ly > BR.h) return;
+    if (BD.tool === 'sponge'){ BD.hover = [x, y]; this.rub(lx, ly); BD.rubbing = true; return; }
+    BD.cur = [{x: lx, y: ly, pr: e.pointerType === 'pen' && e.pressure ? e.pressure : .5}]; SND.chalk(); boardDirty = true;
+  },
+  move(x, y, e){
+    BD.hover = [x, y];
+    const lx = clamp(x - BR.x, 0, BR.w), ly = clamp(y - BR.y, 0, BR.h);
+    if (BD.rubbing){ this.rub(lx, ly); return; }
+    if (!BD.cur) return; const p = BD.cur[BD.cur.length - 1];
+    if (dist(lx, ly, p.x, p.y) > 3){ BD.cur.push({x: lx, y: ly, pr: e.pointerType === 'pen' && e.pressure ? e.pressure : .5}); boardDirty = true; if (Math.random() < .08) SND.chalk(); }
+  },
+  up(){ if (BD.rubbing){ BD.rubbing = false; checkBoard(); return; } if (!BD.cur) return; BD.strokes.push(BD.cur); BD.cur = null; boardDirty = true; checkBoard(); },
+  rub(lx, ly){ const r = Math.max(56 * BS, tol(20)), n = BD.strokes.length; BD.strokes = BD.strokes.filter(st => !st.some(p => dist(p.x, p.y, lx, ly) < r)); if (BD.strokes.length !== n){ boardDirty = true; noise(.12, .04, 1400); BD.ok = [false, false, false]; checkBoard(); } },
+  leave(){ BD.hover = null; }
+};
+
+/* ---------------------------------------------------------------- wheels for the padlock and the letter lock */
+function Wheels(pts, n, syms, target, size){ const cx = Object.keys(pts).filter(k => /^[wl]\d$/.test(k)).sort().map(k => pts[k]);
+  return {cx, cy: cx[0][1], hh: pts.win_h ? cx[0][1] - pts.win_h[1] : 90, hw: pts.win_w[0] - cx[0][0], n, syms, target, size, v: cx.map(() => 0), tv: cx.map(() => 0), last: cx.map(() => 0), drag: null, open: false}; }
+function wheelsDraw(c, W){
+  const sp = W.hh * .78;
+  W.cx.forEach(([x, y], i) => {
+    c.save(); c.beginPath(); c.rect(x - W.hw, y - W.hh, W.hw * 2, W.hh * 2); c.clip();
+    c.fillStyle = lin(c, 0, y - W.hh, 0, y + W.hh, [[0, '#0E1012'], [.5, '#3A4146'], [1, '#0E1012']]); c.fillRect(x - W.hw, y - W.hh, W.hw * 2, W.hh * 2);
+    const v = W.v[i], base = Math.floor(v);
+    for (let k = -2; k <= 3; k++){ const val = base + k, off = (val - v) * sp, th = off / (W.hh * 1.25); if (Math.abs(th) > 1.45) continue;
+      const yy = y + Math.sin(th) * W.hh * 1.2, sy = Math.max(.05, Math.cos(th));
+      c.save(); c.translate(x, yy); c.scale(1, sy); c.globalAlpha = Math.max(0, Math.cos(th)) ** 1.5;
+      txt(c, W.syms[((val % W.n) + W.n) % W.n], 0, 3, W.size, '#F1ECE2', 'center', 'mono', 500); c.restore(); }
+    c.fillStyle = lin(c, 0, y - W.hh, 0, y + W.hh, [[0, 'rgba(0,0,0,.85)'], [.3, 'rgba(0,0,0,0)'], [.7, 'rgba(0,0,0,0)'], [1, 'rgba(0,0,0,.85)']]); c.fillRect(x - W.hw, y - W.hh, W.hw * 2, W.hh * 2);
+    c.fillStyle = 'rgba(255,255,255,.07)'; c.fillRect(x - W.hw, y - W.hh * .12, W.hw * 2, 2);
+    c.restore();
+  });
+}
+function wheelsDown(W, x, y){ W.cx.forEach(([cx, cy], i) => { if (Math.abs(x - cx) < Math.max(W.hw * 1.25, tol(20)) && Math.abs(y - cy) < W.hh * 1.5) W.drag = {i, y0: y, v0: W.v[i], moved: false}; }); return !!W.drag; }
+function wheelsMove(W, x, y){ const d = W.drag; if (!d) return; if (Math.abs(y - d.y0) > tol(6)) d.moved = true; if (d.moved){ W.v[d.i] = d.v0 - (y - d.y0) / (W.hh * .78); W.tv[d.i] = W.v[d.i]; } }
+function wheelsUp(W, y){ const d = W.drag; if (!d) return; W.drag = null; if (!d.moved) W.tv[d.i] = Math.round(W.v[d.i]) + (y < W.cy ? -1 : 1); else W.tv[d.i] = Math.round(W.v[d.i]); }
+function wheelsTick(W, dt){ let still = !W.drag; W.v.forEach((v, i) => { if (!W.drag || W.drag.i !== i){ W.v[i] += (W.tv[i] - v) * (1 - Math.exp(-dt * 14)); }
+    const f = Math.round(W.v[i]); if (f !== W.last[i]){ W.last[i] = f; SND.tick(); } if (Math.abs(W.tv[i] - W.v[i]) > .02) still = false; });
+  return still && W.tv.every((v, i) => ((Math.round(v) % W.n) + W.n) % W.n === W.target[i]); }
+
+/* ---------------------------------------------------------------- 3 the padlock */
+const PL = Wheels(P.padlock, 10, '0123456789'.split(''), [5, 7, 3], 66); PL.flash = 0;
+CU.padlock = {img: 'padlock', title: ['The locker', 'der Schrank'],
+  say: () => 'The locker has a padlock with three numbers. Swipe a wheel up or down, or tap above or below it.',
+  tick(dt){ if (PL.flash > 0) PL.flash -= dt; if (!PL.open && wheelsTick(PL, dt)){ PL.open = true; PL.flash = 1; SND.open(); say('Click! The padlock opens.', 'good');
+    G.lockerOpen = true; roomDirty = true; done('locker'); goCU('locker', 1100); } },
+  draw(c){ wheelsDraw(c, PL); if (PL.flash > 0) glow(c, PL.cx[1][0], PL.cy, 420, '255,236,190', .5 * PL.flash); },
+  down(x, y){ if (!PL.open) wheelsDown(PL, x, y); }, move(x, y){ wheelsMove(PL, x, y); }, up(x, y){ wheelsUp(PL, y); }
+};
+
+/* ---------------------------------------------------------------- 4 inside the locker: conductor or insulator? */
+const LP = P.locker, LK = {gap: null, objs: [], drag: null, tested: [], cable: false, cableT: 0, lamp: 0};
+function lockerHome(i){ const tl = LP.tray_tl, br = LP.tray_br, row = i < 4 ? 0 : 1, col = i % 4;
+  const y = br[1] + (row ? .7 : .26) * (tl[1] - br[1]), x = tl[0] + (col + .5) / 4 * (br[0] - tl[0]) + (row ? -8 : 8); return [x, y, row ? .52 : .47]; }
+OBJ.forEach((o, i) => { const [x, y, sc] = lockerHome(i); LK.objs.push(Object.assign(mover(x, y, 0), {sc, tsc: sc, i})); });
+const L_GAP_SC = .5;
+function objHalf(i, sc){ return SP['obj_' + OBJ[i].id].w / 2 * sc; }
+function testSheet(c){
+  c.save(); c.translate(150, 420); c.rotate(-.025);
+  c.fillStyle = 'rgba(0,0,0,.4)'; c.fillRect(-122, -258, 250, 540);
+  c.fillStyle = '#F6F1E4'; c.fillRect(-128, -264, 250, 540);
+  c.fillStyle = 'rgba(160,190,220,.35)'; for (let y = -190; y < 270; y += 46) c.fillRect(-128, y, 250, 1.5);
+  c.fillStyle = 'rgba(220,120,120,.4)'; c.fillRect(-96, -264, 1.5, 540);
+  c.fillStyle = 'rgba(243,235,210,.85)'; c.save(); c.rotate(.06); c.fillRect(-40, -276, 84, 26); c.restore();
+  txt(c, 'Test', -2, -228, 36, '#2B3A55', 'center', 'hand', 700);
+  LK.tested.forEach((i, k) => { const o = OBJ[i], y = -170 + k * 46;
+    txt(c, o.letter, -112, y, 28, '#2B3A55', 'center', 'hand', 700); txt(c, o.name.replace('aluminium ', '').replace('plastic ', '').replace('wooden ', '').replace('glass ', '').replace('steel ', '').replace('iron ', ''), -84, y + 2, 25, '#2B3A55', 'left', 'hand', 400);
+    const bx2 = 92; c.beginPath(); c.arc(bx2, y, 12, 0, 7); c.fillStyle = o.cond ? '#FFD45A' : 'rgba(0,0,0,0)'; c.fill(); c.strokeStyle = '#2B3A55'; c.lineWidth = 2; c.stroke();
+    if (o.cond){ c.strokeStyle = '#C79A1E'; c.lineWidth = 2; for (let a = 0; a < 6; a++){ const an = a / 6 * 2 * PI; seg(c, bx2 + Math.cos(an) * 15, y + Math.sin(an) * 15, bx2 + Math.cos(an) * 20, y + Math.sin(an) * 20); } } });
+  if (!LK.tested.length) txt(c, 'lamp on? →', 0, -160, 24, 'rgba(43,58,85,.55)', 'center', 'hand', 400);
+  c.restore();
+}
+CU.locker = {img: 'locker', title: ['Inside the locker', 'im Schrank'],
+  say: () => 'A test circuit with a gap. Drag a thing into the gap (or tap it). Does the lamp light up? Every thing has a letter.',
+  tick(dt){ for (const o of LK.objs){ step(o, dt, 12); o.sc += (o.tsc - o.sc) * (1 - Math.exp(-dt * 12)); }
+    const on = LK.gap !== null && OBJ[LK.gap].cond && !busy(LK.objs[LK.gap]); LK.lamp += ((on ? 1 : 0) - LK.lamp) * (1 - Math.exp(-dt * (on ? 9 : 14)));
+    if (LK.cable) LK.cableT += dt; },
+  draw(c, t){
+    testSheet(c);
+    if (!LK.cable){ shadow(c, LP.cable[0], LP.cable[1] + 14, 130, 24, .4); spr(c, 'cable', LP.cable[0], LP.cable[1], .5); }
+    // crocodile clips reach to the thing in the gap
+    const g = LP.gap, o = LK.gap !== null ? LK.objs[LK.gap] : null, hw = o ? objHalf(LK.gap, o.sc) * .92 : 6;
+    const jaw = (sx, ex) => { c.save(); c.lineCap = 'round'; c.strokeStyle = '#5E676C'; c.lineWidth = 10; seg(c, sx, g[1] + 2, ex, g[1] + 2); c.strokeStyle = '#C9D0D3'; c.lineWidth = 6; seg(c, sx, g[1], ex, g[1]);
+      c.fillStyle = '#C9D0D3'; c.beginPath(); c.arc(ex, g[1], 6, 0, 7); c.fill(); c.restore(); };
+    jaw(LP.clipL[0] - 10, o && !busy(o) ? g[0] - hw : LP.clipL[0] + 10); jaw(LP.clipR[0] + 10, o && !busy(o) ? g[0] + hw : LP.clipR[0] - 10);
+    LK.objs.forEach((ob, i) => { if (LK.drag && LK.drag.o === ob) return; this.drawObj(c, i); });
+    if (LK.drag) this.drawObj(c, LK.objs.indexOf(LK.drag.o), true);
+    if (LK.lamp > .01){ glow(c, LP.bulb[0], LP.bulb[1], 380, '255,200,120', .28 * LK.lamp); glow(c, LP.bulb[0], LP.bulb[1], 90, '255,240,200', .95 * LK.lamp); }
+    if (LK.gap === null && !LK.drag) txt(c, 'gap (Lücke)', g[0], g[1] - 48, 26, 'rgba(240,235,225,.6)', 'center', 'hand', 400);
+  },
+  drawObj(c, i, lifted){ const ob = LK.objs[i], o = OBJ[i];
+    shadow(c, ob.x + 4, ob.y + 14 + (lifted ? 16 : 0), 70 * ob.sc / .33, 14, lifted ? .25 : .45);
+    spr(c, 'obj_' + o.id, ob.x, ob.y - (lifted ? 14 : 0), ob.sc);
+    if (LK.gap !== i){ c.save(); c.translate(ob.x + 58, ob.y + 34); c.rotate(.12); c.fillStyle = '#FFE58A'; c.fillRect(-15, -14, 30, 28); txt(c, o.letter, 0, 2, 24, '#2B3A55', 'center', 'hand', 700); c.restore(); } },
+  hit(x, y){ let best = null, bd = 1e9; LK.objs.forEach((ob, i) => { if (Math.abs(x - ob.x) < Math.max(objHalf(i, ob.sc), tol(20)) && Math.abs(y - ob.y) < Math.max(40, tol(20))){ const d = dist(x, y, ob.x, ob.y); if (d < bd){ bd = d; best = ob; } } }); return best; },
+  down(x, y){
+    if (!LK.cable && dist(x, y, ...LP.cable) < Math.max(140, tol(30))){ this.takeCable(); return; }
+    const ob = this.hit(x, y); if (ob) LK.drag = {o: ob, dx: x - ob.x, dy: y - ob.y, x0: x, y0: y, moved: false};
+  },
+  move(x, y){ const d = LK.drag; if (!d) return; if (dist(x, y, d.x0, d.y0) > tol(7)) d.moved = true;
+    if (d.moved){ d.o.path = []; moveTo(d.o, x - d.dx, y - d.dy); d.o.x = d.o.tx; d.o.y = d.o.ty; d.o.tsc = .52; } },
+  up(x, y){ const d = LK.drag; if (!d) return; LK.drag = null; const ob = d.o, i = ob.i;
+    if (!d.moved){ if (LK.gap === i) this.home(i); else this.toGap(i); return; }
+    if (dist(ob.x, ob.y, ...LP.gap) < Math.max(160, tol(40))) this.toGap(i); else this.home(i);
+  },
+  home(i){ const [x, y, sc] = lockerHome(i), ob = LK.objs[i]; moveTo(ob, x, y, 0); ob.tsc = sc; if (LK.gap === i) LK.gap = null; },
+  toGap(i){
+    if (LK.gap !== null && LK.gap !== i) this.home(LK.gap);
+    LK.gap = i; const ob = LK.objs[i]; moveTo(ob, LP.gap[0], LP.gap[1] + 2, 0); ob.tsc = L_GAP_SC; SND.drop();
+    const o = OBJ[i];
+    setTimeout(() => { if (LK.gap !== i) return; if (o.cond){ SND.hum(); say('The lamp lights up! The ' + o.name + ' is a <b>conductor</b> <i>(Leiter)</i>. Letter: ' + o.letter, 'good'); }
+      else say('The lamp stays off. The ' + o.name + ' is an <b>insulator</b> <i>(Isolator)</i>. Letter: ' + o.letter, 'bad'); }, 260);
+    if (!LK.tested.includes(i)){ LK.tested.push(i); aside();
+      const found = OBJ.filter((oo, k) => oo.cond && LK.tested.includes(k)).length;
+      if (found === 4 && !G.ok.test){ done('test'); setTimeout(() => toast('Four conductors! Their letters make a word.', true), 1800); } }
+  },
+  takeCable(){ LK.cable = true; LK.cableT = 0; G.inv.cable = true; SND.drop();
+    const r = cuCv.getBoundingClientRect(); flyToInv('cable', r.left + (CV.ox + LP.cable[0] * CV.s) / CV.d, r.top + (CV.oy + LP.cable[1] * CV.s) / CV.d);
+    say('You take the red cable. It is in your bag now.', 'good'); aside(); }
+};
+
+/* ---------------------------------------------------------------- 5 the fuse box door: a letter lock */
+const FL = Wheels(P.fusedoor, 26, 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split(''), [5, 11, 14, 22], 60); FL.flash = 0;
+CU.fusedoor = {img: 'fusedoor', title: ['The fuse box', 'der Sicherungskasten'],
+  say: () => 'A lock with four letters. The conductors in the locker know the word.',
+  tick(dt){ if (FL.flash > 0) FL.flash -= dt; if (!FL.open && wheelsTick(FL, dt)){ FL.open = true; FL.flash = 1; SND.open(); say('FLOW: electrons flow in a conductor. The fuse box opens!', 'good');
+    G.fuseOpen = true; roomDirty = true; done('fuse'); goCU('fuse', 1300); } },
+  draw(c){ const [wx, wy] = P.fusedoor.warn; c.save(); c.translate(wx, wy + 20); c.lineJoin = 'round';
+      c.fillStyle = '#F2B632'; c.strokeStyle = '#1D2326'; c.lineWidth = 9; c.beginPath(); c.moveTo(0, -78); c.lineTo(84, 66); c.lineTo(-84, 66); c.closePath(); c.fill(); c.stroke();
+      c.fillStyle = '#1D2326'; c.beginPath(); c.moveTo(8, -36); c.lineTo(-20, 14); c.lineTo(2, 14); c.lineTo(-10, 50); c.lineTo(22, -2); c.lineTo(0, -2); c.lineTo(14, -36); c.closePath(); c.fill(); c.restore();
+      txt(c, 'DANGER: ELECTRICITY', wx, wy + 118, 26, '#1D2326', 'center', 'mono', 600);
+    wheelsDraw(c, FL); if (FL.flash > 0) glow(c, (FL.cx[1][0] + FL.cx[2][0]) / 2, FL.cy, 460, '190,255,215', .45 * FL.flash); },
+  down(x, y){ if (!FL.open) wheelsDown(FL, x, y); }, move(x, y){ wheelsMove(FL, x, y); }, up(x, y){ wheelsUp(FL, y); }
+};
+
+/* ---------------------------------------------------------------- 6 inside the fuse box: the door circuit */
+const FP = P.fuse, F_PXM = dist(...FP.m0, ...FP.m1) / 0.1, F_CELL = F_PXM / 10000, F_LEV = F_PXM / (500 / 0.14);
+const HINGE = FP.hinge;
+const FU = {cells: [Object.assign(mover(FP.slot0[0], FP.slot0[1], PI), {}), Object.assign(mover(FP.slot1[0], FP.slot1[1], 0), {})], lever: 0, tlever: 0, cable: false, cableT: 0, live: false, t: 0, path: null};
+function cableCurve(){ const a = FP.postA, b = FP.postB; return [a, [(a[0] + b[0]) / 2, a[1] + 0.06 * F_PXM], b]; }
+function fusePath(){
+  const W = [0, 1, 2, 3, 4, 5, 6, 7].map(k => FP['eA' + k]);
+  const [a, m, b] = cableCurve(); for (let k = 1; k < 12; k++){ const t = k / 12; W.push([(1 - t) * (1 - t) * a[0] + 2 * t * (1 - t) * m[0] + t * t * b[0], (1 - t) * (1 - t) * a[1] + 2 * t * (1 - t) * m[1] + t * t * b[1]]); }
+  [0, 1, 2, 3, 4, 5, 6, 7].forEach(k => W.push(FP['eB' + k]));
+  const L = [0]; for (let i = 1; i < W.length; i++) L.push(L[i - 1] + dist(...W[i - 1], ...W[i])); return {W, L, total: L[L.length - 1]};
+}
+function onPath(pp, d){ let i = 1; while (i < pp.L.length - 1 && pp.L[i] < d) i++; const t = (d - pp.L[i - 1]) / Math.max(1e-6, pp.L[i] - pp.L[i - 1]); return [near(pp.W[i - 1][0], pp.W[i][0], t), near(pp.W[i - 1][1], pp.W[i][1], t)]; }
+CU.fuse = {img: 'fuse', title: ['Inside the fuse box', 'im Sicherungskasten'],
+  say: () => FU.live ? 'The door circuit works. The keypad by the door has power.' : 'This circuit gives the door lock its power. When the lamp lights up, it works. Find three problems and fix them.',
+  tick(dt){ FU.cells.forEach(o => { step(o, dt, 8); o.lift = near(o.lift, Math.abs(o.ta - o.a) > .08 ? 1 : 0, 1 - Math.exp(-dt * 12)); });
+    FU.lever += (FU.tlever - FU.lever) * (1 - Math.exp(-dt * 16)); if (FU.cable) FU.cableT += dt; if (FU.live) FU.t += dt; },
+  draw(c, t){
+    FU.cells.forEach(o => cellSpr(c, o, F_CELL));
+    // the lever of the switch
+    spr(c, FU.lever > .5 ? 'lever_down' : 'lever_up', HINGE[0], HINGE[1], F_LEV, 0, 125, 321);
+    // the cable on the gap
+    const [a, m, b] = cableCurve();
+    if (FU.cable){ const e = ease(FU.cableT / .35); c.save(); c.lineCap = 'round';
+      const mm = [m[0], a[1] + (m[1] - a[1]) * e];
+      c.strokeStyle = 'rgba(0,0,0,.35)'; c.lineWidth = 15; c.beginPath(); c.moveTo(a[0] + 4, a[1] + 8); c.quadraticCurveTo(mm[0] + 4, mm[1] + 10, b[0] + 4, b[1] + 8); c.stroke();
+      c.strokeStyle = '#8E1D17'; c.lineWidth = 13; c.beginPath(); c.moveTo(...a); c.quadraticCurveTo(...mm, ...b); c.stroke();
+      c.strokeStyle = '#D23A2E'; c.lineWidth = 8; c.stroke(); c.strokeStyle = 'rgba(255,170,150,.55)'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(a[0], a[1] - 3); c.quadraticCurveTo(mm[0], mm[1] - 3, b[0], b[1] - 3); c.stroke();
+      for (const p of [a, b]){ c.save(); c.translate(p[0], p[1]); c.fillStyle = '#2A2F33'; rr(c, -16, -12, 32, 24, 6); c.fill(); c.fillStyle = lin(c, 0, -10, 0, 10, [[0, '#EEF2F3'], [1, '#7C868B']]); rr(c, -12, -9, 24, 10, 3); c.fill(); c.restore(); }
+      c.restore();
+    } else {
+      c.save(); c.strokeStyle = 'rgba(255,214,150,' + (.35 + .2 * Math.sin(t * 3)) + ')'; c.lineWidth = 3; c.setLineDash([10, 8]); c.beginPath(); c.moveTo(a[0] + 28, a[1]); c.quadraticCurveTo(m[0], m[1] - 30, b[0] - 28, b[1]); c.stroke(); c.restore();
+      txt(c, 'gap (Lücke)', m[0], a[1] - 46, 28, 'rgba(240,235,225,.62)', 'center', 'hand', 400);
+    }
+    if (FU.live){
+      glow(c, FP.bulb[0], FP.bulb[1], 460, '255,200,120', .3); glow(c, FP.bulb[0], FP.bulb[1], 110, '255,244,210', .95);
+      const pp = FU.path || (FU.path = fusePath()), n = Math.floor(pp.total / 46);
+      for (let k = 0; k < n; k++){ const d = ((k / n) * pp.total + FU.t * 70) % pp.total, [ex, ey] = onPath(pp, d);
+        const g = c.createRadialGradient(ex - 2, ey - 2, 1, ex, ey, 9); g.addColorStop(0, '#D6E6FF'); g.addColorStop(.55, '#4C8CE6'); g.addColorStop(1, 'rgba(30,76,140,0)'); c.fillStyle = g; c.beginPath(); c.arc(ex, ey, 9, 0, 7); c.fill(); }
+    }
+  },
+  down(x, y){
+    if (FU.live) return;
+    for (const o of FU.cells){ const [lx, ly] = local(o, x, y); if (Math.abs(lx) < Math.max(SP.cell.w / 2 * F_CELL, tol(20)) && Math.abs(ly) < Math.max(36, tol(20))){ o.ta += PI; SND.click(); setTimeout(() => this.check('cell'), 450); return; } }
+    if (x > HINGE[0] - 40 && x < HINGE[0] + 0.1 * F_PXM && y > HINGE[1] - 0.075 * F_PXM && y < HINGE[1] + 0.02 * F_PXM){ FU.tlever = FU.tlever ? 0 : 1; SND.click(); noise(.06, .06, 1600); this.check('lever'); return; }
+    const [a, m, b] = cableCurve();
+    if (!FU.cable && x > a[0] - 60 && x < b[0] + 60 && y > a[1] - 90 && y < m[1] + 40){ if (G.inv.cable) this.drop('cable'); else { say('There is a gap. You need something that conducts to close it.', 'bad'); SND.bad(); } }
+  },
+  drop(item, x, y){
+    if (item !== 'cable' || FU.cable) return false;
+    const [a, m, b] = cableCurve(); if (x !== undefined && !(x > a[0] - 200 && x < b[0] + 200 && y > a[1] - 260 && y < m[1] + 160)){ say('Drop the cable on the gap between the two brass posts.', 'bad'); return false; }
+    FU.cable = true; FU.cableT = 0; G.inv.cable = false; inv(); SND.drop(); this.check('cable'); return true;
+  },
+  check(what){
+    const cellsOk = FU.cells.every(o => Math.cos(o.ta) > 0), sw = FU.tlever === 1, gap = !FU.cable;
+    if (cellsOk && sw && !gap){ FU.live = true; FU.t = 0; FU.path = null; SND.up(); say('The lamp lights up! Electrons flow round the whole loop. The keypad by the door has power now.', 'good');
+      G.power = true; roomDirty = true; done('power'); setTimeout(() => toast('The keypad by the door has power. But what is the code?', true), 2600); return; }
+    if (what === 'cell') say(cellsOk ? 'Good: both cells point the same way now. + touches −.' : 'Look at the cells: + must touch −. They must point the same way.', cellsOk ? 'good' : '');
+    else if (what === 'cable') say('The red cable closes the gap.' + (sw ? '' : ' What about the switch?'), 'good');
+    else if (what === 'lever'){ if (!sw) say('The switch is open now.'); else { const prob = gap ? 'there is still a gap between the brass posts.' : 'look at the cells.'; say('Click. The switch is closed, but the lamp stays dark: ' + prob, 'bad'); SND.bad(); } }
+  }
+};
+
+/* ---------------------------------------------------------------- 7 the notice board */
+const NP = P.notice, CARDS = [
+  {code: '2718', sides: {top: ['battery'], right: ['lamp'], bottom: ['switch_open']}, a: -2},
+  {code: '3141', sides: {top: ['battery'], right: ['lamp', 'lamp'], bottom: ['switch_closed']}, a: 2.5},
+  {code: '4096', sides: {top: ['battery'], right: ['lamp'], bottom: ['switch_closed']}, a: 1.5},
+  {code: '1729', sides: {top: ['cell'], right: ['lamp'], bottom: ['switch_closed']}, a: -3}];
+CU.notice = {img: 'notice', title: ['The notice board', 'die Pinnwand'],
+  say: () => 'Four diagrams. Only one shows the circuit in the fuse box when it works. Its number opens the door.',
+  draw(c){
+    CARDS.forEach((cd, i) => { const ctr = NP['c' + i], tl = NP['c' + i + '_tl'], w = 2 * (ctr[0] - tl[0]), h = 2 * (ctr[1] - tl[1]);
+      c.save(); c.translate(ctr[0], ctr[1]); c.rotate(-cd.a * PI / 180);
+      c.lineWidth = 4; loop(c, -w * .3, -h * .3, w * .6, h * .42, cd.sides, Math.min(78, w * .24), '#2B3A55', '#F6F3EA');
+      txt(c, 'No. ' + cd.code, 0, h * .34, 46, '#2B3A55', 'center', 'hand', 700);
+      c.restore(); });
+  }
+};
+
+/* ---------------------------------------------------------------- 8 the keypad by the door */
+const KP_ = P.keypad, KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'C', '0', 'OK'], KD = {typed: '', press: {}, show: null, showT: 0, open: false};
+CU.keypad = {img: 'keypad', title: ['The door keypad', 'das Tastenfeld'],
+  say: () => G.power ? 'Type the four numbers of the door code. Then press OK.' : 'The keypad opens the door. Type a code …',
+  tick(dt){ for (const k in KD.press) KD.press[k] -= dt; if (KD.showT > 0){ KD.showT -= dt; if (KD.showT <= 0) KD.show = null; } },
+  draw(c, t){
+    const kw = KP_.key_w[0] - KP_.k0[0], kh = kw * .81;
+    KEYS.forEach((k, i) => { const [x, y] = KP_['k' + i];
+      if (KD.press[i] > 0){ c.fillStyle = 'rgba(0,0,0,.28)'; rr(c, x - kw, y - kh, kw * 2, kh * 2, 14); c.fill(); }
+      txt(c, k, x, y + (KD.press[i] > 0 ? 3 : 0), k === 'OK' ? 40 : 50, k === 'OK' ? '#2E7D50' : '#2B3034', 'center', 'mono', 600); });
+    const [a, b] = [KP_.scr_tl, KP_.scr_br];
+    if (G.power){ const g = c.createLinearGradient(0, a[1], 0, b[1]); g.addColorStop(0, '#0E2A1B'); g.addColorStop(1, '#08180F'); c.fillStyle = g; rr(c, a[0] + 8, a[1] + 8, b[0] - a[0] - 16, b[1] - a[1] - 16, 8); c.fill();
+      const s = KD.show || (KD.typed + '____').slice(0, 4).split('').join(' '), col = KD.show === 'ERROR' ? '#FF8A6A' : '#8CF0B4';
+      c.save(); c.shadowColor = col; c.shadowBlur = 16; txt(c, s, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + 3, 62, col, 'center', 'mono', 500); c.restore(); }
+  },
+  down(x, y){
+    if (KD.open) return;
+    const kw = KP_.key_w[0] - KP_.k0[0], kh = kw * .81;
+    KEYS.forEach((k, i) => { const [kx, ky] = KP_['k' + i]; if (Math.abs(x - kx) < kw + 6 && Math.abs(y - ky) < kh + 6) this.key(k, i); });
+  },
+  key(k, i){ KD.press[i] = .14; SND.click();
+    if (!G.power){ say('Nothing happens. The screen stays dark: the keypad has no power.', 'bad'); return; }
+    if (k === 'C'){ KD.typed = ''; return; }
+    if (k !== 'OK'){ if (KD.typed.length < 4) KD.typed += k; return; }
+    if (KD.typed === '4096'){ KD.open = true; KD.show = 'OPEN'; KD.showT = 99; SND.good(); say('Beep! The code is right. The door unlocks!', 'good'); done('door'); setTimeout(() => { closeCU(); finish(); }, 1500); }
+    else { KD.show = 'ERROR'; KD.showT = 1.2; KD.typed = ''; SND.bad(); say('Wrong code. Which diagram shows the circuit in the fuse box?', 'bad'); }
+  }
+};
+
+/* ================================================================ the bag */
+const SLOT = {torch: $('sTorch'), cable: $('sCable')};
+function inv(){ for (const k of ['torch', 'cable']){ const s = SLOT[k], has = G.inv[k];
+  s.classList.toggle('full', has); s.innerHTML = has ? '<img alt="" src="' + s.dataset.src + '">' : ''; } }
+function flyToInv(k, x, y){
+  const s = SLOT[k], r = s.getBoundingClientRect(), im = document.createElement('img'); im.className = 'fly'; im.src = s.dataset.src;
+  im.style.left = (x - 60) + 'px'; im.style.top = (y - 30) + 'px'; im.style.width = '120px'; document.body.appendChild(im);
+  requestAnimationFrame(() => requestAnimationFrame(() => { im.style.transform = 'translate(' + (r.left + r.width / 2 - x) + 'px,' + (r.top + r.height / 2 - y) + 'px) scale(.4)'; im.style.opacity = '.6'; }));
+  setTimeout(() => { im.remove(); G.inv[k] = k === 'cable' ? !FU.cable : true; inv(); s.classList.remove('new'); void s.offsetWidth; s.classList.add('new'); }, 720);
+}
+let ghost = null;
+SLOT.cable.addEventListener('pointerdown', e => { if (!G.inv.cable || !G.running) return; e.preventDefault();
+  ghost = {x0: e.clientX, y0: e.clientY, moved: false, el: null, id: e.pointerId}; try { SLOT.cable.setPointerCapture(e.pointerId); } catch (_) {} });
+SLOT.cable.addEventListener('pointermove', e => { if (!ghost) return; if (!ghost.moved && dist(e.clientX, e.clientY, ghost.x0, ghost.y0) > 8){ ghost.moved = true; ghost.el = document.createElement('img'); ghost.el.className = 'ghost'; ghost.el.src = SLOT.cable.dataset.src; document.body.appendChild(ghost.el); }
+  if (ghost.el){ ghost.el.style.left = e.clientX + 'px'; ghost.el.style.top = e.clientY + 'px'; } });
+function endGhost(e){ if (!ghost) return; const g = ghost; ghost = null; if (g.el) g.el.remove();
+  if (!g.moved){ if (G.cu === 'fuse') CU.fuse.drop('cable'); else toast('A red cable with two clips. It conducts. Where is a gap?'); return; }
+  if (G.cu === 'fuse'){ const r = cuCv.getBoundingClientRect(); if (e.clientX > r.left && e.clientX < r.right && e.clientY > r.top && e.clientY < r.bottom){ CU.fuse.drop('cable', ...cuPt(e)); return; } }
+  toast(G.cu === 'fuse' ? 'Drop the cable on the gap.' : 'Find the place where a cable is missing.'); }
+SLOT.cable.addEventListener('pointerup', endGhost); SLOT.cable.addEventListener('pointercancel', endGhost);
+SLOT.torch.onclick = () => { if (G.inv.torch) toast('Your torch. Move the beam with your mouse or finger.'); };
+$('sNote').onclick = () => openNote();
+
+/* ================================================================ the notebook */
+const nCv = $('nCv'), nctx = nCv.getContext('2d'), NB = {strokes: [], cur: null, tool: 'pen', W: 2, H: 2, d: 1};
+function noteSize(){ const st = $('stage').getBoundingClientRect(), aw = st.width - 28, ah = st.height - 90; let w = Math.min(aw, ah * 4 / 3), h = w * 3 / 4;
+  const d = Math.min(window.devicePixelRatio || 1, 2); nCv.style.width = w + 'px'; nCv.style.height = h + 'px'; nCv.width = Math.round(w * d); nCv.height = Math.round(h * d); NB.W = w; NB.H = h; NB.d = d; drawNote(); }
+function drawNote(){ const c = nctx, w = NB.W, h = NB.H; c.setTransform(NB.d, 0, 0, NB.d, 0, 0);
+  c.fillStyle = '#F7F2E6'; c.fillRect(0, 0, w, h); c.fillStyle = 'rgba(120,160,200,.28)'; for (let y = h * .12; y < h; y += h * .07) c.fillRect(0, y, w, 1);
+  c.fillStyle = 'rgba(220,110,110,.4)'; c.fillRect(w * .08, 0, 1.2, h);
+  txt(c, 'Notes', w * .12, h * .06, Math.max(16, h * .045), '#2B3A55', 'left', 'hand', 700);
+  c.lineCap = 'round'; c.lineJoin = 'round'; c.strokeStyle = '#2B3A55';
+  for (const st of NB.strokes.concat(NB.cur ? [NB.cur] : [])) for (let i = 1; i < st.length; i++){ const p = st[i - 1], q = st[i]; c.lineWidth = (1.2 + 2.6 * q.pr) * w / 700; seg(c, p.x * w, p.y * w, q.x * w, q.y * w); } }
+function openNote(){ if (!G.running) return; G.note = true; $('note').hidden = false; noteSize(); SND.click(); }
+function closeNote(){ G.note = false; $('note').hidden = true; }
+const nPt = e => { const r = nCv.getBoundingClientRect(); return [(e.clientX - r.left) / NB.W, (e.clientY - r.top) / NB.W]; };
+nCv.addEventListener('pointerdown', e => { try { nCv.setPointerCapture(e.pointerId); } catch (_) {} const [x, y] = nPt(e);
+  if (NB.tool === 'rub'){ NB.rub = true; noteRub(x, y); return; } NB.cur = [{x, y, pr: e.pointerType === 'pen' && e.pressure ? e.pressure : .5}]; drawNote(); });
+nCv.addEventListener('pointermove', e => { const [x, y] = nPt(e); if (NB.rub){ noteRub(x, y); return; } if (!NB.cur) return; NB.cur.push({x, y, pr: e.pointerType === 'pen' && e.pressure ? e.pressure : .5}); drawNote(); });
+const nUp = () => { NB.rub = false; if (NB.cur){ NB.strokes.push(NB.cur); NB.cur = null; drawNote(); } };
+nCv.addEventListener('pointerup', nUp); nCv.addEventListener('pointercancel', nUp);
+function noteRub(x, y){ const n = NB.strokes.length; NB.strokes = NB.strokes.filter(st => !st.some(p => dist(p.x, p.y, x, y) < .025)); if (n !== NB.strokes.length) drawNote(); }
+$('nPen').onclick = () => { NB.tool = 'pen'; $('nPen').setAttribute('aria-pressed', 'true'); $('nRub').setAttribute('aria-pressed', 'false'); };
+$('nRub').onclick = () => { NB.tool = 'rub'; $('nPen').setAttribute('aria-pressed', 'false'); $('nRub').setAttribute('aria-pressed', 'true'); };
+$('nClr').onclick = () => { NB.strokes = []; drawNote(); };
+$('nClose').onclick = closeNote;
+
+/* ================================================================ game flow */
+function done(k){ if (G.ok[k]) return; G.ok[k] = true; aside(); }
+function curStep(){ const i = STEP_KEYS.findIndex(k => !G.ok[k]); return i < 0 ? STEP_KEYS.length : i; }
+function aside(){
+  const st = curStep(), names = [['The torch', 'die Taschenlampe'], ['The blackboard', 'die Tafel'], ['The locker', 'der Schrank'], ['The test', 'der Test'], ['The fuse box', 'der Sicherungskasten'], ['The power', 'der Strom'], ['The door', 'die Tür']];
+  const nm = G.done ? ['Escaped!', 'Entkommen!'] : !G.running && !G.ok.torch ? ['Blackout', 'Stromausfall'] : names[Math.min(st, 6)];
+  if ($('aName').textContent !== nm[0]){ $('aName').textContent = nm[0]; $('aName').classList.remove('swap'); void $('aName').offsetWidth; $('aName').classList.add('swap'); }
+  $('aDe').textContent = nm[1];
+  const says = ['Something glows on the bench in front of you. Fix it.', 'Look around with the torch. Somebody wrote a circuit on the blackboard.', 'The locker has a padlock. The blackboard knows the code.',
+    'Test the things in the locker. Which ones are conductors?', 'The fuse box has a letter lock. The conductors know the word.', 'The door lock gets its power from the circuit in the fuse box. Repair it.',
+    'The keypad has power. Find the code on the notice board next to the door.'];
+  $('aSay').innerHTML = G.done ? 'The power is back and the door is open. Case closed!' : !G.running ? 'The power is off and the door is locked. Get out of the lab!' : says[Math.min(st, 6)];
+  $('steps').innerHTML = STEPS.map((s, i) => '<li class="' + (G.ok[STEP_KEYS[i]] ? 'done' : i === st && G.running ? 'on' : '') + '"><span class="lk"></span><span>' + s[0] + ' <i>' + s[1] + '</i></span></li>').join('');
+  const N = [], cond = OBJ.filter((o, i) => o.cond && LK.tested.includes(i)).map(o => o.letter);
+  if (cond.length) N.push('<div>Lamp lights up <i>(Leiter)</i>: <b>' + cond.join(' ') + '</b></div>');
+  if (G.hints) N.push('<div>Hints used: <b>' + G.hints + '</b></div>');
+  $('notes').innerHTML = N.join('');
+  $('hint').disabled = !G.running || G.done;
+  $('tag').textContent = G.done ? 'You escaped!' : !G.running ? 'Blackout' : !G.torch ? 'Find the torch' : 'Move the beam. Tap things to look closer.';
+}
+let toastT = 0;
+function toast(t, good){ const el = $('toast'); el.innerHTML = t; el.className = 'toast on' + (good ? ' good' : ''); clearTimeout(toastT); toastT = setTimeout(() => el.className = 'toast' + (good ? ' good' : ''), 4200); }
+function tapRoom(k, cx, cy){
+  if (!G.running || G.done) return;
+  if (!G.torch){ if (k === 'torch') openCU('torch', [cx, cy]); else toast('It is too dark. Something glows on the bench. Find the torch first <i>(Taschenlampe)</i>.'); return; }
+  const from = [cx, cy];
+  if (k === 'board') openCU('board', from);
+  else if (k === 'locker') openCU(G.lockerOpen ? 'locker' : 'padlock', from);
+  else if (k === 'fuse') openCU(G.fuseOpen ? 'fuse' : 'fusedoor', from);
+  else if (k === 'keypad') openCU('keypad', from);
+  else if (k === 'notice') openCU('notice', from);
+  else if (k === 'door') toast('The door is locked. It has an electric lock. The keypad next to the door opens it.');
+}
+function start(){
+  audio(); G.team = $('team').value.trim().slice(0, 24); torchReset();
+  $('intro').hidden = true; G.running = false; G.flicker = 1.4; G.light = 1; SND.down();
+  setTimeout(() => { G.light = 0; G.running = true; G.left = G.minutes * 60; aside(); toast('Blackout! Something glows on the bench. Find the torch <i>(Taschenlampe)</i>.'); }, 1400);
+}
+function finish(){
+  G.done = true; G.running = false; G.endT = 0; roomDirty = true; SND.up(); aside();
+  const used = G.minutes * 60 - G.left, mm = Math.floor(used / 60), ss = Math.floor(used % 60);
+  setTimeout(() => {
+    $('introIn').innerHTML = '<span class="stamp">CASE CLOSED</span><h1>You escaped!</h1><div class="de">Ihr seid entkommen!</div>' +
+      (G.team ? '<p>Team <b>' + G.team.replace(/[<>&]/g, '') + '</b></p>' : '') +
+      '<div class="result">' + mm + ':' + String(ss).padStart(2, '0') + '</div><p>' + (G.left < 0 ? 'A little over time, but you made it. ' : '') + 'Hints used: ' + G.hints + '. Post your time in the Zoom chat!</p>' +
+      '<p>You used: cells the same way round, a closed loop, conductors and insulators, circuit symbols and diagrams.</p>' +
+      '<button type="button" class="go" id="again2">Play again <i>nochmal</i></button>';
+    $('intro').hidden = false; $('intro').style.background = 'radial-gradient(90% 90% at 50% 40%,rgba(10,14,20,.25),rgba(3,4,6,.8))';
+    $('again2').onclick = () => location.reload();
+  }, 3400);
+}
+$('start').onclick = start;
+for (const b of document.querySelectorAll('.seg2 button')) b.onclick = () => { for (const o of document.querySelectorAll('.seg2 button')) o.setAttribute('aria-pressed', String(o === b)); G.minutes = +b.dataset.min; $('time').textContent = G.minutes + ':00'; };
+$('cuBack').onclick = closeCU;
+$('again').onclick = () => location.reload();
+$('sound').onclick = () => { G.sound = !G.sound; $('sound').setAttribute('aria-pressed', String(G.sound)); };
+$('hint').onclick = () => { if (!G.running) return; const st = Math.min(curStep(), 6), lvl = G.hl[st] || 0, h = HINTS[st][Math.min(lvl, 1)];
+  G.hl[st] = lvl + 1; G.hints++; G.left -= 60; toast('Hint: ' + h); if (G.cu) say('Hint: ' + h); aside(); };
+cv.addEventListener('pointermove', e => { const r = cv.getBoundingClientRect(); const [ix, iy] = toImg(e.clientX - r.left, e.clientY - r.top); G.beam.tx = ix; G.beam.ty = iy; });
+cv.addEventListener('pointerdown', e => { e.preventDefault(); const r = cv.getBoundingClientRect(); const [ix, iy] = toImg(e.clientX - r.left, e.clientY - r.top);
+  G.beam.tx = ix; G.beam.ty = iy; if (e.pointerType !== 'mouse'){ G.beam.x = ix; G.beam.y = iy; }
+  const k = hsAt(ix, iy); if (k) tapRoom(k, e.clientX - r.left, e.clientY - r.top); else if (G.running && !G.torch) toast('It is too dark. Something glows on the bench. Find the torch first <i>(Taschenlampe)</i>.'); });
+window.addEventListener('keydown', e => { if (e.key === 'Escape'){ if (G.note) closeNote(); else closeCU(); } });
+new ResizeObserver(size).observe($('stage'));
+if (document.fonts) document.fonts.load('40px Kalam').then(() => { boardDirty = true; roomDirty = true; }).catch(() => {});
+size(); aside(); inv(); renderBoard();
+
+let last = performance.now();
+function frame(now){
+  const dt = Math.min(.05, Math.max(0, (now - last) / 1000)); last = now; const t = now / 1000;
+  if (G.flicker > 0) G.flicker -= dt;
+  if (G.running){ G.left -= dt; const L = Math.max(-5999, G.left), sgn = L < 0 ? '-' : '', a = Math.abs(Math.ceil(L)); $('time').textContent = sgn + Math.floor(a / 60) + ':' + String(a % 60).padStart(2, '0'); $('clock').classList.toggle('late', L < 60); }
+  const B = G.beam, k = 1 - Math.exp(-dt * 12); B.x += (B.tx - B.x) * k; B.y += (B.ty - B.y) * k;
+  if (boardDirty && !G.cu) renderBoard();
+  if (G.done){ G.endT += dt; G.light = Math.min(1, G.light + dt * .7); }
+  drawRoom(t); drawCU(t, dt);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body></html>

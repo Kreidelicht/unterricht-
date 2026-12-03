@@ -1,0 +1,932 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Metals Lab</title>
+<link rel="stylesheet" href="../../assets/fonts/instrument-sans.css">
+<link rel="stylesheet" href="../../assets/fonts/instrument-serif.css">
+<link rel="stylesheet" href="../../assets/fonts/ibm-plex-mono.css">
+<style>
+/* Layout: the graphite lab bench of the newer labs. Left: the name of what you see and what the tests show. Right: one stage. One quiet rail of controls at the bottom. */
+:root{
+--bg:#0C0C0D;
+--line:rgba(236,233,227,.10);
+--text:#EEEBE5;
+--muted:#9D988F;
+--ivory:#E7E0D0;
+--heat:#F08A5D;
+--lilac:#BCA9EA;
+--gold:#D9B26B;
+--sans:"Instrument Sans","Helvetica Neue",Helvetica,Arial,sans-serif;
+--serif:"Instrument Serif",Georgia,"Times New Roman",serif;
+--mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+color-scheme:dark;
+}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+.app{box-sizing:border-box;height:100%;display:grid;grid-template-rows:auto minmax(0,1fr);gap:12px;padding-inline:28px;padding-block:16px 14px;
+background:radial-gradient(120% 90% at 62% 40%,#1B1A1A 0%,var(--bg) 62%)}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;min-width:0;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand img{width:30px;height:30px;border-radius:50%}
+.brand b{font-weight:600;font-size:13px;letter-spacing:.06em;color:var(--ivory)}
+.brand span{color:var(--muted);font-size:13px}
+.seg{display:inline-flex;border:1px solid rgba(236,233,227,.22);border-radius:99px;padding:3px;gap:2px}
+.seg button{border:0;padding:7px 16px}
+.seg button[aria-selected="true"]{background:var(--ivory);color:#151517}
+.head-r{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.seg button[aria-selected="true"] i{color:#3E2F66}
+
+.scene{display:grid;grid-template-columns:minmax(240px,310px) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:14px 28px;min-height:0}
+aside{display:flex;flex-direction:column;gap:16px;min-width:0;align-self:center}
+.eyebrow{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.eyebrow i{font-family:var(--serif);font-style:italic;letter-spacing:0;text-transform:none;color:var(--lilac);font-size:14px}
+.big{margin:4px 0 0;font-family:var(--serif);font-weight:400;font-size:clamp(42px,5vw,70px);line-height:.98;letter-spacing:-.01em;text-wrap:balance}
+.big.swap{animation:swap .55s cubic-bezier(.2,.7,.2,1)}
+@keyframes swap{from{opacity:0;transform:translateY(10px);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
+.de{font-family:var(--serif);font-style:italic;color:var(--lilac);font-size:22px;line-height:1.1;margin-top:4px}
+.verdict{display:inline-flex;align-items:baseline;gap:8px;align-self:flex-start;border-radius:99px;padding:6px 14px;font-size:14px;border:1px solid rgba(236,233,227,.25)}
+.verdict b{font-weight:600}
+.verdict i{font-family:var(--serif);font-style:italic;color:var(--lilac);font-size:16px}
+.verdict.mt{border-color:rgba(217,178,107,.6);color:#F3DDB0}
+.verdict.nm{border-color:rgba(188,169,234,.6);color:#E3D9FF}
+.verdict.no{color:var(--muted)}
+.p{margin:0;font-size:15px;line-height:1.45;color:#CFCAC1;max-width:34ch;min-height:4.35em}
+.p i{font-family:var(--serif);font-style:italic;color:var(--lilac);font-size:17px}
+
+main{position:relative;min-width:0;min-height:0;border-radius:18px;overflow:hidden;background:#070707;box-shadow:0 0 0 1px var(--line),0 24px 60px rgba(0,0,0,.35)}
+main canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.tag{position:absolute;left:14px;top:12px;font-size:12.5px;color:rgba(238,235,229,.82);background:rgba(12,12,13,.62);border:1px solid rgba(236,233,227,.16);
+padding:5px 11px;border-radius:99px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);pointer-events:none}
+.tip{position:absolute;right:14px;bottom:12px;font-size:12.5px;color:rgba(238,235,229,.7);max-width:46%;text-align:right;line-height:1.35;pointer-events:none}
+
+footer{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px;justify-content:center;border-top:1px solid var(--line);padding-top:12px}
+.group{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+button{font:inherit;font-size:13.5px;color:var(--text);background:transparent;border:1px solid rgba(236,233,227,.24);
+border-radius:99px;padding:8px 15px;min-height:40px;cursor:pointer;display:inline-flex;align-items:center;gap:7px;transition:background .2s,border-color .2s,color .2s,opacity .2s}
+button:hover{border-color:var(--ivory);background:rgba(236,233,227,.06)}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+button[aria-pressed="true"]{background:var(--ivory);border-color:var(--ivory);color:#151517}
+button[aria-pressed="true"] i{color:#3E2F66}
+button:disabled{opacity:.38;cursor:not-allowed}
+button i{font-family:var(--serif);font-style:italic;color:var(--lilac);font-size:15px}
+button.go{background:var(--gold);border-color:var(--gold);color:#1A1612;font-weight:600}
+button.go:hover{background:#E6C485}
+.go i{color:#3E2F66}
+.tools{display:inline-flex;border:1px solid rgba(236,233,227,.22);border-radius:99px;padding:3px;gap:2px;flex-wrap:wrap;justify-content:center}
+.tools button{border:0;padding:7px 13px;min-height:38px}
+.seg button{min-height:36px}
+
+/* ---- Metals Lab additions: a results grid, a surprise note, a proportion bar ---- */
+.grid{display:grid;grid-template-columns:minmax(0,1fr) repeat(6,minmax(26px,30px));gap:5px 3px;border-top:1px solid var(--line);padding-top:12px;font-size:13.5px;color:#CFCAC1;align-items:center}
+.grid .h{font-family:var(--mono);font-size:11.5px;color:var(--muted);text-align:center;border-radius:6px;padding:2px 0;transition:background .3s,color .3s}
+.grid .h.cur{color:#151517;background:var(--ivory)}
+.grid .t{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.grid .rl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:color .3s}
+.grid .rl.cur{color:var(--text)}
+.grid b{font-family:var(--mono);font-weight:500;font-size:11.5px;text-align:center;color:rgba(157,152,143,.45);border-radius:6px;padding:1px 0}
+.grid b.yes{color:#F3DDB0}
+.grid b.no{color:#FFB79A}
+.grid b.new{animation:pop 1.2s ease-out}
+@keyframes pop{from{background:rgba(217,178,107,.45)}to{background:transparent}}
+.surprise{margin:0;font-size:13.5px;line-height:1.45;color:#E3D9FF;border-left:2px solid var(--lilac);padding-left:12px;max-width:34ch}
+.surprise b{color:var(--lilac);font-weight:600}
+.state{display:flex;align-items:center;gap:9px;font-size:15px;color:#CFCAC1}
+.state i{font-family:var(--serif);font-style:italic;color:var(--lilac);font-size:17px}
+.state .sw{width:13px;height:13px;border-radius:4px;flex:none}
+.res{font-family:var(--serif);font-style:italic;font-size:21px;line-height:1.2;color:#F3DDB0;max-width:30ch}
+.fb{font-size:14px;line-height:1.4;color:#F3DDB0;min-height:1.4em;max-width:34ch}
+.fb.bad{color:#FFB79A}
+.share{display:flex;flex-direction:column;gap:7px;border-top:1px solid var(--line);padding-top:12px}
+.bar{display:flex;height:8px;border-radius:4px;overflow:hidden;gap:2px}
+.bar span:first-child{flex:94;background:linear-gradient(90deg,#8A8073,#D9B26B)}
+.bar span:last-child{flex:24;background:#9C88D8}
+.barl{display:flex;justify-content:space-between;font-size:13px;color:#CFCAC1}
+.barl i{font-family:var(--serif);font-style:italic;color:var(--lilac);font-size:15px}
+.share .p{min-height:0;font-size:14px}
+
+@media (max-height:820px) and (min-width:861px){
+.big{font-size:clamp(40px,4.4vw,58px)}
+aside{gap:13px}
+.p{font-size:14.5px}
+}
+.ca,.cb{display:contents}
+@media (min-width:861px) and (max-aspect-ratio:4/5){
+.scene{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto auto}
+main{order:1} footer{order:3}
+aside{order:2;flex-direction:row;align-self:stretch;gap:40px}
+.ca,.cb{display:flex;flex-direction:column;gap:14px;flex:1;min-width:0}
+.cb{justify-content:center;max-width:420px}
+}
+@media (max-width:860px),(max-height:560px){
+html,body{height:auto}
+.app{height:auto;padding-inline:16px}
+.scene{grid-template-columns:minmax(0,1fr)}
+main{height:clamp(340px,96vw,600px);order:1}
+aside{order:2;align-self:start}
+footer{order:3}
+.tip{max-width:70%}
+}
+@media (prefers-reduced-motion:reduce){.big.swap{animation:none}.grid b.new{animation:none}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+<div class="brand"><img alt="" src="data:image/png;base64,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"><b>BOUNDLESS | ONLINESCHOOL</b><span>Science · Class 7/8 · Metals and non-metals</span></div>
+<div class="head-r"><div class="seg" role="tablist" aria-label="Simulation">
+<button id="tabTest" role="tab" type="button" aria-selected="true">Test the samples <i>Proben testen</i></button>
+<button id="tabTable" role="tab" type="button" aria-selected="false">Where are they? <i>Wo stehen sie?</i></button>
+</div></div>
+</header>
+
+<!-- ===================================================== TEST THE SAMPLES -->
+<section class="scene" id="sTest">
+<aside><div class="ca">
+<div>
+<div class="eyebrow" id="tEye">Sample <i>(Probe)</i></div>
+<div class="big" id="tName">Copper</div>
+<div class="de" id="tDe">Kupfer</div>
+</div>
+<div class="verdict no" id="tVerdict">Metal or non-metal?</div>
+<p class="p" id="tNote"></p></div>
+<div class="cb"><div class="grid" id="tGrid" aria-label="Results"></div>
+<p class="surprise" id="tSur" hidden><b>Surprise!</b> Graphite is a form of carbon. It conducts electricity, but carbon is a non-metal. Pencil “lead” is graphite.</p></div>
+</aside>
+<main id="tMain">
+<canvas id="cvT" aria-label="A lab bench with six samples on a tray and the apparatus for one test"></canvas>
+<div class="tag" id="tTag">Tap a sample on the tray</div>
+<div class="tip" id="tTip"></div>
+</main>
+<footer>
+<div class="tools" role="group" aria-label="Test">
+<button type="button" data-test="look" aria-pressed="false">Shine <i>Glanz</i></button>
+<button type="button" data-test="elec" aria-pressed="true">Electricity <i>Strom</i></button>
+<button type="button" data-test="heat" aria-pressed="false">Heat <i>Wärme</i></button>
+<button type="button" data-test="hammer" aria-pressed="false">Hammer <i>Hammer</i></button>
+<button type="button" data-test="magnet" aria-pressed="false">Magnet <i>Magnet</i></button>
+<button type="button" data-test="sound" aria-pressed="false">Sound <i>Klang</i></button>
+</div>
+<div class="group">
+<button type="button" class="go" id="tGo">Test it <i>testen</i></button>
+<button type="button" id="tReset">Start again</button>
+</div>
+</footer>
+</section>
+
+<!-- ===================================================== WHERE ARE THEY? -->
+<section class="scene" id="sTable" hidden>
+<aside><div class="ca">
+<div>
+<div class="eyebrow" id="pEye">The periodic table <i>(das Periodensystem)</i></div>
+<div class="big" id="pName">118 elements</div>
+<div class="de" id="pDe">118 Elemente</div>
+</div>
+<div class="verdict no" id="pVerdict" hidden></div>
+<div class="state" id="pState" hidden></div>
+<p class="p" id="pNote"></p>
+<div class="res" id="pRes" hidden></div>
+<div class="fb" id="pFb" hidden></div></div>
+<div class="cb"><div class="share">
+<p class="p">Most elements are metals: about 4 out of 5.</p>
+<div class="bar" aria-hidden="true"><span></span><span></span></div>
+<div class="barl"><span>metals <i>Metalle</i></span><span>non-metals <i>Nichtmetalle</i></span></div>
+</div></div>
+</aside>
+<main id="pMain">
+<canvas id="cvP" aria-label="The periodic table. Metals on the left of the staircase line, non-metals on the right."></canvas>
+<div class="tag" id="pTag">Tap an element</div>
+<div class="tip" id="pTip"></div>
+</main>
+<footer>
+<div class="tools" role="group" aria-label="Colour">
+<button type="button" data-col="type" aria-pressed="true">Metal or non-metal <i>Metall oder Nichtmetall</i></button>
+<button type="button" data-col="state" aria-pressed="false">Solid, liquid or gas <i>fest, flüssig, gasförmig</i></button>
+</div>
+<div class="group">
+<button type="button" class="go" id="pFind">Find it <i>Finde es</i></button>
+</div>
+</footer>
+</section>
+</div>
+
+<script>
+'use strict';
+const FONT = '"Instrument Sans","Helvetica Neue",Helvetica,Arial,sans-serif', SERIF = '"Instrument Serif",Georgia,serif', MONO = '"IBM Plex Mono",ui-monospace,Menlo,monospace';
+const $ = id => document.getElementById(id);
+const REDUCED = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), ease = u => { u = clamp(u, 0, 1); return u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2; };
+const smooth = u => { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); };
+function rr(c, x, y, w, h, r){ c.beginPath(); if (c.roundRect) c.roundRect(x, y, w, h, r); else c.rect(x, y, w, h); }
+function mkRnd(seed){ let t = seed * 9301 + 49297; return () => { t = (t * 9301 + 49297) % 233280; return t / 233280; }; }
+function swapBig(el, txt){ if (el.textContent !== txt){ el.textContent = txt; el.classList.remove('swap'); void el.offsetWidth; el.classList.add('swap'); } }
+let CLOCK = 0;
+
+/* ---------- sound (made in the browser, no files) ---------- */
+let AC = null;
+function ac(){ try { if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch (e) { AC = null; } return AC; }
+function ring(f0, len = 1){ const a = ac(); if (!a) return; try { const t = a.currentTime, out = a.createGain(); out.gain.value = .14; out.connect(a.destination);
+[[1, 1, 2.8], [2.76, .45, 1.7], [5.4, .22, 1], [8.93, .1, .5]].forEach(([m, g, d]) => { const o = a.createOscillator(), v = a.createGain(); o.frequency.value = f0 * m;
+v.gain.setValueAtTime(0, t); v.gain.linearRampToValueAtTime(g, t + .004); v.gain.exponentialRampToValueAtTime(.0004, t + d * len); o.connect(v); v.connect(out); o.start(t); o.stop(t + d * len + .05); }); } catch (e) {} }
+function thud(f = 260, len = .14){ const a = ac(); if (!a) return; try { const t = a.currentTime, n = Math.ceil(a.sampleRate * len), b = a.createBuffer(1, n, a.sampleRate), ch = b.getChannelData(0);
+for (let i = 0; i < n; i++) ch[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3);
+const src = a.createBufferSource(), lp = a.createBiquadFilter(), g = a.createGain(); src.buffer = b; lp.type = 'lowpass'; lp.frequency.value = f; g.gain.value = .7;
+src.connect(lp); lp.connect(g); g.connect(a.destination); src.start(t); } catch (e) {} }
+
+/* =====================================================================================
+TEST THE SAMPLES: six samples on a tray. Put one on the bench, choose a test, press Test it.
+===================================================================================== */
+const SAMPLES = [
+{k: 'cu', en: 'Copper', de: 'Kupfer', sym: 'Cu', metal: true, th: 2.3, melt: 2.4, f0: 880},
+{k: 's', en: 'Sulfur', de: 'Schwefel', sym: 'S', metal: false, th: 2.9},
+{k: 'fe', en: 'Iron', de: 'Eisen', sym: 'Fe', metal: true, th: 2.4, melt: 6.2, f0: 1040, mag: true},
+{k: 'al', en: 'Aluminium', de: 'Aluminium', sym: 'Al', metal: true, th: 1.7, melt: 3.3, f0: 1290},
+{k: 'c', en: 'Carbon', de: 'Kohlenstoff', sym: 'C', metal: false, th: 2.9, sub: 'charcoal'},
+{k: 'mg', en: 'Magnesium', de: 'Magnesium', sym: 'Mg', metal: true, th: 1.25, melt: 4.4, f0: 1180}
+];
+/* cylinder shading, top to bottom */
+const SHADE = {
+cu: [[0, '#7A3416'], [.16, '#F7C7A6'], [.3, '#E59466'], [.62, '#B4592E'], [.86, '#5E260F'], [1, '#8F4826']],
+fe: [[0, '#3A3E42'], [.16, '#D9DDE0'], [.3, '#A2A8AE'], [.62, '#6C7279'], [.86, '#2A2D31'], [1, '#575C62']],
+al: [[0, '#B9BEC3'], [.1, '#FFFFFF'], [.3, '#DDE1E4'], [.7, '#AEB4BA'], [.9, '#80878E'], [1, '#9AA0A6']],
+mg: [[0, '#8E9393'], [.14, '#F2F3F2'], [.36, '#C3C7C6'], [.75, '#8F9595'], [1, '#6A7070']],
+s:  [[0, '#C9A21C'], [.2, '#F6DE72'], [.5, '#E8C334'], [.85, '#B48D10'], [1, '#8E6E08']],
+c:  [[0, '#2E2B29'], [.2, '#6A645E'], [.45, '#423E3A'], [.85, '#201E1C'], [1, '#34302D']]
+};
+const TESTS = [
+{k: 'look', row: 'Shiny?'}, {k: 'elec', row: 'Electricity?'}, {k: 'heat', row: 'Heat?'},
+{k: 'hammer', row: 'Bends?'}, {k: 'magnet', row: 'Magnetic?'}, {k: 'sound', row: 'Rings?'}
+];
+const lc = sm => sm.k === 'c' ? 'the charcoal' : sm.en.toLowerCase();
+const TXT = {
+look: {tag: 'Shine test: a torch shines on the sample', ask: 'Predict: is it shiny or dull? Then press Test it.', watch: 'Watch the light on the sample.',
+yes: sm => `${sm.en} is shiny <i>(glänzend)</i>. Its smooth surface reflects the light, like a mirror.`,
+no: sm => `${sm.k === 'c' ? 'Charcoal' : sm.en} is dull <i>(matt)</i>. It does not reflect the light well.`, cap: [['shiny', 'glänzend'], ['dull', 'matt']]},
+elec: {tag: 'Electricity test: a cell, a lamp and the sample in a circuit', ask: 'Predict: will the lamp light up? Then press Test it.', watch: 'The clips close the circuit. Watch the lamp.',
+yes: sm => `The lamp lights up. Electricity flows through ${lc(sm)}. It is a good conductor <i>(Leiter)</i> of electricity.`,
+no: sm => `The lamp stays off. Electricity cannot flow through ${lc(sm)}. It is an insulator <i>(Isolator)</i>.`, cap: [['conductor', 'Leiter'], ['insulator', 'Isolator']]},
+heat: {tag: 'Heat test: one end in hot water, wax on the far end', ask: 'Predict: will the wax on the far end melt? Then press Test it.', watch: 'Heat moves from the hot water into the sample. Watch the wax.',
+yes: sm => `Heat moves along ${lc(sm)} to the far end. The wax melts. ${sm.en} is a good conductor of heat.`,
+no: sm => `The far end stays cold. The wax does not melt. ${sm.k === 'c' ? 'Charcoal' : sm.en} is a poor conductor of heat: a thermal insulator.`, cap: [['conducts heat', 'leitet Wärme'], ['thermal insulator', 'Wärmeisolator']]},
+hammer: {tag: 'Hammer test: hit the sample in the middle', ask: 'Predict: will it bend or break? Then press Test it.', watch: 'Watch the middle of the sample.',
+yes: sm => `${sm.en} bends. It does not break. Metals are malleable <i>(formbar)</i>: you can hammer them into new shapes.`,
+no: sm => `${sm.k === 'c' ? 'Charcoal' : sm.en} breaks into pieces. It is brittle <i>(spröde)</i>. Solid non-metals are often brittle.`, cap: [['bends: malleable', 'formbar'], ['breaks: brittle', 'spröde']]},
+magnet: {tag: 'Magnet test: bring a magnet close', ask: 'Predict: will the magnet pull it? Then press Test it.', watch: 'The magnet comes close. Watch the sample.',
+yes: () => 'The magnet pulls the iron up! Iron is magnetic <i>(magnetisch)</i>. But most metals are NOT magnetic. Only iron, nickel and cobalt are.',
+no: sm => sm.metal ? `Nothing happens. ${sm.en} is a metal, but it is not magnetic. Most metals are NOT magnetic. Only iron, nickel and cobalt are.`
+: `Nothing happens. ${sm.k === 'c' ? 'Charcoal' : sm.en} is not magnetic.`, cap: [['magnetic', 'magnetisch'], ['not magnetic', 'nicht magnetisch']]},
+sound: {tag: 'Sound test: hit the hanging sample', ask: 'Predict: will it ring like a bell? Then press Test it.', watch: 'Listen, and watch the sound waves.',
+yes: sm => `It rings for a long time. ${sm.en} is sonorous <i>(klingend)</i>, like a bell.`,
+no: sm => `Thud! ${sm.k === 'c' ? 'Charcoal' : sm.en} makes a short, dull sound <i>(dumpf)</i>. It does not ring.`, cap: [['rings', 'klingt'], ['dull thud', 'dumpf']]}
+};
+const L = 30;                                         // sample length on the bench, in world units
+const T = {cv: null, ctx: null, s: 1, d: 1, ox: 0, oy: 0, W: 100, H: 62, cy: 41, yb: 48, i: 0, test: 'elec', phase: 'ready', t: 0, fly: 1, done: {}, frags: [], crumbs: [], newKey: null, hit: false, snd: false};
+const result = (sm, test) => test === 'magnet' ? !!sm.mag : sm.metal;
+const key = (sm, test) => sm.k + ':' + test;
+const doneFor = sm => TESTS.filter(t => key(sm, t.k) in T.done).length;
+function dur(test, sm){ return {look: 1.5, elec: 1.0, heat: sm.metal ? sm.melt + 1.5 : 5.2, hammer: 1.1, magnet: 2.3, sound: 1.3}[test]; }
+
+/* ---------- sample sprites: drawn once per size, with light, shade and texture ---------- */
+const SPR = new Map();
+function sprite(sm, Lu, Tu){
+const s = T.s, k = sm.k + Lu + ':' + Math.round(Tu * s) + ':' + Math.round(s * 10); if (SPR.has(k)) return SPR.get(k);
+const Lp = Lu * s, Tp = Tu * s, pad = Math.ceil(Tp * .5 + 4), cv = document.createElement('canvas');
+cv.width = Math.ceil(Lp + pad * 2); cv.height = Math.ceil(Tp + pad * 2); const x = cv.getContext('2d'); x.translate(pad, pad);
+const rnd = mkRnd(sm.k.charCodeAt(0) * 13 + Lu);
+const o = new Path2D();
+if (sm.metal){ const r = sm.k === 'cu' || sm.k === 'fe' ? Tp * .22 : Tp * .14; if (o.roundRect) o.roundRect(0, 0, Lp, Tp, r); else o.rect(0, 0, Lp, Tp); }
+else { // rough stick: wobbly top and bottom edges, broken ends
+const n = 22, top = [], bot = [];
+for (let i = 0; i <= n; i++){ const u = i / n; top.push([u * Lp, (rnd() - .5) * Tp * .14 + Math.sin(u * 9 + rnd()) * Tp * .04]); bot.push([u * Lp, Tp + (rnd() - .5) * Tp * .14]); }
+o.moveTo(top[0][0] + Tp * .1, top[0][1]); for (const p of top) o.lineTo(...p);
+o.lineTo(Lp + Tp * .06, Tp * .35); o.lineTo(Lp - Tp * .08, Tp * .62); o.lineTo(Lp + Tp * .02, Tp * .85);
+for (let i = bot.length - 1; i >= 0; i--) o.lineTo(...bot[i]);
+o.lineTo(-Tp * .07, Tp * .7); o.lineTo(Tp * .08, Tp * .45); o.lineTo(-Tp * .04, Tp * .2); o.closePath(); }
+const g = x.createLinearGradient(0, 0, 0, Tp); for (const [o, c] of SHADE[sm.k]) g.addColorStop(o, c);
+x.fillStyle = g; x.fill(o); x.save(); x.clip(o);
+if (sm.metal){ // fine brushed lines and a sharp highlight
+for (let i = 0; i < Tp * 1.6; i++){ const y = rnd() * Tp; x.fillStyle = rnd() < .5 ? `rgba(255,255,255,${.03 + rnd() * .06})` : `rgba(0,0,0,${.04 + rnd() * .06})`; x.fillRect(rnd() * Lp * .3, y, Lp * (.4 + rnd() * .7), Math.max(.5, s * .04)); }
+const hy = Tp * (sm.k === 'al' ? .1 : .17), hg = x.createLinearGradient(0, 0, Lp, 0);
+hg.addColorStop(0, 'rgba(255,255,255,0)'); hg.addColorStop(.25, 'rgba(255,255,255,.75)'); hg.addColorStop(.55, 'rgba(255,255,255,.35)'); hg.addColorStop(.8, 'rgba(255,255,255,.8)'); hg.addColorStop(1, 'rgba(255,255,255,0)');
+x.fillStyle = hg; x.fillRect(0, hy, Lp, Math.max(1, Tp * .07));
+} else if (sm.k === 's'){ // grainy, crystal sulfur
+for (let i = 0; i < Lp * Tp / 18; i++){ x.fillStyle = rnd() < .5 ? `rgba(255,250,200,${.15 + rnd() * .25})` : `rgba(120,90,0,${.12 + rnd() * .22})`; const r = Math.max(.6, s * (.05 + rnd() * .12)); x.fillRect(rnd() * Lp, rnd() * Tp, r, r); }
+for (let i = 0; i < Lp / (s * 1.6); i++){ const px = rnd() * Lp, py = rnd() * Tp, r = s * (.3 + rnd() * .5); x.fillStyle = `rgba(255,248,190,${.1 + rnd() * .14})`; x.beginPath(); x.moveTo(px, py - r); x.lineTo(px + r, py); x.lineTo(px, py + r * .7); x.lineTo(px - r * .8, py); x.closePath(); x.fill(); }
+} else { // charcoal: wood grain and cracks
+for (let i = 0; i < Tp / (s * .22); i++){ const y0 = rnd() * Tp; x.strokeStyle = rnd() < .6 ? `rgba(0,0,0,${.3 + rnd() * .3})` : `rgba(120,112,104,${.12 + rnd() * .12})`; x.lineWidth = Math.max(.6, s * (.05 + rnd() * .07));
+x.beginPath(); x.moveTo(0, y0); for (let u = 0; u <= Lp; u += s * 2) x.lineTo(u, y0 + Math.sin(u / (s * 3) + i) * s * .08); x.stroke(); }
+for (let i = 0; i < 4; i++){ const px = rnd() * Lp; x.strokeStyle = 'rgba(0,0,0,.6)'; x.lineWidth = Math.max(.8, s * .08); x.beginPath(); x.moveTo(px, 0); x.lineTo(px + s * .3, Tp * .4); x.lineTo(px - s * .1, Tp * .55); x.stroke(); }
+}
+// soft light on the top, shade on the bottom (gives the round shape)
+const sh = x.createLinearGradient(0, 0, 0, Tp); sh.addColorStop(0, 'rgba(0,0,0,0)'); sh.addColorStop(.75, 'rgba(0,0,0,0)'); sh.addColorStop(1, 'rgba(0,0,0,.25)'); x.fillStyle = sh; x.fillRect(0, 0, Lp, Tp);
+x.restore(); x.strokeStyle = 'rgba(0,0,0,.45)'; x.lineWidth = Math.max(.8, s * .06); x.stroke(o);
+const out = {cv, pad}; if (SPR.size > 60) SPR.clear(); SPR.set(k, out); return out;
+}
+/* draw a sample (or a piece of it): (ox,oy) is a point of the sample in units that goes to world (wx,wy) */
+function part(c, spr, poly, ox, oy, wx, wy, ang = 0, sc = 1){
+const s = T.s; c.save(); c.translate(TX(wx), TY(wy)); c.rotate(ang); c.scale(sc, sc); c.translate(-ox * s, -oy * s);
+if (poly){ c.beginPath(); poly.forEach(([x, y], i) => i ? c.lineTo(x * s, y * s) : c.moveTo(x * s, y * s)); c.closePath(); c.clip(); }
+c.drawImage(spr.cv, -spr.pad, -spr.pad); c.restore();
+}
+const TX = x => T.ox + x * T.s, TY = y => T.oy + y * T.s;
+/* a soft contact shadow on the bench */
+function shadow(c, x, y, w, h, a = .55){ const s = T.s; c.save(); c.translate(TX(x), TY(y)); c.scale(w * s, h * s);
+const g = c.createRadialGradient(0, 0, 0, 0, 0, 1); g.addColorStop(0, `rgba(0,0,0,${a})`); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.beginPath(); c.arc(0, 0, 1, 0, 7); c.fill(); c.restore(); }
+function fpx(u, min){ return Math.round(Math.max(u * T.s, min * T.d)); }
+function label(c, x, y, en, de, al = 'center', col = 'rgba(238,235,229,.72)'){
+c.save(); c.textAlign = al; c.textBaseline = 'alphabetic'; c.fillStyle = col; c.font = `500 ${fpx(1.2, 11)}px ${FONT}`; c.fillText(en, TX(x), TY(y));
+if (de){ c.fillStyle = '#BCA9EA'; c.font = `italic ${fpx(1.35, 12)}px ${SERIF}`; c.fillText(de, TX(x), TY(y) + fpx(1.45, 13)); } c.restore(); }
+function steel(c, x0, y0, x1, y1){ const g = c.createLinearGradient(x0, y0, x1, y1); g.addColorStop(0, '#E8ECEE'); g.addColorStop(.35, '#A9B0B5'); g.addColorStop(.7, '#6A7176'); g.addColorStop(1, '#3E4448'); return g; }
+
+/* ---------- poses ---------- */
+const HEAT_A = -.72;
+function pose(test, sm){
+const yb = T.yb, th = sm.th;
+if (test === 'heat') return {x: 42.7, y: yb - 12 - th * .62, a: HEAT_A};
+if (test === 'hammer') return {x: 50, y: yb - 5 - th / 2, a: 0};
+if (test === 'sound') return {x: 50, y: yb - 13, a: 0};
+return {x: 50, y: yb - th / 2, a: 0};
+}
+const slotX = i => 12.5 + i * 15, TRAY = {y0: 5.5, y1: 20.8, sy: 10.6, ly: 15.9};
+
+/* ---------- the bench ---------- */
+function tSize(){ const cv = T.cv, r = cv.getBoundingClientRect(), d = Math.min(window.devicePixelRatio || 1, 2);
+cv.width = Math.max(2, Math.round(r.width * d)); cv.height = Math.max(2, Math.round(r.height * d)); T.d = d;
+T.H = clamp(cv.height / cv.width * 100, 60, 110); T.s = Math.min(cv.width / T.W, cv.height / T.H);
+T.ox = (cv.width - T.W * T.s) / 2; T.oy = (cv.height - T.H * T.s) / 2;
+const ty = Math.max(5.5, (46 * d - T.oy) / T.s); Object.assign(TRAY, {y0: ty, y1: ty + 15.3, sy: ty + 5.1, ly: ty + 10.4});
+T.cy = TRAY.y1 + 3.2 + (T.H - TRAY.y1 - 3.2) * .45; T.yb = T.cy + 7; SPR.clear(); }
+function tDraw(){
+const c = T.ctx, W = T.cv.width, H = T.cv.height, s = T.s, sm = SAMPLES[T.i], yb = T.yb;
+c.clearRect(0, 0, W, H);
+let g = c.createRadialGradient(W * .5, H * .35, 10, W * .5, H * .5, Math.max(W, H) * .75); g.addColorStop(0, '#1D1C1C'); g.addColorStop(1, '#080808'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+// bench top
+g = c.createLinearGradient(0, TY(yb - 1), 0, H); g.addColorStop(0, 'rgba(48,45,42,.55)'); g.addColorStop(.25, 'rgba(30,28,27,.6)'); g.addColorStop(1, 'rgba(10,10,10,.2)');
+c.fillStyle = g; c.fillRect(0, TY(yb - .6), W, H); c.fillStyle = 'rgba(236,233,227,.07)'; c.fillRect(0, TY(yb - .6), W, Math.max(1, s * .08));
+drawTray(c);
+// the apparatus and the sample
+const P = pose(T.test, sm);
+let cur = P; if (T.fly < 1){ const e = ease(T.fly), F = {x: slotX(T.i), y: TRAY.sy, a: 0}; cur = {x: F.x + (P.x - F.x) * e, y: F.y + (P.y - F.y) * e - Math.sin(Math.PI * e) * 6, a: P.a * e, sc: 10 / L + (1 - 10 / L) * e}; }
+({look: drawLook, elec: drawElec, heat: drawHeat, hammer: drawHammer, magnet: drawMagnet, sound: drawSound})[T.test](c, sm, cur, T.fly < 1);
+// a museum label for the result
+const lx = 5, ly = Math.min(T.H - 3.6, yb + 7.4);
+c.save(); c.textAlign = 'left';
+if (T.phase === 'done' && T.cv.width / T.d > 600){ const yes = result(sm, T.test), [en, de] = TXT[T.test].cap[yes ? 0 : 1], a = clamp(T.t - dur(T.test, sm) + .5, 0, 1);
+c.globalAlpha = a; c.fillStyle = yes ? '#F3DDB0' : '#E3D9FF'; c.font = `400 ${fpx(3.4, 24)}px ${SERIF}`; c.fillText(en[0].toUpperCase() + en.slice(1), TX(lx), TY(ly));
+c.fillStyle = '#BCA9EA'; c.font = `italic ${fpx(2, 16)}px ${SERIF}`; c.fillText(de, TX(lx), TY(ly) + fpx(2.5, 20)); }
+else if (T.phase === 'ready' && T.fly >= 1 && T.cv.width / T.d > 600){ c.globalAlpha = .75; c.fillStyle = 'rgba(238,235,229,.8)'; c.font = `400 ${fpx(2.6, 20)}px ${SERIF}`; c.fillText('What will happen?', TX(lx), TY(ly));
+c.fillStyle = '#BCA9EA'; c.font = `italic ${fpx(1.8, 15)}px ${SERIF}`; c.fillText('Was passiert?', TX(lx), TY(ly) + fpx(2.3, 19)); }
+c.restore();
+}
+function drawTray(c){
+const s = T.s, x0 = 4, x1 = 96, y0 = TRAY.y0, y1 = TRAY.y1;
+c.save(); c.shadowColor = 'rgba(0,0,0,.5)'; c.shadowBlur = s * 1.6; c.shadowOffsetY = s * .4;
+rr(c, TX(x0), TY(y0), (x1 - x0) * s, (y1 - y0) * s, s * 1.4); let g = c.createLinearGradient(0, TY(y0), 0, TY(y1)); g.addColorStop(0, '#34312E'); g.addColorStop(1, '#282624'); c.fillStyle = g; c.fill(); c.restore();
+rr(c, TX(x0) + .5, TY(y0) + .5, (x1 - x0) * s - 1, (y1 - y0) * s - 1, s * 1.4); c.strokeStyle = 'rgba(236,233,227,.10)'; c.lineWidth = 1; c.stroke();
+SAMPLES.forEach((sm, i) => { const x = slotX(i), on = i === T.i;
+if (on){ rr(c, TX(x - 6.6), TY(y0 + 1), 13.2 * s, (y1 - y0 - 2) * s, s * .9); c.fillStyle = 'rgba(236,233,227,.045)'; c.fill(); c.strokeStyle = 'rgba(217,178,107,.45)'; c.lineWidth = Math.max(1, s * .1); c.stroke(); }
+if (!on){ const th = sm.th * .5; shadow(c, x + .3, TRAY.sy + th / 2 + .2, 5.4, .7, .7); part(c, sprite(sm, 10, th), null, 5, th / 2, x, TRAY.sy); }
+else { c.save(); c.setLineDash([s * .5, s * .45]); c.strokeStyle = 'rgba(236,233,227,.22)'; c.lineWidth = 1; rr(c, TX(x - 5), TY(TRAY.sy - sm.th * .25), 10 * s, sm.th * .5 * s, s * .3); c.stroke(); c.restore(); }
+c.textAlign = 'center'; c.fillStyle = on ? '#F3DDB0' : 'rgba(238,235,229,.78)'; c.font = `500 ${fpx(1.25, 11)}px ${FONT}`; c.fillText(sm.k === 'c' ? 'carbon' : sm.en.toLowerCase(), TX(x), TY(TRAY.ly));
+c.fillStyle = '#BCA9EA'; c.font = `italic ${fpx(1.4, 12)}px ${SERIF}`; c.fillText(sm.de, TX(x), TY(TRAY.ly) + fpx(1.55, 13)); });
+}
+const bodyOf = (sm, P) => part.bind(null, null, sprite(sm, L, sm.th), null, L / 2, sm.th / 2, P.x, P.y, P.a, P.sc || 1);
+function plain(c, sm, P){ shadow(c, P.x + .4, P.y + sm.th / 2 + .1, L * .55, .9); part(c, sprite(sm, L, sm.th), null, L / 2, sm.th / 2, P.x, P.y, P.a, P.sc || 1); }
+const runT = () => T.phase === 'ready' ? 0 : T.t;
+
+/* ---- shine: a torch shines on the sample ---- */
+function drawLook(c, sm, P, flying){
+const s = T.s, t = runT(), on = T.phase !== 'ready' && !flying, k = on ? smooth(t / .35) : 0, yb = T.yb;
+const tx = 13, ty = yb - 21, hx = P.x - 3, hy = P.y - sm.th / 2, ang = Math.atan2(hy - ty, hx - tx), dx = Math.cos(ang), dy = Math.sin(ang);
+plain(c, sm, P);
+if (k > 0){
+c.save(); c.globalCompositeOperation = 'lighter';
+const beam = (x0, y0, x1, y1, r0, r1, a) => { const nx = -(y1 - y0), ny = x1 - x0, nl = Math.hypot(nx, ny); const ux = nx / nl, uy = ny / nl;
+const g = c.createLinearGradient(TX(x0), TY(y0), TX(x1), TY(y1)); g.addColorStop(0, `rgba(255,240,205,${.32 * a})`); g.addColorStop(1, `rgba(255,240,205,${.04 * a})`);
+c.fillStyle = g; c.beginPath(); c.moveTo(TX(x0 + ux * r0), TY(y0 + uy * r0)); c.lineTo(TX(x1 + ux * r1), TY(y1 + uy * r1)); c.lineTo(TX(x1 - ux * r1), TY(y1 - uy * r1)); c.lineTo(TX(x0 - ux * r0), TY(y0 - uy * r0)); c.closePath(); c.fill(); };
+const sx = tx + dx * 5.2, sy = ty + dy * 5.2; beam(sx, sy, hx, hy, 1.3, 4.6, k);
+// a pool of light on the bench and the sample
+c.save(); c.translate(TX(hx), TY(yb - .4)); c.scale(14 * s, 2.4 * s); let g = c.createRadialGradient(0, 0, 0, 0, 0, 1); g.addColorStop(0, `rgba(255,236,200,${.16 * k})`); g.addColorStop(1, 'rgba(255,236,200,0)'); c.fillStyle = g; c.beginPath(); c.arc(0, 0, 1, 0, 7); c.fill(); c.restore();
+if (sm.metal){
+const r = smooth((t - .35) / .5); if (r > 0) beam(hx, hy, hx + dx * 34, hy - dy * 34, .8, 6.5, r * .9);   // reflected light, like a mirror
+const u = clamp((t - .3) / 1.1, 0, 1), bx = P.x - L / 2 + u * L;          // a bright band moves along the sample
+c.save(); rr(c, TX(P.x - L / 2), TY(P.y - sm.th / 2), L * s, sm.th * s, s * .3); c.clip();
+g = c.createLinearGradient(TX(bx - 3), 0, TX(bx + 3), 0); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(.5, `rgba(255,255,255,${.55 * Math.sin(Math.PI * u)})`); g.addColorStop(1, 'rgba(255,255,255,0)');
+c.fillStyle = g; c.fillRect(TX(bx - 3), TY(P.y - sm.th), 6 * s, sm.th * 2 * s); c.restore();
+const gl = r * (.75 + .25 * Math.sin(CLOCK * 6)), gx = TX(hx), gy = TY(hy), R = s * 4 * gl;          // a glint
+c.strokeStyle = `rgba(255,255,255,${.8 * gl})`; c.lineWidth = Math.max(1, s * .12); c.beginPath(); c.moveTo(gx - R, gy); c.lineTo(gx + R, gy); c.moveTo(gx, gy - R * .7); c.lineTo(gx, gy + R * .7); c.stroke();
+g = c.createRadialGradient(gx, gy, 0, gx, gy, R * .6); g.addColorStop(0, `rgba(255,255,255,${.9 * gl})`); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(gx - R, gy - R, 2 * R, 2 * R);
+} else { c.save(); c.translate(TX(hx), TY(P.y)); c.scale(8 * s, 2.2 * s); const g2 = c.createRadialGradient(0, 0, 0, 0, 0, 1); g2.addColorStop(0, `rgba(255,236,200,${.12 * k})`); g2.addColorStop(1, 'rgba(255,236,200,0)'); c.fillStyle = g2; c.beginPath(); c.arc(0, 0, 1, 0, 7); c.fill(); c.restore(); }
+c.restore();
+}
+// the torch
+c.save(); c.translate(TX(tx), TY(ty)); c.rotate(ang); c.shadowColor = 'rgba(0,0,0,.5)'; c.shadowBlur = s; c.shadowOffsetY = s * .4;
+let g = c.createLinearGradient(0, -1.4 * s, 0, 1.4 * s); g.addColorStop(0, '#5B5F63'); g.addColorStop(.3, '#2E3134'); g.addColorStop(1, '#141516');
+rr(c, -4.5 * s, -1.15 * s, 7.6 * s, 2.3 * s, s * .5); c.fillStyle = g; c.fill(); c.shadowColor = 'transparent';
+c.beginPath(); c.moveTo(3 * s, -1.2 * s); c.lineTo(5.2 * s, -1.8 * s); c.lineTo(5.2 * s, 1.8 * s); c.lineTo(3 * s, 1.2 * s); c.closePath(); g = c.createLinearGradient(0, -1.8 * s, 0, 1.8 * s); g.addColorStop(0, '#8E9398'); g.addColorStop(.4, '#4A4E52'); g.addColorStop(1, '#1E2022'); c.fillStyle = g; c.fill();
+c.fillStyle = k > 0 ? `rgba(255,244,214,${.5 + .5 * k})` : '#3A3C3E'; c.fillRect(5 * s, -1.7 * s, .45 * s, 3.4 * s);
+c.fillStyle = 'rgba(255,255,255,.18)'; c.fillRect(-4 * s, -.85 * s, 6.6 * s, .25 * s); c.restore();
+label(c, tx, ty + 4.6, 'torch', 'Taschenlampe');
+}
+
+/* ---- electricity: cell, lamp, leads and two crocodile clips ---- */
+function bez(p, t){ const u = 1 - t; return [u*u*u*p[0] + 3*u*u*t*p[2] + 3*u*t*t*p[4] + t*t*t*p[6], u*u*u*p[1] + 3*u*u*t*p[3] + 3*u*t*t*p[5] + t*t*t*p[7]]; }
+function lead(c, p, col, flow){
+const s = T.s, path = () => { c.beginPath(); c.moveTo(TX(p[0]), TY(p[1])); c.bezierCurveTo(TX(p[2]), TY(p[3]), TX(p[4]), TY(p[5]), TX(p[6]), TY(p[7])); };
+c.save(); c.lineCap = 'round'; path(); c.strokeStyle = 'rgba(0,0,0,.55)'; c.lineWidth = s * .95; c.stroke(); path(); c.strokeStyle = col; c.lineWidth = s * .7; c.stroke();
+c.translate(-s * .1, -s * .14); path(); c.strokeStyle = 'rgba(255,255,255,.22)'; c.lineWidth = s * .16; c.stroke(); c.restore();
+if (flow > 0){ c.save(); c.globalCompositeOperation = 'lighter'; c.fillStyle = `rgba(255,226,150,${.85 * flow})`;
+for (let i = 0; i < 14; i++){ const [x, y] = bez(p, ((i / 14) + CLOCK * .22) % 1); c.beginPath(); c.arc(TX(x), TY(y), s * .2, 0, 7); c.fill(); } c.restore(); }
+}
+function clip(c, x, y, ang, col){
+const s = T.s; c.save(); c.translate(TX(x), TY(y)); c.rotate(ang);
+c.shadowColor = 'rgba(0,0,0,.45)'; c.shadowBlur = s * .6; c.shadowOffsetY = s * .25;
+c.beginPath(); c.moveTo(-4.6 * s, -.75 * s); c.lineTo(-2 * s, -.95 * s); c.lineTo(-2 * s, .95 * s); c.lineTo(-4.6 * s, .75 * s); c.closePath(); c.fillStyle = col; c.fill(); c.shadowColor = 'transparent';
+c.fillStyle = 'rgba(255,255,255,.18)'; c.fillRect(-4.4 * s, -.6 * s, 2.2 * s, .22 * s);
+c.fillStyle = steel(c, 0, -.9 * s, 0, .9 * s);
+c.beginPath(); c.moveTo(-2.1 * s, -.85 * s); c.lineTo(.6 * s, -.32 * s); for (let k = 0; k < 4; k++){ c.lineTo((.4 - k * .55) * s, -.1 * s); c.lineTo((.15 - k * .55) * s, -.3 * s); } c.lineTo(-2.1 * s, -.25 * s); c.closePath(); c.fill();
+c.beginPath(); c.moveTo(-2.1 * s, .85 * s); c.lineTo(.6 * s, .32 * s); for (let k = 0; k < 4; k++){ c.lineTo((.4 - k * .55) * s, .1 * s); c.lineTo((.15 - k * .55) * s, .3 * s); } c.lineTo(-2.1 * s, .25 * s); c.closePath(); c.fill();
+c.restore();
+}
+function drawElec(c, sm, P, flying){
+const s = T.s, t = runT(), yb = T.yb, k = T.phase === 'ready' || flying ? 0 : ease(t / .55), lit = sm.metal ? smooth((t - .6) / .25) * k : 0;
+const lx = 17, cx0 = 75, cx1 = 89, cyl = yb - 2.1;
+const e0 = [P.x - L / 2 + .4, P.y], e1 = [P.x + L / 2 - .4, P.y];
+const c0 = [e0[0] - 5 + 5 * k, yb - .8 - (yb - .8 - e0[1]) * k], c1 = [e1[0] + 5 - 5 * k, yb - .8 - (yb - .8 - e1[1]) * k];
+// light from the lamp on the bench
+if (lit > 0){ c.save(); c.globalCompositeOperation = 'lighter'; c.translate(TX(lx), TY(yb - 6)); const R = 26 * s; const g = c.createRadialGradient(0, 0, 0, 0, 0, R);
+g.addColorStop(0, `rgba(255,214,140,${.32 * lit})`); g.addColorStop(.35, `rgba(255,170,90,${.10 * lit})`); g.addColorStop(1, 'rgba(255,170,90,0)'); c.fillStyle = g; c.fillRect(-R, -R, 2 * R, 2 * R); c.restore(); }
+plain(c, sm, P);
+// the lamp holder and the cell, standing on the bench
+shadow(c, lx, yb - .2, 4.4, .6); shadow(c, (cx0 + cx1) / 2, yb - .1, 8, .7);
+let g = c.createLinearGradient(0, TY(yb - 1.8), 0, TY(yb)); g.addColorStop(0, '#3B3936'); g.addColorStop(1, '#1C1B1A'); rr(c, TX(lx - 3.3), TY(yb - 1.8), 6.6 * s, 1.8 * s, s * .3); c.fillStyle = g; c.fill();
+for (const tx2 of [lx - 2.4, lx + 2.4]){ g = c.createRadialGradient(TX(tx2) - s * .15, TY(yb - 2) - s * .15, 0, TX(tx2), TY(yb - 2), s * .55); g.addColorStop(0, '#FBE3A8'); g.addColorStop(1, '#8A6A2A'); c.fillStyle = g; c.beginPath(); c.arc(TX(tx2), TY(yb - 2), s * .55, 0, 7); c.fill(); }
+// cell: a 1.5 V cell lying on the bench
+g = c.createLinearGradient(0, TY(cyl - 2), 0, TY(cyl + 2)); g.addColorStop(0, '#2B2C2E'); g.addColorStop(.25, '#6A6D70'); g.addColorStop(.5, '#2F3134'); g.addColorStop(1, '#121314');
+rr(c, TX(cx0), TY(cyl - 2), (cx1 - cx0) * s, 4 * s, s * .5); c.fillStyle = g; c.fill();
+g = c.createLinearGradient(0, TY(cyl - 2), 0, TY(cyl + 2)); g.addColorStop(0, '#8A6A2A'); g.addColorStop(.25, '#F1D18C'); g.addColorStop(.55, '#B38A3A'); g.addColorStop(1, '#4E3A12');
+c.fillStyle = g; c.fillRect(TX(cx1 - 3), TY(cyl - 2), 3 * s - s * .3, 4 * s);
+c.fillStyle = steel(c, 0, TY(cyl - .7), 0, TY(cyl + .7)); rr(c, TX(cx1 - .1), TY(cyl - .7), .8 * s, 1.4 * s, s * .2); c.fill();
+c.fillStyle = 'rgba(238,235,229,.7)'; c.font = `500 ${fpx(1.05, 10)}px ${MONO}`; c.textAlign = 'center'; c.textBaseline = 'middle';
+c.fillText('1.5 V', TX(cx0 + 5), TY(cyl)); c.fillStyle = '#1A1612'; c.fillText('+', TX(cx1 - 1.6), TY(cyl)); c.fillStyle = 'rgba(238,235,229,.7)'; c.fillText('–', TX(cx0 + 1.2), TY(cyl));
+// leads (behind the clips)
+const fl = lit;
+lead(c, [lx + 2.4, yb - 2, lx + 6, yb + 2.5, c0[0] - 8, c0[1] + 3, c0[0] - 4.2, c0[1]], '#2A2A2C', fl);
+lead(c, [cx0, cyl, cx0 - 5, yb + 2.4, c1[0] + 9, c1[1] + 3, c1[0] + 4.2, c1[1]], '#2A2A2C', fl);
+lead(c, [cx1 + .7, cyl, cx1 + 9, yb - 26, lx - 12, yb - 30, lx - 2.4, yb - 2], '#B9372C', fl);
+clip(c, c0[0], c0[1], 0, '#C8392E'); clip(c, c1[0], c1[1], Math.PI, '#26262A');
+// the bulb
+const bx = lx, by = yb - 6.1, R = 2.5;
+g = c.createLinearGradient(TX(bx - 1.2), 0, TX(bx + 1.2), 0); g.addColorStop(0, '#6E7276'); g.addColorStop(.35, '#E1E4E6'); g.addColorStop(1, '#4A4E52');
+c.fillStyle = g; c.fillRect(TX(bx - 1.2), TY(yb - 3.9), 2.4 * s, 2.1 * s);
+c.strokeStyle = 'rgba(0,0,0,.35)'; c.lineWidth = Math.max(1, s * .1); for (let i = 0; i < 3; i++){ c.beginPath(); c.moveTo(TX(bx - 1.2), TY(yb - 3.5 + i * .6)); c.lineTo(TX(bx + 1.2), TY(yb - 3.3 + i * .6)); c.stroke(); }
+c.save(); c.beginPath(); c.arc(TX(bx), TY(by), R * s, 0, 7);
+g = c.createRadialGradient(TX(bx - .8), TY(by - .9), s * .2, TX(bx), TY(by), R * s);
+if (lit > .01){ g.addColorStop(0, `rgba(255,252,236,${.4 + .6 * lit})`); g.addColorStop(.6, `rgba(255,214,140,${.18 + .6 * lit})`); g.addColorStop(1, `rgba(240,160,80,${.12 + .4 * lit})`); }
+else { g.addColorStop(0, 'rgba(255,255,255,.22)'); g.addColorStop(.7, 'rgba(200,210,215,.06)'); g.addColorStop(1, 'rgba(200,210,215,.14)'); }
+c.fillStyle = g; c.fill(); c.strokeStyle = 'rgba(236,233,227,.35)'; c.lineWidth = Math.max(1, s * .08); c.stroke(); c.restore();
+c.strokeStyle = lit > .05 ? `rgba(255,250,225,${.6 + .4 * lit})` : 'rgba(120,112,100,.9)'; c.lineWidth = Math.max(1, s * .1);
+c.beginPath(); c.moveTo(TX(bx - .6), TY(yb - 4)); c.lineTo(TX(bx - .6), TY(by - .2)); for (let i = 0; i <= 6; i++) c.lineTo(TX(bx - .6 + i * .2), TY(by - .2 - (i % 2) * .35)); c.lineTo(TX(bx + .6), TY(yb - 4)); c.stroke();
+c.fillStyle = 'rgba(255,255,255,.5)'; c.beginPath(); c.ellipse(TX(bx - .9), TY(by - 1.1), s * .55, s * .3, -.7, 0, 7); c.fill();
+if (lit > 0){ c.save(); c.globalCompositeOperation = 'lighter'; const Rg = 9 * s * (.8 + .2 * lit); g = c.createRadialGradient(TX(bx), TY(by), 0, TX(bx), TY(by), Rg);
+g.addColorStop(0, `rgba(255,248,220,${.85 * lit})`); g.addColorStop(.2, `rgba(255,205,120,${.35 * lit})`); g.addColorStop(1, 'rgba(255,170,90,0)'); c.fillStyle = g; c.fillRect(TX(bx) - Rg, TY(by) - Rg, 2 * Rg, 2 * Rg); c.restore(); }
+label(c, lx, yb + 3.4, 'lamp', 'Lampe'); label(c, (cx0 + cx1) / 2, yb + 3.4, 'cell', 'Batterie');
+}
+
+/* ---- heat: the lower end stands in hot water, a blob of wax sits on the far end ---- */
+function drawHeat(c, sm, P, flying){
+const s = T.s, t = runT(), yb = T.yb, bx0 = 27, bx1 = 44.5, by0 = yb - 12, lvl = yb - 8;
+const melt = sm.metal ? sm.melt : 1e9, front = T.phase === 'ready' || flying ? 0 : sm.metal ? clamp(t / melt, 0, 1) : .3 * (1 - Math.exp(-t / 1.2));
+const m = sm.metal ? smooth((t - melt) / 1.2) : 0;
+// beaker: back wall and water behind the sample
+shadow(c, (bx0 + bx1) / 2, yb - .1, 10.5, .8);
+let g = c.createLinearGradient(TX(bx0), 0, TX(bx1), 0); g.addColorStop(0, 'rgba(200,220,230,.10)'); g.addColorStop(.5, 'rgba(200,220,230,.03)'); g.addColorStop(1, 'rgba(200,220,230,.10)');
+c.fillStyle = g; c.fillRect(TX(bx0), TY(by0), (bx1 - bx0) * s, 12 * s);
+// the sample, warming up from the lower end
+plain(c, sm, P);
+if (front > 0){ c.save(); c.translate(TX(P.x), TY(P.y)); c.rotate(P.a); const x0 = -L / 2 * s, f = (front * L) * s, h = sm.th * s * .86;
+g = c.createLinearGradient(x0, 0, x0 + f + 3 * s, 0); g.addColorStop(0, 'rgba(240,110,60,.55)'); g.addColorStop(Math.max(.01, f / (f + 3 * s) * .7), 'rgba(240,130,70,.35)'); g.addColorStop(1, 'rgba(240,130,70,0)');
+c.fillStyle = g; rr(c, x0, -h / 2, f + 3 * s, h, h * .3); c.fill();
+if (front > .05 && front < .999 && sm.metal){ c.globalCompositeOperation = 'lighter'; c.fillStyle = 'rgba(255,190,120,.25)'; c.beginPath(); c.ellipse(x0 + f, 0, s * 1.2, h * .55, 0, 0, 7); c.fill(); }
+c.restore(); }
+const hz = sm.metal ? front : 0;
+if (hz > .32){ c.save(); c.lineCap = 'round'; c.lineWidth = Math.max(1, s * .13); const cs = Math.cos(P.a), sn = Math.sin(P.a);
+for (let i = 0; i < 5; i++){ const uu = (.3 + (hz - .3) * (i + .5) / 5) * L - L / 2, ph = (CLOCK * .6 + i * .23) % 1, x0 = P.x + cs * uu + sn * sm.th / 2, y0 = P.y + sn * uu - cs * sm.th / 2 - .6 - ph * 3.5;
+c.strokeStyle = `rgba(255,170,110,${.4 * Math.sin(Math.PI * ph)})`; c.beginPath();
+for (let j = 0; j <= 6; j++){ const yy = y0 - j * .45, xx = x0 + Math.sin(j * 1.1 + CLOCK * 3 + i) * .35; j ? c.lineTo(TX(xx), TY(yy)) : c.moveTo(TX(xx), TY(yy)); } c.stroke(); }
+c.restore(); }
+// the wax blob near the far end: a dome that melts and drips
+c.save(); c.translate(TX(P.x), TY(P.y)); c.rotate(P.a);
+const wx = (L / 2 - 2.8) * s, wy = -sm.th / 2 * s, rw = (1.5 + m * 1.1) * s, hw = (1.35 - m * 1.0) * s;
+c.beginPath(); c.ellipse(wx, wy, rw, Math.max(.2 * s, hw), 0, Math.PI, 0); c.closePath();
+g = c.createRadialGradient(wx - rw * .35, wy - hw * .6, s * .1, wx, wy, rw); g.addColorStop(0, '#FFFBEF'); g.addColorStop(.5, m > .3 ? '#EDE3CC' : '#E6DCC4'); g.addColorStop(1, '#B9AC8E');
+c.fillStyle = g; c.fill(); c.strokeStyle = 'rgba(0,0,0,.25)'; c.lineWidth = 1; c.stroke();
+if (m > .2){ c.fillStyle = `rgba(255,255,255,${.45 * m})`; c.beginPath(); c.ellipse(wx - rw * .2, wy - hw * .45, rw * .4, Math.max(1, hw * .25), 0, 0, 7); c.fill(); }
+c.restore();
+const wwx = P.x + Math.cos(P.a) * (L / 2 - 2.8), wwy = P.y + Math.sin(P.a) * (L / 2 - 2.8);
+if (sm.metal && t > melt + .6 && T.phase !== 'ready'){ const u = t - melt - .6, y = wwy + 1 + 30 * u * u, land = y >= yb - .3;
+c.fillStyle = '#EFE6D2';
+if (!land){ c.beginPath(); c.ellipse(TX(wwx + .6), TY(y), s * .42, s * .6, 0, 0, 7); c.fill(); }
+else { const k = smooth((u - Math.sqrt((yb - .3 - wwy - 1) / 30)) * 4); c.beginPath(); c.ellipse(TX(wwx + .6), TY(yb - .25), s * (.5 + .9 * k), s * .25, 0, 0, 7); c.fill(); } }
+// water in front of the submerged end, then the glass
+g = c.createLinearGradient(0, TY(lvl), 0, TY(yb)); g.addColorStop(0, 'rgba(140,190,230,.30)'); g.addColorStop(1, 'rgba(90,140,190,.42)');
+c.fillStyle = g; c.fillRect(TX(bx0 + .25), TY(lvl), (bx1 - bx0 - .5) * s, (yb - lvl - .3) * s);
+c.fillStyle = 'rgba(220,240,255,.35)'; c.fillRect(TX(bx0 + .25), TY(lvl), (bx1 - bx0 - .5) * s, Math.max(1, s * .14));
+c.strokeStyle = 'rgba(220,232,240,.55)'; c.lineWidth = Math.max(1.2, s * .2); c.lineJoin = 'round';
+c.beginPath(); c.moveTo(TX(bx0 - .5), TY(by0)); c.lineTo(TX(bx0), TY(by0 + .4)); c.lineTo(TX(bx0), TY(yb - .3)); c.quadraticCurveTo(TX(bx0), TY(yb), TX(bx0 + .4), TY(yb)); c.lineTo(TX(bx1 - .4), TY(yb)); c.quadraticCurveTo(TX(bx1), TY(yb), TX(bx1), TY(yb - .3)); c.lineTo(TX(bx1), TY(by0)); c.stroke();
+c.fillStyle = 'rgba(255,255,255,.16)'; c.fillRect(TX(bx0 + .7), TY(by0 + 1), s * .45, 9.5 * s);
+for (let i = 1; i < 4; i++){ c.fillStyle = 'rgba(220,232,240,.4)'; c.fillRect(TX(bx1 - 2.2), TY(yb - 2.5 * i), 1.4 * s, Math.max(1, s * .08)); }
+// steam from the hot water
+c.save(); c.lineCap = 'round';
+for (let i = 0; i < 3; i++){ const x = bx0 + 2.5 + i * 2.6, ph = CLOCK * .5 + i * .37, u = ph % 1;
+c.strokeStyle = `rgba(236,233,227,${.18 * Math.sin(Math.PI * u)})`; c.lineWidth = s * (.5 + u * .6);
+c.beginPath(); for (let j = 0; j <= 10; j++){ const yy = lvl - 1 - u * 5 - j * .7, xx = x + Math.sin(j * .8 + CLOCK * 1.6 + i) * .6 * (j / 10 + .2); j ? c.lineTo(TX(xx), TY(yy)) : c.moveTo(TX(xx), TY(yy)); } c.stroke(); }
+c.restore();
+label(c, (bx0 + bx1) / 2, yb + 3.4, 'hot water', 'heißes Wasser');
+const lx2 = wwx + 9, ly2 = wwy - 4;
+c.strokeStyle = 'rgba(238,235,229,.35)'; c.lineWidth = 1; c.beginPath(); c.moveTo(TX(wwx + 1.6), TY(wwy - 2)); c.lineTo(TX(lx2 - 1), TY(ly2 + .2)); c.stroke();
+label(c, lx2, ly2, 'wax', 'Wachs', 'left');
+}
+
+/* ---- hammer: the sample lies on two steel blocks, the hammer hits the middle ---- */
+const HIT = .55, HR = 24;
+function hammerAt(c, Px, Py, th, size = 1, hl = 0){
+const s = T.s, Hx = Px + HR * size * Math.cos(th), Hy = Py + HR * size * Math.sin(th);
+c.save(); c.translate(TX(Hx), TY(Hy)); c.rotate(th);
+c.shadowColor = 'rgba(0,0,0,.5)'; c.shadowBlur = s * 1.2; c.shadowOffsetY = s * .5;
+// wooden handle, from the head back to the hand
+const hl2 = (HR + 5) * size * s; let g = c.createLinearGradient(0, -.8 * s * size, 0, .8 * s * size); g.addColorStop(0, '#D8A86A'); g.addColorStop(.4, '#A9743C'); g.addColorStop(1, '#5E3A18');
+rr(c, 0, -.7 * s * size, hl2, 1.4 * s * size, .6 * s * size); c.fillStyle = g; c.fill(); c.shadowColor = 'transparent';
+c.strokeStyle = 'rgba(70,40,15,.35)'; c.lineWidth = 1; for (let i = 0; i < 3; i++){ c.beginPath(); c.moveTo(s * 3 * size, (-.3 + i * .3) * s * size); c.lineTo(hl2 - s * 2, (-.25 + i * .28) * s * size); c.stroke(); }
+// steel head (its striking face points along the turning direction)
+const hw = 1.8 * size * s, hh = 4.2 * size * s;
+g = c.createLinearGradient(-hw, 0, hw, 0); g.addColorStop(0, '#DDE2E5'); g.addColorStop(.4, '#9AA2A8'); g.addColorStop(1, '#3A4044');
+c.shadowColor = 'rgba(0,0,0,.5)'; c.shadowBlur = s; c.shadowOffsetY = s * .4;
+rr(c, -hw, -hh, 2 * hw, 2 * hh, s * .35 * size); c.fillStyle = g; c.fill(); c.shadowColor = 'transparent';
+c.fillStyle = steel(c, -hw * 1.1, 0, hw * 1.1, 0); rr(c, -hw * 1.12, hh - .9 * s * size, hw * 2.24, .9 * s * size, s * .2); c.fill();
+c.fillStyle = 'rgba(255,255,255,.35)'; c.fillRect(-hw * .7, -hh + s * .4, s * .3, 2 * hh - s * 1.4);
+c.restore();
+}
+function drawHammer(c, sm, P, flying){
+const s = T.s, t = runT(), yb = T.yb, top = P.y - sm.th / 2;
+// two steel blocks
+for (const x of [38, 62]){ shadow(c, x, yb - .1, 3.6, .6); const g = steel(c, TX(x - 2.2), 0, TX(x + 2.2), 0); rr(c, TX(x - 2.2), TY(yb - 5), 4.4 * s, 5 * s, s * .3); c.fillStyle = g; c.fill();
+c.fillStyle = 'rgba(255,255,255,.25)'; c.fillRect(TX(x - 2.2), TY(yb - 5), 4.4 * s, Math.max(1, s * .12)); }
+const spr = sprite(sm, L, sm.th), hit = T.phase !== 'ready' && !flying && t >= HIT;
+let bend = 0, dip = 0;
+if (sm.metal && hit){ const b = smooth((t - HIT) / .2); bend = .26 * b; dip = 1.5 * b; }
+if (!sm.metal && hit){ // pieces fly and fall
+if (!T.frags.length) makeFrags(sm, P);
+for (const f of T.frags){ shadow(c, f.x, f.floor + .1, 2.4, .4, .4); part(c, spr, f.poly, f.cx, f.cy, f.x, f.y, f.a); }
+for (const q of T.crumbs){ c.fillStyle = q.col; c.fillRect(TX(q.x), TY(q.y), Math.max(1.5, s * q.r), Math.max(1.5, s * q.r)); }
+} else if (bend > 0){
+const Mx = P.x, My = P.y + dip;
+shadow(c, P.x, yb - 5.1, 15, .6, .45);
+part(c, spr, [[-1, -1], [L / 2 + .15, -1], [L / 2 + .15, sm.th + 1], [-1, sm.th + 1]], L / 2, sm.th / 2, Mx, My, bend);
+part(c, spr, [[L / 2 - .15, -1], [L + 1, -1], [L + 1, sm.th + 1], [L / 2 - .15, sm.th + 1]], L / 2, sm.th / 2, Mx, My, -bend);
+} else plain(c, sm, {x: P.x, y: P.y, a: P.a, sc: P.sc});
+// the hammer turns around the hand; at the hit its face touches the top of the sample
+const Px = P.x + HR, Py = top - 4.2 - .45;
+let th;
+if (T.phase === 'ready' || flying) th = Math.PI + .3;
+else if (t < .32) th = Math.PI + .3 + .3 * smooth(t / .32);
+else if (t < HIT) th = Math.PI + .6 - .6 * Math.pow((t - .32) / (HIT - .32), 2);
+else th = Math.PI + (sm.metal ? -dip / HR : 0) + .3 * smooth((t - HIT - .25) / .6);
+hammerAt(c, Px, Py, th);
+if (hit && t < HIT + .25){ const a = 1 - (t - HIT) / .25; c.save(); c.globalCompositeOperation = 'lighter'; const R = s * 5 * (1.4 - a); const g = c.createRadialGradient(TX(P.x), TY(top), 0, TX(P.x), TY(top), R);
+g.addColorStop(0, `rgba(255,240,210,${.5 * a})`); g.addColorStop(1, 'rgba(255,240,210,0)'); c.fillStyle = g; c.fillRect(TX(P.x) - R, TY(top) - R, 2 * R, 2 * R); c.restore(); }
+}
+function makeFrags(sm, P){
+const rnd = mkRnd(7 + T.t * 1000 | 0), th = sm.th, cuts = [.31, .5, .68].map(u => { const x = u * L + (rnd() - .5) * 1.2; return [[x + (rnd() - .5) * .9, -1], [x + (rnd() - .5) * 1.4, th * .35], [x + (rnd() - .5) * 1.4, th * .7], [x + (rnd() - .5) * .9, th + 1]]; });
+const edges = [[[-1, -1], [-1, th + 1]], ...cuts, [[L + 1, -1], [L + 1, th + 1]]];
+const V = [[-7, -9, -4], [-2, -3, 2.5], [2.5, -4, -3], [7.5, -8, 4]];
+T.frags = []; for (let i = 0; i < 4; i++){ const a = edges[i], b = edges[i + 1], poly = [...a, ...b.slice().reverse()];
+const cx = (a[0][0] + b[0][0]) / 2, cy = th / 2;
+T.frags.push({poly, cx, cy, x: P.x - L / 2 + cx, y: P.y, a: 0, vx: V[i][0] + (rnd() - .5) * 2, vy: V[i][1], w: V[i][2], floor: T.yb, rest: false}); }
+T.crumbs = []; for (let i = 0; i < 26; i++) T.crumbs.push({x: P.x + (rnd() - .5) * 6, y: P.y - th / 2, vx: (rnd() - .5) * 22, vy: -5 - rnd() * 14, r: .2 + rnd() * .35, col: sm.k === 's' ? (rnd() < .5 ? '#F2D35A' : '#C9A21C') : (rnd() < .5 ? '#3A3633' : '#1A1817')});
+thud(sm.k === 's' ? 1400 : 900, .12);
+}
+function fragStep(dt, sm){
+const G = 70, yb = T.yb;
+for (const f of T.frags){ if (f.rest) continue;
+f.vy += G * dt; f.x += f.vx * dt; f.y += f.vy * dt; f.a += f.w * dt;
+const onBlock = Math.abs(f.x - 38) < 2.6 || Math.abs(f.x - 62) < 2.6, floor = onBlock ? yb - 5 : yb; f.floor = floor;
+const half = (Math.abs(Math.cos(f.a)) * sm.th + Math.abs(Math.sin(f.a)) * 6) / 2;
+if (f.y + half > floor){ f.y = floor - half; f.vy *= -.28; f.vx *= .55; f.w *= .4;
+const tgt = Math.round(f.a / Math.PI) * Math.PI; f.a += (tgt - f.a) * .5; if (Math.abs(f.vy) < 1.2){ f.vy = 0; f.vx *= .8; if (Math.abs(f.vx) < .3){ f.a = tgt; f.y = floor - sm.th / 2; f.rest = true; } } } }
+for (const q of T.crumbs){ if (q.rest) continue; q.vy += G * dt; q.x += q.vx * dt; q.y += q.vy * dt; if (q.y > yb - q.r){ q.y = yb - q.r; q.vy *= -.25; q.vx *= .5; if (Math.abs(q.vy) < 1) q.rest = true; } }
+}
+
+/* ---- magnet: a horseshoe magnet comes down; only iron jumps up to it ---- */
+function drawMagnet(c, sm, P, flying){
+const s = T.s, t = runT(), yb = T.yb, run = T.phase !== 'ready' && !flying;
+const near = P.y - sm.th / 2 - (sm.mag ? 2.5 : .6), hi = yb - 22;
+let py = hi; if (run){ py = hi + (near - hi) * ease(t / 1.0); if (t > 1.35) py -= 6 * ease((t - 1.35) / .8); }
+let sy = P.y, sa = 0;
+if (sm.mag && run && t > .82){ const j = smooth((t - .82) / .14); const stuck = py + sm.th / 2; sy = P.y + (stuck - P.y) * j; sa = (1 - j) * .05 * Math.sin(t * 40); if (t > .96) sy = stuck; }
+shadow(c, P.x + .4, yb + .1, L * .55, .9, sy < P.y - 1 ? .25 : .55);
+part(c, sprite(sm, L, sm.th), null, L / 2, sm.th / 2, P.x, sy, sa, P.sc || 1);
+// field lines near the poles when the magnet is close
+const close = run ? smooth((t - .5) / .5) : 0;
+if (close > 0){ c.save(); c.strokeStyle = `rgba(217,178,107,${.28 * close})`; c.setLineDash([s * .4, s * .45]); c.lineWidth = Math.max(1, s * .1); c.lineDashOffset = -CLOCK * s * 2;
+for (let i = 1; i <= 3; i++){ c.beginPath(); c.ellipse(TX(P.x), TY(py), (5.6 + i * .2) * s, i * 1.4 * s, 0, 0, Math.PI); c.stroke(); } c.restore(); }
+// horseshoe magnet, poles pointing down
+c.save(); c.translate(TX(P.x), TY(py)); const R = 6.6 * s, w = 3 * s, Lm = 7 * s;
+c.shadowColor = 'rgba(0,0,0,.5)'; c.shadowBlur = s * 1.6; c.shadowOffsetY = s * .5;
+c.beginPath(); c.moveTo(-R, 0); c.lineTo(-R, -Lm); c.arc(0, -Lm, R, Math.PI, 0); c.lineTo(R, 0); c.lineTo(R - w, 0); c.lineTo(R - w, -Lm); c.arc(0, -Lm, R - w, 0, Math.PI, true); c.lineTo(-R + w, 0); c.closePath();
+let g = c.createLinearGradient(-R, 0, R, 0); g.addColorStop(0, '#F06B5A'); g.addColorStop(.45, '#D63A2F'); g.addColorStop(1, '#8E1F17'); c.fillStyle = g; c.fill(); c.shadowColor = 'transparent';
+c.strokeStyle = 'rgba(255,255,255,.25)'; c.lineWidth = Math.max(1, s * .15); c.beginPath(); c.arc(0, -Lm, R - s * .5, Math.PI * 1.1, Math.PI * 1.45); c.stroke();
+for (const sx of [-R, R - w]){ g = c.createLinearGradient(sx, 0, sx + w, 0); g.addColorStop(0, '#E6EAEC'); g.addColorStop(.5, '#A7AFB3'); g.addColorStop(1, '#5E676C'); c.fillStyle = g; c.fillRect(sx, -s * 1.6, w, s * 1.6); }
+c.fillStyle = '#1A1612'; c.font = `600 ${fpx(1.25, 10)}px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('N', -R + w / 2, -s * .8); c.fillText('S', R - w / 2, -s * .8);
+c.restore();
+label(c, P.x + 9.5, py - 6, 'magnet', 'Magnet', 'left');
+}
+
+/* ---- sound: the sample hangs on two threads; a small hammer taps one end ---- */
+function drawSound(c, sm, P, flying){
+const s = T.s, t = runT(), yb = T.yb, run = T.phase !== 'ready' && !flying, hitT = .3, ay = yb - 23;
+const after = run ? t - hitT : -1, rings = sm.metal;
+const vib = after > 0 ? (rings ? .32 * Math.exp(-after / 1.6) : .25 * Math.exp(-after / .06)) * Math.sin(after * 70) : 0;
+// stand
+shadow(c, 84, yb - .1, 5, .6);
+let g = c.createLinearGradient(0, TY(yb - 1), 0, TY(yb)); g.addColorStop(0, '#4A4743'); g.addColorStop(1, '#22201E'); rr(c, TX(79.5), TY(yb - 1), 9 * s, 1 * s, s * .3); c.fillStyle = g; c.fill();
+c.fillStyle = steel(c, TX(83.6), 0, TX(84.4), 0); c.fillRect(TX(83.6), TY(ay - 1), .8 * s, (yb - ay) * s);
+c.fillStyle = steel(c, 0, TY(ay - .4), 0, TY(ay + .4)); c.fillRect(TX(36), TY(ay - .4), 48.4 * s, .8 * s);
+// threads
+const yT = P.y - sm.th / 2 + vib;
+c.strokeStyle = 'rgba(236,233,227,.55)'; c.lineWidth = Math.max(1, s * .07);
+for (const x of [40, 60]){ c.beginPath(); c.moveTo(TX(x), TY(ay + .4)); c.lineTo(TX(x), TY(yT + .1)); c.stroke(); }
+part(c, sprite(sm, L, sm.th), null, L / 2, sm.th / 2, P.x, P.y + vib, 0, P.sc || 1);
+// sound waves to both sides
+if (after > 0){ c.save(); c.lineCap = 'round';
+const n = rings ? 22 : 2, gap = rings ? .13 : .1;
+for (let i = 0; i < n; i++){ const age = after - i * gap; if (age <= 0) continue; const R = 3 + age * 16, a = (rings ? .55 * Math.exp(-i * gap / 1.5) : .32) * Math.max(0, 1 - age / (rings ? 1.6 : .45));
+if (a <= .005) continue; c.strokeStyle = `rgba(243,221,176,${a})`; c.lineWidth = Math.max(1, s * .14);
+for (const [cx, a0] of [[P.x + L / 2, 0], [P.x - L / 2, Math.PI]]){ c.beginPath(); c.arc(TX(cx), TY(P.y), R * s, a0 - .55, a0 + .55); c.stroke(); } }
+c.restore();
+const ta = rings ? clamp(1.8 - after, 0, 1) : clamp(1.2 - after * 2, 0, 1);
+c.save(); c.globalAlpha = ta; c.textAlign = 'center'; c.fillStyle = rings ? '#F3DDB0' : '#CFCAC1'; c.font = `italic ${fpx(2.6, 18)}px ${SERIF}`; c.fillText(rings ? 'ring …' : 'thud', TX(P.x), TY(P.y - 5.5)); c.restore(); }
+// the small hammer swings in from the left
+let th = -Math.PI / 2 - .55;
+if (run){ if (t < hitT) th = -Math.PI / 2 - .55 + .55 * Math.pow(t / hitT, 2); else th = -Math.PI / 2 - .55 * smooth((t - hitT) / .5); }
+const size = .55, hx = P.x - L / 2 - 1.8 * size - .2; hammerAt(c, hx, P.y + HR * size, th, size);
+}
+
+/* ---------- running a test ---------- */
+function tRun(){ if (T.fly < 1) T.fly = 1; T.phase = 'run'; T.t = 0; T.frags = []; T.crumbs = []; T.snd = false; T.newKey = null; ac(); tInfo(); }
+function tTick(dt){
+const sm = SAMPLES[T.i];
+if (T.fly < 1) T.fly = Math.min(1, T.fly + dt / .55);
+if (T.phase !== 'ready'){ const t0 = T.t; T.t += dt;
+if (T.test === 'sound' && t0 < .3 && T.t >= .3){ if (sm.metal) ring(sm.f0); else thud(320, .16); }
+if (T.test === 'hammer' && sm.metal && t0 < HIT && T.t >= HIT) ring(sm.f0 * .5, .25);
+if (T.test === 'hammer') fragStep(dt, sm);
+if (T.phase === 'run' && T.t >= dur(T.test, sm)){ T.phase = 'done'; const k = key(sm, T.test), first = !(k in T.done); T.done[k] = result(sm, T.test); T.newKey = first ? k : null; tInfo(); } }
+tDraw();
+}
+function tInfo(){
+const sm = SAMPLES[T.i], X = TXT[T.test];
+swapBig($('tName'), sm.en); $('tDe').textContent = sm.de;
+$('tEye').innerHTML = sm.k === 'c' ? 'Sample: carbon as charcoal <i>(Holzkohle)</i>' : 'Sample <i>(Probe)</i>';
+const v = $('tVerdict'), n = doneFor(sm);
+if (n >= 3){ v.className = 'verdict ' + (sm.metal ? 'mt' : 'nm'); v.innerHTML = sm.metal ? '<b>Metal</b> shiny, conducts, bends <i>Metall</i>' : '<b>Non-metal</b> dull, insulates, brittle <i>Nichtmetall</i>'; }
+else { v.className = 'verdict no'; v.textContent = n ? `Metal or non-metal? ${3 - n} more test${n === 2 ? '' : 's'}.` : 'Metal or non-metal? Do three tests.'; }
+$('tNote').innerHTML = T.phase === 'ready' ? X.ask : T.phase === 'run' ? X.watch : (result(sm, T.test) ? X.yes(sm) : X.no(sm));
+$('tTag').textContent = X.tag;
+$('tGo').innerHTML = T.phase === 'ready' ? 'Test it <i>testen</i>' : 'Test again <i>noch einmal</i>';
+$('tGo').disabled = T.phase === 'run';
+// results grid
+let h = '<span class="t">Results</span>' + SAMPLES.map((q, i) => `<span class="h${i === T.i ? ' cur' : ''}" title="${q.en}">${q.sym}</span>`).join('');
+for (const tt of TESTS){ h += `<span class="rl${tt.k === T.test ? ' cur' : ''}">${tt.row}</span>`;
+for (const q of SAMPLES){ const k = key(q, tt.k), r = T.done[k]; h += r === undefined ? '<b>·</b>' : `<b class="${r ? 'yes' : 'no'}${k === T.newKey ? ' new' : ''}">${r ? 'yes' : 'no'}</b>`; } }
+$('tGrid').innerHTML = h;
+$('tSur').hidden = !('c:elec' in T.done);
+$('tTip').textContent = tTip();
+}
+function tTip(){
+const D = T.done, sm = SAMPLES[T.i], n = Object.keys(D).length;
+if (T.phase === 'ready') return 'Ask the class first: what will happen?';
+if (T.phase === 'run') return '';
+if (doneFor(sm) < 3) return `Try this: choose another test for ${sm.k === 'c' ? 'the charcoal' : sm.en.toLowerCase()}.`;
+if (!SAMPLES.some(q => !q.metal && doneFor(q))) return 'Try this: tap the yellow sulfur on the tray and test it.';
+if (('fe:magnet' in D) && !SAMPLES.some(q => q.metal && !q.mag && key(q, 'magnet') in D)) return 'Try this: does the magnet pull aluminium or copper?';
+if (SAMPLES.filter(q => q.metal && key(q, 'heat') in D).length === 1) return 'Try this: heat copper and iron. Which one melts the wax first?';
+if (!('c:elec' in D)) return 'Try this: does charcoal conduct electricity?';
+if (!('fe:magnet' in D)) return 'Try this: test iron with the magnet.';
+if (n < 20) return 'Try this: fill more of the results grid.';
+return 'Check: Which samples are metals? Which tests show it best?';
+}
+function tPick(i){ if (i === T.i && T.fly >= 1 && T.phase === 'ready') return; T.i = i; T.fly = 0; T.phase = 'ready'; T.t = 0; T.frags = []; T.crumbs = []; T.newKey = null; tInfo(); }
+function tTest(k){ T.test = k; T.phase = 'ready'; T.t = 0; T.frags = []; T.crumbs = []; T.newKey = null;
+document.querySelectorAll('[data-test]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.test === k))); tInfo(); }
+function tInit(){
+T.cv = $('cvT'); T.ctx = T.cv.getContext('2d');
+T.cv.addEventListener('pointerdown', e => { const r = T.cv.getBoundingClientRect(), x = ((e.clientX - r.left) * T.d - T.ox) / T.s, y = ((e.clientY - r.top) * T.d - T.oy) / T.s;
+if (y > TRAY.y0 - 1 && y < TRAY.y1 + 1){ const i = Math.round((x - 12.5) / 15); if (i >= 0 && i < 6 && Math.abs(x - slotX(i)) < 7.5) tPick(i); return; }
+if (y > TRAY.y1 + 2 && T.phase !== 'run') tRun(); });
+T.cv.addEventListener('pointermove', e => { const r = T.cv.getBoundingClientRect(), y = ((e.clientY - r.top) * T.d - T.oy) / T.s; T.cv.style.cursor = (y > TRAY.y0 - 1 && y < TRAY.y1 + 1) || T.phase !== 'run' ? 'pointer' : 'default'; });
+document.querySelectorAll('[data-test]').forEach(b => b.onclick = () => tTest(b.dataset.test));
+$('tGo').onclick = tRun;
+$('tReset').onclick = () => { T.done = {}; T.i = 0; T.fly = 1; tTest('elec'); };
+new ResizeObserver(tSize).observe($('tMain'));
+tSize(); tInfo();
+}
+
+/* =====================================================================================
+WHERE ARE THEY? The periodic table: metals on the left of the staircase line, non-metals on the right.
+===================================================================================== */
+const NAMES = ('H Hydrogen Wasserstoff,He Helium,Li Lithium,Be Beryllium,B Boron Bor,C Carbon Kohlenstoff,N Nitrogen Stickstoff,O Oxygen Sauerstoff,F Fluorine Fluor,Ne Neon,' +
+'Na Sodium Natrium,Mg Magnesium,Al Aluminium,Si Silicon Silicium,P Phosphorus Phosphor,S Sulfur Schwefel,Cl Chlorine Chlor,Ar Argon,K Potassium Kalium,Ca Calcium,' +
+'Sc Scandium,Ti Titanium Titan,V Vanadium,Cr Chromium Chrom,Mn Manganese Mangan,Fe Iron Eisen,Co Cobalt,Ni Nickel,Cu Copper Kupfer,Zn Zinc Zink,' +
+'Ga Gallium,Ge Germanium,As Arsenic Arsen,Se Selenium Selen,Br Bromine Brom,Kr Krypton,Rb Rubidium,Sr Strontium,Y Yttrium,Zr Zirconium,' +
+'Nb Niobium Niob,Mo Molybdenum Molybdän,Tc Technetium,Ru Ruthenium,Rh Rhodium,Pd Palladium,Ag Silver Silber,Cd Cadmium,In Indium,Sn Tin Zinn,' +
+'Sb Antimony Antimon,Te Tellurium Tellur,I Iodine Iod,Xe Xenon,Cs Caesium,Ba Barium,La Lanthanum Lanthan,Ce Cerium Cer,Pr Praseodymium Praseodym,Nd Neodymium Neodym,' +
+'Pm Promethium,Sm Samarium,Eu Europium,Gd Gadolinium,Tb Terbium,Dy Dysprosium,Ho Holmium,Er Erbium,Tm Thulium,Yb Ytterbium,' +
+'Lu Lutetium,Hf Hafnium,Ta Tantalum Tantal,W Tungsten Wolfram,Re Rhenium,Os Osmium,Ir Iridium,Pt Platinum Platin,Au Gold,Hg Mercury Quecksilber,' +
+'Tl Thallium,Pb Lead Blei,Bi Bismuth Bismut,Po Polonium,At Astatine Astat,Rn Radon,Fr Francium,Ra Radium,Ac Actinium,Th Thorium,' +
+'Pa Protactinium,U Uranium Uran,Np Neptunium,Pu Plutonium,Am Americium,Cm Curium,Bk Berkelium,Cf Californium,Es Einsteinium,Fm Fermium,' +
+'Md Mendelevium,No Nobelium,Lr Lawrencium,Rf Rutherfordium,Db Dubnium,Sg Seaborgium,Bh Bohrium,Hs Hassium,Mt Meitnerium,Ds Darmstadtium,' +
+'Rg Roentgenium,Cn Copernicium,Nh Nihonium,Fl Flerovium,Mc Moscovium,Lv Livermorium,Ts Tennessine Tenness,Og Oganesson').split(',');
+const NONMETAL = new Set([1, 2, 5, 6, 7, 8, 9, 10, 14, 15, 16, 17, 18, 33, 34, 35, 36, 52, 53, 54, 85, 86, 117, 118]);
+const METALLOID = new Set([5, 14, 32, 33, 51, 52]), UNSURE = new Set([85, 117, 118]);
+const GAS = new Set([1, 2, 7, 8, 9, 10, 17, 18, 36, 54, 86]), LIQUID = new Set([35, 80]);
+const FACT = {1: 'The lightest element. It is on the left side, but it is a non-metal.', 2: 'A very light gas. It makes balloons float.',
+6: 'Diamond, graphite and charcoal are all carbon.', 7: 'Most of the air is nitrogen.', 8: 'We need oxygen to breathe. About one fifth of the air is oxygen.',
+9: 'A pale yellow, very reactive gas.', 10: 'It glows red-orange in neon signs.', 11: 'A soft metal. You can cut it with a knife.',
+12: 'It burns with a very bright white light.', 13: 'A light metal. Drink cans and kitchen foil are made of it.', 14: 'Computer chips are made of silicon.',
+15: 'Red phosphorus is on the side of a matchbox.', 16: 'A yellow, brittle solid.', 17: 'A green-yellow, poisonous gas.', 18: 'Almost 1 in 100 particles of air is argon.',
+19: 'A soft metal that reacts strongly with water.', 20: 'Your bones and teeth contain calcium.', 22: 'A strong, light metal. It is used in planes.',
+26: 'The most used metal. It is magnetic.', 27: 'One of only three magnetic metals: iron, nickel and cobalt.', 28: 'One of only three magnetic metals: iron, nickel and cobalt.',
+29: 'Used in electric wires. It is a very good conductor.', 30: 'A layer of zinc stops iron from rusting.', 31: 'Gallium melts at 30 °C. It melts in your warm hand.',
+35: 'One of only two elements that are liquid at room temperature. A red-brown, poisonous liquid.', 47: 'The best conductor of electricity of all elements.',
+53: 'Grey-black crystals. When you warm them, they make a purple gas.', 74: 'It has the highest melting point of all metals: 3422 °C.',
+79: 'Gold stays shiny. It does not rust or go dull.', 80: 'The only metal that is a liquid at room temperature.', 82: 'A soft, very heavy metal.',
+92: 'A radioactive metal. It is used in nuclear power stations.'};
+const ELS = NAMES.map((r, i) => { const [sym, en, de] = r.split(' '), z = i + 1; return {z, sym, en, de: de || en, nm: NONMETAL.has(z),
+st: GAS.has(z) ? 'g' : LIQUID.has(z) ? 'l' : (z === 85 || z === 87 || z >= 100) ? 'u' : 's', pos: posOf(z)}; });
+function posOf(z){
+if (z === 1) return [0, 0]; if (z === 2) return [0, 17];
+if (z <= 10) return [1, z <= 4 ? z - 3 : z + 7]; if (z <= 18) return [2, z <= 12 ? z - 11 : z - 1];
+if (z <= 36) return [3, z - 19]; if (z <= 54) return [4, z - 37];
+if (z >= 57 && z <= 71) return [7.5, z - 55]; if (z >= 89 && z <= 103) return [8.5, z - 87];
+if (z <= 86) return [5, z <= 56 ? z - 55 : z - 69]; return [6, z <= 88 ? z - 87 : z - 101];
+}
+const STW = {s: ['solid', 'fest'], l: ['liquid', 'flüssig'], g: ['gas', 'gasförmig'], u: ['not known', 'unbekannt']};
+const COLS = {
+m: ['#5C554B', '#38342F', '#F3E6CC'], n: ['#463C66', '#2C2643', '#E6DDFF'],
+s: ['#4D4943', '#33302C', '#EEEBE5'], l: ['#2F64A8', '#1D3F70', '#DCE8FF'], g: ['#2A2A2C', '#1A1A1C', '#EEEBE5'], u: ['#1C1C1D', '#141415', '#8C877F']
+};
+const PT = {cv: null, ctx: null, s: 1, d: 1, ox: 0, oy: 0, W: 100, H: 60, x0: 2.3, y0: 5, u: 5, g: .32, sel: null, hov: null, mode: 'type', m: 0, lift: new Map(),
+q: {on: false, i: 0, solved: false, tries: 0, score: 0, show: false}};
+const FIND = [
+{q: 'Find the metal that is a liquid at room temperature.', ok: e => e.z === 80, yes: () => 'Yes! Mercury is the only liquid metal.', hint: 'Look in period 6, next to gold.'},
+{q: 'Find the non-metal that is a liquid at room temperature.', ok: e => e.z === 35, yes: () => 'Yes! Bromine is a liquid non-metal.', hint: 'Look in group 17, under chlorine.'},
+{q: 'Find the non-metal on the metal side of the line.', ok: e => e.z === 1, yes: () => 'Yes! Hydrogen sits on the left, but it is a non-metal gas.', hint: 'Look at the very top left.'},
+{q: 'Find a non-metal that is a solid.', ok: e => e.nm && e.st === 's', yes: e => `Yes! ${e.en} is a solid non-metal.`, hint: 'Look just right of the staircase line.'},
+{q: 'Find the gas that we need to breathe.', ok: e => e.z === 8, yes: () => 'Yes! Oxygen is a non-metal gas.', hint: 'Look in period 2, the second row.'},
+{q: 'Find the metal we use in electric wires.', ok: e => e.z === 29, yes: () => 'Yes! Copper is a very good conductor of electricity.', hint: 'Look in period 4, next to nickel.'}
+];
+const PX = x => PT.ox + x * PT.s, PY = y => PT.oy + y * PT.s, pitch = () => PT.u + PT.g;
+const cellX = e => PT.x0 + e.pos[1] * pitch(), cellY = e => PT.y0 + e.pos[0] * pitch();
+function pSize(){ const cv = PT.cv, r = cv.getBoundingClientRect(), d = Math.min(window.devicePixelRatio || 1, 2);
+cv.width = Math.max(2, Math.round(r.width * d)); cv.height = Math.max(2, Math.round(r.height * d)); PT.d = d;
+PT.H = clamp(cv.height / cv.width * 100, 58, 130); PT.s = Math.min(cv.width / PT.W, cv.height / PT.H);
+PT.ox = (cv.width - PT.W * PT.s) / 2; PT.oy = (cv.height - PT.H * PT.s) / 2;
+const th = 9.5 * pitch() - PT.g; PT.x0 = (100 - (18 * pitch() - PT.g)) / 2; PT.y0 = Math.max((PT.H - th) / 2 + 1, 46 * d / PT.s); }
+function kindOf(e){ return PT.m < .5 ? (e.nm ? 'n' : 'm') : e.st; }
+function cellFill(c, e, x, y, w, h, k, a){ const C = COLS[k], g = c.createLinearGradient(x, y, x + w * .4, y + h); g.addColorStop(0, C[0]); g.addColorStop(1, C[1]); c.globalAlpha = a; c.fillStyle = g; rr(c, x, y, w, h, w * .12); c.fill(); }
+function pDraw(){
+const c = PT.ctx, W = PT.cv.width, H = PT.cv.height, s = PT.s, u = PT.u, p = pitch(), m = PT.m;
+c.clearRect(0, 0, W, H);
+let g = c.createRadialGradient(W * .5, H * .4, 10, W * .5, H * .5, Math.max(W, H) * .75); g.addColorStop(0, '#1C1B1C'); g.addColorStop(1, '#080808'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+const css = s / PT.d, small = u * css < 30, q = PT.q, ans = q.on && q.show ? FIND[q.i] : null;
+// placeholders for the two separate rows
+for (const [r, txt] of [[5, '57–71'], [6, '89–103']]){ const x = PX(PT.x0 + 2 * p), y = PY(PT.y0 + r * p); c.save(); c.setLineDash([s * .35, s * .35]); c.strokeStyle = 'rgba(236,233,227,.22)'; c.lineWidth = 1; rr(c, x + .5, y + .5, u * s - 1, u * s - 1, u * s * .12); c.stroke(); c.restore();
+c.fillStyle = 'rgba(238,235,229,.5)'; c.font = `500 ${Math.max(u * .2 * s, 8 * PT.d)}px ${MONO}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(txt, x + u * s / 2, y + u * s / 2); }
+for (const [r, txt] of [[7.5, '57–71'], [8.5, '89–103']]){ c.fillStyle = 'rgba(238,235,229,.45)'; c.font = `500 ${Math.max(u * .2 * s, 8 * PT.d)}px ${MONO}`; c.textAlign = 'right'; c.textBaseline = 'middle'; c.fillText(txt, PX(PT.x0 + 2 * p - .8), PY(PT.y0 + r * p + u / 2)); }
+// the cells
+for (const e of ELS){
+const lf = PT.lift.get(e.z) || 0, x = PX(cellX(e)), y = PY(cellY(e)), w = u * s, grow = lf * .14 * w;
+const X0 = x - grow / 2, Y0 = y - grow / 2 - lf * s * .3, Wc = w + grow;
+if (lf > .01){ c.save(); c.shadowColor = 'rgba(0,0,0,.6)'; c.shadowBlur = s * 1.6 * lf; c.shadowOffsetY = s * .5 * lf; c.fillStyle = '#000'; rr(c, X0, Y0, Wc, Wc, Wc * .12); c.fill(); c.restore(); }
+const kt = e.nm ? 'n' : 'm', ks = e.st;
+if (m < 1) cellFill(c, e, X0, Y0, Wc, Wc, kt, 1); if (m > 0) cellFill(c, e, X0, Y0, Wc, Wc, ks, m); c.globalAlpha = 1;
+// a thin top highlight: metals a little brighter, like polished metal
+c.fillStyle = `rgba(255,255,255,${(e.nm ? .05 : .12) * (1 - m) + .05 * m})`; c.fillRect(X0 + Wc * .12, Y0 + 1, Wc * .76, Math.max(1, s * .07));
+if (m > .5 && e.st === 'g'){ c.save(); c.setLineDash([s * .3, s * .3]); c.strokeStyle = `rgba(236,233,227,${.35 * m})`; c.lineWidth = 1; rr(c, X0 + 1, Y0 + 1, Wc - 2, Wc - 2, Wc * .12); c.stroke(); c.restore(); }
+const ink = m < .5 ? COLS[kt][2] : COLS[ks][2];
+c.fillStyle = ink; c.textAlign = 'center'; c.textBaseline = 'middle';
+c.font = `600 ${Math.max(Wc * (small ? .5 : .4), 8 * PT.d)}px ${FONT}`; c.fillText(e.sym, X0 + Wc / 2, Y0 + Wc * (small ? .54 : .6));
+if (!small){ c.globalAlpha = .7; c.font = `500 ${Math.max(Wc * .19, 8 * PT.d)}px ${MONO}`; c.textAlign = 'left'; c.fillText(e.z, X0 + Wc * .1, Y0 + Wc * .2); c.globalAlpha = 1; }
+const isSel = PT.sel === e, isHov = PT.hov === e && !isSel, isAns = ans && ans.ok(e) && (ans.ok !== FIND[3].ok || e.z === 16);
+if (isSel || isHov || isAns){ c.strokeStyle = isSel ? (PT.bad === e ? '#F08A5D' : '#D9B26B') : isAns ? `rgba(217,178,107,${.5 + .5 * Math.sin(CLOCK * 6)})` : 'rgba(236,233,227,.55)'; c.lineWidth = Math.max(1.5, s * (isSel || isAns ? .3 : .15)); rr(c, X0, Y0, Wc, Wc, Wc * .12); c.stroke(); }
+}
+// the staircase line between metals and non-metals
+const segs = [], at = (r, cl) => ELS.find(e => e.pos[0] === r && e.pos[1] === cl);
+for (const e of ELS){ const [r, cl] = e.pos; if (r > 6 || cl < 11 || e.nm) continue;
+const R = at(r, cl + 1), U = r > 0 ? at(r - 1, cl) : null, x = cellX(e), y = cellY(e);
+if (R && R.nm) segs.push([x + u + PT.g / 2, y - PT.g / 2, x + u + PT.g / 2, y + u + PT.g / 2]);
+if (U && U.nm) segs.push([x - PT.g / 2, y - PT.g / 2, x + u + PT.g / 2, y - PT.g / 2]); }
+const B = ELS[4]; segs.push([cellX(B) - PT.g / 2, cellY(B) - PT.g / 2 - .9, cellX(B) - PT.g / 2, cellY(B) + u + PT.g / 2]);
+c.save(); c.lineCap = 'round'; c.globalAlpha = 1 - m * .55;
+for (const pass of [[s * .9, 'rgba(217,178,107,.18)'], [Math.max(2, s * .32), '#D9B26B']]){ c.lineWidth = pass[0]; c.strokeStyle = pass[1]; c.beginPath(); for (const [a, b, cc, d] of segs){ c.moveTo(PX(a), PY(b)); c.lineTo(PX(cc), PY(d)); } c.stroke(); }
+// "metals | non-metals" written at the top of the line
+const lx = cellX(B) - PT.g / 2, ly = PT.y0 + p * .55;
+c.font = `500 ${Math.max(1.35 * s, 10 * PT.d)}px ${FONT}`; c.textBaseline = 'middle';
+c.textAlign = 'right'; c.fillStyle = '#F3DDB0'; c.fillText('← metals', PX(lx - .8), PY(ly));
+c.textAlign = 'left'; c.fillStyle = '#E3D9FF'; c.fillText('non-metals →', PX(lx + .8), PY(ly)); c.restore();
+// a legend in the empty space above the middle of the table
+const gx = PT.x0 + 2 * p + .4, gy = PT.y0 + p + .4, gw = 10 * p - 1;
+c.save(); c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+const big = m < .5 ? ['Most elements are metals.', 'Die meisten Elemente sind Metalle.'] : ['At room temperature (20 °C)', 'bei Raumtemperatur (20 °C)'];
+let fs = 2.5 * s; c.font = `400 ${fs}px ${SERIF}`; const bw = c.measureText(big[0]).width; if (bw > gw * s) fs *= gw * s / bw;
+c.font = `400 ${fs}px ${SERIF}`; c.fillStyle = '#EEEBE5'; c.fillText(big[0], PX(gx), PY(gy + 2.2));
+c.font = `italic ${fs * .64}px ${SERIF}`; c.fillStyle = '#BCA9EA'; c.fillText(big[1], PX(gx), PY(gy + 2.2) + fs * .82);
+const items = m < .5 ? [['m', 'metals', 'Metalle'], ['n', 'non-metals', 'Nichtmetalle']] : [['s', 'solid', 'fest'], ['l', 'liquid', 'flüssig'], ['g', 'gas', 'gasförmig'], ['u', 'not known', 'unbekannt']];
+let f2 = Math.max(1.2 * s, 9 * PT.d); c.font = `500 ${f2}px ${FONT}`;
+const meas = () => items.reduce((a, [, en, de]) => a + f2 * 1.6 + c.measureText(en + ' ').width + c.measureText(de).width * .95 + f2 * 1.4, 0);
+if (meas() > gw * s){ f2 *= gw * s / meas(); }
+let xx = PX(gx); const yy = PY(gy + 2.2) + fs * .82 + f2 * 2.3;
+for (const [k, en, de] of items){ const C = COLS[k], gg = c.createLinearGradient(xx, yy - f2, xx, yy); gg.addColorStop(0, C[0]); gg.addColorStop(1, C[1]); c.fillStyle = gg; rr(c, xx, yy - f2 * .95, f2 * 1.1, f2 * 1.1, f2 * .2); c.fill();
+if (k === 'g'){ c.save(); c.setLineDash([2, 2]); c.strokeStyle = 'rgba(236,233,227,.4)'; c.lineWidth = 1; c.stroke(); c.restore(); }
+xx += f2 * 1.6; c.font = `500 ${f2}px ${FONT}`; c.fillStyle = 'rgba(238,235,229,.85)'; c.fillText(en + ' ', xx, yy); xx += c.measureText(en + ' ').width;
+c.font = `italic ${f2 * 1.12}px ${SERIF}`; c.fillStyle = '#BCA9EA'; c.fillText(de, xx, yy); xx += c.measureText(de).width + f2 * 1.4; }
+if (m >= .5){ c.font = `500 ${f2}px ${FONT}`; c.fillStyle = 'rgba(238,235,229,.6)'; c.fillText('Only two liquids: mercury (a metal) and bromine (a non-metal).', PX(gx), yy + f2 * 2.1); }
+c.restore();
+}
+function pInfo(){
+const e = PT.sel, q = PT.q, v = $('pVerdict'), st = $('pState');
+if (!e){ $('pEye').innerHTML = 'The periodic table <i>(das Periodensystem)</i>'; swapBig($('pName'), '118 elements'); $('pDe').textContent = '118 Elemente';
+v.hidden = true; st.hidden = true;
+$('pNote').innerHTML = 'Metals are on the left of the staircase line. Non-metals are on the right. Tap an element to learn more.'; }
+else {
+$('pEye').innerHTML = `${e.sym} · element ${e.z} <i>(Element ${e.z})</i>`; swapBig($('pName'), e.en); $('pDe').textContent = e.de; v.hidden = false; st.hidden = false;
+if (UNSURE.has(e.z)){ v.className = 'verdict no'; v.innerHTML = '<b>Not known yet</b> <i>noch unbekannt</i>'; }
+else if (METALLOID.has(e.z)){ v.className = 'verdict ' + (e.nm ? 'nm' : 'mt'); v.innerHTML = '<b>Metalloid</b> on the line <i>Halbmetall</i>'; }
+else if (e.nm){ v.className = 'verdict nm'; v.innerHTML = '<b>Non-metal</b> <i>Nichtmetall</i>'; }
+else { v.className = 'verdict mt'; v.innerHTML = '<b>Metal</b> <i>Metall</i>'; }
+const [en, de] = STW[e.st], C = COLS[e.st];
+st.innerHTML = `<span class="sw" style="background:linear-gradient(${C[0]},${C[1]});${e.st === 'g' ? 'outline:1px dashed rgba(236,233,227,.5)' : ''}"></span>` +
+(e.st === 'u' ? `State at room temperature: not known <i>${de}</i>` : `A ${en} at room temperature <i>${de}</i>`);
+let note = FACT[e.z];
+if (!note){ if (METALLOID.has(e.z)) note = 'It sits next to the staircase line. It has some properties of metals and some of non-metals.';
+else if (UNSURE.has(e.z) || e.st === 'u') note = e.z >= 100 ? 'Made in a laboratory. Only a few atoms have ever been made.' : 'Very rare and radioactive. Nobody has seen a lump of it.';
+else if (e.nm) note = `A non-metal. It is a ${en} at room temperature.`;
+else note = 'A metal. Like almost all metals, it is a solid at room temperature.'; }
+$('pNote').textContent = note; }
+$('pRes').hidden = !q.on; $('pFb').hidden = !q.on;
+if (q.on){ $('pRes').textContent = FIND[q.i].q; $('pEye').innerHTML = `Find it · ${q.i + 1} of ${FIND.length} <i>(Frage ${q.i + 1} von ${FIND.length})</i>`; }
+$('pFind').innerHTML = !q.on ? 'Find it <i>Finde es</i>' : q.solved ? (q.i < FIND.length - 1 ? 'Next question <i>nächste Frage</i>' : 'Play again <i>noch einmal</i>') : 'Show me <i>zeig es mir</i>';
+$('pTip').textContent = q.on ? (q.solved ? '' : 'Tap your answer in the table.') : PT.m < .5 ? (PT.sel ? 'Try this: switch to “Solid, liquid or gas”. Find the two liquids.' : 'Try this: tap hydrogen. Is it a metal?') : 'Try this: which elements are gases? Are they metals or non-metals?';
+}
+function pTap(e){
+PT.sel = e; PT.bad = null; const q = PT.q;
+if (q.on && !q.solved && e){ const F = FIND[q.i], fb = $('pFb');
+if (F.ok(e)){ q.solved = true; if (!q.show) q.score++; fb.className = 'fb'; fb.textContent = F.yes(e) + (q.i === FIND.length - 1 ? ` You found ${q.score} of ${FIND.length}.` : ''); }
+else { q.tries++; PT.bad = e; fb.className = 'fb bad'; fb.textContent = `Not this one: ${e.en} is ${METALLOID.has(e.z) ? 'a metalloid' : e.nm ? 'a non-metal' : 'a metal'}${e.st === 'u' ? '' : ', a ' + STW[e.st][0]}.` + (q.tries >= 2 ? ' Hint: ' + F.hint : ' Try again.'); } }
+pInfo();
+}
+function pFind(){
+const q = PT.q;
+if (!q.on){ Object.assign(q, {on: true, i: 0, solved: false, tries: 0, score: 0, show: false}); }
+else if (!q.solved){ q.show = true; q.solved = true; $('pFb').className = 'fb'; $('pFb').textContent = 'Here it is: look for the gold ring. ' + (q.i === FIND.length - 1 ? `You found ${q.score} of ${FIND.length}.` : ''); pInfo(); return; }
+else if (q.i < FIND.length - 1){ q.i++; q.solved = false; q.tries = 0; q.show = false; }
+else { Object.assign(q, {on: true, i: 0, solved: false, tries: 0, score: 0, show: false}); }
+PT.sel = null; $('pFb').textContent = ''; $('pFb').className = 'fb'; pInfo();
+}
+function pHit(ev){ const r = PT.cv.getBoundingClientRect(), x = ((ev.clientX - r.left) * PT.d - PT.ox) / PT.s, y = ((ev.clientY - r.top) * PT.d - PT.oy) / PT.s, h = PT.g / 2 + .05;
+return ELS.find(e => x >= cellX(e) - h && x <= cellX(e) + PT.u + h && y >= cellY(e) - h && y <= cellY(e) + PT.u + h) || null; }
+function pTick(dt){
+PT.m += ((PT.mode === 'state' ? 1 : 0) - PT.m) * Math.min(1, dt * 7); if (Math.abs(PT.m - (PT.mode === 'state' ? 1 : 0)) < .002) PT.m = PT.mode === 'state' ? 1 : 0;
+for (const e of ELS){ const tgt = PT.sel === e ? 1 : 0, cur = PT.lift.get(e.z) || 0; if (cur || tgt){ const nv = cur + (tgt - cur) * Math.min(1, dt * 10); PT.lift.set(e.z, Math.abs(nv - tgt) < .003 ? tgt : nv); } }
+pDraw();
+}
+function pInit(){
+PT.cv = $('cvP'); PT.ctx = PT.cv.getContext('2d');
+PT.cv.addEventListener('pointerdown', ev => pTap(pHit(ev)));
+PT.cv.addEventListener('pointermove', ev => { PT.hov = pHit(ev); PT.cv.style.cursor = PT.hov ? 'pointer' : 'default'; });
+PT.cv.addEventListener('pointerleave', () => { PT.hov = null; });
+document.querySelectorAll('[data-col]').forEach(b => b.onclick = () => { PT.mode = b.dataset.col; document.querySelectorAll('[data-col]').forEach(q => q.setAttribute('aria-pressed', String(q === b))); pInfo(); });
+$('pFind').onclick = pFind;
+new ResizeObserver(pSize).observe($('pMain'));
+pSize(); pInfo();
+}
+
+/* =====================================================================================
+tabs and loop
+===================================================================================== */
+let tab = 'test';
+function setTab(t){ tab = t; $('sTest').hidden = t !== 'test'; $('sTable').hidden = t !== 'table';
+$('tabTest').setAttribute('aria-selected', String(t === 'test')); $('tabTable').setAttribute('aria-selected', String(t === 'table'));
+if (t === 'test') tSize(); else pSize(); try { localStorage.setItem('metalslab-tab', t); } catch (e) {} }
+$('tabTest').onclick = () => setTab('test'); $('tabTable').onclick = () => setTab('table');
+tInit(); pInit();
+try { if (localStorage.getItem('metalslab-tab') === 'table') setTab('table'); } catch (e) {}
+document.addEventListener('keydown', e => { if (e.code === 'Space' && tab === 'test' && !(e.target instanceof HTMLButtonElement)){ e.preventDefault(); if (T.phase !== 'run') tRun(); } });
+let last = performance.now();
+function loop(now){ const dt = Math.min(.05, (now - last) / 1000); last = now; CLOCK += dt; if (tab === 'test') tTick(dt); else pTick(dt); requestAnimationFrame(loop); }
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

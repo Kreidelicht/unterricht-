@@ -7,6 +7,10 @@ Dieses Repo ist eine statische Website (GitHub Pages, kein Build-Schritt).
 - Jede neue Seite bekommt einen Eintrag in `seiten.json` (Felder: fach, gruppe, pfad, titel, text).
   Gruppen in Physik: Mechanik, Energie, Elektrizität, Wärme, Optik, Akustik,
   Atom- und Kernphysik, Astronomie, MSA-Prüfung. In Mathe: Klasse 4 … Klasse 10, Für alle Klassen.
+- Vorschaubild: Screenshot der Seite als `assets/vorschau/<fach>--<ordner>.webp` (800×500, WebP).
+  Ohne Bild bleibt die Fläche in der Übersicht leer.
+- `bos-science/` ist das englische Science Lab mit eigenem Katalog (`bos-science/catalogue.js`,
+  Anleitung steht oben in der Datei). Die Übersicht liest diesen Katalog mit.
 - Vor `</body>` jeder Seite steht ein kleines Skript „Zurueck-Knopf“ (zeigt in der Web-App einen
   Knopf zur Übersicht). Bei neuen Seiten aus einer bestehenden Seite kopieren.
 - Eine bestehende Seite ersetzen: Ordnername beibehalten, damit Links in Schoolwork und PDFs gültig bleiben.

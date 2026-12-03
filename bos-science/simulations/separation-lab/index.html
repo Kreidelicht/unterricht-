@@ -1,0 +1,927 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Separation Lab</title>
+<link rel="stylesheet" href="../../assets/fonts/instrument-sans.css">
+<link rel="stylesheet" href="../../assets/fonts/instrument-serif.css">
+<link rel="stylesheet" href="../../assets/fonts/ibm-plex-mono.css">
+<style>
+/* Layout: the graphite lab bench of the newer labs. Left: the name of what you see and what happens. Right: one stage with glassware on a bench. One quiet rail of controls at the bottom. */
+:root{
+--bg:#0C0C0D;
+--line:rgba(236,233,227,.10);
+--text:#EEEBE5;
+--muted:#9D988F;
+--ivory:#E7E0D0;
+--heat:#F08A5D;
+--lilac:#BCA9EA;
+--gold:#D9B26B;
+--sans:"Instrument Sans","Helvetica Neue",Helvetica,Arial,sans-serif;
+--serif:"Instrument Serif",Georgia,"Times New Roman",serif;
+--mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+color-scheme:dark;
+}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+.app{box-sizing:border-box;height:100%;display:grid;grid-template-rows:auto minmax(0,1fr);gap:12px;padding-inline:28px;padding-block:16px 14px;
+background:radial-gradient(120% 90% at 62% 40%,#1B1A1A 0%,var(--bg) 62%)}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;min-width:0;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand img{width:30px;height:30px;border-radius:50%}
+.brand b{font-weight:600;font-size:13px;letter-spacing:.06em;color:var(--ivory)}
+.brand span{color:var(--muted);font-size:13px}
+.seg{display:inline-flex;border:1px solid rgba(236,233,227,.22);border-radius:99px;padding:3px;gap:2px;flex-wrap:wrap}
+.seg button{border:0;padding:7px 16px}
+.seg button[aria-selected="true"]{background:var(--ivory);color:#151517}
+.seg button[aria-selected="true"] i{color:#3E2F66}
+.head-r{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+
+.scene{display:grid;grid-template-columns:minmax(240px,310px) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:14px 28px;min-height:0}
+aside{display:flex;flex-direction:column;gap:14px;min-width:0;align-self:center}
+.eyebrow{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.eyebrow i{font-family:var(--serif);font-style:italic;letter-spacing:0;text-transform:none;color:var(--lilac);font-size:14px}
+.big{margin:4px 0 0;font-family:var(--serif);font-weight:400;font-size:clamp(40px,4.2vw,60px);line-height:.98;letter-spacing:-.01em;text-wrap:balance}
+.big.swap{animation:swap .55s cubic-bezier(.2,.7,.2,1)}
+@keyframes swap{from{opacity:0;transform:translateY(10px);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
+.de{font-family:var(--serif);font-style:italic;color:var(--lilac);font-size:22px;line-height:1.1;margin-top:4px}
+.verdict{display:inline-flex;align-items:baseline;gap:8px;align-self:flex-start;border-radius:99px;padding:6px 14px;font-size:14px;border:1px solid rgba(236,233,227,.25)}
+.verdict b{font-weight:600}
+.verdict i{font-family:var(--serif);font-style:italic;color:var(--lilac);font-size:16px}
+.verdict.el{border-color:rgba(217,178,107,.6);color:#F3DDB0}
+.verdict.cp{border-color:rgba(240,138,93,.6);color:#FFD2BE}
+.verdict.mx{border-color:rgba(188,169,234,.6);color:#E3D9FF}
+.verdict.no{color:var(--muted)}
+.p{margin:0;font-size:15px;line-height:1.45;color:#CFCAC1;max-width:32ch}
+.p i{font-family:var(--serif);font-style:italic;color:var(--lilac);font-size:16.5px}
+.steps{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none}
+.steps li{display:flex;gap:10px;align-items:baseline;font-size:14.5px;line-height:1.4;color:var(--muted);transition:color .3s}
+.steps li b{font-family:var(--mono);font-weight:500;font-size:12px;width:16px;flex:none}
+.steps li.on{color:var(--text)}
+.steps li.on b{color:var(--gold)}
+.steps li.done{color:#B9B3A8}
+.steps li.done b{color:var(--gold)}
+.tests{display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--line);padding-top:12px}
+.tests div{display:grid;grid-template-columns:1fr auto;gap:12px;font-size:14px;color:#CFCAC1;align-items:baseline}
+.tests b{font-family:var(--mono);font-weight:500;font-size:13px;color:var(--muted);text-align:right}
+.tests b.yes{color:#F3DDB0}
+.tests div.now span{color:var(--text)}
+.recipe{margin:0;font-size:14px;line-height:1.45;color:#F3DDB0;border-left:2px solid var(--gold);padding-left:12px;max-width:34ch}
+.recipe i{font-family:var(--serif);font-style:italic;color:var(--lilac);font-size:15.5px}
+.res{font-family:var(--serif);font-style:italic;font-size:19px;line-height:1.25;color:#F3DDB0;min-height:1.2em;max-width:30ch}
+.res.bad{color:#FFB79A}
+
+main{position:relative;min-width:0;min-height:0;border-radius:18px;overflow:hidden;background:#070707;box-shadow:0 0 0 1px var(--line),0 24px 60px rgba(0,0,0,.35)}
+main canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.tag{position:absolute;left:14px;top:12px;font-size:12.5px;color:rgba(238,235,229,.82);background:rgba(12,12,13,.62);border:1px solid rgba(236,233,227,.16);
+padding:5px 11px;border-radius:99px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.tip{position:absolute;right:14px;bottom:12px;font-size:12.5px;color:rgba(238,235,229,.7);max-width:52%;text-align:right;line-height:1.35}
+
+footer{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;justify-content:center;border-top:1px solid var(--line);padding-top:12px}
+.group{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.glabel{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-right:4px}
+button{font:inherit;font-size:13.5px;color:var(--text);background:transparent;border:1px solid rgba(236,233,227,.24);min-height:36px;
+border-radius:99px;padding:8px 15px;cursor:pointer;display:inline-flex;align-items:center;gap:7px;transition:background .2s,border-color .2s,color .2s,opacity .2s}
+button:hover{border-color:var(--ivory);background:rgba(236,233,227,.06)}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+button[aria-pressed="true"]{background:var(--ivory);border-color:var(--ivory);color:#151517}
+button[aria-pressed="true"] i{color:#3E2F66}
+button:disabled{opacity:.38;cursor:not-allowed}
+button i{font-family:var(--serif);font-style:italic;color:var(--lilac);font-size:15px}
+.seg2{display:inline-flex;border:1px solid rgba(236,233,227,.22);border-radius:99px;padding:3px;gap:2px;flex-wrap:wrap}
+.seg2 button{border:0;padding:7px 13px}
+.seg2 button[aria-pressed="true"]{background:var(--ivory);color:#151517}
+.seg2 button[aria-pressed="true"] i{color:#3E2F66}
+button b{font-family:var(--mono);font-weight:500;font-size:12px;color:var(--gold)}
+@media (max-width:860px),(max-height:560px){
+html,body{height:auto}
+.app{height:auto;padding-inline:16px}
+.scene{grid-template-columns:minmax(0,1fr)}
+main{height:clamp(340px,96vw,600px);order:1}
+aside{order:2;align-self:start}
+footer{order:3}
+}
+@media (max-width:520px){.tip{display:none}}
+@media (prefers-reduced-motion:reduce){.big.swap{animation:none}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+<div class="brand"><img alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEgAAABICAYAAABV7bNHAAAPn0lEQVR42u1ce7BV1Xn/fWvtx3nc9wUuXB+AFTCgYKG2jrXepJn4Nm1sLsFJRNE0GaWZTqeTGW3rHE6w4kzGyWSa2FRTjaStjtdp02aQmNZUasZoBRQqGkDAB3C5cLmvc885++y91/r6x3cOF5ALF+4+JrTsuWfOufvss/Zav/U9ft+3vrUJdTiYQVjVpYFPWsrn7ZHza+5pLavypWyx2DIvBDCXGZ0AWhncAJBbvTIi0CiAQSLsB7BDEW0lhc1pm36L7v/bwSNt5nIKeElh1QZDBE56LJQ0MC+t6tKfym+Ia+eGH7p9rqP0tQy6lq1dQkSdadcBABjLMNbCMMNaPjI6AqAUQRNBKwWtpJvlKAYz7yelNhH4p7E1P23+ix/uqN3rP3NdzicTBioRgBigl3JjwPTnvtiUzfq3suXbreXfy6Y9F5YRRDFCY8GAAQMgJjARCNW/Y9rk6jUMJq5eoD2tkHIdQBGK5TBSil4mRT8sFiv/PCX/jyNHgMpvMITJAzVpgLi7W1NPjwGAA3+9rKNJpb/KxHdlPHemtYxiJYIFx2AiAErgmJSUMgALYlYgJ+u7UIpQCqP3iemJEVv+u+l/+Uzf8X372AFigPBst6KlPWZP7o5UR5r+hEB/nvLd6UElQhBbQ3IHRQmr8nFSZhlAylE65bsIKtEBBj/SV+bvzM4/FfCz3RpLe+yZStMZdZxzOVUzvqMP33mdJvpmynMvKwURImtiMDQR1QWU8SWLGQTjKu1kUi6CMPofw/z1hvt+8MLxfa4rQPxst6alPeaDP+tOt3Vkv+lrvZIZKEXRrwSY8YDKuK5DBFSM+e5AX/HrF36rp1zr++m0p05Tchxa2mN6v7FswdTpDS9nfW9lMYxsMYosgZxfNTgAQEREIKcYRbYYRjbreyunTm94ufcbyxbQ0h7DuZxTFwniXM6hfD4eyN9xUyal/8FRqqVQCWNF5ODX+LDMcaPvObG1Q6XAfKkt99S62lgSA6jW4ODq5SvSnvP3xjKFxhpF0DgLDsswnlZaK+JyGN/d+sDaJycKkpowOA8u/3JT2nsisoYja+zZAg4AKIKOrLGRNdyU9p4YfHD5lymfjyeibmoi4PSvXr6iKeU9XgxjExsmAimcZQeBVGyYimFsmlLe4/2rl6+YCEh0Km91OL/8hmzaWRfH1kbWKvVrYIgnaZPYVco6jlLFcnxTe27t+pN5NzUuz1naYw7l7rgk4zvPGMOI2dLZDo6oG1HMloxhZHznmUO5Oy6pejc1IQliBqGnW723LeO2+3g147mLCkFoFNGZ2xwigBMOtCfZpmU2jSlPl8Joy+EKrpy1oBShu8ceH+h+FLUeCR9aHH6kMe0vKgRhPGlw4njscxLAAGNtnrkk6UIQxo1pf1GLw4/Q0h6Dnm51Ugmq6WJhzZ2/n3adF0thFDPDmYxpBFtg1mxg316gUgFcF7B87J3HlYSjojhmQCkgNnJu9m8A7++ZtGQSIc54rlOO4k833v+Dnx1vj9Qxwee2+czf/ppvrH3UWMuGWU1ymoBKBdR5PujmPwA8DyiX5W7GAGEokkDqo9JFCrBHXQMAlQAAg667CXTxXCAIBLRJHIZZGWvZWPsof/trPrbN56Onb6z1XJemfN6OFIdWNmdS88pRbFQS7lwpoP8gMOcS0LIvgeZfKmA0NgHnXwA0NQFBSQBTSl7MQLkEZLJyTWubtHXRxaAvfBG4fLG0mYTRBqlyFJvmTGreSHFoJeXzFrkufYyKMct7YdVt7fD8XzqaWsPY0mRzNyASCbhwFuhznwcrBSIChoaAhgbAxEAYAb37wBt+JudBQCYNuuZTopqOK5I3WgAam8CkpNfrfwy8vQ3w/UmrGTPYcxTHhgcRVi5pXPX04Wr3WezLqi5N+Q3x0IPePc0Zr324FMSUVIxFJNJgLWAs2NEg1wH/xwtil5QCzfsE6Pqbge3viDp9YgEwOAD+l+cE4ClTQVdfAygNBAEo5QOlEpgSc4gUGmOaM6n2YeZ7iLCac10OsCGmmr4dzHVnU256u+foGRVjmU4z0j+pB2tqBm67HZRKA8VR8HPPAAf7ZPYBAfDieaDuZYDng9f9K/D6a0A6LW1EEZDOyPfTOgTsnn8C79sn0pUAhWDA+lpRGJveICrPm5bvKYoK5nKaAE656VubMn5nEFubCDjHG2sG4DjA668KOA2NgNaiQi2twK4d4M0bgZ3bgc0bgZYWwPXkmkwGCMrgn//XUXnBZDkrASqIrW3K+J0pN30rAYxcTisAVhCku6xlTpwqMwOeB/LFjvCeXVW7YUW6yiWgVBIwdr8LvP2WgBIE8l0ci8R4HrB/rxhnz0tMco7nPNYyM+iuGp9UlM/boTUrLnIUXVUMI1DSUTqzeCM/BYwMA8WiABCG4p2uuBKYf6kM+NBB8IcfiKTNvQT0O1cBU6eJiqnqbwYOC5gNjdJ2gtEPEXQxjOAoumpozYqLKJ+31QUqc2M2m3KHS0FMSDABRgRYC2pplUGHoQwqNsD5F4A++zkg2yDX7dwhticMQdfdCFy6SNxrGIKf/zdg107Bu1KR69va6xXMmsaM7w4XgxsBfEdVZet6tozq0kyiyw4gAK2tYGZh0VWeQ1dcCc5kRb2KRWDOPGDmbDHCCxaKepVLgOuAfvtKQMu8kZ8S0JubxzhTon0mYmH61wOAGnj4K81gLKlE8WnnqCeMkJ8WItjYBKQzcj6VknMYCzqpalsYELtT84K+D2glUtjaChgDdr1Js+jxXEoligHGkoGHv9KsYMKFWqmO0FieNDEcL1nADLJG7Mbsi4CwAn53B8j3Ac8VNRseAvcfAoYGQYf7gcZGkbh0BrzrXaAwAlw4SzhRHIHqs9RW5USWtVIdMOFCRwOLM55DhSAyiRtoqhrpYgHsuqC9HwJ7PwDapgCbN4Itg+bOE9L3zlug624C4gj49/XA5UtE4t7fDfz3a8KliqPggQFgRieoXJRYDcmvGTDDZnxHj1bixQ4zL6p7FswYkHaANzYBB3pFkkgBr78KfnOTuPTzzgemTAHiGFwoAD96TlQrisRrMQP79oI2vw784efFblmuT67pyNzyIocIc2LLUkiQtNhaK3bjgpnA0CD4vd1AqmqPAHH9zEIED/eLCx8cBIYGhRpYW73Gym/8FPi9PaChQWBGZzV1YuugZ0yxZRBhjgPgPGMtkLQFIpJBZbLAlKnAgf0y6647NuNsx5IKUQR+7RfClY58x8dKh1ZAcRQ40Aue0SnAlkrCq5KUIiYyAvx5CowWwwyqh9UzRoxtNgv0H5L/T8Qk2Io6bX8H6O0dU6lxQOdDB0GZrNgoY+piqA0zwGhxmLixHlJaGzhlGwDtiF05FePW+hQZxuoACiOAo0HZBjDXp/PWMpi4URHI4XrcgSRA5VRKPgfBxMKSiahKUBYzmk5XqVbywi8Mjpw6LwAyyJWyQxpPvU43riMCR5FkubQGwHUdgWJw/LEsdtVUgROR/7p3lwAwOFbEVFCK6nYbrgWolGDcxFVpiqJqqFIHyVEEYiooEIY0Ua32L9k0B5G44VqgmlSeq0YVSsWq2ibeddZEAGFIAdinlZJq0uSnARgdkfChoTEhw8+gWsJ/tFCfgJWYtbS7TzFjp6MIYEpegrQGCgVgdBRob68p9uSPKVNFMguF5EmiEEV2FIEZOxURbambH1BK3PvBPmD6DMDzj2LPZ2icXVfCjL5eWYSsT8qjyh5oizLA5lIYMxGSv1M1o8i73wXap0j6NI7OzN3XckNTpwHTOsC7d43ljJLvtiqFMRtgs4L2thpr+zytqC6G2nGAPbuBKJJV1TPlQ9Uwgy5bJEDt2SVtc/IG2tOKjLV90N5W1XbfY8MgbPJl/4StC0CDAxJnLfpNYNp0yU2fjmooJevy550PXL4YvP2X0mYdAAJgfdcBCJva7ntsWFUV7iekqD6erDpA3rwJIAX69LWSX45jWak45W+rqxmZLOgz1wsgb2xE3aoAiZlkHe8nYzlorZ8vlsNoUnVAJ5Oi2prWm5uAi+eCbrhJjG1QHpMQVa3wIBr7XCtiaGkBPnur5JW2vCFL1q5Xl0SZItLFchhB6+cl1MjlVMv9T+6OLb+S9Vwww9QFJMcB/+LnMrj5l4G6bwPmzJXvy2V5VSryqn32fGDJFUD3baCZs4D9e8GvvFwlnVyPbpqs5yK2/ErL/U/u5lxOOVUpsgR+QinqYtRh5wmzqFWxCH5hHeiPvgCe0Qm65VbgUB+w70NgYACoVCRvl82KtzrvAqClRaAoFsEvPC/s2Z0kXTiJa5cqVX7iiEDVtXhhPF40oxN0w83gpmbJTjkOatVoDAIpAlsLxEbMYmEY/MI6YP9+SazZuoBz4uIFWaTv0h35nlEGfS/lu1SX6akRvWxWVKdQwJECJIbwozgGxZFQApCwASLJV0exeK06ZvdSvksM+l5HvmcUuS5NqFbY1K2A6gTSQ4t/C1h4uazLVys2aOYsYHrnWDlMpQL09YJ37QRd3SV57YN9wME+8EsvJs6eT1lARQTmXJfTlH+6f/ih2x9K++lHQhPESHKd3krembe+CXg+aM5cUKUC7j8EfmMj0NxSBYiE84yMANOng6wFF4vgt7bKmlo9pIjYpH3XGSmXH2rOP93P6HKour2UjtJBQi5HaBtwh0eHt6RdZ24pilklSThqpTB3fRW8/seg9inAwGFZOXWcsQS81gLCjE5Qx3SwMaDfvQb82KOi/QmGFxZsM65D5Sje0dzQvAgDbRHyea5lmZyjMmjMC95WtLSnUlhz571aqRc1kWFO0FjXYrMfPSelLh+8L3d2qt2ovTMLQTzQC963F0ilwEEAuI7UNCZ4aCKrlXK0UvfSn/5NhZ/t1nRURPHRSvtqnfDg6uXfbWlI3TtUDJLfExZHUll2GjkghKHwnySlhzluyaacodHg0dYH1q480Z6Nj2crwniDrvdvTg7OmW1FIAJj23yenX8qqFSwLIrtiKe14iRd/5kMNEFwGGw9rVUU25FKBctm558KsG0+n+iBBOe2Q53JdigAqG2Abc+tXT9aie9Oe47WSkmN41kMjlbKpj1Hj1biu9tza9fXNiqPi8MpxfHoLZkp7/FSFFljJSA4m8BhsNWKkHFdNRKEf9z6V2u/P5F9q+c29Z4qAJiQA6nu7Wx9YO2TpcDcohUNNfqutszxWaBWcaPvaq1oqBSYW04HnAkDdDRIbbmn1g1WSldH1mxqyaYcBltbr+B2kgyZwbYlm3IiazYNVkpXn+6e+Qmr2Im82/+XR1Oce7hJPQA6EtyeezzOBDp57gFLE5Omc4/omtjsnnvI20SB+r/ymMD/BU5OUL0f5BLbAAAAAElFTkSuQmCC"><b>BOUNDLESS | ONLINESCHOOL</b><span>Science · Class 7/8 · Separating mixtures</span></div>
+<div class="head-r"><div class="seg" role="tablist" aria-label="Simulation">
+<button id="t1" role="tab" type="button" aria-selected="true">Choose the method <i>Die Methode wählen</i></button>
+<button id="t2" role="tab" type="button" aria-selected="false">Salty sand challenge <i>Salziger Sand</i></button>
+</div></div>
+</header>
+
+<!-- ===================================================== CHOOSE THE METHOD -->
+<section class="scene" id="s1">
+<aside>
+<div>
+<div class="eyebrow">The mixture <i>(das Gemisch)</i></div>
+<div class="big" id="mName">Sand and gravel</div>
+<div class="de" id="mDe">Sand und Kies</div>
+</div>
+<div class="verdict no" id="mVerdict">Pick a tool</div>
+<p class="p" id="mNote"></p>
+<p class="recipe" id="mProp" hidden></p>
+<div class="tests" id="mList"></div>
+</aside>
+<main id="m1">
+<canvas id="cv1" aria-label="A lab bench with a beaker of a mixture and a tool to separate it"></canvas>
+<div class="tag" id="mTag">Pick a tool</div>
+<div class="tip" id="mTip"></div>
+</main>
+<footer>
+<div class="group"><span class="glabel">Mixture</span><div class="seg2" role="group" aria-label="Mixture">
+<button type="button" data-mix="gravel" aria-pressed="true">Sand + gravel <i>Kies</i></button>
+<button type="button" data-mix="iron" aria-pressed="false">Iron + sulfur <i>Eisen + Schwefel</i></button>
+<button type="button" data-mix="sandw" aria-pressed="false">Sand + water <i>Sand + Wasser</i></button>
+<button type="button" data-mix="saltw" aria-pressed="false">Salt water <i>Salzwasser</i></button>
+</div></div>
+<div class="group"><span class="glabel">Tool</span><div class="seg2" role="group" aria-label="Tool">
+<button type="button" data-tool="sieve" aria-pressed="false">Sieve <i>Sieb</i></button>
+<button type="button" data-tool="magnet" aria-pressed="false">Magnet <i>Magnet</i></button>
+<button type="button" data-tool="filter" aria-pressed="false">Filter <i>Filter</i></button>
+<button type="button" data-tool="evap" aria-pressed="false">Evaporate <i>Eindampfen</i></button>
+</div>
+<button type="button" id="mAgain">Start again</button></div>
+</footer>
+</section>
+
+<!-- ===================================================== SALTY SAND -->
+<section class="scene" id="s2" hidden>
+<aside>
+<div>
+<div class="eyebrow">Challenge <i>(Aufgabe)</i></div>
+<div class="big" id="sName">Salty sand</div>
+<div class="de" id="sDe">Salziger Sand</div>
+</div>
+<p class="p" id="sNote"></p>
+<ol class="steps" id="sSteps">
+<li><b>1</b>Add water and stir. The salt dissolves. The sand does not.</li>
+<li><b>2</b>Filter. The sand stays on the filter paper.</li>
+<li><b>3</b>Evaporate the filtrate. The water boils away. Salt crystals are left.</li>
+</ol>
+<div class="res" id="sMsg"></div>
+</aside>
+<main id="m2">
+<canvas id="cv2" aria-label="A lab bench with a beaker of salty sand, a filter funnel and an evaporating dish"></canvas>
+<div class="tag" id="sTag">Sand and salt, mixed</div>
+<div class="tip" id="sTip"></div>
+</main>
+<footer>
+<div class="group">
+<button type="button" data-step="1"><b>1</b>Add water and stir <i>Wasser zugeben, umrühren</i></button>
+<button type="button" data-step="2"><b>2</b>Filter <i>filtrieren</i></button>
+<button type="button" data-step="3"><b>3</b>Evaporate <i>eindampfen</i></button>
+</div>
+<button type="button" id="sAgain">Start again</button>
+</footer>
+</section>
+</div>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const cl = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, lerp = (a, b, u) => a + (b - a) * u;
+const ez = u => { u = cl(u); return u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2; }, sm = u => { u = cl(u); return u * u * (3 - 2 * u); };
+const seeded = s => { s = (s % 2147483646) + 1; return () => (s = s * 16807 % 2147483647) / 2147483647; };
+const SANS = '"Instrument Sans","Helvetica Neue",Helvetica,Arial,sans-serif', SERIF = '"Instrument Serif",Georgia,serif';
+const K = .16, G = 70, PI = Math.PI;
+let GA = 1, LASTS = null;                     // base alpha (apparatus fades in), last solid layer drawn
+
+/* ---------- geometry: how high does a given amount fill a vessel? ---------- */
+function clip(P, g, d){ const o = [];
+for (let i = 0; i < P.length; i++){ const a = P[i], b = P[(i + 1) % P.length], da = a[0] * g[0] + a[1] * g[1] - d, db = b[0] * g[0] + b[1] * g[1] - d;
+if (da >= 0) o.push(a); if ((da >= 0) !== (db >= 0)){ const u = da / (da - db); o.push([a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]); } }
+return o; }
+function sarea(P){ let s = 0; for (let i = 0; i < P.length; i++){ const a = P[i], b = P[(i + 1) % P.length]; s += a[0] * b[1] - b[0] * a[1]; } return s / 2; }
+/* the part of polygon P under a level line (g = "down" in local coordinates) that has area A */
+function level(P, g, A){
+if (A <= .01) return null; const tot = Math.abs(sarea(P)); if (A >= tot) return {p: P, d: null};
+let lo = 1e9, hi = -1e9; for (const p of P){ const q = p[0] * g[0] + p[1] * g[1]; if (q < lo) lo = q; if (q > hi) hi = q; }
+for (let i = 0; i < 22; i++){ const m = (lo + hi) / 2; if (Math.abs(sarea(clip(P, g, m))) > A) lo = m; else hi = m; }
+return {p: clip(P, g, lo), d: lo}; }
+const poly = (c, P) => { c.beginPath(); c.moveTo(P[0][0], P[0][1]); for (let i = 1; i < P.length; i++) c.lineTo(P[i][0], P[i][1]); c.closePath(); };
+const halfEll = (rx, d, y0, n = 16) => { const P = []; for (let i = 0; i <= n; i++){ const a = i / n * PI; P.push([rx * Math.cos(a), y0 + d * Math.sin(a)]); } return P; };
+function cupPoly(w, h){ const rx = w / 2 - .28, ry = (w / 2) * K, P = [[-rx, -h + .2]];
+for (let i = 0; i <= 10; i++){ const a = PI - i / 10 * PI; P.push([rx * Math.cos(a), -ry - .28 + ry * Math.sin(a)]); } P.push([rx, -h + .2]); return P; }
+const FL = {wb: 15, h: 17, wn: 4.4, hn: 4.6};
+function flaskPoly(F){ const rx = F.wb / 2 - .3, ry = F.wb / 2 * K, n = F.wn / 2 - .25, P = [[-n, -F.h + .2], [-n, -(F.h - F.hn)]];
+for (let i = 0; i <= 10; i++){ const a = PI - i / 10 * PI; P.push([rx * Math.cos(a), -ry - .28 + ry * Math.sin(a)]); } P.push([n, -(F.h - F.hn)], [n, -F.h + .2]); return P; }
+FL.P = flaskPoly(FL); FL.lip = [FL.wn / 2 + .3, -FL.h - .1];
+const SIEVE_P = halfEll(10.3, 6.5, 0), PAPER_P = [[-6.9, -33.4], [6.9, -33.4], [0, -26]], DISH_P = halfEll(6.85, 4.25, -26.2), PETRI_P = cupPoly(22, 2.6), BOWL_P = cupPoly(22, 8);
+/* gravel: drop stones one by one into a vessel until they rest on the bottom or on other stones */
+function pack(P, n, seed){
+const R = seeded(seed), out = []; let ymin = 1e9, xmin = 1e9, xmax = -1e9;
+for (const p of P){ ymin = Math.min(ymin, p[1]); xmin = Math.min(xmin, p[0]); xmax = Math.max(xmax, p[0]); }
+const Q = P.map(p => [p[0], p[1] < ymin + .05 ? p[1] - 3.2 : p[1]]), sg = Math.sign(sarea(Q));
+const inside = (x, y, r) => { for (let i = 0; i < Q.length; i++){ const a = Q[i], b = Q[(i + 1) % Q.length], ex = b[0] - a[0], ey = b[1] - a[1], L = Math.hypot(ex, ey) || 1;
+if ((ex * (y - a[1]) - ey * (x - a[0])) / L * sg < r) return false; } return true; };
+for (let i = 0; i < n; i++){ const r = .95 + R() * .45; let best = null;
+for (let j = 0; j < 26; j++){ const x = xmin + r + R() * Math.max(0, xmax - xmin - 2 * r); let last = null;
+for (let y = ymin - 6; y < 6; y += .15){ if (inside(x, y, r) && out.every(s => Math.hypot(s.x - x, s.y - y) > (s.r + r) * .9)) last = y; else if (last !== null) break; }
+if (last !== null && (!best || last > best.y)) best = {x, y: last, r}; }
+out.push(Object.assign(best || {x: (R() - .5) * 4, y: ymin - 1.6 - R(), r}, {i: i + seed % 7})); }
+return out; }
+
+/* ---------- view: one canvas, world units, a bench ---------- */
+class View {
+constructor(cv, W, H, x0 = 0){ this.x0 = x0; this.cv = cv; this.c = cv.getContext('2d'); this.W = W; this.H = H; this.key = 0; this.s = 1; this.ox = 0; this.oy = 0; this.d = 1; }
+size(){ const r = this.cv.getBoundingClientRect(), d = Math.min(window.devicePixelRatio || 1, 2);
+this.cv.width = Math.max(2, Math.round(r.width * d)); this.cv.height = Math.max(2, Math.round(r.height * d)); this.d = d;
+this.s = Math.min(this.cv.width / this.W, this.cv.height / this.H); this.ox = (this.cv.width - this.W * this.s) / 2 - this.x0 * this.s; this.oy = (this.cv.height - this.H * this.s) * (this.cv.height > this.cv.width ? .56 : .72); this.key++; }
+begin(sx){
+const c = this.c, W = this.cv.width, H = this.cv.height, s = this.s, by = this.oy + 49 * s, fy = this.oy + 62.6 * s;
+c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
+c.fillStyle = '#0A0A0B'; c.fillRect(0, 0, W, H);
+let g = c.createRadialGradient(this.ox + sx * s, this.oy + 16 * s, 0, this.ox + sx * s, this.oy + 16 * s, 75 * s);
+g.addColorStop(0, '#1E1D1C'); g.addColorStop(1, '#0A0A0B'); c.fillStyle = g; c.fillRect(0, 0, W, by);
+g = c.createLinearGradient(0, by, 0, fy); g.addColorStop(0, '#171615'); g.addColorStop(1, '#2A2826'); c.fillStyle = g; c.fillRect(0, by, W, fy - by);
+c.save(); c.translate(this.ox + sx * s, this.oy + 55 * s); c.scale(1, .2); g = c.createRadialGradient(0, 0, 0, 0, 0, 50 * s);
+g.addColorStop(0, 'rgba(255,238,210,.08)'); g.addColorStop(1, 'rgba(255,238,210,0)'); c.fillStyle = g; c.beginPath(); c.arc(0, 0, 50 * s, 0, 7); c.fill(); c.restore();
+c.fillStyle = 'rgba(236,233,227,.07)'; c.fillRect(0, by, W, Math.max(1, this.d));
+c.fillStyle = 'rgba(236,233,227,.12)'; c.fillRect(0, fy, W, Math.max(1, this.d));
+g = c.createLinearGradient(0, fy, 0, Math.max(fy + 1, H)); g.addColorStop(0, '#151413'); g.addColorStop(1, '#0A0A0A'); c.fillStyle = g; c.fillRect(0, fy + this.d, W, H - fy);
+c.setTransform(s, 0, 0, s, this.ox, this.oy);
+}
+}
+/* a label: English line, German line below (drawn in screen pixels so it stays sharp and readable) */
+function lab(v, x, y, en, de, al = 'center', a = 1, col = 'rgba(238,235,229,.9)'){
+if (a <= .01) return; const c = v.c, s = v.s, d = v.d; c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = a;
+const X = v.ox + x * s, Y = v.oy + y * s, f1 = Math.max(12 * d, 1.42 * s), f2 = Math.max(13 * d, 1.58 * s);
+c.shadowColor = 'rgba(0,0,0,.85)'; c.shadowBlur = 6 * d; c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+c.font = `500 ${f1}px ${SANS}`; let w = c.measureText(en).width; if (de){ c.font = `italic ${f2}px ${SERIF}`; w = Math.max(w, c.measureText(de).width); }
+const k = al === 'center' ? .5 : al === 'right' ? 1 : 0, L = Math.max(8 * d, Math.min(v.cv.width - 8 * d - w, X - w * k)), ox = L + w * k;
+c.textAlign = al; c.fillStyle = col; c.font = `500 ${f1}px ${SANS}`; c.fillText(en, ox, Y);
+if (de){ c.fillStyle = '#BCA9EA'; c.font = `italic ${f2}px ${SERIF}`; c.fillText(de, ox, Y + f2 * 1.08); } c.restore(); }
+function lead(c, x1, y1, x2, y2, a = 1){ if (a <= .01) return; c.save(); c.globalAlpha = a; c.strokeStyle = 'rgba(236,233,227,.4)'; c.lineWidth = .08; c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke();
+c.fillStyle = 'rgba(236,233,227,.8)'; c.beginPath(); c.arc(x2, y2, .24, 0, 7); c.fill(); c.restore(); }
+function shadow(c, x, y, rx, a = .55){ c.save(); c.globalAlpha = GA; c.translate(x, y); c.scale(1, .16); const g = c.createRadialGradient(0, 0, 0, 0, 0, rx);
+g.addColorStop(0, `rgba(0,0,0,${a})`); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.beginPath(); c.arc(0, 0, rx, 0, 7); c.fill(); c.restore(); }
+
+/* ---------- textures: sand, sulfur, iron filings, salt crystals, iron sulfide ---------- */
+const TILES = {
+sand:  {b: '#9A7748', n: 95, r: [.17, .32], c: ['#D9B57B', '#C49B60', '#E8CF9C', '#A57D4C', '#B89059', '#8A673D'], s: 'p'},
+wsand: {b: '#5A4630', n: 95, r: [.17, .32], c: ['#8C6C44', '#7A5D39', '#A08058', '#6A5033', '#977550'], s: 'p'},
+sulfur:{b: '#C7A324', n: 150, r: [.1, .19], c: ['#F2D64A', '#FFE87A', '#DDB92F', '#E8C537', '#B8941A'], s: 'd'},
+iron:  {b: null, n: 120, r: [.2, .34], c: ['#4E5458', '#8B9296', '#33383B', '#B4BBBF', '#5E656A'], s: 'l'},
+salt:  {b: '#C4C9CD', n: 85, r: [.14, .26], c: ['#FFFFFF', '#F1F3F5', '#E1E5E8', '#D3D8DC'], s: 'q'},
+salto: {b: null, n: 30, r: [.15, .26], c: ['#FFFFFF', '#F4F6F8', '#E6EAED'], s: 'q'},
+fes:   {b: '#24211F', n: 90, r: [.16, .3], c: ['#3B3633', '#4B4541', '#1A1716', '#59514B'], s: 'p'}
+};
+function grain(x, sh, px, py, r, col, a, R){
+x.save(); x.translate(px, py); x.rotate(a);
+if (sh === 'p'){ x.beginPath(); const n = 6 + (R() * 3 | 0); for (let i = 0; i < n; i++){ const t = i / n * 6.283, q = r * (.7 + R() * .35); i ? x.lineTo(Math.cos(t) * q, Math.sin(t) * q) : x.moveTo(q, 0); } x.closePath();
+x.fillStyle = 'rgba(0,0,0,.35)'; x.save(); x.translate(r * .15, r * .25); x.fill(); x.restore(); x.fillStyle = col; x.fill(); x.fillStyle = 'rgba(255,255,255,.18)'; x.fillRect(-r * .4, -r * .4, r * .35, r * .25); }
+else if (sh === 'd'){ x.fillStyle = col; x.beginPath(); x.arc(0, 0, r, 0, 7); x.fill(); }
+else if (sh === 'l'){ x.lineCap = 'round'; x.strokeStyle = 'rgba(0,0,0,.4)'; x.lineWidth = r * .55; x.beginPath(); x.moveTo(-r * 1.1, r * .2); x.lineTo(r * 1.1, r * .2); x.stroke();
+x.strokeStyle = col; x.lineWidth = r * .45; x.beginPath(); x.moveTo(-r * 1.1, 0); x.lineTo(r * 1.1, 0); x.stroke(); }
+else { const q = r * .8; x.fillStyle = col; x.fillRect(-q, -q, 2 * q, 2 * q); x.fillStyle = 'rgba(90,100,110,.22)'; x.beginPath(); x.moveTo(q, -q); x.lineTo(q, q); x.lineTo(-q, q); x.closePath(); x.fill();
+x.strokeStyle = 'rgba(110,120,130,.55)'; x.lineWidth = Math.max(.5, r * .1); x.strokeRect(-q, -q, 2 * q, 2 * q); }
+x.restore(); }
+function tile(v, key){
+const T = TILES[key], u = v.s, P = Math.max(16, Math.round(6 * u)), cv = document.createElement('canvas'); cv.width = cv.height = P;
+const x = cv.getContext('2d'), R = seeded(key.length * 131 + key.charCodeAt(0));
+if (T.b){ x.fillStyle = T.b; x.fillRect(0, 0, P, P); }
+for (let i = 0; i < T.n; i++){ const gx = R() * P, gy = R() * P, r = (T.r[0] + R() * (T.r[1] - T.r[0])) * u, col = T.c[R() * T.c.length | 0], a = R() * 6.28, sd = R() * 1e6 | 0;
+for (const ox of [-P, 0, P]) for (const oy of [-P, 0, P]){ const px = gx + ox, py = gy + oy; if (px < -2 * r || px > P + 2 * r || py < -2 * r || py > P + 2 * r) continue; grain(x, T.s, px, py, r, col, a, seeded(sd)); } }
+const p = v.c.createPattern(cv, 'repeat');
+try { p.setTransform(new DOMMatrix([1 / u, 0, 0, 1 / u, 0, 0])); return p; } catch (e) { return T.b || 'rgba(120,120,120,.6)'; } }
+function pats(v){ if (v.patKey === v.key) return; v.pat = {}; for (const k in TILES) v.pat[k] = tile(v, k); v.patKey = v.key; v.spr = {}; }
+function looks(v, V){
+const p = v.pat, L = [], wet = V.liq > .3 || V.wet, tot = V.sand + V.su + V.fe + V.salt + V.fes;
+if (V.sand > .01) L.push([wet ? p.wsand : p.sand, 1]); else if (V.su > .01) L.push([p.sulfur, 1]); else if (V.salt > .01) L.push([p.salt, 1]); else L.push([p.fes, 1]);
+if (V.fe > .01) L.push([p.iron, V.su > .01 ? cl(V.fe / V.su * 1.15) : 1]);
+if (V.salt > .01 && V.sand > .01) L.push([p.salto, cl(V.salt / (V.sand * .3))]);
+if (V.fes > .01 && tot > V.fes) L.push([p.fes, cl(V.fes / tot * 1.15)]);
+return L; }
+const V0 = o => Object.assign({sand: 0, su: 0, fe: 0, salt: 0, fes: 0, liq: 0, mud: 0, dis: 0, heat: 0, wet: 0}, o || {});
+function liqCol(V, a = 1){ const m = cl(V.mud * 1.4); return `rgba(${lerp(150, 132, m) | 0},${lerp(196, 102, m) | 0},${lerp(228, 60, m) | 0},${lerp(.24, .82, m) * a})`; }
+
+/* contents of a vessel: solids at the bottom, liquid above. Level lines stay level even when the vessel tilts. Returns the local y of the top. */
+function contents(c, v, P, th, V, k, surf){
+const g = [Math.sin(th), Math.cos(th)], sus = V.liq > .5 ? V.sand * cl(V.mud) * .7 : 0;
+const As = (V.sand - sus + V.su + V.fe + V.salt + V.fes) * k, Al = V.liq > .05 ? (V.liq + sus) * k : 0;
+let top = null; LASTS = null;
+const edge = (L, col, fill) => {
+if (L.d === null) return Math.min(...L.p.map(q => q[1]));
+const sp = L.p.filter(q => Math.abs(q[0] * g[0] + q[1] * g[1] - L.d) < 1e-4); if (sp.length < 2) return null;
+const a = sp[0], b = sp[sp.length - 1];
+if (surf && Math.abs(th) < .02){ const cx = (a[0] + b[0]) / 2, rx = Math.abs(b[0] - a[0]) / 2; c.save(); poly(c, P); c.clip(); c.beginPath(); c.ellipse(cx, a[1], rx, rx * K, 0, 0, 2 * PI);
+c.fillStyle = fill; c.fill(); c.strokeStyle = col; c.lineWidth = .08; c.stroke(); c.restore(); }
+else { c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.strokeStyle = col; c.lineWidth = .12; c.stroke(); }
+return (a[1] + b[1]) / 2; };
+if (Al > .02){ const L = level(P, g, As + Al); if (L){ c.globalAlpha = GA; poly(c, L.p); c.fillStyle = liqCol(V); c.fill();
+top = edge(L, V.mud > .25 ? 'rgba(205,175,125,.55)' : 'rgba(215,236,248,.6)', V.mud > .25 ? 'rgba(175,140,90,.35)' : 'rgba(205,230,246,.13)'); } }
+if (As > .02){ const S = level(P, g, As); if (S){ LASTS = S.p;
+for (const [f, a] of looks(v, V)){ if (a < .01) continue; c.globalAlpha = GA * a; poly(c, S.p); c.fillStyle = f; c.fill(); }
+c.globalAlpha = GA;
+if (V.heat > .01){ c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = GA * cl(V.heat); poly(c, S.p); c.fillStyle = 'rgba(255,118,40,.6)'; c.fill(); c.restore(); }
+const t2 = edge(S, 'rgba(255,240,215,.22)', 'rgba(255,245,225,.06)'); if (top === null) top = t2;
+if (V.salt > .3 && !V.sand && S.d !== null){ const sp = S.p.filter(q => Math.abs(q[0] * g[0] + q[1] * g[1] - S.d) < 1e-4); if (sp.length > 1){ const a = sp[0], b = sp[sp.length - 1], n = Math.min(40, Math.abs(b[0] - a[0]) * cl(V.salt / 6) * 1.6 | 0), R = seeded(3);
+for (let i = 0; i < n; i++){ const u = R(), x = lerp(a[0], b[0], u), y = lerp(a[1], b[1], u) - R() * .25, q = .16 + R() * .14; c.save(); c.translate(x, y); c.rotate(R() * 1.5);
+c.fillStyle = '#FFFFFF'; c.fillRect(-q, -q, 2 * q, 2 * q); c.fillStyle = 'rgba(120,130,140,.35)'; c.fillRect(0, -q, q, 2 * q); c.strokeStyle = 'rgba(90,100,110,.6)'; c.lineWidth = .04; c.strokeRect(-q, -q, 2 * q, 2 * q); c.restore(); } } } } }
+c.globalAlpha = GA; return top; }
+
+/* ---------- sprites ---------- */
+function spr(v, key, w, h, fn){ const k = key; if (v.spr[k]) return v.spr[k]; const cv = document.createElement('canvas'); cv.width = Math.max(2, Math.ceil(w)); cv.height = Math.max(2, Math.ceil(h)); fn(cv.getContext('2d'), cv.width, cv.height); v.spr[k] = cv; return cv; }
+const STONE = [['#BDB2A0', '#8A7F6E', '#4A433A'], ['#A99D8A', '#7A6F5F', '#3F382F'], ['#C6B79E', '#958569', '#52463A'], ['#A3A19B', '#6F6C66', '#393735'], ['#B79F84', '#86705A', '#4A3D30']];
+function stone(c, v, i, x, y, r){
+const S = spr(v, 'st' + i + '_' + r.toFixed(2), r * 2.5 * v.s + 2, r * 2.5 * v.s + 2, (x, W) => {
+const R = seeded(i * 733 + 11), m = W / 2, rr = r * v.s, n = 9, pts = [], pal = STONE[i % 5];
+for (let j = 0; j < n; j++){ const a = j / n * 2 * PI, q = rr * (.84 + R() * .18); pts.push([m + Math.cos(a) * q * 1.08, m + Math.sin(a) * q * .9]); }
+const path = () => { x.beginPath(); for (let j = 0; j <= n; j++){ const p = pts[j % n], q = pts[(j + 1) % n], mx = (p[0] + q[0]) / 2, my = (p[1] + q[1]) / 2; j ? x.quadraticCurveTo(p[0], p[1], mx, my) : x.moveTo(mx, my); } x.closePath(); };
+x.save(); x.translate(rr * .12, rr * .2); path(); x.fillStyle = 'rgba(0,0,0,.45)'; x.fill(); x.restore();
+const g = x.createRadialGradient(m - rr * .35, m - rr * .42, rr * .08, m, m, rr * 1.15); g.addColorStop(0, pal[0]); g.addColorStop(.55, pal[1]); g.addColorStop(1, pal[2]);
+path(); x.fillStyle = g; x.fill(); x.save(); path(); x.clip();
+for (let j = 0; j < 14; j++){ x.fillStyle = R() < .5 ? 'rgba(0,0,0,.18)' : 'rgba(255,255,255,.14)'; x.beginPath(); x.arc(m + (R() - .5) * rr * 1.6, m + (R() - .5) * rr * 1.4, rr * (.04 + R() * .06), 0, 7); x.fill(); }
+x.restore(); x.fillStyle = 'rgba(255,255,255,.28)'; x.beginPath(); x.ellipse(m - rr * .32, m - rr * .4, rr * .3, rr * .13, -.5, 0, 7); x.fill(); });
+const w = S.width / v.s; c.drawImage(S, x - w / 2, y - w / 2, w, w); }
+function puff(v){ return spr(v, 'puff', 64, 64, (x, W) => { const g = x.createRadialGradient(W / 2, W / 2, 0, W / 2, W / 2, W / 2); g.addColorStop(0, 'rgba(240,244,248,.9)'); g.addColorStop(.5, 'rgba(230,236,242,.35)'); g.addColorStop(1, 'rgba(230,236,242,0)'); x.fillStyle = g; x.fillRect(0, 0, W, W); }); }
+function ball(v, col, r){ const px = r * v.s; return spr(v, 'b' + col + r.toFixed(2), px * 2.2 + 2, px * 2.2 + 2, (x, W) => { const m = W / 2, g = x.createRadialGradient(m - px * .35, m - px * .38, px * .08, m, m, px);
+g.addColorStop(0, col[1]); g.addColorStop(.5, col[0]); g.addColorStop(1, col[2]); x.fillStyle = g; x.beginPath(); x.arc(m, m, px, 0, 7); x.fill();
+x.fillStyle = 'rgba(255,255,255,.6)'; x.beginPath(); x.ellipse(m - px * .33, m - px * .38, px * .26, px * .15, -.6, 0, 7); x.fill(); }); }
+function drawSpr(c, v, S, x, y){ const w = S.width / v.s, h = S.height / v.s; c.drawImage(S, x - w / 2, y - h / 2, w, h); }
+
+/* ---------- glass ---------- */
+function glassFill(c, x0, x1){ const g = c.createLinearGradient(x0, 0, x1, 0); g.addColorStop(0, 'rgba(205,225,238,.17)'); g.addColorStop(.12, 'rgba(205,225,238,.05)');
+g.addColorStop(.6, 'rgba(205,225,238,.025)'); g.addColorStop(.9, 'rgba(205,225,238,.07)'); g.addColorStop(1, 'rgba(205,225,238,.16)'); c.fillStyle = g; c.fill(); }
+function gline(c, a = .5, w = .13){ c.strokeStyle = `rgba(226,238,246,${a})`; c.lineWidth = w; c.lineJoin = 'round'; c.lineCap = 'round'; c.stroke(); }
+function streak(c, x, y0, y1, w, a){ const g = c.createLinearGradient(x - w / 2, 0, x + w / 2, 0); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(.5, `rgba(255,255,255,${a})`); g.addColorStop(1, 'rgba(255,255,255,0)');
+c.fillStyle = g; c.fillRect(x - w / 2, y0, w, y1 - y0); }
+/* a beaker or a glass dish. part 0: back + contents, part 1: front glass, undefined: both. Returns the world y of its contents' top. */
+function beaker(c, v, o, part){
+const w = o.w, h = o.h, rx = w / 2, ry = rx * K, th = o.th || 0, sc = o.sc || 1; let top = null;
+c.save(); c.translate(o.x, o.y); c.rotate(th); c.scale(sc, sc);
+if (part !== 1){
+c.beginPath(); c.moveTo(-rx, -h); c.lineTo(-rx, -ry); c.ellipse(0, -ry, rx, ry, 0, PI, 0, true); c.lineTo(rx, -h); c.ellipse(0, -h, rx, ry, 0, 0, PI, true); c.closePath(); glassFill(c, -rx, rx);
+c.beginPath(); c.ellipse(0, -h, rx, ry, 0, PI, 2 * PI); gline(c, .25, .1);
+const P = o.P || cupPoly(w, h); const t = contents(c, v, P, th, o.V, o.k || 1, true);
+top = t === null ? null : o.y + t * sc;
+if (o.stones && o.nst){ c.save(); poly(c, P); c.clip(); let mx = 0, my = 0, sx = 0, sy = 0; for (let i = 0; i < o.nst; i++){ mx += o.stones[i].x / o.nst; my += o.stones[i].y / o.nst; }
+if (LASTS){ for (const q of LASTS){ sx += q[0] / LASTS.length; sy += q[1] / LASTS.length; } } else { sx = mx; sy = my; }
+const b = sm(th / .5), px = lerp(mx, sx, b), py = lerp(my, sy - .5, b), C = Math.cos(-th * b), S = Math.sin(-th * b);
+for (let i = 0; i < o.nst; i++){ const s = o.stones[i], dx = s.x - mx, dy = s.y - my; stone(c, v, s.i, px + dx * C - dy * S, py + dx * S + dy * C, s.r); } c.restore(); }
+}
+if (part !== 0){
+c.beginPath(); c.moveTo(-rx, -h); c.lineTo(-rx, -ry); c.ellipse(0, -ry, rx, ry, 0, PI, 0, true); c.lineTo(rx, -h); gline(c, .5, .13);
+c.beginPath(); c.ellipse(0, -h, rx, ry, 0, 0, PI); gline(c, .72, .16);
+streak(c, -rx + w * .13, -h + .6, -ry - .3, Math.min(.8, w * .06), .24); streak(c, rx - w * .09, -h + .9, -ry - .6, .35, .14);
+if (h > 5){ c.strokeStyle = 'rgba(226,238,246,.26)'; c.lineWidth = .07; for (let i = 1; i <= 4; i++){ const y = -ry - (h - ry) * .19 * i; c.beginPath(); c.moveTo(-rx * .5, y); c.lineTo(-rx * (i % 2 ? .22 : .34), y); c.stroke(); } }
+if (o.spout){ c.beginPath(); c.moveTo(rx - .9, -h - ry * .55); c.quadraticCurveTo(rx + .1, -h - .2, rx + .7, -h - .55); gline(c, .7, .16); }
+}
+c.restore(); return top; }
+function flask(c, v, o, part){
+const F = FL, rx = F.wb / 2, ry = rx * K, n = F.wn / 2, nk = -(F.h - F.hn), th = o.th || 0, sc = o.sc || 1; let top = null;
+c.save(); c.translate(o.x, o.y); c.rotate(th); c.scale(sc, sc);
+const side = () => { c.moveTo(-n, -F.h); c.lineTo(-n, nk); c.lineTo(-rx, -ry); c.ellipse(0, -ry, rx, ry, 0, PI, 0, true); c.lineTo(n, nk); c.lineTo(n, -F.h); };
+if (part !== 1){ c.beginPath(); side(); c.closePath(); glassFill(c, -rx, rx);
+const t = contents(c, v, F.P, th, o.V, o.k || 1, true); top = t === null ? null : o.y + t * sc; }
+if (part !== 0){ c.beginPath(); side(); gline(c, .52, .13);
+c.beginPath(); c.ellipse(0, -F.h, n + .15, (n + .15) * K * 1.4, 0, 0, 2 * PI); gline(c, .7, .2);
+streak(c, -rx * .55, -ry - 2.5, -ry - .5, .6, .2); streak(c, -n + .55, -F.h + .4, nk + 1, .4, .22);
+c.strokeStyle = 'rgba(226,238,246,.24)'; c.lineWidth = .07; for (let i = 1; i <= 3; i++){ const y = -ry - 2.6 * i; c.beginPath(); c.moveTo(-1.6, y); c.lineTo(-.4, y); c.stroke(); } }
+c.restore(); return top; }
+
+/* ---------- the four tools ---------- */
+function sieve(c, v, x, y, dx, V, k, st, nst, jig, part){
+const rx = 11, ry = rx * K * 1.3, d = 7; let top = null;
+c.save(); c.translate(x + dx, y - 26);
+const region = () => { c.beginPath(); c.moveTo(-rx, 0); c.ellipse(0, 0, rx, d, 0, PI, 0, true); c.ellipse(0, 0, rx, ry, 0, 0, PI, true); c.closePath(); };
+const mesh = (a) => { c.save(); region(); c.clip(); c.strokeStyle = `rgba(214,220,226,${a})`; c.lineWidth = .045; c.beginPath();
+for (let t = -24; t <= 24; t += .62){ c.moveTo(t - 10, -10); c.lineTo(t + 10, 10); c.moveTo(t + 10, -10); c.lineTo(t - 10, 10); } c.stroke(); c.restore(); };
+if (part === 0){
+// long handle with a dark grip, and a small hook on the far side
+c.lineCap = 'round'; let g = c.createLinearGradient(0, -1.6, 0, .4); g.addColorStop(0, '#E4E8EB'); g.addColorStop(1, '#6A7176');
+c.strokeStyle = g; c.lineWidth = .5; c.beginPath(); c.moveTo(-rx + .3, -.1); c.lineTo(-rx - 8.5, -1.1); c.stroke();
+c.strokeStyle = '#2E2421'; c.lineWidth = 1.25; c.beginPath(); c.moveTo(-rx - 8.6, -1.12); c.lineTo(-rx - 13.4, -1.6); c.stroke();
+c.strokeStyle = 'rgba(255,220,190,.18)'; c.lineWidth = .3; c.beginPath(); c.moveTo(-rx - 8.8, -1.4); c.lineTo(-rx - 13.2, -1.86); c.stroke();
+c.strokeStyle = '#9BA2A7'; c.lineWidth = .3; c.beginPath(); c.arc(rx + .55, -.15, .55, -PI * .8, PI * .8); c.stroke();
+region(); c.fillStyle = 'rgba(190,198,205,.05)'; c.fill(); mesh(.13);
+const t = contents(c, v, SIEVE_P, 0, V, k, false); top = t === null ? null : y - 26 + t;
+for (let i = 0; i < nst; i++){ const s = st[i]; stone(c, v, s.i, s.x + Math.sin(i * 7.1 + jig * 40) * .1 * Math.abs(dx), s.y, s.r); }
+} else {
+mesh(.34); c.beginPath(); c.ellipse(0, 0, rx, d, 0, 0, PI); c.strokeStyle = 'rgba(214,220,226,.45)'; c.lineWidth = .1; c.stroke();
+c.beginPath(); c.ellipse(0, 0, rx * .72, d * .72, 0, .15, PI - .15); c.strokeStyle = 'rgba(214,220,226,.18)'; c.lineWidth = .06; c.stroke();
+const g = c.createLinearGradient(-rx, 0, rx, 0); g.addColorStop(0, '#C9CED2'); g.addColorStop(.3, '#7D858A'); g.addColorStop(.62, '#EEF1F3'); g.addColorStop(1, '#6B7378');
+c.beginPath(); c.ellipse(0, 0, rx, ry, 0, 0, 2 * PI); c.strokeStyle = g; c.lineWidth = .55; c.stroke();
+c.beginPath(); c.ellipse(0, .08, rx - .1, ry - .05, 0, .2, PI - .2); c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = .1; c.stroke();
+}
+c.restore(); return top; }
+/* filter funnel with folded filter paper, held by a ring on a stand. part 0: stand, 1: paper + contents, 2: glass funnel */
+function filterApp(c, v, x, y, k, V, kp, part, flip){
+c.save(); c.translate(x, y); c.scale(k, k); let top = null;
+if (part === 0){ if (flip) c.scale(-1, 1);
+let g = c.createLinearGradient(0, -1.2, 0, 0); g.addColorStop(0, '#4A4D50'); g.addColorStop(1, '#1E2022'); c.fillStyle = g; c.beginPath(); c.moveTo(-14.2, 0); c.lineTo(-13.6, -1.1); c.lineTo(-4.4, -1.1); c.lineTo(-3.8, 0); c.closePath(); c.fill();
+c.fillStyle = 'rgba(255,255,255,.12)'; c.fillRect(-13.6, -1.1, 9.2, .12);
+g = c.createLinearGradient(-11.85, 0, -11.15, 0); g.addColorStop(0, '#6F767B'); g.addColorStop(.4, '#E2E6E9'); g.addColorStop(1, '#4A5054'); c.fillStyle = g; c.fillRect(-11.85, -41, .7, 40);
+c.fillStyle = '#3A3E41'; c.fillRect(-12.5, -30.4, 2, 1.8); c.fillStyle = 'rgba(255,255,255,.2)'; c.fillRect(-12.5, -30.4, 2, .2);
+c.strokeStyle = '#8D9499'; c.lineWidth = .42; c.beginPath(); c.moveTo(-10.5, -29.5); c.lineTo(-4.9, -29.5); c.stroke();
+c.beginPath(); c.ellipse(0, -29.5, 4.9, 4.9 * K, 0, PI, 2 * PI); c.strokeStyle = '#7C8388'; c.lineWidth = .4; c.stroke();
+} else if (part === 1){
+const g = c.createLinearGradient(0, -33.7, 0, -25.5); g.addColorStop(0, 'rgba(238,233,220,.92)'); g.addColorStop(1, 'rgba(196,190,176,.92)');
+c.beginPath(); c.moveTo(-7.35, -33.7); c.lineTo(7.35, -33.7); c.lineTo(0, -25.5); c.closePath(); c.fillStyle = g; c.fill();
+c.strokeStyle = 'rgba(150,140,120,.25)'; c.lineWidth = .06; c.beginPath(); for (const fx of [-4.5, -1.6, 1.6, 4.5]){ c.moveTo(fx, -33.6); c.lineTo(fx * .1, -26); } c.stroke();
+const t = contents(c, v, PAPER_P, 0, V, kp, false); top = t === null ? null : y + t * k;
+c.beginPath(); c.moveTo(-7.35, -33.75); c.lineTo(0, -25.5); c.lineTo(7.35, -33.75); c.strokeStyle = '#F4F0E6'; c.lineWidth = .26; c.lineJoin = 'round'; c.stroke();
+c.beginPath(); c.moveTo(-7.35, -33.75); for (let i = 1; i <= 12; i++) c.lineTo(-7.35 + i * 14.7 / 12, -33.75 - (i % 2) * .22); c.strokeStyle = 'rgba(244,240,230,.85)'; c.lineWidth = .12; c.stroke();
+} else {
+const side = () => { c.moveTo(-7.9, -34); c.lineTo(-.75, -25.1); c.lineTo(-.5, -17.4); c.lineTo(.5, -17.85); c.lineTo(.75, -25.1); c.lineTo(7.9, -34); };
+c.beginPath(); side(); c.ellipse(0, -34, 7.9, 7.9 * K, 0, 0, PI, true); c.closePath(); glassFill(c, -7.9, 7.9);
+c.beginPath(); c.ellipse(0, -34, 7.9, 7.9 * K, 0, PI, 2 * PI); gline(c, .3, .1);
+c.beginPath(); side(); gline(c, .55, .13); c.beginPath(); c.ellipse(0, -34, 7.9, 7.9 * K, 0, 0, PI); gline(c, .75, .17);
+c.save(); c.globalAlpha = GA * .9; c.beginPath(); c.moveTo(-6.6, -32.8); c.lineTo(-1.2, -26); c.strokeStyle = 'rgba(255,255,255,.22)'; c.lineWidth = .35; c.stroke(); c.restore();
+c.beginPath(); c.ellipse(0, -29.5, 4.9, 4.9 * K, 0, 0, PI); c.strokeStyle = '#A7AEB2'; c.lineWidth = .4; c.stroke();
+}
+c.restore(); return top; }
+function flame(c, x, yb, yt, on, t){
+if (on < .02) return; const H = yb - yt, h = H * (.3 + .7 * on), w = .82, f = Math.sin(t * 31) * .07 + Math.sin(t * 17.3) * .06;
+c.save(); c.globalCompositeOperation = 'lighter';
+let g = c.createRadialGradient(x, yb - h * .45, 0, x, yb - h * .45, h * .8); g.addColorStop(0, `rgba(80,110,255,${.16 * on * GA})`); g.addColorStop(1, 'rgba(80,110,255,0)'); c.fillStyle = g; c.fillRect(x - h, yb - h * 1.3, 2 * h, h * 1.5);
+c.beginPath(); c.moveTo(x - w, yb); c.bezierCurveTo(x - w * 1.7, yb - h * .45, x - w * .9 + f, yb - h * .85, x + f * 2, yb - h); c.bezierCurveTo(x + w * .9 + f, yb - h * .85, x + w * 1.7, yb - h * .45, x + w, yb); c.closePath();
+g = c.createLinearGradient(0, yb, 0, yb - h); g.addColorStop(0, `rgba(90,125,255,${.6 * on * GA})`); g.addColorStop(.7, `rgba(140,110,255,${.3 * on * GA})`); g.addColorStop(1, 'rgba(170,110,255,0)'); c.fillStyle = g; c.fill();
+const hi = h * .42; c.beginPath(); c.moveTo(x - w * .62, yb); c.quadraticCurveTo(x - w * .5, yb - hi * .75, x + f, yb - hi); c.quadraticCurveTo(x + w * .5, yb - hi * .75, x + w * .62, yb); c.closePath();
+g = c.createLinearGradient(0, yb, 0, yb - hi); g.addColorStop(0, `rgba(150,225,255,${.95 * on * GA})`); g.addColorStop(1, `rgba(80,140,255,${.45 * on * GA})`); c.fillStyle = g; c.fill();
+c.restore(); }
+/* Bunsen burner, tripod, gauze and a white evaporating dish (drawn cut open so we can see inside). part 0: all but the dish front edge, 1: front edge */
+function evapApp(c, v, x, y, k, V, kd, fl, hot, t, bub, part){
+c.save(); c.translate(x, y); c.scale(k, k); let top = null;
+const leg = (x1, y1, x2, y2, col) => { c.strokeStyle = col; c.lineWidth = .55; c.lineCap = 'round'; c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke();
+c.strokeStyle = 'rgba(255,255,255,.12)'; c.lineWidth = .14; c.beginPath(); c.moveTo(x1 - .15, y1); c.lineTo(x2 - .15, y2); c.stroke(); };
+if (part === 0){
+leg(0, -21.6, .4, -1.2, '#2A2C2E');
+// gas hose, base, tube, collar with the open air hole
+c.strokeStyle = '#7A2E22'; c.lineWidth = .85; c.lineCap = 'round'; c.beginPath(); c.moveTo(-2.6, -.75); c.bezierCurveTo(-6, -.4, -9, -.3, -15, -.35); c.stroke();
+c.strokeStyle = 'rgba(255,170,150,.22)'; c.lineWidth = .2; c.beginPath(); c.moveTo(-2.8, -.95); c.bezierCurveTo(-6, -.65, -9, -.55, -15, -.6); c.stroke();
+let g = c.createLinearGradient(-3.6, 0, 3.6, 0); g.addColorStop(0, '#3B3E41'); g.addColorStop(.35, '#8C9296'); g.addColorStop(1, '#25282A');
+c.beginPath(); c.moveTo(-3.6, -.25); c.lineTo(-3.1, -1.5); c.lineTo(3.1, -1.5); c.lineTo(3.6, -.25); c.ellipse(0, -.25, 3.6, .55, 0, 0, PI); c.closePath(); c.fillStyle = g; c.fill();
+g = c.createLinearGradient(-.8, 0, .8, 0); g.addColorStop(0, '#5A5F63'); g.addColorStop(.35, '#D5DADD'); g.addColorStop(.7, '#868C90'); g.addColorStop(1, '#3B3F42'); c.fillStyle = g; c.fillRect(-.8, -11.2, 1.6, 9.8);
+c.fillRect(-.98, -3.9, 1.96, 1.5); c.fillStyle = '#121314'; c.beginPath(); c.ellipse(.05, -3.15, .32, .42, 0, 0, 7); c.fill();
+c.fillStyle = 'rgba(0,0,0,.5)'; c.beginPath(); c.ellipse(0, -11.2, .8, .16, 0, 0, 7); c.fill();
+flame(c, 0, -11.25, -21.0, fl, t);
+leg(-6.4, -21.3, -8.9, -.2, '#3A3C3E'); leg(6.4, -21.3, 8.9, -.2, '#3A3C3E');
+// gauze with a ceramic centre; it glows when the flame is under it
+c.beginPath(); c.moveTo(-7.6, -21.95); c.lineTo(7.6, -21.95); c.lineTo(8.3, -21.1); c.lineTo(-8.3, -21.1); c.closePath(); c.fillStyle = '#3F4244'; c.fill();
+c.save(); c.clip(); c.strokeStyle = 'rgba(200,205,210,.35)'; c.lineWidth = .05; c.beginPath(); for (let i = -9; i <= 9; i += .5){ c.moveTo(i, -22); c.lineTo(i * 1.09, -21); } c.stroke(); c.restore();
+c.fillStyle = '#25282A'; c.fillRect(-8.3, -21.1, 16.6, .22);
+c.beginPath(); c.ellipse(0, -21.52, 4.3, .36, 0, 0, 7); c.fillStyle = '#BEB8AD'; c.fill();
+if (hot > .01){ c.save(); c.globalCompositeOperation = 'lighter'; c.translate(0, -21.5); c.scale(1, .12); g = c.createRadialGradient(0, 0, 0, 0, 0, 5.5);
+g.addColorStop(0, `rgba(255,120,40,${.85 * hot * GA})`); g.addColorStop(1, 'rgba(255,80,20,0)'); c.fillStyle = g; c.beginPath(); c.arc(0, 0, 5.5, 0, 7); c.fill(); c.restore(); }
+// dish: the inside back wall, then the contents
+g = c.createLinearGradient(0, -26.2, 0, -21.4); g.addColorStop(0, '#B3ADA2'); g.addColorStop(1, '#6A655C'); poly(c, halfEll(7.45, 4.8, -26.2)); c.fillStyle = g; c.fill();
+const tt = contents(c, v, DISH_P, 0, V, kd, false); top = tt === null ? null : y + tt * k;
+if (bub && bub.length){ c.save(); poly(c, DISH_P); c.clip(); c.strokeStyle = 'rgba(235,245,255,.6)'; c.lineWidth = .06; for (const b of bub){ c.beginPath(); c.arc(b.x, b.y, b.r, 0, 7); c.stroke(); } c.restore(); }
+} else {
+c.beginPath(); const H = halfEll(7.15, 4.5, -26.2); c.moveTo(H[0][0], H[0][1]); for (const p of H) c.lineTo(p[0], p[1]);
+c.strokeStyle = '#F2EEE5'; c.lineWidth = .6; c.lineCap = 'round'; c.stroke();
+c.beginPath(); for (const [i, p] of halfEll(7.45, 4.8, -26.2).entries()) i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1]); c.strokeStyle = 'rgba(0,0,0,.35)'; c.lineWidth = .06; c.stroke();
+c.beginPath(); c.moveTo(7.4, -26.2); c.quadraticCurveTo(8.0, -26.3, 8.4, -26.75); c.strokeStyle = '#F2EEE5'; c.lineWidth = .4; c.stroke();
+}
+c.restore(); return top; }
+function magnet(c, v, x, yt, beard){
+const gap = 3.6, lw = 2.8, R = gap / 2 + lw, H = 11.8, top = yt - H + R;
+c.save(); c.translate(x, 0); c.shadowColor = 'rgba(0,0,0,.5)'; c.shadowBlur = 1.5; c.shadowOffsetY = .4;
+c.beginPath(); c.moveTo(-R, yt); c.lineTo(-R, top); c.arc(0, top, R, PI, 0); c.lineTo(R, yt); c.lineTo(R - lw, yt); c.lineTo(R - lw, top); c.arc(0, top, gap / 2, 0, PI, true); c.lineTo(-R + lw, yt); c.closePath();
+let g = c.createLinearGradient(-R, 0, R, 0); g.addColorStop(0, '#F07264'); g.addColorStop(.3, '#D13A2F'); g.addColorStop(.7, '#9A231B'); g.addColorStop(1, '#C8443A'); c.fillStyle = g; c.fill(); c.shadowColor = 'transparent';
+c.beginPath(); c.arc(0, top, R - .45, PI * 1.08, PI * 1.6); c.strokeStyle = 'rgba(255,255,255,.3)'; c.lineWidth = .3; c.stroke();
+for (const sx of [-R, R - lw]){ g = c.createLinearGradient(sx, 0, sx + lw, 0); g.addColorStop(0, '#E6EAEC'); g.addColorStop(.5, '#A7AFB3'); g.addColorStop(1, '#5E676C'); c.fillStyle = g; c.fillRect(sx, yt - 1.8, lw, 1.8); }
+c.fillStyle = '#2B2F33'; c.font = `600 1.3px ${SANS}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('N', -R + lw / 2, yt - .85); c.fillText('S', R - lw / 2, yt - .85);
+c.restore();
+for (let s = 0; s < 2; s++){ const px = x + (s ? R - lw / 2 : -R + lw / 2); for (let i = 0; i < Math.min(beard[s], BEARD.length); i++){ const b = BEARD[i]; filing(c, px + b[0], yt + b[1], b[2]); } }
+}
+const BEARD = (() => { const R = seeded(77), o = []; for (let i = 0; i < 90; i++){ const dx = (R() - .5) * 2.6; o.push([dx, .05 + R() * 2.1 * (1 - Math.abs(dx) / 1.7) + R() * .3, (R() - .5) * 1.6 + PI / 2]); } return o; })();
+function filing(c, x, y, a){ const dx = Math.cos(a) * .3, dy = Math.sin(a) * .3; c.lineCap = 'round'; c.strokeStyle = '#4E5458'; c.lineWidth = .17; c.beginPath(); c.moveTo(x - dx, y - dy); c.lineTo(x + dx, y + dy); c.stroke();
+c.strokeStyle = 'rgba(200,206,210,.55)'; c.lineWidth = .05; c.beginPath(); c.moveTo(x - dx, y - dy - .03); c.lineTo(x + dx, y + dy - .03); c.stroke(); }
+
+/* a magnifier: water (and salt) particles go through the holes in the filter paper, sand grains are too big */
+const LANES = [-.62, -.2, .22, .64];
+const LP = (() => { const R = seeded(5), o = []; for (let i = 0; i < 46; i++) o.push({lane: i % 4, ph: R(), sp: .11 + R() * .05, off: (R() - .5) * 2, salt: i % 5 === 2}); return o; })();
+function lens(c, v, cx, cy, R, mode, t, a){
+if (a <= .01) return; c.save(); c.globalAlpha = a;
+c.save(); c.shadowColor = 'rgba(0,0,0,.6)'; c.shadowBlur = 2; c.beginPath(); c.arc(cx, cy, R, 0, 7); c.fillStyle = '#0E161C'; c.fill(); c.restore();
+c.save(); c.beginPath(); c.arc(cx, cy, R, 0, 7); c.clip();
+let g = c.createRadialGradient(cx, cy - R * .3, 0, cx, cy, R); g.addColorStop(0, '#1E3442'); g.addColorStop(1, '#0C151B'); c.fillStyle = g; c.fillRect(cx - R, cy - R, 2 * R, 2 * R);
+const p0 = cy - R * .03, p1 = cy + R * .12, hw = R * .075, sand = mode !== 'salt', salt = mode !== 'sand';
+// particles of the liquid: water (small, blue) and salt (white); they only pass where there is a hole
+const wb = ball(v, ['#7FB4E0', '#D8EEFF', '#2E5E8A'], R * .045), sb = ball(v, ['#E8E6F2', '#FFFFFF', '#8D88A8'], R * .06);
+for (const p of LP){ if (p.salt && !salt) continue; const u = (p.ph + t * p.sp) % 1, y = cy - R * 1.05 + u * 2.1 * R, hx = cx + LANES[p.lane] * R;
+const far = Math.min(1, Math.abs(y - (p0 + p1) / 2) / (R * .7)), x = hx + p.off * R * .2 * far * far;
+drawSpr(c, v, p.salt ? sb : wb, x, y); }
+// filter paper: fibres with holes between them
+const R2 = seeded(9); g = c.createLinearGradient(0, p0, 0, p1); g.addColorStop(0, '#E4DAC4'); g.addColorStop(1, '#B9AD92'); c.fillStyle = g;
+const xs = [cx - R * 1.1, ...LANES.map(l => cx + l * R), cx + R * 1.1];
+for (let i = 0; i < xs.length - 1; i++){ const a0 = xs[i] + (i ? hw : 0), a1 = xs[i + 1] - (i < xs.length - 2 ? hw : 0);
+c.beginPath(); c.moveTo(a0, p0 + R * .03); for (let j = 1; j <= 6; j++) c.lineTo(lerp(a0, a1, j / 6), p0 + R * (.015 - .03 * R2())); c.lineTo(a1 + R * .015, lerp(p0, p1, .5)); c.lineTo(a1, p1 - R * .03);
+for (let j = 5; j >= 0; j--) c.lineTo(lerp(a0, a1, j / 6), p1 + R * (.015 - .03 * R2())); c.lineTo(a0 - R * .015, lerp(p0, p1, .5)); c.closePath(); c.fill(); }
+c.lineWidth = R * .012; for (let i = 0; i < 60; i++){ const x0 = cx - R + R2() * 2 * R, y0 = p0 + R2() * (p1 - p0); if (LANES.some(l => Math.abs(cx + l * R - x0) < hw * 1.6)) continue;
+c.strokeStyle = R2() < .5 ? 'rgba(160,145,115,.55)' : 'rgba(250,245,232,.6)'; c.beginPath(); c.moveTo(x0, y0); c.quadraticCurveTo(x0 + (R2() - .5) * R * .2, y0 + (R2() - .5) * R * .08, x0 + (R2() - .5) * R * .35, y0 + (R2() - .5) * R * .06); c.stroke(); }
+if (sand){ for (const [gx, gs] of [[-.41, 1], [.43, .92], [-.86, .85], [.01, .8]]){ const r = R * .16 * gs, x = cx + gx * R, y = p0 - r * .72 + Math.sin(t * 1.3 + gx * 9) * R * .004;
+const Rr = seeded(gx * 100 + 300 | 0); c.beginPath(); for (let i = 0; i < 9; i++){ const q = i / 9 * 6.283, rr = r * (.8 + Rr() * .25); i ? c.lineTo(x + Math.cos(q) * rr * 1.1, y + Math.sin(q) * rr * .85) : c.moveTo(x + rr * 1.1, y); } c.closePath();
+g = c.createRadialGradient(x - r * .35, y - r * .4, r * .1, x, y, r * 1.1); g.addColorStop(0, '#F0D7A4'); g.addColorStop(.55, '#C49B60'); g.addColorStop(1, '#6E5230'); c.fillStyle = g; c.fill(); } }
+g = c.createRadialGradient(cx - R * .4, cy - R * .5, R * .1, cx, cy, R); g.addColorStop(0, 'rgba(255,255,255,.10)'); g.addColorStop(.6, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(0,0,0,.35)'); c.fillStyle = g; c.fillRect(cx - R, cy - R, 2 * R, 2 * R);
+c.restore();
+c.strokeStyle = '#D9B26B'; c.lineWidth = .32; c.beginPath(); c.arc(cx, cy, R, 0, 7); c.stroke();
+c.restore(); }
+function lensText(v, cx, cy, R, mode, a){
+lab(v, cx, cy + R + 2.3, mode === 'salt' ? 'Salt particles are tiny. They pass through the holes.' : mode === 'sand' ? 'Water passes through. Sand grains are too big.' : 'Salt and water pass through. Sand is too big.', null, 'center', a, '#F3DDB0');
+lab(v, cx, cy + R + 4.1, 'Particles drawn much bigger than in real life', null, 'center', a * .7, 'rgba(238,235,229,.6)');
+}
+
+/* ---------- moving bits: grains, drops, steam ---------- */
+const GC = {sand: ['#D9B57B', '#C49B60', '#A57D4C'], su: ['#F2D64A', '#DDB92F'], fe: ['#6E767A', '#A9B0B4'], salt: ['#FFFFFF', '#E3E7EA']};
+function grainP(x, y, kind, ty, vx = 0, vy = 0){ const C = GC[kind]; return {x, y, vx, vy, ty, k: 'g', col: C[Math.random() * C.length | 0], r: kind === 'su' ? .1 : .13, life: 3}; }
+function dropP(x, y, ty, mud, vy = 0){ return {x, y, vx: 0, vy, ty, k: 'd', mud, life: 3}; }
+function stepParts(L, dt){ for (const p of L){ p.vy += G * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt; if (p.y >= p.ty || p.life <= 0) p.dead = true; } return L.filter(p => !p.dead); }
+function drawParts(c, L){ for (const p of L){ if (p.k === 'd'){ c.fillStyle = p.mud ? 'rgba(170,135,90,.85)' : 'rgba(190,220,240,.85)'; c.beginPath(); c.ellipse(p.x, p.y, .15, .26, 0, 0, 7); c.fill(); }
+else { c.fillStyle = p.col; c.fillRect(p.x - p.r, p.y - p.r, p.r * 2, p.r * 2); } } }
+function stepSteam(L, dt){ for (const p of L){ p.t += dt; p.y -= p.vy * dt; p.x += (Math.sin(p.t * 1.7 + p.ph) * .7 + p.vx) * dt; p.r += dt * .8; } return L.filter(p => p.t < p.T); }
+function drawSteam(c, v, L){ const S = puff(v); for (const p of L){ c.globalAlpha = Math.sin(PI * p.t / p.T) * .4 * GA; c.drawImage(S, p.x - p.r, p.y - p.r, p.r * 2, p.r * 2); } c.globalAlpha = GA; }
+function steamP(x, y, w){ return {x: x + (Math.random() - .5) * w, y, vy: 3 + Math.random() * 2.5, vx: (Math.random() - .5) * .6, r: .9 + Math.random() * .8, t: 0, T: 2.6 + Math.random() * 1.4, ph: Math.random() * 6}; }
+function stream(c, x, y, ty, col, a, vx = 1.3){ if (a <= .01 || ty <= y) return; const T = Math.sqrt(2 * (ty - y) / G); c.save(); c.globalAlpha = GA * a; c.lineCap = 'round';
+const path = () => { c.beginPath(); for (let i = 0; i <= 12; i++){ const tt = T * i / 12; i ? c.lineTo(x + vx * tt, y + .5 * G * tt * tt) : c.moveTo(x, y); } };
+path(); c.strokeStyle = col; c.lineWidth = .5; c.stroke(); path(); c.strokeStyle = 'rgba(255,255,255,.28)'; c.lineWidth = .12; c.stroke(); c.restore(); }
+function stirred(V){ return V.sand > 1 && V.liq > 1; }
+function pourPose(t, from, to, lipL, lipW, sc, T, slide){
+const at = th => { const C = Math.cos(th), S = Math.sin(th), lx = lipL[0] * sc, ly = lipL[1] * sc; return {x: lipW[0] - (lx * C - ly * S), y: lipW[1] - (lx * S + ly * C), th, sc}; };
+if (t < T.i){ const u = t / T.i, p = at(T.a), ux = slide ? sm(u * 1.7) : ez(u), uy = slide ? ez((u - .35) / .65) : ez(u);
+return {x: lerp(from.x, p.x, ux), y: lerp(from.y, p.y, uy) - (slide ? 0 : Math.sin(PI * u) * 2.5), th: lerp(0, T.a, ez(u)), sc: lerp(from.sc, sc, ez(u))}; }
+if (t < T.i + T.p) return at(lerp(T.a, T.b, sm((t - T.i) / T.p)));
+const u = (t - T.i - T.p) / T.r, p = at(T.b), ux = slide ? ez((u - .3) / .7) : ez(u), uy = slide ? sm(u * 1.6) : ez(u);
+return {x: lerp(p.x, to.x, ux), y: lerp(p.y, to.y, uy) - (slide ? 0 : Math.sin(PI * u) * 2), th: lerp(T.b, 0, ez(u)), sc: lerp(sc, to.sc, ez(u))}; }
+const lipOf = (p, L) => [p.x + (L[0] * Math.cos(p.th) - L[1] * Math.sin(p.th)) * p.sc, p.y + (L[0] * Math.sin(p.th) + L[1] * Math.cos(p.th)) * p.sc];
+
+/* CHOOSE THE METHOD: one mixture in a beaker, one tool. The beaker pours, the tool works,
+and we see if the two substances come apart. */
+const MIX = {
+gravel: {en: 'Sand and gravel', de: 'Sand und Kies', s: 'Sand + gravel', V: {sand: 50}, stones: 14},
+iron:   {en: 'Iron and sulfur', de: 'Eisen und Schwefel', s: 'Iron + sulfur', V: {fe: 34, su: 34}},
+sandw:  {en: 'Sand and water', de: 'Sand und Wasser', s: 'Sand + water', V: {sand: 32, liq: 56}},
+saltw:  {en: 'Salt water', de: 'Salzwasser', s: 'Salt water', V: {liq: 86, dis: 10}}
+};
+const TOOL = {sieve: ['sieve', 'Sieb', 'the sieve'], magnet: ['magnet', 'Magnet', 'the magnet'], filter: ['filter', 'Filter', 'the filter'], evap: ['evaporate', 'Eindampfen', 'evaporation']};
+const BEST = {gravel: 'sieve', iron: 'magnet', sandw: 'filter', saltw: 'evap'};
+const RES = {
+gravel: {
+sieve: [1, 'The small sand grains fall through the holes. The big gravel stays in the sieve.', '<b>Size</b> <i>Größe</i>: gravel is bigger than the holes. Sand is smaller.'],
+magnet: [0, 'Sand and gravel are not magnetic. The magnet does not pull them.'],
+filter: [0, 'There is no liquid. Sand and gravel both stay on the filter paper.'],
+evap: [0, 'Sand and gravel do not boil away. Heating does not separate them.']},
+iron: {
+sieve: [0, 'Iron filings and sulfur powder are both very small. Both fall through the holes.'],
+magnet: [1, 'Iron is magnetic. The iron filings jump to the magnet. The sulfur stays in the dish.', '<b>Magnetism</b> <i>magnetisch</i>: iron is magnetic, sulfur is not.'],
+filter: [0, 'There is no liquid. Both powders stay on the filter paper.'],
+evap: [0, 'Careful! Hot iron and sulfur join. A new compound forms: iron sulfide. That is a reaction, not separating.']},
+sandw: {
+sieve: [0, 'The sand grains are smaller than the holes in the sieve. Sand and water both go through.'],
+magnet: [0, 'Sand and water are not magnetic. Nothing happens.'],
+filter: [1, 'Water goes through the filter paper. Sand does not dissolve, and the grains are too big for the holes. They stay on the paper.', '<b>Does not dissolve</b> <i>löst sich nicht</i>: sand grains are too big for the paper.'],
+evap: [.5, 'The water boils away, and dry sand is left. But all the water is lost, and it takes a long time. Filtering is better.', '<b>Boiling</b> <i>sieden</i>: water boils away, sand does not.']},
+saltw: {
+sieve: [0, 'The salt is dissolved. Its particles are far too small for a sieve. Everything goes through.'],
+magnet: [0, 'Salt and water are not magnetic. Nothing happens.'],
+filter: [0, 'Salt dissolves. The particles are too small. They go through the filter paper. The water in the flask is still salty.'],
+evap: [1, 'The water boils away as steam. The salt does not boil. Salt crystals are left in the dish.', '<b>Boiling</b> <i>sieden</i>: the water boils away, the dissolved salt stays.']}
+};
+const AX = 60, KE = 1.2, T1 = {i: .9, p: 1.9, r: .8, a: .5, b: 1.95}, PB = 3.6;
+const SRC = {w: 12, h: 15, P: cupPoly(12, 15), lip: [6.65, -15.35]}, IDLE = {x: 46, y: 54, sc: 1.4}, REST = {x: 16, y: 54, sc: 1};
+const RCV = {sieve: {k: .9, lip: [54.6, 23.4]}, filter: {k: .5, lip: [55.4, 16.4]}, evap: {k: .4, lip: [53.4, 19.0]}, magnet: {k: .42, lip: [53.0, 46.4]}};
+const M1 = {v: null, mix: 'gravel', run: null, found: {}, parts: [], steam: [], seed: 1, srcStones: null};
+function recPoly(tool){ return tool === 'sieve' ? SIEVE_P : tool === 'filter' ? PAPER_P : tool === 'evap' ? DISH_P : PETRI_P; }
+function m1Start(tool){
+const m = MIX[M1.mix]; M1.seed++;
+const R = {tool, t: 0, src: V0(m.V), rec: V0(), col: V0(), pl: 0, ps: 0, flow: 0, dx: 0, fl: 0, hot: 0, magY: -70, beard: [0, 0], fly: [], lens: 0, bub: [], done: false, recTop: null, colTop: null, acc: 0};
+if (m.stones){ R.st = M1.srcStones; R.rst = pack(recPoly(tool), m.stones, 40 + M1.seed); R.nSrc = m.stones; R.nOut = 0; R.nRec = 0; R.sfly = []; }
+M1.run = R; M1.parts = []; M1.steam = [];
+document.querySelectorAll('[data-tool]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tool === tool)));
+m1Info(); }
+function m1Reset(){ M1.run = null; M1.parts = []; M1.steam = []; const m = MIX[M1.mix];
+M1.srcStones = m.stones ? pack(SRC.P, m.stones, 3) : null;
+document.querySelectorAll('[data-tool]').forEach(b => b.setAttribute('aria-pressed', 'false')); m1Info(); }
+function slotW(R, s){ return R.tool === 'sieve' ? [AX + R.dx + s.x, 28 + s.y, s.r] : R.tool === 'evap' ? [AX + s.x * KE, 54 + s.y * KE, s.r * KE] : [AX + s.x, 54 + s.y, s.r]; }
+function recOrigin(R){ return R.tool === 'sieve' ? [AX + R.dx, 28] : [AX, 54]; }
+function m1Update(dt){
+const R = M1.run; if (!R || R.done && R.t > 60) return; R.t += dt; const t = R.t, m = MIX[M1.mix], tl = R.tool, src = R.src, rec = R.rec, col = R.col;
+// 1 pour: liquid leaves first, then the solids
+const u = (t - T1.i) / T1.p, pl = sm((u - .28) / .55), ps = sm((u - .36) / .6), dl = pl - R.pl, ds = ps - R.ps; R.pl = pl; R.ps = ps;
+const pose = t < PB ? pourPose(t, IDLE, REST, SRC.lip, RCV[tl].lip, 1, T1) : {x: REST.x, y: REST.y, th: 0, sc: 1}; R.pose = pose;
+const lip = lipOf(pose, SRC.lip); R.lip = lip;
+if (dl > 0 && m.V.liq){ const a = m.V.liq * dl; src.liq -= a; rec.liq += a; const dd = m.V.dis ? m.V.dis * dl : 0; src.dis -= dd; rec.dis += dd; if (m.V.sand) rec.mud = Math.max(rec.mud, .6); }
+if (m.V.sand && m.V.liq && u > 0 && u < 1) src.mud = .5;
+if (ds > 0){ let n = 0; for (const k of ['sand', 'su', 'fe']) if (m.V[k]){ const a = m.V[k] * ds; src[k] -= a; rec[k] += a; n += a; }
+const ty = R.recTop !== null ? R.recTop : RCV[tl].lip[1] + 6;
+for (let i = 0; i < n * 7; i++){ const r = Math.random(), kind = m.V.fe ? (r < .5 ? 'fe' : 'su') : 'sand'; M1.parts.push(grainP(lip[0] + (Math.random() - .5) * .5, lip[1] + Math.random() * .3, kind, ty + Math.random() * .6, .6 + Math.random() * 1.2, Math.random() * 1.5)); } }
+R.flow = dl > 0 && m.V.liq ? 1 : Math.max(0, R.flow - dt * 6);
+// gravel: stones leave the beaker one by one and land in the tool
+if (R.st){ const out = Math.floor(ps * R.nSrc + 1e-6), [ox, oy] = recOrigin(R);
+while (R.nOut < out){  const s = R.rst[R.nOut], [tx, ty, sr] = slotW(R, s), T = .5; R.sfly.push({i: R.nOut, x: lip[0], y: lip[1], vx: (tx - lip[0]) / T, vy: (ty - lip[1]) / T - .5 * G * T, t: 0, T, r: sr, si: s.i}); R.nOut++; }
+for (const f of R.sfly){ f.t += dt; f.vy += G * dt; f.x += f.vx * dt; f.y += f.vy * dt; if (f.t >= f.T){ f.dead = true; R.nRec++; } } R.sfly = R.sfly.filter(f => !f.dead); }
+const h = t - PB, [ox, oy] = recOrigin(R);
+if (tl === 'sieve'){
+const on = h > 0 && h < 3.4; R.dx = on ? .6 * Math.sin(h * 2 * PI * 4.2) * sm(h / .3) * sm((3.4 - h) / .3) : 0;
+const ty = R.colTop !== null ? R.colTop : 53.4;
+let d = Math.min(rec.liq, (rec.liq * 2.6 + 12) * dt); if (d > 0){ const f = d / rec.liq; rec.liq -= d; col.liq += d; const dd = rec.dis * f; rec.dis -= dd; col.dis += dd;
+R.acc += d * 2.2; while (R.acc > 1){ R.acc--; const x = (Math.random() - .5) * 13; M1.parts.push(dropP(ox + x, oy + 6.5 * Math.sqrt(1 - (x / 10.3) ** 2), ty, stirred(rec) || rec.mud > .2, 2)); } }
+const rate = on ? 1.5 : .3, lin = on ? 7 : .8;
+for (const k of ['sand', 'su', 'fe']){ const d2 = Math.min(rec[k], (rec[k] * rate + lin) * dt); if (d2 <= 0) continue; rec[k] -= d2; col[k] += d2;
+for (let i = 0; i < d2 * 9; i++){ const x = (Math.random() - .5) * 15, kind = k === 'su' ? 'su' : k === 'fe' ? 'fe' : 'sand'; M1.parts.push(grainP(ox + x, oy + 6.5 * Math.sqrt(Math.max(0, 1 - (x / 10.3) ** 2)) - .2, kind, ty + Math.random() * .5, (Math.random() - .5) * .8, 1)); } }
+if (col.liq > 1 && col.sand > .5) col.mud = cl(col.mud + (on || h < 0 ? dt * .8 : -dt * .3), 0, .6);
+if (h > 4.3) R.done = true;
+}
+if (tl === 'filter'){
+if (t > T1.i + .9 && rec.liq > 0){ const d = Math.min(rec.liq, (m.V.liq || 1) / 3.6 * dt), f = d / rec.liq; rec.liq -= d; col.liq += d; const dd = rec.dis * f; rec.dis -= dd; col.dis += dd;
+R.acc += d * 1.4; while (R.acc > 1){ R.acc--; M1.parts.push(dropP(AX + .1, 54 - 17.7, R.colTop !== null ? R.colTop : 53.3, false, 1)); } R.drip = 1; } else R.drip = Math.max(0, (R.drip || 0) - dt * 3);
+rec.mud = Math.max(0, rec.mud - dt * .22); if (rec.liq < 1) rec.wet = rec.sand > 0 ? 1 : 0;
+R.lens = cl(R.lens + (m.V.liq && h > .2 ? dt * 2 : 0));
+if (h > (m.V.liq ? .5 : 1.4) && rec.liq <= 0) R.done = true;
+}
+if (tl === 'evap'){
+R.fl = cl(R.fl + ((h > 0 && !R.off) ? dt * 2.5 : -dt * 2)); R.hot = cl(R.hot + (R.fl > .5 ? dt * .5 : -dt * .4));
+if (m.V.liq){ if (h > 1.1 && rec.liq > 0){ const d = Math.min(rec.liq, m.V.liq / 4.4 * dt); rec.liq -= d; R.boil = 1;
+if (Math.random() < dt * 34) M1.steam.push(steamP(AX, R.recTop !== null ? R.recTop - .2 : 24, 8));
+if (Math.random() < dt * 30) R.bub.push({x: (Math.random() - .5) * 9, y: -21.8, r: .12 + Math.random() * .2, vy: 3 + Math.random() * 3}); }
+else R.boil = 0;
+if (m.V.dis) rec.salt = 22 * Math.pow(1 - rec.liq / m.V.liq, 1.3) * (h > 1.1 ? 1 : 0);
+rec.mud = Math.max(0, rec.mud - dt * .3); if (rec.liq <= 0 && h > 1.1 && !R.endT) R.endT = t; }
+else if (m.V.fe){ const q = cl((h - 1.4) / 2.6); if (q > 0){ rec.fes = 68 * q; rec.fe = 34 * (1 - q); rec.su = 34 * (1 - q); rec.heat = Math.sin(PI * cl(q * 1.05)) * .9 + (q < 1 ? .1 : 0);
+if (q < 1 && Math.random() < dt * 8) M1.steam.push(Object.assign(steamP(AX, 30, 5), {T: 1.8})); } if (q >= 1 && !R.endT) R.endT = t; }
+else if (h > 3.4 && !R.endT) R.endT = t;
+const top = R.recTop !== null ? R.recTop : 30;
+R.bub = R.bub.filter(b => { b.y -= b.vy * dt; return b.y > (top - 54) / KE && R.boil; });
+if (R.endT && t > R.endT + .6) R.off = true;
+if (R.endT && t > R.endT + 1.2) R.done = true;
+}
+if (tl === 'magnet'){
+R.magY = h < 0 ? -70 : h < 1.3 ? lerp(-70, -6.6, ez(h / 1.3)) : h < 2.9 ? -6.6 : lerp(-6.6, -27, ez((h - 2.9) / 1.1));
+if (m.V.fe && h > 1.0 && h < 2.6 && rec.fe > 0){ const d = Math.min(rec.fe, 34 / 1.4 * dt); rec.fe -= d; R.acc += d * 3.4;
+while (R.acc > 1){ R.acc--; const s = Math.random() < .5 ? 0 : 1; R.fly.push({x: AX + (Math.random() - .5) * 15, y: 52.2, s, u: 0, sp: 1.6 + Math.random() * 1.4, a: Math.random() * 6}); } }
+for (const f of R.fly){ f.u += dt * f.sp; if (f.u >= 1){ f.dead = true; R.beard[f.s]++; } } R.fly = R.fly.filter(f => !f.dead);
+if (h > 4.1 && !R.fly.length) R.done = true;
+}
+M1.parts = stepParts(M1.parts, dt); M1.steam = stepSteam(M1.steam, dt);
+if (R.done && !R.shown){ R.shown = true; const r = RES[M1.mix][tl]; if (r[0] === 1) M1.found[M1.mix] = tl; m1Info(); }
+}
+function m1Draw(){
+const v = M1.v, c = v.c, R = M1.run, now = performance.now() / 1000, m = MIX[M1.mix]; pats(v); v.begin(R ? 50 : 44); GA = 1;
+const tl = R && R.tool, ap = R ? sm(R.t / .45) : 0;
+// the beaker of the mixture (where it is now)
+const pose = R ? R.pose || pourPose(0, IDLE, REST, SRC.lip, RCV[tl].lip, 1, T1) : {x: IDLE.x, y: IDLE.y, th: 0, sc: IDLE.sc};
+const src = R ? R.src : V0(m.V), nst = R && R.st ? R.nSrc - R.nOut : (m.stones || 0), sst = R && R.st ? R.st : M1.srcStones;
+if (pose.th < .05) shadow(c, pose.x, pose.y, 8 * pose.sc);
+let ox = 0, oy = 0;
+if (tl){
+GA = ap; c.globalAlpha = GA; c.save(); c.translate(0, (1 - ap) * 1.5);
+if (tl === 'sieve'){ shadow(c, AX, 54, 14); R.colTop = beaker(c, v, {x: AX, y: 54, w: 22, h: 8, V: R.col, k: .6, P: BOWL_P}, 0);
+R.recTop = sieve(c, v, AX, 54, R.dx, R.rec, RCV.sieve.k, R.rst, R.nRec || 0, now, 0); }
+if (tl === 'filter'){ shadow(c, AX, 54, 10); shadow(c, AX - 9, 54, 6); filterApp(c, v, AX, 54, 1, null, 0, 0); R.colTop = flask(c, v, {x: AX, y: 54, V: R.col, k: 1}, 0); flask(c, v, {x: AX, y: 54, V: R.col}, 1);
+R.recTop = filterApp(c, v, AX, 54, 1, R.rec, RCV.filter.k, 1);
+if (R.rst) for (let i = 0; i < R.nRec; i++){ const s = R.rst[i]; stone(c, v, s.i, AX + s.x, 54 + s.y, s.r); } }
+if (tl === 'evap'){ shadow(c, AX, 54, 13); R.recTop = evapApp(c, v, AX, 54, KE, R.rec, RCV.evap.k, R.fl, R.hot, now, R.bub, 0);
+if (R.rst) for (let i = 0; i < R.nRec; i++){ const s = R.rst[i], w = slotW(R, s); stone(c, v, s.i, w[0], w[1], w[2]); } }
+if (tl === 'magnet'){ shadow(c, AX, 54, 13); R.recTop = beaker(c, v, {x: AX, y: 54, w: 22, h: 2.6, V: R.rec, k: RCV.magnet.k, P: PETRI_P}, 0);
+if (R.rst) for (let i = 0; i < R.nRec; i++){ const s = R.rst[i]; stone(c, v, s.i, AX + s.x, 54 + s.y, s.r); } }
+c.restore(); GA = 1; c.globalAlpha = 1;
+}
+// falling grains, drops, the stream from the beaker, flying stones
+drawParts(c, M1.parts);
+if (R && R.flow > 0) stream(c, R.lip[0], R.lip[1], R.recTop !== null ? R.recTop : RCV[tl].lip[1] + 5, liqCol(R.src, 1.6), R.flow);
+if (R && R.sfly) for (const f of R.sfly) stone(c, v, f.si, f.x, f.y, f.r);
+if (tl === 'filter' && R.drip > 0 && R.rec.liq > 6){ c.save(); c.globalAlpha = R.drip * .5; c.strokeStyle = 'rgba(190,220,240,.8)'; c.lineWidth = .14; c.beginPath(); c.moveTo(AX + .1, 54 - 17.7); c.lineTo(AX + .1, 54 - 17.7 + 1.6); c.stroke(); c.restore(); }
+if (tl){ GA = ap; c.globalAlpha = GA; c.save(); c.translate(0, (1 - ap) * 1.5);
+if (tl === 'sieve'){ beaker(c, v, {x: AX, y: 54, w: 22, h: 8}, 1); sieve(c, v, AX, 54, R.dx, null, 0, null, 0, 0, 1); }
+if (tl === 'filter') filterApp(c, v, AX, 54, 1, null, 0, 2);
+if (tl === 'evap') evapApp(c, v, AX, 54, KE, null, 0, 0, 0, now, null, 1);
+if (tl === 'magnet'){ beaker(c, v, {x: AX, y: 54, w: 22, h: 2.6}, 1);
+for (const f of R.fly){ const px = AX + (f.s ? 3.2 : -3.2), py = 54 + R.magY + .3, e = f.u * f.u; filing(c, lerp(f.x, px, e), lerp(f.y, py, e) - Math.sin(PI * f.u) * .6, f.a + f.u * 4); }
+magnet(c, v, AX, 54 + R.magY, R.beard); }
+c.restore(); GA = 1; c.globalAlpha = 1; }
+drawSteam(c, v, M1.steam);
+beaker(c, v, {x: pose.x, y: pose.y, th: pose.th, sc: pose.sc, w: SRC.w, h: SRC.h, V: src, k: 1, P: SRC.P, spout: true, stones: sst, nst});
+// magnifier for the filter
+if (tl === 'filter' && R.lens > 0){ const mode = M1.mix === 'saltw' ? 'salt' : 'sand'; lead(c, 21 + 10.5 * .9, 15.5 + 10.5 * .42, AX - 3.2, 54 - 28.3, R.lens);
+lens(c, v, 21, 15.5, 10.5, mode, now, R.lens); lensText(v, 21, 15.5, 10.5, mode, R.lens); }
+if (R && R.done) m1Labels(v, R, sm((R.t - (R.doneT || (R.doneT = R.t))) / .6));
+else if (tl === 'evap' && R.boil && MIX[M1.mix].V.liq){ lab(v, 69, 12, 'steam: water as a gas', 'Wasserdampf', 'left', .9); }
+else if (!R){ lab(v, IDLE.x, 27, m.en.toLowerCase(), m.de, 'center', .9); }
+}
+function m1Labels(v, R, a){
+const c = v.c, r = RES[M1.mix][R.tool], ok = r[0], mx = M1.mix, tl = R.tool, L = (x, y, en, de, px, py) => { lead(c, x + (x < px ? 1.2 : -1.2), y - .45, px, py, a); lab(v, x, y, en, de, x < px ? 'right' : 'left', a); };
+if (tl === 'sieve'){ if (ok) { L(76, 22.5, 'gravel stays in the sieve', 'Kies', 66, 27.5); L(76, 47.5, 'sand falls through', 'Sand', 67, 50.5); }
+else L(76, 46.5, mx === 'iron' ? 'both powders went through' : 'everything went through', 'alles durchgefallen', 67, 50); }
+if (tl === 'magnet'){ if (ok){ L(71, 19, 'iron on the magnet', 'Eisen', 64.2, 28.8); L(76, 48, 'sulfur stays in the dish', 'Schwefel', 66, 52.4); }
+else L(76, 47, 'nothing moved', 'nichts passiert', 66, 52.4); }
+if (tl === 'filter'){ if (mx === 'sandw'){ L(73, 27.5, 'residue: sand', 'Rückstand', 61.5, 27.6); L(76, 46.5, 'filtrate: water', 'Filtrat', 64.5, 50.2); }
+else if (mx === 'saltw') L(76, 46, 'filtrate: still salt water', 'Filtrat: immer noch Salzwasser', 64.5, 49.5);
+else L(73, 27, 'both stay on the paper', 'beides bleibt im Filter', 62, 27.6); }
+if (tl === 'evap'){ const E = [75, 18.5, 64.5, 25.6]; if (mx === 'saltw') L(...E.slice(0, 2), 'salt crystals', 'Salzkristalle', ...E.slice(2));
+else if (mx === 'sandw') L(...E.slice(0, 2), 'dry sand, the water is gone', 'trockener Sand', ...E.slice(2));
+else if (mx === 'iron') L(...E.slice(0, 2), 'iron sulfide: a new compound', 'Eisensulfid', ...E.slice(2));
+else L(...E.slice(0, 2), 'nothing happens', 'nichts passiert', ...E.slice(2)); }
+}
+function setBig(id, en, de){ const nm = $(id); if (nm.textContent !== en){ nm.textContent = en; nm.classList.remove('swap'); void nm.offsetWidth; nm.classList.add('swap'); } $(id.replace('Name', 'De')).textContent = de; }
+function m1Info(){
+const m = MIX[M1.mix], R = M1.run; setBig('mName', m.en, m.de);
+const vd = $('mVerdict'), note = $('mNote'), prop = $('mProp'); let tag, tip;
+if (!R){ vd.className = 'verdict no'; vd.textContent = 'Pick a tool';
+note.innerHTML = {gravel: 'Gravel is small stones. Sand grains are much smaller. They are mixed, but not joined.', iron: 'Grey iron filings and yellow sulfur powder, mixed but not joined.',
+sandw: 'Sand in water. The sand does not dissolve. It sinks to the bottom.', saltw: 'Salt dissolved in water: a solution <i>(Lösung)</i>. You cannot see the salt, but it is there.'}[M1.mix];
+prop.hidden = true; tag = 'Pick a tool'; tip = M1.found[M1.mix] ? 'Try this: pick another mixture.' : 'Try this: which tool can separate this mixture?'; }
+else if (!R.done){ vd.className = 'verdict no'; vd.innerHTML = 'Trying ' + TOOL[R.tool][2] + ' <i>' + TOOL[R.tool][1] + '</i>'; note.textContent = 'Watch what happens.'; prop.hidden = true;
+tag = {sieve: 'Pour it into the sieve, then shake', magnet: 'Pour it into a dish, then lower the magnet', filter: 'Pour it into the filter paper', evap: 'Pour it into the evaporating dish, then heat'}[R.tool]; tip = ''; }
+else { const r = RES[M1.mix][R.tool]; vd.className = 'verdict ' + (r[0] === 1 ? 'el' : r[0] ? 'mx' : 'cp');
+vd.innerHTML = r[0] === 1 ? '<b>It works!</b> separated <i>getrennt</i>' : r[0] ? '<b>It works, but …</b> <i>geht, aber …</i>' : '<b>It does not work</b> <i>geht nicht</i>';
+note.textContent = r[1]; prop.hidden = !r[2]; if (r[2]) prop.innerHTML = 'Property used: ' + r[2];
+tag = r[0] === 1 ? 'Separated!' : r[0] ? 'Separated, but not the best way' : 'Not separated';
+const left = Object.keys(MIX).filter(k => !M1.found[k]);
+tip = r[0] === 1 ? (left.length ? 'Try this: pick another mixture.' : 'All four found! Which property did each tool use?') : 'Try this: pick another tool.'; }
+$('mTag').textContent = tag; $('mTip').textContent = tip;
+$('mList').innerHTML = '<div class="eyebrow">Which tool works? <i>(Welches Werkzeug?)</i></div>' + Object.keys(MIX).map(k => { const f = M1.found[k];
+return `<div class="${k === M1.mix ? 'now' : ''}"><span>${MIX[k].s}</span><b class="${f ? 'yes' : ''}">${f ? TOOL[f][0] : '?'}</b></div>`; }).join('');
+}
+function m1Init(){
+M1.v = new View($('cv1'), 90, 64, 7);
+document.querySelectorAll('[data-mix]').forEach(b => b.onclick = () => { M1.mix = b.dataset.mix;
+document.querySelectorAll('[data-mix]').forEach(q => q.setAttribute('aria-pressed', String(q === b))); m1Reset(); });
+document.querySelectorAll('[data-tool]').forEach(b => b.onclick = () => { m1Reset(); m1Start(b.dataset.tool); });
+$('mAgain').onclick = m1Reset;
+new ResizeObserver(() => M1.v.size()).observe($('m1')); m1Reset();
+}
+
+/* SALTY SAND: add water and stir, filter, evaporate. Sand in one dish, salt in the other. */
+const FX = 46, EX = 80, KS = .82, ARest = {x: 17, y: 54, sc: 1}, FRest = {x: FX, y: 54, sc: KS}, D1 = {x: 36, y: 60.6}, D2 = {x: 60, y: 60.6};
+const AB = {w: 12.5, h: 14.5, P: cupPoly(12.5, 14.5), lip: [6.9, -14.85]};
+const T2 = {i: 1.0, p: 1.8, r: .9, a: .5, b: 1.95};
+const S2 = {v: null};
+function s2Reset(){
+Object.assign(S2, {step: 0, anim: null, A: V0({sand: 38, salt: 13}), P: V0(), F: V0(), E: V0(), D1: V0(), D2: V0(), parts: [], steam: [], fl: 0, hot: 0, lens: 0, bub: [], acc: 0, arcs: [], end: 0, msg: '', bad: false});
+s2Info(); }
+function s2Go(n){
+if (S2.anim) return; const st = S2.step; let msg = '';
+if (n === 1 && st >= 1) msg = 'Done already: the water is in, and the salt is dissolved.';
+if (n === 2 && st === 0) msg = 'Not yet! The salt is still solid. Sand and salt would both stay on the filter paper. First add water and stir.';
+if (n === 2 && st >= 2) msg = 'Done already: the sand is on the filter paper.';
+if (n === 3 && st === 0) msg = 'Not yet! There is no water to boil away. Heating dry sand and salt does not separate them.';
+if (n === 3 && st === 1) msg = 'Not yet! The sand is still in the salt water. If you evaporate now, the salt ends up mixed with the sand again. Filter first.';
+if (n === 3 && st >= 3) msg = 'Done already: the salt crystals are in the dish.';
+if (msg){ S2.msg = msg; S2.bad = true; s2Info(); return; }
+S2.msg = ''; S2.bad = false; S2.anim = {n, t: 0}; S2.acc = 0; s2Info(); }
+function s2Update(dt){
+const a = S2.anim, A = S2.A, P = S2.P, F = S2.F, E = S2.E;
+S2.parts = stepParts(S2.parts, dt); S2.steam = stepSteam(S2.steam, dt);
+S2.lens = cl(S2.lens + ((a && a.n === 2 && a.t > 2.6) || (!a && S2.step === 2) ? dt * 2 : -dt * 2.5));
+S2.fl = cl(S2.fl + (a && a.n === 3 && a.t > 2.6 && !a.off ? dt * 2.5 : -dt * 2)); S2.hot = cl(S2.hot + (S2.fl > .5 ? dt * .5 : -dt * .4));
+for (const r of S2.arcs){ r.u += dt / r.T; } S2.arcs = S2.arcs.filter(r => r.u < 1);
+if (S2.step === 4) S2.end = cl(S2.end + dt / .8);
+if (!a) return; a.t += dt; const t = a.t;
+if (a.n === 1){
+if (t > .7 && t < 2.6){ const d = 58 / 1.9 * dt; A.liq = Math.min(58, A.liq + d); }
+const stir = t > 2.0 && t < 5.0; a.stir = stir;
+if (stir) A.mud = cl(A.mud + dt * .5, 0, .55); else if (t > 5) A.mud = Math.max(0, A.mud - dt * .45);
+if (t > 2.3 && A.salt > 0){ const d = Math.min(A.salt, 13 / 2.1 * dt); A.salt -= d; A.dis += d; }
+if (t > 6.3){ S2.step = 1; S2.anim = null; s2Info(); }
+}
+if (a.n === 2){
+const u = (t - T2.i) / T2.p, pl = sm((u - .28) / .55), ps = sm((u - .36) / .6), dl = pl - (a.pl || 0), ds = ps - (a.ps || 0); a.pl = pl; a.ps = ps;
+a.pose = pourPose(t, ARest, ARest, AB.lip, [FX - 4.4, 22.3], 1, T2); a.lip = lipOf(a.pose, AB.lip);
+if (u > 0 && u < 1) A.mud = .5;
+if (dl > 0){ const v = 58 * dl, f = A.liq > 0 ? v / A.liq : 0, dd = A.dis * f; A.liq -= v; P.liq += v; A.dis -= dd; P.dis += dd; P.mud = .6; }
+if (ds > 0){ const v = 38 * ds; A.sand -= v; P.sand += v; for (let i = 0; i < v * 6; i++) S2.parts.push(grainP(a.lip[0] + (Math.random() - .5) * .4, a.lip[1], 'sand', (S2.pTop || 30) + Math.random() * .4, .6 + Math.random(), Math.random())); }
+a.flow = dl > 0 ? 1 : Math.max(0, (a.flow || 0) - dt * 6);
+if (t > T2.i + .9 && P.liq > 0){ const d = Math.min(P.liq, 58 / 3.6 * dt), f = d / P.liq; P.liq -= d; F.liq += d; const dd = P.dis * f; P.dis -= dd; F.dis += dd;
+S2.acc += d * 1.2; while (S2.acc > 1){ S2.acc--; S2.parts.push(dropP(FX + .1 * KS, 54 - 17.7 * KS, S2.fTop || 53, false, 1)); } a.drip = 1; } else a.drip = Math.max(0, (a.drip || 0) - dt * 3);
+P.mud = Math.max(0, P.mud - dt * .22); if (P.liq < 1) P.wet = 1;
+if (t > T2.i + T2.p + T2.r && P.liq <= 0){ A.mud = 0; S2.step = 2; S2.anim = null; s2Info(); }
+}
+if (a.n === 3){
+const u = (t - T2.i) / T2.p, pl = sm((u - .2) / .7), dl = pl - (a.pl || 0); a.pl = pl;
+a.pose = pourPose(t, FRest, FRest, FL.lip, [EX - 5.4, 29.0], KS, T2, true); a.lip = lipOf(a.pose, FL.lip);
+if (dl > 0){ const v = Math.min(F.liq, 58 * dl), f = F.liq > 0 ? Math.min(1, v / F.liq) : 0, dd = F.dis * f; F.liq -= v; E.liq += v; F.dis -= dd; E.dis += dd; }
+a.flow = dl > 0 ? 1 : Math.max(0, (a.flow || 0) - dt * 6);
+const h = t - 3.6;
+if (h > 0 && E.liq > 0){ const d = Math.min(E.liq, 58 / 5.2 * dt); E.liq -= d; a.boil = 1; E.salt = 18 * Math.pow(1 - E.liq / 58, 1.3);
+if (Math.random() < dt * 20) S2.steam.push(steamP(EX, (S2.eTop || 31) - .2, 5));
+if (Math.random() < dt * 28) S2.bub.push({x: (Math.random() - .5) * 9, y: -21.8, r: .12 + Math.random() * .2, vy: 3 + Math.random() * 3}); }
+else a.boil = 0;
+S2.bub = S2.bub.filter(b => { b.y -= b.vy * dt; return a.boil && b.y > ((S2.eTop || 31) - 54) / KS; });
+if (h > 0 && E.liq <= 0 && !a.endT){ a.endT = t; E.dis = 0; }
+if (a.endT && t > a.endT + .5) a.off = true;
+if (a.endT && t > a.endT + 1.2){ S2.step = 3; S2.anim = {n: 4, t: 0}; s2Info(); }
+}
+if (a.n === 4){
+// sand and salt go into their own dishes
+if (t > .8 && !a.go){ a.go = true;
+for (let i = 0; i < 70; i++) S2.arcs.push({x0: FX + (Math.random() - .5) * 2.2, y0: 54 - 26.8 * KS, x1: D1.x + (Math.random() - .5) * 6, y1: D1.y - .9, u: -i * .012, T: 1.0, col: GC.sand[i % 3], r: .13});
+for (let i = 0; i < 50; i++) S2.arcs.push({x0: EX + (Math.random() - .5) * 6, y0: 54 - 22.5 * KS, x1: D2.x + (Math.random() - .5) * 5, y1: D2.y - .9, u: -.5 - i * .014, T: 1.1, col: GC.salt[i % 2], r: .13}); }
+if (t > 1.0 && t < 2.0){ const f = dt / 1.0; const d = Math.min(P.sand, 38 * f); P.sand -= d; S2.D1.sand += d; }
+if (t > 1.6 && t < 2.8){ const d = Math.min(E.salt, 18 * dt / 1.2); E.salt -= d; S2.D2.salt += d * 13 / 18; }
+if (t > 3.1){ P.sand = 0; E.salt = 0; S2.D1.sand = 38; S2.D2.salt = 13; S2.step = 4; S2.anim = null; s2Info(); }
+}
+}
+function s2Draw(){
+const v = S2.v, c = v.c, now = performance.now() / 1000, a = S2.anim; pats(v); v.begin(50); GA = 1;
+// goal dishes in front
+// filter station (stand, flask, paper, funnel)
+shadow(c, FX + 9.4 * KS, 54, 5); filterApp(c, v, FX, 54, KS, null, 0, 0, true);
+const fpose = a && a.n === 3 ? a.pose || FRest : {x: FX, y: 54, th: 0, sc: KS};
+// evaporation station
+shadow(c, EX, 54, 9); S2.eTop = evapApp(c, v, EX, 54, KS, S2.E, .55, S2.fl, S2.hot, now, S2.bub, 0);
+if (fpose.th < .05) shadow(c, fpose.x, fpose.y, 7);
+S2.fTop = flask(c, v, {x: fpose.x, y: fpose.y, th: fpose.th, sc: fpose.sc, V: S2.F, k: 1}, 0);
+drawParts(c, S2.parts);
+flask(c, v, {x: fpose.x, y: fpose.y, th: fpose.th, sc: fpose.sc}, 1);
+S2.pTop = filterApp(c, v, FX, 54, KS, S2.P, .45, 1);
+filterApp(c, v, FX, 54, KS, null, 0, 2);
+evapApp(c, v, EX, 54, KS, null, 0, 0, 0, now, null, 1);
+if (a && a.n === 2 && a.drip > 0 && S2.P.liq > 6){ c.save(); c.globalAlpha = a.drip * .5; c.strokeStyle = 'rgba(190,220,240,.8)'; c.lineWidth = .12; c.beginPath(); c.moveTo(FX + .08, 54 - 17.7 * KS); c.lineTo(FX + .08, 54 - 16 * KS); c.stroke(); c.restore(); }
+drawSteam(c, v, S2.steam);
+// the beaker
+const ap = a && a.n === 2 ? a.pose || ARest : {x: ARest.x, y: ARest.y, th: 0, sc: 1};
+if (ap.th < .05) shadow(c, ap.x, ap.y, 8);
+S2.aTop = beaker(c, v, {x: ap.x, y: ap.y, th: ap.th, sc: ap.sc, w: AB.w, h: AB.h, V: S2.A, k: 1, P: AB.P, spout: true});
+if (a && a.n === 2 && a.flow > 0) stream(c, a.lip[0], a.lip[1], S2.pTop || 30, liqCol(S2.A, 1.6), a.flow);
+if (a && a.n === 3 && a.flow > 0) stream(c, a.lip[0], a.lip[1], S2.eTop || 31, liqCol(S2.F, 1.6), a.flow);
+// step 1: wash bottle and stirring rod
+if (a && a.n === 1) washAndStir(c, v, a.t);
+// goal dishes
+for (const [D, V, en, de] of [[D1, S2.D1, 'sand', 'Sand'], [D2, S2.D2, 'salt', 'Salz']]){
+shadow(c, D.x, D.y, 6.5); beaker(c, v, {x: D.x, y: D.y, w: 11, h: 2.2, V, k: D === D1 ? .26 : .5, P: DP});
+lab(v, D.x + (D === D1 ? -6.8 : 6.8), D.y - .6, en, de, D === D1 ? 'right' : 'left', .85); }
+for (const r of S2.arcs){ if (r.u < 0) continue; const e = ez(r.u), x = lerp(r.x0, r.x1, e), y = lerp(r.y0, r.y1, e) - Math.sin(PI * e) * 6; c.fillStyle = r.col; c.fillRect(x - r.r, y - r.r, 2 * r.r, 2 * r.r); }
+// magnifier while filtering
+if (S2.lens > 0){ lead(c, 72 - 8.5 * .87, 12 + 8.5 * .5, FX + 1.6, 54 - 29.5 * KS, S2.lens); lens(c, v, 72, 12, 8.5, 'both', now, S2.lens); lensText(v, 72, 12, 8.5, 'both', S2.lens); }
+// what is left at each step
+const st = S2.step;
+if (!a && st === 0) lab(v, ARest.x, 33.5, 'sand + salt', 'Sand + Salz', 'center', .9);
+if (!a && st === 1) lab(v, ARest.x, 33.5, 'salt water + sand', 'Salzwasser + Sand', 'center', .9);
+if (!a && st === 2){ lab(v, FX - 9.5, 22.5, 'residue: sand', 'Rückstand', 'right', .9); lead(c, FX - 9.2, 22.1, FX - 1.6, 54 - 27.3 * KS);
+lab(v, FX - 9.5, 44, 'filtrate: salt water', 'Filtrat', 'right', .9); lead(c, FX - 9.2, 43.6, FX - 3.5, 50); }
+if (a && a.n === 3 && a.boil) lab(v, EX + 4, 12, 'steam', 'Wasserdampf', 'left', .9);
+if (st >= 3 && S2.E.salt > .5) { lab(v, EX + 9, 24, 'salt crystals', 'Salzkristalle', 'left', .9); lead(c, EX + 8.7, 23.6, EX + 2.5, 54 - 22.6 * KS); }
+if (S2.end > 0){ const e = S2.end; c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = e; c.textAlign = 'center'; c.shadowColor = 'rgba(0,0,0,.8)'; c.shadowBlur = 10 * v.d;
+const X = v.ox + 50 * v.s, Y = v.oy + 13 * v.s - (1 - e) * 8 * v.d, f = Math.max(30 * v.d, 5.2 * v.s);
+c.fillStyle = '#F3DDB0'; c.font = `400 ${f}px ${SERIF}`; c.fillText('Separated!', X, Y); c.fillStyle = '#BCA9EA'; c.font = `italic ${f * .5}px ${SERIF}`; c.fillText('Getrennt!', X, Y + f * .62); c.restore(); }
+}
+const DP = cupPoly(11, 2.2);
+function washAndStir(c, v, t){
+// squeeze bottle: comes in, squirts water, leaves
+const k = t < .7 ? ez(t / .7) : t < 2.6 ? 1 : 1 - ez((t - 2.6) / .7);
+if (k > .01){ const bx = lerp(-4, 3.8, k), by = lerp(30, 40.3, k), th = .85;
+c.save(); c.translate(bx, by); c.rotate(th);
+c.beginPath(); c.moveTo(-2.4, 0); c.lineTo(-2.4, -5.6); c.quadraticCurveTo(-2.4, -7, -1, -7.3); c.lineTo(1, -7.3); c.quadraticCurveTo(2.4, -7, 2.4, -5.6); c.lineTo(2.4, 0); c.quadraticCurveTo(0, .6, -2.4, 0); c.closePath();
+let g = c.createLinearGradient(-2.4, 0, 2.4, 0); g.addColorStop(0, 'rgba(235,240,244,.55)'); g.addColorStop(.3, 'rgba(250,252,253,.8)'); g.addColorStop(1, 'rgba(190,200,208,.5)'); c.fillStyle = g; c.fill();
+c.fillStyle = 'rgba(150,196,228,.35)'; c.fillRect(-2.2, -3.8, 4.4, 3.6);
+c.fillStyle = '#2F5D86'; c.fillRect(-1.1, -8.4, 2.2, 1.2);
+c.strokeStyle = 'rgba(235,240,244,.85)'; c.lineWidth = .28; c.lineCap = 'round'; c.beginPath(); c.moveTo(0, -8.4); c.lineTo(0, -9.6); c.quadraticCurveTo(0, -10.6, 1.4, -10.4); c.lineTo(3.6, -9.8); c.stroke();
+c.restore();
+if (t > .7 && t < 2.6){ const C = Math.cos(th), S = Math.sin(th), tx = bx + (3.6 * C - (-9.8) * S), ty = by + (3.6 * S + (-9.8) * C); stream(c, tx, ty, S2.aTop || 52, 'rgba(170,210,238,.7)', 1, 3.2); }
+lab(v, bx + 1.5, by + 3.4, 'water', 'Wasser', 'center', k * .85); }
+// glass stirring rod, moving in circles
+if (t > 1.8 && t < 5.4){ const e = sm((t - 1.8) / .4) * (1 - sm((t - 5.0) / .4)), w = Math.sin(t * 6.5) * 3.6, x0 = ARest.x + w, y0 = 52.2 - Math.abs(Math.cos(t * 6.5)) * .5;
+c.save(); c.globalAlpha = e; c.lineCap = 'round'; c.strokeStyle = 'rgba(220,235,245,.45)'; c.lineWidth = .5; c.beginPath(); c.moveTo(x0, y0); c.lineTo(x0 + 4.2 - w * .25, y0 - 17); c.stroke();
+c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = .12; c.beginPath(); c.moveTo(x0 - .1, y0 - .5); c.lineTo(x0 + 4.1 - w * .25, y0 - 16.8); c.stroke(); c.restore(); }
+}
+function s2Info(){
+const st = S2.step, a = S2.anim, n = a ? a.n : 0;
+const NM = [['Salty sand', 'Salziger Sand'], ['Salt water and sand', 'Salzwasser und Sand'], ['Sand and salt water', 'Sand und Salzwasser'], ['Salt', 'Salz'], ['Separated!', 'Getrennt!']];
+const shown = n === 4 ? 3 : st; setBig('sName', ...NM[shown]);
+$('sNote').innerHTML = [
+'Sand and salt are mixed. Get them back: the sand in one dish, the salt in the other. Do the steps in order.',
+'The salt dissolved. You cannot see it, but it is in the water. The sand did not dissolve. It sinks.',
+'The sand stays on the filter paper: the residue <i>(Rückstand)</i>. The salt water goes through: the filtrate <i>(Filtrat)</i>.',
+'The water boiled away as steam. The salt does not boil. Salt crystals are left in the dish.',
+'Sand in one dish, salt in the other. They were mixed but not joined, so we could separate them. Check: which part was the residue? Which was the filtrate?'][shown];
+const cur = a ? (n === 4 ? 3 : n - 1) : st;
+document.querySelectorAll('#sSteps li').forEach((li, k) => { li.classList.toggle('on', k === cur && st < 4); li.classList.toggle('done', k < (a ? n - 1 : st)); });
+document.querySelectorAll('[data-step]').forEach(b => b.disabled = !!a);
+const m = $('sMsg'); m.textContent = S2.msg; m.className = 'res' + (S2.bad ? ' bad' : '');
+$('sTag').textContent = a ? ['', 'Adding water and stirring …', 'Filtering …', 'Evaporating …', 'Into two dishes …'][n] : ['Sand and salt, mixed', 'Salt water and sand', 'Sand on the paper, salt water in the flask', 'Salt in the dish', 'Separated!'][st];
+$('sTip').textContent = a ? '' : st < 3 ? 'Try this: what is the next step? Press its button.' : st === 4 ? 'Press Start again to try a different order.' : '';
+}
+function s2Init(){
+S2.v = new View($('cv2'), 100, 64);
+document.querySelectorAll('[data-step]').forEach(b => b.onclick = () => s2Go(+b.dataset.step));
+$('sAgain').onclick = s2Reset;
+new ResizeObserver(() => S2.v.size()).observe($('m2')); s2Reset();
+}
+
+/* tabs and loop */
+let tab = 1;
+function setTab(t){ tab = t; $('s1').hidden = t !== 1; $('s2').hidden = t !== 2;
+$('t1').setAttribute('aria-selected', String(t === 1)); $('t2').setAttribute('aria-selected', String(t === 2));
+(t === 1 ? M1.v : S2.v).size(); try { localStorage.setItem('seplab-tab', String(t)); } catch (e) {} }
+$('t1').onclick = () => setTab(1); $('t2').onclick = () => setTab(2);
+m1Init(); s2Init();
+try { if (localStorage.getItem('seplab-tab') === '2') setTab(2); } catch (e) {}
+M1.v.size(); S2.v.size();
+let last = performance.now();
+function loop(now){ const dt = Math.min(.04, (now - last) / 1000); last = now;
+if (tab === 1){ m1Update(dt); m1Draw(); } else { s2Update(dt); s2Draw(); }
+requestAnimationFrame(loop); }
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

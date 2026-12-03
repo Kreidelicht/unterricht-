@@ -1,0 +1,873 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Atoms Lab</title>
+<link rel="stylesheet" href="../../assets/fonts/instrument-sans.css"><link rel="stylesheet" href="../../assets/fonts/instrument-serif.css"><link rel="stylesheet" href="../../assets/fonts/ibm-plex-mono.css">
+<style>
+/* Layout: the same dark lab bench as the Tiny Particles Lab. Left: what we see and name. Right: one large stage (a real-scale zoom, or a box of moving particles). Controls sit in one quiet rail at the bottom. */
+:root{
+  --bg:#0C0C0D;
+  --bg-2:#151517;
+  --line:rgba(236,233,227,.10);
+  --text:#EEEBE5;
+  --muted:#9D988F;
+  --mint:#E7E0D0;
+  --heat:#F08A5D;
+  --lilac:#BCA9EA;
+  --gold:#D9B26B;
+  --ok:#7FD3A8;
+  --sans:"Instrument Sans","Helvetica Neue",Helvetica,Arial,sans-serif;
+  --serif:"Instrument Serif",Georgia,"Times New Roman",serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:dark;
+}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+.app{box-sizing:border-box;height:100%;display:grid;grid-template-rows:auto minmax(0,1fr);gap:12px;padding-inline:28px;padding-block:16px 14px;
+  background:radial-gradient(120% 90% at 62% 40%,#1B1A1A 0%,var(--bg) 62%)}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;min-width:0;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand img{width:30px;height:30px;border-radius:50%}
+.brand b{font-weight:600;font-size:13px;letter-spacing:.06em;color:var(--mint)}
+.brand span{color:var(--muted);font-size:13px}
+.seg{display:inline-flex;border:1px solid rgba(236,233,227,.28);border-radius:99px;padding:3px;gap:2px}
+.seg button{border:0;padding:7px 16px}
+.seg button[aria-selected="true"]{background:var(--mint);color:#151517}
+.seg button[aria-selected="true"] i{color:#3E2F66}
+
+.scene{display:grid;grid-template-columns:minmax(240px,310px) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:14px 28px;min-height:0}
+aside{display:flex;flex-direction:column;gap:20px;min-width:0;align-self:center}
+.eyebrow{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.eyebrow i{font-family:var(--serif);font-style:italic;letter-spacing:0;text-transform:none;color:var(--lilac);font-size:14px}
+.big{margin:4px 0 0;font-family:var(--serif);font-weight:400;font-size:clamp(46px,5.6vw,76px);line-height:.95;letter-spacing:-.01em;font-variant-numeric:tabular-nums;text-wrap:balance}
+.de{font-family:var(--serif);font-style:italic;color:var(--lilac);font-size:22px;line-height:1.1}
+.sub{margin:6px 0 0;color:#CFCAC1;font-size:15px;line-height:1.45}
+.inst{display:flex;flex-direction:column;gap:4px}
+.inst h2{margin:2px 0 0;font-family:var(--serif);font-weight:400;font-size:30px;line-height:1.05}
+.inst p{margin:6px 0 0;font-size:15px;line-height:1.45;color:#CFCAC1;max-width:32ch;min-height:4.4em}
+.stat{border-top:1px solid var(--line);padding-top:12px}
+.stat b{display:block;font-family:var(--mono);font-weight:500;font-size:20px;color:var(--gold);font-variant-numeric:tabular-nums;margin-top:4px}
+.hint{margin:4px 0 0;font-size:13px;color:var(--muted);line-height:1.4;min-height:1.4em}
+
+main{position:relative;min-width:0;min-height:0;border-radius:18px;overflow:hidden;background:#070707;box-shadow:0 0 0 1px var(--line),0 24px 60px rgba(0,0,0,.35)}
+main canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#ov{pointer-events:none}
+.tag{position:absolute;left:14px;top:12px;font-family:var(--sans);font-size:12.5px;letter-spacing:.01em;color:rgba(238,235,229,.82);
+  background:rgba(12,12,13,.62);border:1px solid rgba(236,233,227,.18);padding:5px 10px;border-radius:99px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.sbar{position:absolute;left:16px;bottom:14px;display:flex;flex-direction:column;gap:5px;align-items:flex-start;pointer-events:none}
+.sbar span{font-family:var(--mono);font-size:12.5px;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.8)}
+.sbar i{display:block;height:5px;background:#fff;border-radius:1px;box-shadow:0 1px 4px rgba(0,0,0,.6)}
+.note{position:absolute;right:14px;bottom:12px;font-size:12px;color:rgba(238,235,229,.7);max-width:46%;text-align:right;line-height:1.35}
+
+footer{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px;justify-content:center;border-top:1px solid var(--line);padding-top:12px}
+.group{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+button{font:inherit;font-size:13.5px;color:var(--text);background:transparent;border:1px solid rgba(236,233,227,.28);
+  border-radius:99px;padding:8px 15px;cursor:pointer;display:inline-flex;align-items:baseline;gap:7px;transition:background .2s,border-color .2s,color .2s,opacity .2s}
+button:hover{border-color:var(--mint);background:rgba(236,233,227,.07)}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+button[aria-pressed="true"]{background:var(--mint);border-color:var(--mint);color:#151517}
+button[aria-pressed="true"] i{color:#3E2F66}
+button:disabled{opacity:.38;cursor:not-allowed}
+button i{font-family:var(--serif);font-style:italic;color:var(--lilac);font-size:15px}
+
+/* zoom rail: the slider sits on a band of real instruments */
+.rail{flex:1 1 520px;max-width:820px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.bands{position:relative;height:22px}
+.bands span{position:absolute;top:0;height:100%;display:flex;align-items:center;justify-content:center;font-size:11.5px;color:var(--muted);
+  border-left:1px solid var(--line);white-space:nowrap;overflow:hidden;transition:color .3s}
+.bands span.on{color:var(--gold)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(90deg,#E2AE35 0%,#E2AE35 34%,#9D988F 62%,#F08A5D 100%)}
+input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:linear-gradient(90deg,#E2AE35 0%,#E2AE35 34%,#9D988F 62%,#F08A5D 100%)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--text);margin-top:-9px;box-shadow:0 0 0 5px rgba(236,233,227,.22)}
+input[type=range]::-moz-range-thumb{width:22px;height:22px;border:0;border-radius:50%;background:var(--text);box-shadow:0 0 0 5px rgba(236,233,227,.22)}
+input[type=range]:focus-visible{outline:2px solid var(--gold);outline-offset:4px;border-radius:6px}
+
+/* element scene */
+.one{display:flex;gap:14px;align-items:center}
+.one canvas{width:116px;height:116px;flex:none;border-radius:50%;background:radial-gradient(circle at 40% 35%,#222124,#0C0C0D 72%);box-shadow:0 0 0 1px var(--line)}
+.one div{font-size:14px;line-height:1.45;color:#CFCAC1;min-width:0}
+.one div b{display:block;color:var(--text);font-weight:500;margin-bottom:2px}
+.types{display:flex;flex-direction:column;gap:6px}
+.types button{justify-content:flex-start;align-items:center;width:100%;border-radius:12px;padding:7px 12px}
+.types .dot{width:14px;height:14px;border-radius:50%;flex:none;box-shadow:inset -2px -3px 4px rgba(0,0,0,.35),inset 2px 2px 3px rgba(255,255,255,.35)}
+.types .n{margin-left:auto;font-family:var(--mono);font-size:12px;color:var(--muted)}
+.types button[aria-pressed="true"] .n{color:#4A463F}
+.ask{display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--line);padding-top:14px}
+.ask .q{font-family:var(--serif);font-size:26px;line-height:1.1}
+.verdict{font-size:15px;line-height:1.45;color:#CFCAC1;min-height:4.4em}
+.verdict b{display:block;font-family:var(--serif);font-weight:400;font-size:28px;line-height:1.1;margin-bottom:4px}
+.verdict b.yes{color:var(--ok)}
+.verdict b.no{color:var(--heat)}
+.verdict.pop{animation:pop .5s cubic-bezier(.2,.7,.2,1)}
+@keyframes pop{from{opacity:0;transform:translateY(8px);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
+
+@media (max-width:860px),(max-height:560px){
+  html,body{height:auto}
+  .app{height:auto;padding-inline:16px}
+  .scene{grid-template-columns:minmax(0,1fr)}
+  main{height:clamp(340px,96vw,620px);order:1}
+  aside{order:2;align-self:start}
+  footer{order:3}
+  .inst p,.verdict{min-height:0}
+}
+@media (max-width:860px){.bands span:not(.on){color:transparent}.bands span{font-size:11px;overflow:visible}}
+@media (prefers-reduced-motion:reduce){.verdict.pop{animation:none}}
+</style>
+
+<div class="app">
+  <header>
+    <div class="brand"><img alt="" src="data:image/png;base64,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"><b>BOUNDLESS | ONLINESCHOOL</b><span>Science · Class 7/8 · Lesson 8 · Atoms and elements</span></div>
+    <div class="seg" role="tablist" aria-label="Simulation">
+      <button id="tZoom" role="tab" type="button" aria-selected="true">Zoom to the atom <i>Zoom zum Atom</i></button>
+      <button id="tEl" role="tab" type="button" aria-selected="false">Element or not? <i>Element oder nicht?</i></button>
+    </div>
+  </header>
+
+  <!-- ======================================================= ZOOM -->
+  <section class="scene" id="sZoom">
+    <aside>
+      <div>
+        <div class="eyebrow">This picture is <i>(dieses Bild ist)</i></div>
+        <div class="big" id="fovVal">80 mm</div>
+        <p class="sub"><span id="fovWide">wide</span> <span id="fovCmp"></span></p>
+        <p class="hint" id="unitHint"></p>
+      </div>
+      <div class="inst">
+        <div class="eyebrow">Seen with <i>(gesehen mit)</i></div>
+        <h2 id="instName">your eyes</h2>
+        <div class="de" id="instDe">den Augen</div>
+        <p id="instNote"></p>
+      </div>
+      <div class="stat">
+        <div class="eyebrow">Gold atoms side by side across the picture</div>
+        <b id="across">280 000 000</b>
+      </div>
+    </aside>
+    <main id="zMain">
+      <canvas id="gl" aria-label="Zoom from a gold bar down to single gold atoms"></canvas>
+      <canvas id="ov" aria-hidden="true"></canvas>
+      <div class="tag" id="zTag">SIMULATED IMAGE</div>
+      <div class="sbar"><span id="sbLab">10 mm</span><i id="sbLine" style="width:120px"></i></div>
+    </main>
+    <footer>
+      <div class="rail">
+        <div class="bands" id="bands"></div>
+        <input type="range" id="zoom" min="0" max="1000" step="1" value="0" aria-label="Zoom">
+      </div>
+      <div class="group">
+        <button id="bIn" type="button">Zoom in to the atoms</button>
+        <button id="bOut" type="button">Zoom out</button>
+        <button id="bModel" type="button" aria-pressed="false" disabled title="Zoom in until you see single atoms">Show the model <i>Modell</i></button>
+      </div>
+    </footer>
+  </section>
+
+  <!-- ======================================================= ELEMENT OR NOT -->
+  <section class="scene" id="sEl" hidden>
+    <aside>
+      <div>
+        <div class="eyebrow">Substance <i>(Stoff)</i></div>
+        <div class="big" id="subName">Helium</div>
+        <div class="de" id="subDe">Helium</div>
+      </div>
+      <div class="one">
+        <canvas id="oneCv" width="232" height="232" aria-hidden="true"></canvas>
+        <div><b>One particle</b><span id="oneCap">is one helium atom.</span></div>
+      </div>
+      <div>
+        <div class="eyebrow" style="margin-bottom:8px">Types of atom in the box <i>(Atomsorten)</i></div>
+        <div class="types" id="types"></div>
+      </div>
+      <div class="ask">
+        <div class="q">Is it an element?</div>
+        <button id="bReveal" type="button" style="align-self:flex-start">Show the answer</button>
+        <div class="verdict" id="verdict" aria-live="polite"></div>
+      </div>
+    </aside>
+    <main id="eMain">
+      <canvas id="md" aria-label="Moving particles of the chosen substance"></canvas>
+      <div class="tag" id="eTag">Gas at room temperature</div>
+      <div class="sbar"><span>1 nm</span><i id="eSb" style="width:60px"></i></div>
+      <div class="note" id="eNote"></div>
+    </main>
+    <footer>
+      <div class="group" id="subs"></div>
+    </footer>
+  </section>
+</div>
+
+<script>
+'use strict';
+/* =====================================================================================
+   ZOOM TO THE ATOM
+   One WebGL fragment shader draws the gold surface at any scale, from a whole bar (80 mm)
+   down to single atoms (2 nm). Every structure lives at its real size in nanometres:
+   polishing scratches, crystal grains (about 26 micrometres), twin bands, atomic steps
+   (0.235 nm high), the herringbone pattern of Au(111) (6.3 nm) and the atom lattice
+   (0.288 nm). Colours follow the instrument that could see that scale.
+   ===================================================================================== */
+const LMAX = Math.log10(8e7), LMIN = Math.log10(2.2);     // field of view in nm (log10)
+const AU = 0.288;                                          // gold atom spacing in nm
+const BANDS = [
+  {lo:6.7, hi:9,   en:'your eyes',               de:'den Augen',            short:'eyes'},
+  {lo:5.7, hi:6.7, en:'a magnifying glass',      de:'einer Lupe',           short:'magnifier'},
+  {lo:3.3, hi:5.7, en:'a light microscope',      de:'einem Lichtmikroskop', short:'light microscope'},
+  {lo:2.0, hi:3.3, en:'an electron microscope',  de:'einem Elektronenmikroskop', short:'electron microscope'},
+  {lo:-1,  hi:2.0, en:'a scanning tunnelling microscope', de:'einem Rastertunnelmikroskop', short:'tunnelling microscope'}
+];
+function note(L){
+  if (L > 6.7) return 'A small bar of pure gold. It looks smooth and shiny, and it is the same gold all the way through.';
+  if (L > 5.7) return 'With a magnifying glass you see very fine scratches from polishing.';
+  if (L > 4.4) return 'Gold is made of many tiny crystals, called grains. You can see the lines where two grains meet.';
+  if (L > 3.3) return 'Inside one grain. Some grains have straight stripes: the crystal changes direction there.';
+  if (L > 2.0) return 'Light is too coarse now, so we use electrons. The surface still looks smooth.';
+  if (L > 1.25) return 'Steps! Each step is exactly one layer of atoms high: 0.235 nm. The zigzag lines are rows of atoms that pack a little closer.';
+  return 'Each bump is one gold atom. Scientists really take pictures like this. All of them are gold atoms: gold is an element.';
+}
+const CMP = [
+  {nm:23.25e6, one:'a euro coin', many:'euro coins'},
+  {nm:5e6,  one:'a grain of rice', many:'grains of rice'},
+  {nm:5e5,  one:'a grain of sand', many:'grains of sand'},
+  {nm:7e4,  one:'a human hair', many:'human hairs'},
+  {nm:7e3,  one:'a red blood cell', many:'red blood cells'},
+  {nm:2e3,  one:'a bacterium', many:'bacteria'},
+  {nm:100,  one:'a virus', many:'viruses'},
+  {nm:2,    one:'a strand of DNA', many:'strands of DNA'}
+];
+
+const VS = 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
+const FS = `
+precision highp float;
+uniform vec2 uRes; uniform float uFov; uniform float uL; uniform float uModel; uniform sampler2D uStamp;
+uniform vec3 uRo; uniform vec3 uFw; uniform vec3 uRt; uniform vec3 uUp; uniform float uTan;
+const float PI=3.14159265;
+float h12(vec2 p){vec3 p3=fract(vec3(p.xyx)*.1031);p3+=dot(p3,p3.yzx+33.33);return fract((p3.x+p3.y)*p3.z);}
+vec2 h22(vec2 p){vec3 p3=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));p3+=dot(p3,p3.yzx+33.33);return fract((p3.xx+p3.yz)*p3.zy);}
+float vn(vec2 p){vec2 i=floor(p),f=fract(p);vec2 u=f*f*(3.-2.*f);
+  return mix(mix(h12(i),h12(i+vec2(1.,0.)),u.x),mix(h12(i+vec2(0.,1.)),h12(i+1.),u.x),u.y);}
+mat2 rot(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}
+float tri(float x){return abs(fract(x)-.5)*4.-1.;}
+float sdRB(vec2 p,vec2 b,float r){vec2 q=abs(p)-b+r;return length(max(q,0.))+min(max(q.x,q.y),0.)-r;}
+
+/* ---------- crystal grains (Voronoi, about 26 micrometres) ---------- */
+const float G=26000.;
+vec3 grains(vec2 p){ // x: grain id hash, y: distance to boundary (nm), z: second id hash
+  vec2 q=p/G+vec2(17.37,4.11); vec2 n=floor(q), f=fract(q);
+  float d1=8.,d2=8.; vec2 c1=vec2(0.);
+  for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){vec2 g=vec2(float(i),float(j));vec2 o=h22(n+g)*.8+.1;vec2 r=g+o-f;float d=dot(r,r);
+    if(d<d1){d2=d1;d1=d;c1=n+g;}else if(d<d2){d2=d;}}
+  // proper edge distance: second pass
+  vec2 o1=h22(c1)*.8+.1; vec2 mr=c1+o1-n-f; float md=8.;
+  for(int j=-2;j<=2;j++)for(int i=-2;i<=2;i++){vec2 g=vec2(float(i),float(j));vec2 cc=n+g; if(cc==c1)continue;
+    vec2 o=h22(cc)*.8+.1;vec2 r=g+o-f; vec2 dd=r-mr; if(dot(dd,dd)>1e-6) md=min(md,dot(.5*(mr+r),normalize(dd)));}
+  return vec3(h12(c1),md*G,h12(c1+7.7));
+}
+/* ---------- atomic steps: terraces 0.235 nm high ---------- */
+float stepF(vec2 p){return dot(p,vec2(.83,.55))/58.+1.7*vn(p/190.+3.)+.55*vn(p/52.+11.)+.25*vn(p/17.+5.);}
+/* ---------- 3D studio shot of a cast gold bar (units: mm) ---------- */
+const vec3 F0=vec3(1.0,.62,.19);             // gold reflectance (warm, as gold looks in photos)
+float sbox(vec3 r,vec3 c,vec2 sz,float soft){ float k=dot(r,c); if(k<=0.)return 0.;
+  vec3 u=normalize(cross(c,abs(c.y)>.9?vec3(1.,0.,0.):vec3(0.,1.,0.))); vec3 v=cross(u,c);
+  vec2 q=vec2(dot(r,u),dot(r,v))/k; return smoothstep(sz.x+soft,sz.x-soft,abs(q.x))*smoothstep(sz.y+soft,sz.y-soft,abs(q.y)); }
+vec3 env(vec3 r,float ro){ float s=.05+ro*.55;
+  vec3 c=vec3(.018,.017,.016)+vec3(1.,.95,.88)*.55*smoothstep(-.05,.9,r.y);           // soft ceiling
+  c+=vec3(1.,.97,.92)*3.6*sbox(r,normalize(vec3(-.55,.72,.42)),vec2(.46,.28),s);       // key softbox
+  c+=vec3(.95,.97,1.)*2.0*sbox(r,normalize(vec3(.88,.33,-.12)),vec2(.06,.62),s);        // strip light
+  c+=vec3(1.,.96,.9)*.25*sbox(r,vec3(0.,1.,0.),vec2(.42,.42),s*1.3);                   // overhead
+  c*=1.-.85*smoothstep(.05,-.25,r.y);                                                   // dark floor below the horizon
+  return c; }
+vec3 aces(vec3 x){ return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.); }
+vec3 toSRGB(vec3 c){ return pow(aces(c*.95),vec3(1./2.2)); }
+vec3 shadeGold(vec3 n,vec3 v,float ro){ vec3 r=reflect(-v,n); float ct=max(dot(n,v),0.);
+  vec3 F=F0+(1.-F0)*pow(1.-ct,5.); return F*env(r,ro); }
+const float BH=8.;
+float sdBar(vec3 p){ float t=clamp(p.y/BH,0.,1.); vec2 b=mix(vec2(23.,13.2),vec2(20.,11.),t);
+  vec2 q=abs(p.xz)-b+2.2; float d2=length(max(q,0.))+min(max(q.x,q.y),0.)-2.2;
+  float dy=max(-p.y,p.y-BH); vec2 w=vec2(d2,dy); return min(max(w.x,w.y),0.)+length(max(w+.9,0.))-.9; }
+vec3 nBar(vec3 p,float e){ vec2 k=vec2(1.,-1.);
+  return normalize(k.xyy*sdBar(p+k.xyy*e)+k.yyx*sdBar(p+k.yyx*e)+k.yxy*sdBar(p+k.yxy*e)+k.xxx*sdBar(p+k.xxx*e)); }
+float stampAt(vec2 xz){ vec2 uv=vec2(xz.x/40.+.5, .5-xz.y/22.); if(any(lessThan(uv,vec2(0.)))||any(greaterThan(uv,vec2(1.))))return 0.; return texture2D(uStamp,uv).r; }
+vec3 studio(vec2 fc){
+  vec2 nd=fc/(uRes.x*.5);
+  vec3 rd=normalize(uFw+nd.x*uTan*uRt+nd.y*uTan*uUp), ro=uRo;
+  float t=0., tmax=length(ro)*4.+400.; bool hit=false;
+  for(int i=0;i<110;i++){ vec3 q=ro+rd*t; float d=sdBar(q); if(d<.0004*t+.0005){hit=true;break;} t+=d*.85; if(t>tmax)break; }
+  float tf=rd.y<0.?-ro.y/rd.y:1e9;
+  vec3 L=normalize(vec3(-.55,.72,.42));
+  if(hit&&t<tf){
+    vec3 q=ro+rd*t; float pe=max(.002,.0006*t); vec3 n=nBar(q,pe); vec3 v=-rd;
+    float ro_=.32;
+    if(n.y>.97&&q.y>BH-.05){                       // top face: polished, with the stamp pressed in
+      ro_=.16; float e=max(.02,pe*2.); float h0=stampAt(q.xz);
+      vec2 g=vec2(stampAt(q.xz+vec2(e,0.))-stampAt(q.xz-vec2(e,0.)), stampAt(q.xz+vec2(0.,e))-stampAt(q.xz-vec2(0.,e)))/(2.*e);
+      n=normalize(n+vec3(g.x,0.,g.y)*.05);
+      float wn=smoothstep(pe*1.5,pe*5.,.4);
+      n=normalize(n+vec3(vn(q.xz*.9)-.5,0.,vn(q.xz*.9+7.)-.5)*.010*wn);
+      // polishing lines along the bar and a soft fall-off of the studio light across the face
+      float pl=0.;
+      pl+=smoothstep(pe*1.2,pe*4.,.08)*(vn(vec2(q.x*.35,q.z*14.))-.5);
+      pl+=smoothstep(pe*1.2,pe*4.,.02)*.7*(vn(vec2(q.x*1.6,q.z*60.)+3.)-.5);
+      pl+=smoothstep(pe*1.2,pe*4.,.006)*.5*(vn(vec2(q.x*5.,q.z*210.)+9.)-.5);
+      vec2 zp=vec2(-13.5,-6.2);
+      float fall=exp(-dot(q.xz-vec2(-10.,-9.),q.xz-vec2(-10.,-9.))/260.)/exp(-dot(zp-vec2(-10.,-9.),zp-vec2(-10.,-9.))/260.);
+      vec2 cc=floor(q.xz*6.); vec2 oo=h22(cc+4.)*.8+.1; float dd=length(fract(q.xz*6.)-oo)/6.; float rr=mix(.004,.011,h12(cc+3.));
+      float spk=step(.94,h12(cc))*(1.-smoothstep(rr-pe,rr+pe*1.5,dd));
+      vec3 c=shadeGold(n,v,ro_+h0*.25)*(1.-h0*.35)*(.78+.22*fall)*(1.+pl*.14)*(1.-spk*.25);
+      return c; }
+    // sides: cast metal, satin and a little wavy
+    float wn=smoothstep(pe*1.5,pe*5.,.6);
+    n=normalize(n+(vec3(vn(q.xy*1.7),vn(q.zy*1.7+3.),vn(q.xz*1.7+9.))-.5)*.10*wn);
+    return shadeGold(n,v,ro_);
+  }
+  if(tf<1e8){
+    vec3 q=ro+rd*tf;
+    // soft shadow from the key light and contact shadow
+    float sh=1., tt=.3; for(int i=0;i<40;i++){ float d=sdBar(q+L*tt); sh=min(sh,10.*d/tt); tt+=clamp(d,.2,4.); if(tt>90.)break; }
+    sh=clamp(sh,0.,1.);
+    float dB=sdBar(q+vec3(0.,.4,0.)); float ao=.35+.65*smoothstep(0.,7.,dB);
+    float tex=.9+.2*vn(q.xz*3.)*smoothstep(.02,.1,.3/max(t,1.));
+    vec3 base=vec3(.020,.019,.018)*tex;
+    vec3 c=base*(.25+1.4*max(L.y,0.)*sh)*ao;
+    vec3 r=reflect(rd,vec3(0.,1.,0.)); c+=.035*env(r,.8)*ao;
+    float vig=exp(-dot(q.xz,q.xz)/9000.);
+    return c*(.55+.45*vig);
+  }
+  return vec3(.004);
+}
+void main(){
+  vec2 fc=gl_FragCoord.xy-uRes*.5;
+  float ps=uFov/uRes.x;                    // nm per pixel
+  vec2 p=fc*ps;                             // world position in nm (origin = zoom point)
+  float L=uL;
+
+  /* ===== macro: studio shot of the bar (3D, raymarched) ===== */
+  vec3 macro=vec3(0.);
+  if(L>6.3) macro=toSRGB(studio(fc));
+  vec3 goldTop=toSRGB(shadeGold(vec3(0.,1.,0.),vec3(0.,1.,0.),.16));
+
+  /* ===== micro: polished gold under a microscope ===== */
+  float wMicro=smoothstep(6.62,6.36,L);
+  vec3 g3=vec3(.5,1e9,.5); if(L<6.6) g3=grains(p);
+  float edge=g3.y;
+  float bline=1.-smoothstep(ps*.6+60.,ps*1.6+160.,edge);   // grain boundary groove (about 0.3 micrometres wide)
+  bline*=smoothstep(ps*.3,ps*1.5,250.);
+  // twin bands inside some grains
+  float twin=0.;
+  if(L<5.9){ float a=g3.x*PI; vec2 dir=vec2(cos(a),sin(a)); float sp=mix(2600.,7000.,g3.z);
+    float s=dot(p,dir)/sp; float id=floor(s); float on=step(.74,h12(vec2(id,g3.x*91.7)));
+    float fr=fract(s); float soft2=ps/sp*1.5+.01; on*=smoothstep(0.,soft2,fr)*smoothstep(.55,.55-soft2,fr);
+    twin=on*step(.45,g3.z)*smoothstep(ps*1.2,ps*4.,sp*.2); }
+  // polishing scratches, several sizes and directions
+  float scr=0.;
+  for(int k=0;k<6;k++){ float s=2.0e5/pow(3.,float(k)); float lw=s*.012;
+    float w=smoothstep(ps*.8,ps*3.,lw)*(1.-smoothstep(5.5,6.8,L))*.9*smoothstep(uFov*.05,uFov*.015,lw);
+    if(w>0.001){ float a=h12(vec2(float(k),3.1))*PI; vec2 q=rot(a)*p;
+      float v=vn(vec2(q.x/(s*14.),q.y/lw)); scr+=w*smoothstep(.91,.975,v)*(1.-float(k)*.1); } }
+  float gt=smoothstep(5.9,5.0,L);
+  float tone=((g3.x-.5)*.30+twin*.10)*gt;
+  vec3 tint=mix(goldTop,goldTop*vec3(.97,.88,.86),g3.z*gt);
+  vec2 qm=vec2(-13.5+p.x*1e-6, -6.2-p.y*1e-6); float pm=ps*1e-6, plm=0.;
+  plm+=smoothstep(pm*1.2,pm*4.,.08)*(vn(vec2(qm.x*.35,qm.y*14.))-.5);
+  plm+=smoothstep(pm*1.2,pm*4.,.02)*.7*(vn(vec2(qm.x*1.6,qm.y*60.)+3.)-.5);
+  plm+=smoothstep(pm*1.2,pm*4.,.006)*.5*(vn(vec2(qm.x*5.,qm.y*210.)+9.)-.5);
+  vec3 micro=tint*(.97+tone)*(1.+plm*.14*(1.-gt*.7))-scr*.13-bline*vec3(.34,.29,.17);
+  vec3 opt=mix(macro,micro,wMicro);
+
+  /* ===== electron microscope (grey) ===== */
+  float sem=.40+(g3.x-.5)*.30+twin*.10;                        // grain contrast from channelling
+  sem+=.30*(1.-smoothstep(ps*1.2+40.,ps*3.+120.,edge));          // bright boundary edge
+  float Fs=stepF(p)-stepF(vec2(0.))+.5;
+  float frs=fract(Fs); float stepEdge=1.-smoothstep(0.,max(ps/58.*3.,.004),min(frs,1.-frs));
+  sem-=.05*stepEdge*smoothstep(3.6,2.6,L);
+  { vec2 q=p/3000.; vec2 n=floor(q); vec2 o=h22(n+31.); float r=mix(25.,140.,h12(n+5.))*step(.55,h12(n+2.));
+    float d=length((fract(q)-o)*3000.); sem+=.45*(1.-smoothstep(r-ps,r+ps*1.5,d))*smoothstep(1.4,2.4,L); }
+  sem+=(h12(gl_FragCoord.xy+floor(uL*40.))-.5)*.05;
+  vec3 semc=vec3(sem*.96,sem,sem*1.03);
+
+  /* ===== scanning tunnelling microscope (heat colours) ===== */
+  float stm=0.5;
+  if(L<2.4){
+    float fl=floor(Fs)+smoothstep(1.-max(ps/58.*2.,.003),1.,fract(Fs));
+    float H=.235*fl;
+    float R=.235*clamp(uFov/12.,2.6,60.);
+    vec2 eh=normalize(vec2(1.,.28)), nh=vec2(-eh.y,eh.x);
+    float s=dot(p,nh)+9.*tri(dot(p,eh)/26.);
+    float r1=pow(.5+.5*cos(2.*PI*s/6.3),7.), r2=pow(.5+.5*cos(2.*PI*(s-2.3)/6.3),7.);
+    float hb=(r1+r2*.85)*smoothstep(1.3,.45,ps);
+    vec2 G1=2.*PI/${AU}*vec2(1.,-.57735), G2=2.*PI/${AU}*vec2(0.,1.1547), G3=-(G1+G2);
+    float cs=(cos(dot(G1,p))+cos(dot(G2,p))+cos(dot(G3,p))+1.5)/4.5;
+    float wA=smoothstep(.075,.03,ps);
+    stm=.5+H/R+hb*.07+(cs-.5)*.62*wA+hb*.04*wA;
+  }
+  float t=clamp(stm,0.,1.);
+  vec3 stmc=clamp(vec3(t*2.,t*2.-.5,t*2.-1.),0.,1.);
+  stmc=pow(stmc,vec3(.9));
+
+  /* ===== mix by instrument ===== */
+  float wOpt=smoothstep(3.05,3.45,L), wSem=smoothstep(1.8,2.2,L)*(1.-wOpt), wStm=1.-wOpt-wSem;
+  vec3 col=opt*wOpt+semc*wSem+stmc*wStm;
+  // microscope vignette
+  float vig=1.-.18*pow(length(fc/uRes.xy)*1.25,2.)*(1.-smoothstep(5.8,6.6,L));
+  col*=vig;
+  col=mix(col,vec3(.035,.034,.033),uModel*.92);
+  gl_FragColor=vec4(col,1.);
+}`;
+
+const Z = {L:LMAX, target:null, model:0, modelOn:false, need:true, t0:performance.now()};
+let gl, prog, uni = {}, cvGL, cvOv, ovx;
+function initGL(){
+  cvGL = document.getElementById('gl'); cvOv = document.getElementById('ov'); ovx = cvOv.getContext('2d');
+  gl = cvGL.getContext('webgl', {antialias:false, preserveDrawingBuffer:false});
+  if (!gl){ document.getElementById('zTag').textContent = 'WebGL is switched off in this browser'; return false; }
+  const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o);
+    if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(o)); return o; };
+  prog = gl.createProgram();
+  gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS.replaceAll('${AU}', AU.toFixed(3))));
+  gl.linkProgram(prog); gl.useProgram(prog);
+  const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,1,-1,-1,1,1,1]), gl.STATIC_DRAW);
+  const a = gl.getAttribLocation(prog, 'a'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
+  for (const n of ['uRes','uFov','uL','uModel','uStamp','uRo','uFw','uRt','uUp','uTan']) uni[n] = gl.getUniformLocation(prog, n);
+  // stamp: the engraving on the bar, drawn once as a texture (bar is 40 x 23 mm)
+  const sc = document.createElement('canvas'); sc.width = 2048; sc.height = 1176; const s = sc.getContext('2d');
+  s.fillStyle = '#000'; s.fillRect(0, 0, 2048, 1176);
+  s.fillStyle = '#fff'; s.textAlign = 'center';
+  s.font = '600 132px Georgia, serif'; s.fillText('FINE GOLD', 1024, 520);
+  s.font = '600 110px Georgia, serif'; s.fillText('999.9', 1024, 700);
+  s.font = '500 64px Georgia, serif'; s.fillText('Au', 1024, 830);
+  const blur = document.createElement('canvas'); blur.width = 2048; blur.height = 1176; const bx = blur.getContext('2d');
+  bx.filter = 'blur(6px)'; bx.drawImage(sc, 0, 0);
+  const tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, gl.LUMINANCE, gl.UNSIGNED_BYTE, bx.filter ? blur : sc);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.uniform1i(uni.uStamp, 0);
+  return true;
+}
+const ss = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+let DPR = 1;
+function sizeZoom(){
+  const m = document.getElementById('zMain'), r = m.getBoundingClientRect();
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  for (const c of [cvGL, cvOv]){ c.width = Math.max(2, Math.round(r.width * DPR)); c.height = Math.max(2, Math.round(r.height * DPR)); }
+  if (gl) gl.viewport(0, 0, cvGL.width, cvGL.height);
+  Z.need = true;
+}
+/* camera for the studio shot (mm): starts in a 3/4 view, ends straight above the zoom point */
+const ZP = [-13.5, 8, -6.2];
+function camera(L){
+  const k = ss(7.6, 6.75, L), fov = Math.pow(10, L) / 1e6, tanH = Math.tan(13 * Math.PI / 180);
+  const el = (30 + 60 * k) * Math.PI / 180, az = (-18 * (1 - k)) * Math.PI / 180;
+  const T = [ZP[0] * k, 4 * (1 - k) + 8 * k, ZP[2] * k];
+  const d = fov / 2 / tanH;
+  const off = [Math.cos(el) * Math.sin(az), Math.sin(el), Math.cos(el) * Math.cos(az)];
+  const ro = [T[0] + off[0] * d, T[1] + off[1] * d, T[2] + off[2] * d];
+  const fw = [-off[0], -off[1], -off[2]];
+  const rt = [Math.cos(az), 0, -Math.sin(az)];
+  const up = [rt[1] * fw[2] - rt[2] * fw[1], rt[2] * fw[0] - rt[0] * fw[2], rt[0] * fw[1] - rt[1] * fw[0]];
+  return {ro, fw, rt, up, tanH};
+}
+function drawGL(){
+  if (!gl) return;
+  const fov = Math.pow(10, Z.L), cm = camera(Z.L);
+  gl.uniform2f(uni.uRes, cvGL.width, cvGL.height); gl.uniform1f(uni.uFov, fov);
+  gl.uniform1f(uni.uL, Z.L); gl.uniform1f(uni.uModel, Z.model);
+  gl.uniform3fv(uni.uRo, cm.ro); gl.uniform3fv(uni.uFw, cm.fw); gl.uniform3fv(uni.uRt, cm.rt); gl.uniform3fv(uni.uUp, cm.up); gl.uniform1f(uni.uTan, cm.tanH);
+  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+}
+/* the model: glossy balls at exactly the lattice points of the image, vibrating on the spot */
+const spriteCache = new Map();
+function sphereSprite(r, base, hi, dk){
+  const key = r.toFixed(1) + base; if (spriteCache.has(key)) return spriteCache.get(key);
+  const s = Math.ceil(r * 2 + 4), c = document.createElement('canvas'); c.width = c.height = s; const x = c.getContext('2d');
+  const g = x.createRadialGradient(s/2 - r*.35, s/2 - r*.38, r*.08, s/2, s/2, r*1.02);
+  g.addColorStop(0, hi); g.addColorStop(.45, base); g.addColorStop(1, dk);
+  x.fillStyle = g; x.beginPath(); x.arc(s/2, s/2, r, 0, 7); x.fill();
+  x.fillStyle = 'rgba(255,255,255,.55)'; x.beginPath(); x.ellipse(s/2 - r*.34, s/2 - r*.4, r*.26, r*.17, -.6, 0, 7); x.fill();
+  if (spriteCache.size > 400) spriteCache.clear();
+  spriteCache.set(key, c); return c;
+}
+function drawModel(now){
+  const W = cvOv.width, H = cvOv.height; ovx.clearRect(0, 0, W, H);
+  const w = Z.model * ss(1.45, 1.15, Z.L); if (w <= 0.003) return;
+  const fov = Math.pow(10, Z.L), ppn = W / fov, r = AU / 2 * ppn * .97;
+  const spr = sphereSprite(r, '#E2AE35', '#FFF3C9', '#7A560F');
+  const t = (now - Z.t0) / 1000, A = 0.014 * ppn;  // thermal vibration of about 0.014 nm (room temperature)
+  const jmax = Math.ceil(H / 2 / (AU * .866 * ppn)) + 2, imax = Math.ceil(W / 2 / (AU * ppn)) + jmax;
+  ovx.globalAlpha = w;
+  for (let j = -jmax; j <= jmax; j++){
+    const y = H / 2 - j * AU * .866 * ppn;
+    for (let i = -imax; i <= imax; i++){
+      const x = W / 2 + (i + j * .5) * AU * ppn; if (x < -r * 2 || x > W + r * 2) continue;
+      const ph = (i * 12.9898 + j * 78.233) % 6.283;
+      const dx = A * (Math.sin(t * 7.1 + ph) + .5 * Math.sin(t * 11.3 + ph * 2.1));
+      const dy = A * (Math.cos(t * 6.3 + ph * 1.7) + .5 * Math.sin(t * 9.7 + ph * .7));
+      ovx.drawImage(spr, x + dx - spr.width / 2, y + dy - spr.height / 2);
+    }
+  }
+  ovx.globalAlpha = 1;
+}
+/* ---------- text and numbers ---------- */
+function fmtLen(nm, sig = 2){
+  let v, u;
+  if (nm >= 1e6){ v = nm / 1e6; u = 'mm'; } else if (nm >= 1e3){ v = nm / 1e3; u = 'µm'; } else { v = nm; u = 'nm'; }
+  let s = Number(v.toPrecision(sig)); s = s >= 100 ? Math.round(s) : s;
+  return s.toLocaleString('en-US', {maximumFractionDigits: 2}).replace(/,/g, ' ') + ' ' + u;
+}
+function group3(n){ return Math.round(n).toLocaleString('en-US').replace(/,/g, ' '); }
+function sig2(n){ if (n < 100) return Math.round(n); const p = Math.pow(10, Math.floor(Math.log10(n)) - 1); return Math.round(n / p) * p; }
+function compare(fov){
+  let best = null;
+  for (const c of CMP){ const r = fov / c.nm; if (r >= .8 && r < 14){ if (!best || r < best.r) best = {r, c}; } }
+  if (!best) return '';
+  const n = best.r < 1.4 ? 1 : Math.round(best.r);
+  const W = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen'];
+  return n === 1 ? 'That is about as wide as ' + best.c.one + '.' : 'That is about as wide as ' + W[n] + ' ' + best.c.many + ' side by side.';
+}
+let lastBand = -1, lastNote = '';
+function updateZoomUI(){
+  const fov = Math.pow(10, Z.L);
+  document.getElementById('fovVal').textContent = fmtLen(fov);
+  document.getElementById('fovCmp').textContent = compare(fov);
+  document.getElementById('fovWide').textContent = 'wide.';
+  document.getElementById('across').textContent = group3(sig2(fov / AU));
+  const bi = BANDS.findIndex(b => Z.L >= b.lo && Z.L < b.hi);
+  if (bi !== lastBand){
+    lastBand = bi; const b = BANDS[bi];
+    document.getElementById('instName').textContent = b.en; document.getElementById('instDe').textContent = b.de;
+    document.querySelectorAll('#bands span').forEach((s, k) => s.classList.toggle('on', k === bi));
+  }
+  const nt = note(Z.L); if (nt !== lastNote){ lastNote = nt; document.getElementById('instNote').textContent = nt; }
+  // scale bar
+  const cssW = cvGL.clientWidth || 800, nmPerPx = fov / cssW;
+  let best = null;
+  for (let e = -1; e <= 9; e++) for (const m of [1, 2, 5]){ const v = m * Math.pow(10, e), px = v / nmPerPx; if (px >= 70 && px <= 175 && (!best || Math.abs(px - 120) < Math.abs(best.px - 120))) best = {v, px}; }
+  if (best){ document.getElementById('sbLine').style.width = best.px.toFixed(1) + 'px'; document.getElementById('sbLab').textContent = fmtLen(best.v, 3); }
+  const atoms = Z.L < 1.25, mb = document.getElementById('bModel');
+  mb.disabled = !atoms; if (!atoms && Z.modelOn){ Z.modelOn = false; mb.setAttribute('aria-pressed', 'false'); }
+  mb.title = atoms ? '' : 'Zoom in until you see single atoms';
+  document.getElementById('zTag').textContent = Z.model > .5 && atoms ? 'Model: every ball is one gold atom' :
+    Z.L > 5.7 ? 'Simulation: a bar of pure gold' : Z.L > 3.3 ? 'Simulation: light microscope' :
+    Z.L > 2.0 ? 'Simulation: electron microscope' : 'Simulation: tunnelling microscope';
+  const fu = fov >= 1e6 ? '' : fov >= 1e3 ? '1 µm (micrometre) is one thousandth of a millimetre.' : '1 nm (nanometre) is one millionth of a millimetre.';
+  document.getElementById('unitHint').textContent = fu;
+  const sl = document.getElementById('zoom'); if (document.activeElement !== sl) sl.value = Math.round((LMAX - Z.L) / (LMAX - LMIN) * 1000);
+}
+function buildBands(){
+  const el = document.getElementById('bands');
+  BANDS.forEach(b => {
+    const a = (LMAX - Math.min(b.hi, LMAX)) / (LMAX - LMIN), z = (LMAX - Math.max(b.lo, LMIN)) / (LMAX - LMIN);
+    const s = document.createElement('span'); s.style.left = (a * 100) + '%'; s.style.width = ((z - a) * 100) + '%';
+    s.textContent = b.short; el.appendChild(s);
+  });
+}
+function setL(L){ Z.L = Math.min(LMAX, Math.max(LMIN, L)); Z.need = true; }
+function initZoom(){
+  if (!initGL()) return;
+  buildBands(); sizeZoom();
+  new ResizeObserver(sizeZoom).observe(document.getElementById('zMain'));
+  const sl = document.getElementById('zoom');
+  sl.addEventListener('input', () => { Z.target = null; setL(LMAX - sl.value / 1000 * (LMAX - LMIN)); });
+  document.getElementById('bIn').onclick = () => { Z.target = LMIN + .02; };
+  document.getElementById('bOut').onclick = () => { Z.target = LMAX; Z.modelOn = false; document.getElementById('bModel').setAttribute('aria-pressed', 'false'); };
+  document.getElementById('bModel').onclick = e => { Z.modelOn = !Z.modelOn; e.currentTarget.setAttribute('aria-pressed', String(Z.modelOn)); };
+  const m = document.getElementById('zMain');
+  m.addEventListener('wheel', e => { e.preventDefault(); Z.target = null; setL(Z.L + e.deltaY * .0016); }, {passive: false});
+  const pts = new Map(); let pd = 0;
+  m.addEventListener('pointerdown', e => { pts.set(e.pointerId, [e.clientX, e.clientY]); m.setPointerCapture(e.pointerId); if (pts.size === 2){ const [a, b] = [...pts.values()]; pd = Math.hypot(a[0]-b[0], a[1]-b[1]); } });
+  m.addEventListener('pointermove', e => {
+    if (!pts.has(e.pointerId)) return; const prev = pts.get(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]);
+    if (pts.size === 2){ const [a, b] = [...pts.values()]; const d = Math.hypot(a[0]-b[0], a[1]-b[1]); if (pd > 0){ Z.target = null; setL(Z.L - Math.log10(d / pd)); } pd = d; }
+    else if (pts.size === 1){ Z.target = null; setL(Z.L + (e.clientY - prev[1]) * .006); }
+  });
+  const up = e => { pts.delete(e.pointerId); pd = 0; };
+  m.addEventListener('pointerup', up); m.addEventListener('pointercancel', up);
+  m.style.touchAction = 'none';
+}
+function tickZoom(now, dt){
+  if (Z.target !== null){
+    const d = Z.target - Z.L, sp = 0.36;                 // decades per second, eased at the end
+    const step = Math.sign(d) * Math.min(Math.abs(d), sp * dt * (0.35 + Math.min(1, Math.abs(d) / .6) * .65));
+    setL(Z.L + step); if (Math.abs(Z.target - Z.L) < 1e-3) Z.target = null;
+  }
+  const mt = Z.modelOn ? 1 : 0;
+  if (Math.abs(Z.model - mt) > .002){ Z.model += (mt - Z.model) * Math.min(1, dt * 5); Z.need = true; } else Z.model = mt;
+  if (Z.need){ drawGL(); updateZoomUI(); Z.need = false; }
+  drawModel(now);
+}
+
+/* =====================================================================================
+   ELEMENT OR NOT?
+   2D molecular dynamics with rigid particles. Atoms have their real sizes (in Angstrom) and
+   real bond lengths and angles; particles are space-filling. Lighter particles move faster
+   at the same temperature (helium is fastest). Units: length in Angstrom, mass in u, kT = 1.
+   ===================================================================================== */
+const EL = {
+  H:  {name:'hydrogen', de:'Wasserstoff', r:1.10, sig:1.4, m:1,   c:['#E9EFF0','#FFFFFF','#8C9AA0']},
+  He: {name:'helium',   de:'Helium',      r:1.40, sig:2.6, m:4,   c:['#3FC1C9','#C9F4F6','#0E6A70']},
+  C:  {name:'carbon',   de:'Kohlenstoff', r:1.70, sig:3.0, m:12,  c:['#4D585D','#B4BEC2','#1C2427']},
+  N:  {name:'nitrogen', de:'Stickstoff',  r:1.55, sig:3.0, m:14,  c:['#4C86E0','#CFE0FF','#1D4A8C']},
+  O:  {name:'oxygen',   de:'Sauerstoff',  r:1.52, sig:2.95,m:16,  c:['#E8734A','#FFD6C4','#8F3315']},
+  Ar: {name:'argon',    de:'Argon',       r:1.88, sig:3.3, m:40,  c:['#B3A4E6','#EEE9FF','#5E4F9A']},
+  Au: {name:'gold',     de:'Gold',        r:1.44, sig:2.566,m:197,c:['#E2AE35','#FFF3C9','#7A560F']}
+};
+const TPL = {
+  He:  [['He',0,0]],
+  Ar:  [['Ar',0,0]],
+  Au:  [['Au',0,0]],
+  O2:  [['O',-.605,0],['O',.605,0]],
+  N2:  [['N',-.55,0],['N',.55,0]],
+  CO2: [['O',-1.16,0],['C',0,0],['O',1.16,0]],
+  H2O: [['H',.759,.522],['H',-.759,.522],['O',0,-.0652]]
+};
+const SUBS = [
+  {id:'he', en:'Helium', de:'Helium', mix:[['He',46]], phase:'gas', box:[128,80], gam:.004, verdict:'yes',
+   one:'is one helium atom.', why:'There are only helium atoms in the box. Helium is an element.',
+   note:'In real helium the atoms are even further apart. Helium is light, so its atoms are the fastest here.'},
+  {id:'o2', en:'Oxygen', de:'Sauerstoff', mix:[['O2',40]], phase:'gas', box:[128,80], gam:.004, verdict:'yes',
+   one:'is two oxygen atoms, joined together.', why:'Every particle is made of oxygen atoms only. One type of atom: oxygen is an element.',
+   note:'Watch the particles spin as they fly. In real oxygen gas they are even further apart.'},
+  {id:'au', en:'Gold', de:'Gold', mix:[['Au',0]], phase:'solid', box:[78,54], gam:.08, verdict:'yes',
+   one:'is one gold atom. In a metal the atoms sit close together in neat rows.', why:'The box is full of gold atoms and nothing else. Gold is an element.',
+   note:'The gold atoms cannot move around. They only vibrate on the spot.'},
+  {id:'h2o', en:'Water', de:'Wasser', mix:[['H2O',150]], phase:'liquid', box:[68,48], gam:.05, verdict:'compound',
+   one:'is one oxygen atom and two hydrogen atoms, joined together.', why:'Every particle has two types of atom: hydrogen and oxygen, joined together. Water is a compound.',
+   note:'Water is a liquid: the particles touch but slide past each other.'},
+  {id:'co2', en:'Carbon dioxide', de:'Kohlenstoffdioxid', mix:[['CO2',34]], phase:'gas', box:[128,80], gam:.004, verdict:'compound',
+   one:'is one carbon atom and two oxygen atoms, joined together.', why:'Every particle has two types of atom: carbon and oxygen, joined together. Carbon dioxide is a compound.',
+   note:'We breathe out carbon dioxide. In real gas the particles are even further apart.'},
+  {id:'air', en:'Air', de:'Luft', mix:[['N2',39],['O2',10],['Ar',1]], phase:'gas', box:[128,80], gam:.004, verdict:'mixture',
+   one:'can be different: nitrogen, oxygen or argon.', why:'There are different particles, just mixed together: nitrogen, oxygen and a little argon. Air is a mixture.',
+   note:'In real air, 78 out of every 100 particles are nitrogen and 21 are oxygen.'}
+];
+const VERD = {yes:['Yes, an element','Element'], compound:['No, a compound','Verbindung'], mixture:['No, a mixture','Gemisch']};
+
+const S = {sub:null, mols:[], box:[150,92], kT:1, g:0, hl:null, revealed:false, run:true};
+let mdc, mx, one, onex;
+function gauss(){ let u = 0, v = 0; while (!u) u = Math.random(); v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(6.2831853 * v); }
+function makeMol(kind, x, y){
+  const sites = TPL[kind].map(([e, dx, dy]) => ({e, dx, dy}));
+  let M = 0, I = 0; for (const s of sites){ const m = EL[s.e].m; M += m; I += m * (s.dx * s.dx + s.dy * s.dy); }
+  const R = Math.max(...sites.map(s => Math.hypot(s.dx, s.dy) + EL[s.e].sig / 2));
+  if (I && kind === 'H2O') I *= 3;   // slower spinning, so the liquid stays calm and easy to watch
+  return {kind, sites, M, I: I || 0, R, x, y, vx: gauss() * Math.sqrt(S.kT / M), vy: gauss() * Math.sqrt(S.kT / M),
+          th: Math.random() * 6.283, w: I ? gauss() * Math.sqrt(S.kT / I) : 0, fx:0, fy:0, tq:0, X:[], Y:[]};
+}
+function placeSites(m){ const c = Math.cos(m.th), s = Math.sin(m.th);
+  for (let k = 0; k < m.sites.length; k++){ const t = m.sites[k]; m.X[k] = m.x + c * t.dx - s * t.dy; m.Y[k] = m.y + s * t.dx + c * t.dy; } }
+function setup(sub){
+  S.sub = sub; S.box = sub.box.slice(); S.mols = []; S.hl = null; S.revealed = false;
+  const [BW, BH] = S.box;
+  if (sub.phase === 'gas'){
+    S.g = 0; S.kT = 1;
+    const list = []; for (const [k, n] of sub.mix) for (let i = 0; i < n; i++) list.push(k);
+    list.sort(() => Math.random() - .5);
+    for (const k of list){
+      let tries = 0, ok = false, x, y;
+      while (!ok && tries++ < 4000){ x = 5 + Math.random() * (BW - 10); y = 5 + Math.random() * (BH - 10);
+        ok = S.mols.every(o => Math.hypot(o.x - x, o.y - y) > 9); }
+      S.mols.push(makeMol(k, x, y));
+    }
+  } else if (sub.phase === 'liquid'){
+    S.g = .03; S.kT = 1;
+    let n = 0; const n0 = sub.mix[0][1];
+    for (let j = 0; n < n0; j++) for (let i = 0; i < 20 && n < n0; i++, n++) S.mols.push(makeMol('H2O', 3.3 + i * 3.25 + (j % 2) * 1.6, 2.4 + j * 3.1));
+  } else {
+    S.g = .004; S.kT = .55;
+    const cols = 19, rows = 11, a = 2.88, x0 = BW / 2 - (cols - 1) * a / 2 - a / 4;
+    for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++){
+      S.mols.push(makeMol('Au', x0 + i * a + (j % 2) * a / 2, 1.6 + j * a * .866));
+    }
+  }
+  S.mols.forEach(placeSites);
+  // a short warm-up so the box opens in a natural state
+  const pre = sub.phase === 'liquid' ? 1500 : sub.phase === 'solid' ? 200 : 60;
+  for (let i = 0; i < pre; i++) step(dtOf());
+}
+function dtOf(){ return S.sub.phase === 'liquid' ? .06 : .18; }
+function pairForce(ea, eb, dx, dy){
+  // returns [fx, fy] on a (from b). Lennard-Jones, truncated: attraction only where the substance needs it
+  const A = EL[ea], B = EL[eb], sig = (A.sig + B.sig) / 2;
+  let eps = 1, rc = 1.1225 * sig, shift = true;
+  const ph = S.sub.phase;
+  if (ph === 'liquid' && ea === 'O' && eb === 'O'){ eps = 1.75; rc = 2.5 * sig; }
+  if (ph === 'solid'){ eps = 6; rc = 2.2 * sig; }
+  const r2 = dx * dx + dy * dy; if (r2 > rc * rc) return null;
+  const q = Math.max(r2, sig * sig * .5), s2 = sig * sig / q, s6 = s2 * s2 * s2;
+  let f = 24 * eps * s6 * (2 * s6 - 1) / q;
+  const fm = f * Math.sqrt(r2); if (fm > 60) f *= 60 / fm;
+  return [f * dx, f * dy];
+}
+function forces(){
+  const ms = S.mols, n = ms.length, [BW, BH] = S.box;
+  for (const m of ms){ m.fx = 0; m.fy = -S.g * m.M; m.tq = 0; }
+  for (let a = 0; a < n; a++){ const A = ms[a];
+    for (let b = a + 1; b < n; b++){ const B = ms[b];
+      const dx0 = A.x - B.x, dy0 = A.y - B.y, lim = A.R + B.R + 6.5;
+      if (dx0 > lim || dx0 < -lim || dy0 > lim || dy0 < -lim) continue;
+      for (let i = 0; i < A.sites.length; i++) for (let j = 0; j < B.sites.length; j++){
+        const dx = A.X[i] - B.X[j], dy = A.Y[i] - B.Y[j];
+        const f = pairForce(A.sites[i].e, B.sites[j].e, dx, dy); if (!f) continue;
+        A.fx += f[0]; A.fy += f[1]; B.fx -= f[0]; B.fy -= f[1];
+        A.tq += (A.X[i] - A.x) * f[1] - (A.Y[i] - A.y) * f[0];
+        B.tq -= (B.X[j] - B.x) * f[1] - (B.Y[j] - B.y) * f[0];
+      }
+    }
+    // walls (soft)
+    for (let i = 0; i < A.sites.length; i++){
+      const rr = EL[A.sites[i].e].sig * .5, x = A.X[i], y = A.Y[i]; let fx = 0, fy = 0;
+      if (x < rr) fx += 40 * (rr - x); if (x > BW - rr) fx -= 40 * (x - BW + rr);
+      if (y < rr) fy += 40 * (rr - y); if (y > BH - rr) fy -= 40 * (y - BH + rr);
+      if (fx || fy){ A.fx += fx; A.fy += fy; A.tq += (x - A.x) * fy - (y - A.y) * fx; }
+    }
+  }
+}
+function step(dt){
+  const ms = S.mols, gam = S.sub.gam, c = Math.exp(-gam * dt);
+  for (const m of ms){
+    m.vx += .5 * dt * m.fx / m.M; m.vy += .5 * dt * m.fy / m.M; if (m.I) m.w += .5 * dt * m.tq / m.I;
+    const v = Math.hypot(m.vx, m.vy), vmax = 6; if (v > vmax){ m.vx *= vmax / v; m.vy *= vmax / v; }
+    m.x += dt * m.vx; m.y += dt * m.vy; m.th += dt * m.w;
+    const [BW, BH] = S.box; if (m.x < .5){ m.x = .5; m.vx = Math.abs(m.vx); } if (m.x > BW - .5){ m.x = BW - .5; m.vx = -Math.abs(m.vx); }
+    if (m.y < .5){ m.y = .5; m.vy = Math.abs(m.vy); } if (m.y > BH - .5){ m.y = BH - .5; m.vy = -Math.abs(m.vy); }
+    placeSites(m);
+  }
+  forces();
+  for (const m of ms){
+    m.vx += .5 * dt * m.fx / m.M; m.vy += .5 * dt * m.fy / m.M; if (m.I) m.w += .5 * dt * m.tq / m.I;
+    const sv = Math.sqrt((1 - c * c) * S.kT / m.M);
+    m.vx = m.vx * c + sv * gauss(); m.vy = m.vy * c + sv * gauss();
+    if (m.I){ const sw = Math.sqrt((1 - c * c) * S.kT / m.I); m.w = m.w * c + sw * gauss(); if (Math.abs(m.w) > 2.5) m.w *= .98; }
+  }
+}
+/* ---------- drawing ---------- */
+let ePPA = 4, eOX = 0, eOY = 0;
+function sizeEl(){
+  const m = document.getElementById('eMain'), r = m.getBoundingClientRect(); DPR = Math.min(window.devicePixelRatio || 1, 2);
+  mdc.width = Math.max(2, Math.round(r.width * DPR)); mdc.height = Math.max(2, Math.round(r.height * DPR));
+  layoutEl();
+}
+function layoutEl(){
+  const [BW, BH] = S.box, W = mdc.width, H = mdc.height, pad = 46 * DPR;
+  ePPA = Math.min((W - 2 * pad) / BW, (H - 2 * pad) / BH);
+  eOX = (W - BW * ePPA) / 2; eOY = (H + BH * ePPA) / 2;
+  document.getElementById('eSb').style.width = (10 * ePPA / DPR).toFixed(1) + 'px';
+}
+function atomSprite(e, rpx){ const c = EL[e].c; return sphereSprite(rpx, c[0], c[1], c[2]); }
+function drawEl(){
+  const W = mdc.width, H = mdc.height, [BW, BH] = S.box; mx.clearRect(0, 0, W, H);
+  // the box: a thin glass cell with a faint floor glow
+  const x0 = eOX, y0 = eOY - BH * ePPA, w = BW * ePPA, h = BH * ePPA;
+  const g = mx.createLinearGradient(0, y0, 0, y0 + h); g.addColorStop(0, 'rgba(236,233,227,.035)'); g.addColorStop(1, 'rgba(236,233,227,.09)');
+  mx.fillStyle = g; mx.beginPath(); mx.roundRect ? mx.roundRect(x0 - 6, y0 - 6, w + 12, h + 12, 14 * DPR) : mx.rect(x0 - 6, y0 - 6, w + 12, h + 12); mx.fill();
+  mx.strokeStyle = 'rgba(236,233,227,.28)'; mx.lineWidth = 1.2 * DPR; mx.stroke();
+  // atoms, back to front: draw by molecule, sites in template order
+  for (const m of S.mols){
+    for (let k = 0; k < m.sites.length; k++){
+      const e = m.sites[k].e, rp = EL[e].r * ePPA * .92, spr = atomSprite(e, rp);
+      mx.globalAlpha = S.hl && S.hl !== e ? .13 : 1;
+      mx.drawImage(spr, eOX + m.X[k] * ePPA - spr.width / 2, eOY - m.Y[k] * ePPA - spr.height / 2);
+    }
+  }
+  mx.globalAlpha = 1;
+}
+function drawOne(t){
+  const W = one.width, H = one.height; onex.clearRect(0, 0, W, H);
+  const kinds = S.sub.mix.map(m => m[0]);
+  const n = kinds.length;
+  const ext = k => Math.max(...TPL[k].map(([e, dx, dy]) => Math.hypot(dx, dy) + EL[e].r));
+  const sc = n === 1 ? (W * .36) / ext(kinds[0]) : Math.min(...kinds.map(k => (H / n * .42) / ext(k)));
+  kinds.forEach((k, idx) => {
+    const cx = W / 2, cy = H / 2 + (idx - (n - 1) / 2) * (H / n) * .82;
+    const th = t * .6 + idx, c = Math.cos(th), s = Math.sin(th);
+    const pts = TPL[k].map(([e, dx, dy]) => ({e, x: cx + (c * dx - s * dy) * sc, y: cy - (s * dx + c * dy) * sc}))
+      .sort((p, q) => EL[q.e].r - EL[p.e].r);
+    for (const p of pts){ const r = EL[p.e].r * sc * .92, spr = atomSprite(p.e, r); onex.drawImage(spr, p.x - spr.width / 2, p.y - spr.height / 2); }
+    for (const p of pts){ const r = EL[p.e].r * sc * .92; onex.fillStyle = p.e === 'H' || p.e === 'Au' ? '#2D3436' : '#FFFFFF';
+      onex.font = `600 ${Math.max(11, r * .62)}px ${getComputedStyle(document.body).fontFamily}`; onex.textAlign = 'center'; onex.textBaseline = 'middle';
+      onex.fillText(p.e, p.x, p.y + 1); }
+  });
+}
+/* ---------- side panel ---------- */
+function elTypes(sub){ const seen = []; for (const [k] of sub.mix) for (const [e] of TPL[k]) if (!seen.includes(e)) seen.push(e); return seen; }
+function countAtoms(e){ let n = 0; for (const m of S.mols) for (const s of m.sites) if (s.e === e) n++; return n; }
+function renderSide(){
+  const sub = S.sub;
+  document.getElementById('subName').textContent = sub.en; document.getElementById('subDe').textContent = sub.de;
+  document.getElementById('oneCap').textContent = sub.one;
+  const tl = document.getElementById('types'); tl.innerHTML = '';
+  for (const e of elTypes(sub)){
+    const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-pressed', 'false');
+    b.innerHTML = `<span class="dot" style="background:${EL[e].c[0]}"></span>${EL[e].name} <i>${EL[e].de}</i><span class="n">${countAtoms(e)} atoms</span>`;
+    b.onclick = () => { S.hl = S.hl === e ? null : e; tl.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', 'false')); if (S.hl) b.setAttribute('aria-pressed', 'true'); };
+    tl.appendChild(b);
+  }
+  const v = document.getElementById('verdict'); v.innerHTML = ''; v.classList.remove('pop');
+  document.getElementById('bReveal').textContent = 'Show the answer';
+  document.getElementById('eTag').textContent = (sub.phase === 'gas' ? 'Gas' : sub.phase === 'liquid' ? 'Liquid' : 'Solid') + ' at room temperature';
+  document.getElementById('eNote').textContent = sub.note;
+  document.querySelectorAll('#subs button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.id === sub.id)));
+}
+function reveal(){
+  const v = document.getElementById('verdict'), sub = S.sub;
+  if (S.revealed){ S.revealed = false; v.innerHTML = ''; document.getElementById('bReveal').textContent = 'Show the answer'; return; }
+  S.revealed = true; const [h, de] = VERD[sub.verdict];
+  v.innerHTML = `<b class="${sub.verdict === 'yes' ? 'yes' : 'no'}">${h} <i style="font-size:20px;color:var(--lilac)">${de}</i></b>${sub.why}`;
+  v.classList.remove('pop'); void v.offsetWidth; v.classList.add('pop');
+  document.getElementById('bReveal').textContent = 'Hide the answer';
+}
+function initEl(){
+  mdc = document.getElementById('md'); mx = mdc.getContext('2d'); one = document.getElementById('oneCv'); onex = one.getContext('2d');
+  const box = document.getElementById('subs');
+  SUBS.forEach((s, i) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.id = s.id;
+    b.innerHTML = `${s.en} <i>${s.de}</i>`; b.onclick = () => { setup(s); layoutEl(); renderSide(); }; box.appendChild(b); });
+  document.getElementById('bReveal').onclick = reveal;
+  setup(SUBS[0]); renderSide();
+  new ResizeObserver(sizeEl).observe(document.getElementById('eMain'));
+}
+function tickEl(now, dt){
+  if (!S.sub) return;
+  const k = S.sub.phase === 'liquid' ? 3 : 1;
+  const sub = Math.min(14 * k, Math.round(dt * 60 * 8 * k));
+  for (let i = 0; i < sub; i++) step(dtOf());
+  drawEl(); drawOne(now / 1000);
+}
+
+/* =====================================================================================
+   tabs, keys, loop
+   ===================================================================================== */
+let tab = 'zoom';
+function setTab(t){
+  tab = t;
+  document.getElementById('sZoom').hidden = t !== 'zoom'; document.getElementById('sEl').hidden = t !== 'el';
+  document.getElementById('tZoom').setAttribute('aria-selected', String(t === 'zoom'));
+  document.getElementById('tEl').setAttribute('aria-selected', String(t === 'el'));
+  if (t === 'zoom'){ sizeZoom(); } else { sizeEl(); }
+  try { localStorage.setItem('atomslab-tab', t); } catch (e) {}
+}
+document.getElementById('tZoom').onclick = () => setTab('zoom');
+document.getElementById('tEl').onclick = () => setTab('el');
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT') return;
+  if (tab === 'zoom'){
+    if (e.key === '+' || e.key === '=' || e.key === 'ArrowUp'){ Z.target = null; setL(Z.L - .08); e.preventDefault(); }
+    if (e.key === '-' || e.key === 'ArrowDown'){ Z.target = null; setL(Z.L + .08); e.preventDefault(); }
+    if (e.key === 'm' || e.key === 'M'){ const b = document.getElementById('bModel'); if (!b.disabled) b.click(); }
+  } else {
+    const k = parseInt(e.key, 10); if (k >= 1 && k <= SUBS.length){ setup(SUBS[k - 1]); layoutEl(); renderSide(); }
+    if (e.key === 'Enter' && e.target === document.body) reveal();
+  }
+});
+initZoom(); initEl();
+try { const t = localStorage.getItem('atomslab-tab'); if (t === 'el') setTab('el'); } catch (e) {}
+let last = performance.now();
+function loop(now){
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  if (tab === 'zoom') tickZoom(now, dt); else tickEl(now, dt);
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+
+</body></html>

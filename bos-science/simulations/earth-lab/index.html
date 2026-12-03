@@ -1,0 +1,904 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Restless Earth Lab</title>
+<link rel="stylesheet" href="../../assets/fonts/instrument-sans.css"><link rel="stylesheet" href="../../assets/fonts/instrument-serif.css"><link rel="stylesheet" href="../../assets/fonts/ibm-plex-mono.css">
+<style>
+/* Layout: the graphite lab bench of the newer labs. Left: the name of what you see. Right: one stage. One quiet rail of controls at the bottom. */
+:root{
+--bg:#0C0C0D;
+--line:rgba(236,233,227,.10);
+--text:#EEEBE5;
+--muted:#9D988F;
+--ivory:#E7E0D0;
+--heat:#F08A5D;
+--lilac:#BCA9EA;
+--gold:#D9B26B;
+--sans:"Instrument Sans","Helvetica Neue",Helvetica,Arial,sans-serif;
+--serif:"Instrument Serif",Georgia,"Times New Roman",serif;
+--mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+color-scheme:dark;
+}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+.app{box-sizing:border-box;height:100%;display:grid;grid-template-rows:auto minmax(0,1fr);gap:12px;padding-inline:28px;padding-block:16px 14px;
+background:radial-gradient(120% 90% at 62% 40%,#1B1A1A 0%,var(--bg) 62%)}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;min-width:0;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand img{width:30px;height:30px;border-radius:50%}
+.brand b{font-weight:600;font-size:13px;letter-spacing:.06em;color:var(--ivory)}
+.brand span{color:var(--muted);font-size:13px}
+.seg{display:inline-flex;border:1px solid rgba(236,233,227,.22);border-radius:99px;padding:3px;gap:2px;flex-wrap:wrap}
+.seg button{border:0;padding:7px 16px}
+.seg button[aria-selected="true"]{background:var(--ivory);color:#151517}
+.head-r{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.seg button[aria-selected="true"] i{color:#3E2F66}
+
+.scene{display:grid;grid-template-columns:minmax(240px,310px) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:14px 28px;min-height:0}
+aside{display:flex;flex-direction:column;gap:16px;min-width:0;align-self:center}
+.eyebrow{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.eyebrow i{font-family:var(--serif);font-style:italic;letter-spacing:0;text-transform:none;color:var(--lilac);font-size:14px}
+.big{margin:4px 0 0;font-family:var(--serif);font-weight:400;font-size:clamp(40px,4.6vw,66px);line-height:.98;letter-spacing:-.01em;text-wrap:balance}
+.big.swap{animation:swap .55s cubic-bezier(.2,.7,.2,1)}
+@keyframes swap{from{opacity:0;transform:translateY(10px);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
+.de{font-family:var(--serif);font-style:italic;color:var(--lilac);font-size:22px;line-height:1.1;margin-top:4px}
+.p{margin:0;font-size:15px;line-height:1.45;color:#CFCAC1;max-width:34ch}
+.small{margin:0;font-size:13.5px;color:var(--muted);line-height:1.45}
+.steps{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none}
+.steps li{display:flex;gap:10px;align-items:baseline;font-size:14.5px;line-height:1.4;color:var(--muted);transition:color .3s}
+.steps li b{font-family:var(--mono);font-weight:500;font-size:12px;width:16px;flex:none}
+.steps li.on{color:var(--text)}
+.steps li.on b{color:var(--gold)}
+.steps li.done{color:#B9B3A8}
+.recipe{margin:0;font-size:14px;line-height:1.45;color:#F3DDB0;border-left:2px solid var(--gold);padding-left:12px;max-width:34ch}
+.recipe i,.p i{font-family:var(--serif);font-style:italic;color:var(--lilac);font-size:16px}
+.facts{display:grid;grid-template-columns:auto 1fr;gap:7px 16px;border-top:1px solid var(--line);padding-top:12px;align-items:baseline;font-size:14px}
+.facts span{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.facts span i{display:block;font-family:var(--serif);font-style:italic;letter-spacing:0;text-transform:none;color:var(--lilac);font-size:13.5px}
+.facts b{font-weight:500;color:#F3DDB0;line-height:1.35}
+.tests{display:flex;flex-direction:column;gap:7px;border-top:1px solid var(--line);padding-top:12px}
+.tests div{display:grid;grid-template-columns:1fr auto;gap:12px;font-size:14px;color:#CFCAC1;align-items:baseline}
+.tests div i{font-family:var(--serif);font-style:italic;color:var(--lilac);font-size:15px}
+.tests b{font-family:var(--mono);font-weight:500;font-size:13px;color:var(--muted);text-align:right}
+.tests b.yes{color:#F3DDB0}
+.tests b.no{color:#FFB79A}
+.res{font-family:var(--serif);font-style:italic;font-size:19px;color:#F3DDB0;min-height:1.2em;line-height:1.2}
+.res.bad{color:#FFB79A}
+.prog{display:flex;gap:6px;margin-bottom:6px}
+.prog span{width:22px;height:4px;border-radius:2px;background:rgba(236,233,227,.16)}
+.prog span.ok{background:var(--gold)}
+.prog span.bad{background:#B5573A}
+.prog span.now{background:var(--ivory)}
+.legend{display:flex;flex-direction:column;gap:7px;font-size:14px;color:#CFCAC1;border-top:1px solid var(--line);padding-top:12px}
+.legend>span{display:inline-flex;align-items:center;gap:10px;transition:opacity .4s}
+.legend>span.dim{opacity:.3}
+.legend i{font-family:var(--serif);font-style:italic;color:var(--lilac);font-size:15px}
+.ln{width:22px;height:3px;border-radius:2px;flex:none}
+.vt{width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;border-bottom:10px solid #F08A5D;margin-inline:5px;flex:none}
+.qd{width:9px;height:9px;border-radius:50%;background:#FFE296;margin-inline:6.5px;flex:none}
+.chk{display:flex;flex-direction:column;gap:9px;border-top:1px solid var(--line);padding-top:12px}
+.answers{display:flex;flex-wrap:wrap;gap:8px}
+.answers button{padding:9px 15px;font-size:14px}
+.answers button.right{background:#F3DDB0;border-color:#F3DDB0;color:#151517}
+.answers button.right i{color:#3E2F66}
+.answers button.wrong{border-color:#F08A5D;color:#FFB79A}
+
+main{position:relative;min-width:0;min-height:0;border-radius:18px;overflow:hidden;background:#070707;box-shadow:0 0 0 1px var(--line),0 24px 60px rgba(0,0,0,.35)}
+main canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:manipulation}
+.tag{position:absolute;left:14px;top:12px;font-size:12.5px;color:rgba(238,235,229,.82);background:rgba(12,12,13,.62);border:1px solid rgba(236,233,227,.16);
+padding:5px 11px;border-radius:99px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);pointer-events:none}
+.tip{position:absolute;right:14px;bottom:12px;font-size:12.5px;color:rgba(238,235,229,.72);max-width:52%;text-align:right;line-height:1.35;pointer-events:none}
+
+footer{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;justify-content:center;border-top:1px solid var(--line);padding-top:12px}
+.group{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+button{font:inherit;font-size:13.5px;color:var(--text);background:transparent;border:1px solid rgba(236,233,227,.24);min-height:40px;
+border-radius:99px;padding:8px 15px;cursor:pointer;display:inline-flex;align-items:center;gap:7px;transition:background .2s,border-color .2s,color .2s,opacity .2s;touch-action:manipulation}
+button:hover{border-color:var(--ivory);background:rgba(236,233,227,.06)}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+button[aria-pressed="true"]{background:var(--ivory);border-color:var(--ivory);color:#151517}
+button[aria-pressed="true"] i{color:#3E2F66}
+button:disabled{opacity:.38;cursor:not-allowed}
+button i{font-family:var(--serif);font-style:italic;color:var(--lilac);font-size:15px}
+button.go{background:var(--gold);border-color:var(--gold);color:#1A1612;font-weight:600}
+button.go:hover{background:#E6C485}
+.go i{color:#3E2F66}
+.seg2{display:inline-flex;border:1px solid rgba(236,233,227,.22);border-radius:99px;padding:3px;gap:2px;flex-wrap:wrap;justify-content:center}
+.seg2 button{border:0;padding:7px 13px;min-height:36px}
+.seg2 button[aria-pressed="true"]{background:var(--ivory);color:#151517}
+@media (max-width:860px),(max-height:560px){
+html,body{height:auto}
+.app{height:auto;padding-inline:16px}
+.scene{grid-template-columns:minmax(0,1fr)}
+main{height:clamp(340px,96vw,600px);order:1}
+aside{order:2;align-self:start}
+footer{order:3}
+}
+@media (orientation:portrait) and (min-width:861px) and (min-height:900px){
+.scene{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto auto}
+main{order:1}
+aside{order:2;align-self:stretch;display:grid;grid-template-columns:1fr 1fr;gap:14px 36px;align-items:start}
+footer{order:3}
+}
+@media (max-width:520px){.seg2{border-radius:22px}.brand span{flex-basis:100%}.brand{flex-wrap:wrap;row-gap:2px}}
+@media (prefers-reduced-motion:reduce){.big.swap{animation:none}}
+</style>
+
+<div class="app">
+  <header>
+    <div class="brand"><img alt="" src="data:image/png;base64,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"><b>BOUNDLESS | ONLINESCHOOL</b><span>Science · Class 7/8 · Restless Earth</span></div>
+    <div class="head-r"><div class="seg" role="tablist" aria-label="Simulation">
+      <button id="tIn" role="tab" type="button" aria-selected="true">Inside the Earth <i>Im Inneren der Erde</i></button>
+      <button id="tPl" role="tab" type="button" aria-selected="false">Plate boundaries <i>Plattengrenzen</i></button>
+      <button id="tMap" role="tab" type="button" aria-selected="false">World map <i>Weltkarte</i></button>
+    </div></div>
+  </header>
+
+  <!-- ===================================================== INSIDE THE EARTH -->
+  <section class="scene" id="sIn">
+    <aside>
+      <div>
+        <div class="eyebrow" id="iEye">Inside the Earth <i>(Im Inneren der Erde)</i></div>
+        <div class="prog" id="iProg" hidden></div>
+        <div class="big" id="iName">The Earth</div>
+        <div class="de" id="iDe">Die Erde</div>
+      </div>
+      <div class="res" id="iRes" hidden></div>
+      <p class="p" id="iNote"></p>
+      <div class="facts" id="iFacts"></div>
+      <p class="recipe" id="iConv" hidden>Hot rock near the core rises very slowly. Near the top it cools and sinks again. These loops are <b>convection currents</b> <i>(Konvektionsströme)</i>. They carry the tectonic plates on top, a few centimetres each year: as fast as your fingernails grow.</p>
+    </aside>
+    <main id="iMain">
+      <canvas id="cvI" aria-label="The Earth with a piece cut out, so you can see its layers"></canvas>
+      <div class="tag" id="iTag">Tap a layer</div>
+      <div class="tip" id="iTip"></div>
+    </main>
+    <footer>
+      <div class="seg2" role="group" aria-label="Layer">
+        <button type="button" data-layer="crust" aria-pressed="false">Crust <i>Erdkruste</i></button>
+        <button type="button" data-layer="mantle" aria-pressed="false">Mantle <i>Erdmantel</i></button>
+        <button type="button" data-layer="outer" aria-pressed="false">Outer core <i>äußerer Kern</i></button>
+        <button type="button" data-layer="inner" aria-pressed="false">Inner core <i>innerer Kern</i></button>
+      </div>
+      <div class="group">
+        <button type="button" id="iConvB" aria-pressed="false">Convection currents <i>Konvektionsströme</i></button>
+        <button type="button" id="iCheck">Quick check <i>Teste dich</i></button>
+      </div>
+    </footer>
+  </section>
+
+  <!-- ===================================================== PLATE BOUNDARIES -->
+  <section class="scene" id="sPl" hidden>
+    <aside>
+      <div>
+        <div class="eyebrow">Plate boundary <i>(Plattengrenze)</i></div>
+        <div class="big" id="pName">Moving apart</div>
+        <div class="de" id="pDe"></div>
+      </div>
+      <p class="small" id="pEx"></p>
+      <ol class="steps" id="pSteps"></ol>
+      <div class="tests">
+        <div class="eyebrow">What happens? <i>(Was passiert?)</i></div>
+        <div><span>Earthquakes <i>Erdbeben</i></span><b id="pQ">?</b></div>
+        <div><span>Volcanoes <i>Vulkane</i></span><b id="pV">?</b></div>
+      </div>
+    </aside>
+    <main id="pMain">
+      <canvas id="cvP" aria-label="A block of the Earth, cut open at a plate boundary"></canvas>
+      <div class="tag" id="pTag">Side view <i></i></div>
+      <div class="tip" id="pTip"></div>
+    </main>
+    <footer>
+      <div class="seg2" role="group" aria-label="Boundary">
+        <button type="button" data-b="apart" aria-pressed="true">Move apart <i>auseinander</i></button>
+        <button type="button" data-b="sink" aria-pressed="false">Ocean meets land <i>Ozean trifft Land</i></button>
+        <button type="button" data-b="fold" aria-pressed="false">Land meets land <i>Land trifft Land</i></button>
+        <button type="button" data-b="slide" aria-pressed="false">Slide past <i>aneinander vorbei</i></button>
+      </div>
+      <div class="group">
+        <button type="button" class="go" id="pGo">Move the plates <i>Platten bewegen</i></button>
+        <button type="button" id="pReset">Start again</button>
+      </div>
+    </footer>
+  </section>
+
+  <!-- ===================================================== WORLD MAP -->
+  <section class="scene" id="sMap" hidden>
+    <aside>
+      <div>
+        <div class="eyebrow">The whole Earth <i>(die ganze Erde)</i></div>
+        <div class="big" id="mName">Tectonic plates</div>
+        <div class="de" id="mDe">Erdplatten</div>
+      </div>
+      <p class="p" id="mNote"></p>
+      <div class="legend" id="mLeg">
+        <span data-l="b"><span class="ln" style="background:#E9C77B"></span>plates move apart <i>auseinander</i></span>
+        <span data-l="b"><span class="ln" style="background:#F08A5D"></span>plates push together <i>aufeinander zu</i></span>
+        <span data-l="b"><span class="ln" style="background:#9FB8E8"></span>plates slide past <i>aneinander vorbei</i></span>
+        <span data-l="v"><span class="vt"></span>volcano <i>Vulkan</i></span>
+        <span data-l="q"><span class="qd"></span>strong earthquakes <i>starke Erdbeben</i></span>
+      </div>
+      <div class="chk" id="mChk" hidden>
+        <div class="eyebrow">Quick check <i>(Teste dich)</i></div>
+        <p class="p">Where do most volcanoes and earthquakes happen?</p>
+        <div class="answers" id="mAns">
+          <button type="button" data-a="b">Near plate boundaries <i>an Plattengrenzen</i></button>
+          <button type="button" data-a="m">In the middle of plates <i>mitten auf Platten</i></button>
+        </div>
+        <div class="res" id="mRes"></div>
+      </div>
+    </aside>
+    <main id="mMain">
+      <canvas id="cvM" aria-label="A simplified world map with plate boundaries, volcanoes and earthquakes"></canvas>
+      <div class="tag">Simplified map · Pacific Ocean in the middle</div>
+      <div class="tip" id="mTip"></div>
+    </main>
+    <footer>
+      <div class="seg2" role="group" aria-label="Show">
+        <button type="button" data-m="bound" aria-pressed="true">Plate boundaries <i>Plattengrenzen</i></button>
+        <button type="button" data-m="volc" aria-pressed="false">Volcanoes <i>Vulkane</i></button>
+        <button type="button" data-m="quake" aria-pressed="false">Earthquakes <i>Erdbeben</i></button>
+        <button type="button" data-m="ring" aria-pressed="false">Ring of Fire <i>Feuerring</i></button>
+      </div>
+    </footer>
+  </section>
+</div>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const FONT = '"Instrument Sans","Helvetica Neue",Helvetica,Arial,sans-serif', SERIF = '"Instrument Serif",Georgia,serif';
+const REDUCED = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const TAU = Math.PI * 2, RAD = Math.PI / 180;
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b - a) * t;
+const sstep = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const ease = u => u < .5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+function rng(seed){ return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function sizeCv(cv){ const r = cv.getBoundingClientRect(), d = Math.min(window.devicePixelRatio || 1, 2);
+cv.width = Math.max(2, Math.round(r.width * d)); cv.height = Math.max(2, Math.round(r.height * d)); return d; }
+function swapText(el, txt){ if (el.textContent !== txt){ el.textContent = txt; el.classList.remove('swap'); void el.offsetWidth; el.classList.add('swap'); } }
+function bg(c, W, H){ const g = c.createRadialGradient(W * .5, H * .42, 10, W * .5, H * .5, Math.max(W, H) * .75); g.addColorStop(0, '#1C1B1C'); g.addColorStop(1, '#080808'); c.fillStyle = g; c.fillRect(0, 0, W, H); }
+/* a label: English, and the German word in lilac italics below */
+function lab2(c, x, y, en, de, px, al = 'left', col = 'rgba(238,235,229,.9)', a = 1){
+c.save(); c.globalAlpha = a; c.textAlign = al; c.textBaseline = 'alphabetic'; c.shadowColor = 'rgba(0,0,0,.85)'; c.shadowBlur = px * .6;
+c.fillStyle = col; c.font = `500 ${px}px ${FONT}`; c.fillText(en, x, y);
+if (de){ c.fillStyle = '#C7B6F0'; c.font = `italic ${Math.round(px * 1.12)}px ${SERIF}`; c.fillText(de, x, y + px * 1.22); }
+c.restore();
+}
+
+/* ---------- simplified land outlines (longitude, latitude) ---------- */
+/* coordinates are packed: 4 characters per point (longitude, latitude in steps of 0.2 degrees) */
+const B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_', dec = s => { const o = [], v = i => B64.indexOf(s[i]) * 64 + B64.indexOf(s[i + 1]); for (let i = 0; i < s.length; i += 4) o.push(v(i) / 5 - 200, v(i + 2) / 5 - 90); return o; };
+const LAND = 'CgMMC5MRCqMaDaMmFFMbFoMhGuMWHMMYH0MVIrMYI_MeJOMRI6MKI1MCIXL4IQLuIcLfI_LWJMLKJdLEJdLSJnLcJiL6J7L5KKLzKZLmKmLwK0LcLSLGKmK3K3KmKgKcKcKjKKKcKHKSJ2KNJsJ7JuJyJTJiJYJIJWJAJQJEJGJYIsJaIpJTITJWICJMIAI8ICIsIIIgIQIdIeIeIkIqI0IuIuISJCISJIIMJGH5JMHxJaHyJlHtJXHmI8H0I7H6IyIDIfIIISISIGIQHvIYHaImHYI0GqJgHCI4G4I-GeJoGNJvF7KMF8KqF4K0GAK4FqLAFdLSFMLgEsLtEOLxDyLqDmLgCwLSDDLmCwLxCuL7DDMECpMF|J7NJKeNULGNcMgNkNrNgOONaOsNaOJNGOGM0N6MiNmMYNIMWMgMJMRLuL4LzLcMQLpMeLVMoLGM8KeNA|KzMPKkL7KCL8JjMEJ4MVJdMgIrMmI1MyJnMtKKMk|GaMeHvMbHvMsHCMvGVMo|F3MoGmMsGfM2F8M2|JYM2IcM3ImNAJYNA|JiM_ImNAIINIIcNXKKNgKyNcKANQ|JmHtJuH2KCIAKUH3KyH3LLHgLkHbL2G9M4GoM6GcMlF-MlFqMcFUMAFKL2FAL0E0LpEkLVEULEEYLKEPLIEDKwEAKxD2KjD1KpDvKjDhKWDaKfDTKPDAKSC8KKC2KWCwKKCuJ7C5JwDIJ2DcJ6EIKCEiKJFmJxF1JZGfJSGkJYG2JUG9JmHV|O7KZO8J7PMJ2PeJ6PsKOP4KUP3KaQHKaQUKgQ2KKQ2KAQ7KCQ-KHQ7KMREKKQuKXQmKgQmKlQsKmRJKTRJKMRUJ6RaJ4RcKARgKBRaKIRqKORwJ7SIJ3ScJ5SUJeSKJeSLJYSUJNSXJWTAICTtIQUEIgUTIyUCI-UCJFT4I7TqI8TYJYTkJVTpJOT6JGUCJKUGJDU1JBVIIqVTItVYISVsHqV0H2V6IQWaIuWzIyW_IdXAISXQIVXVIAXUHsXeHgXeHUXuHIXxHJXrHgXeHsXcIBXgIFX0H2X0HtYKH8YGISX4IhYEIuYQIsYuI0Y7I_ZKJYY8JxZMJ8Y8J9Y0KGZFKOZLKMZGKEZWKKZaKHZgJ7ZgJvZvJzZqKDZ2KWaOKeamK2anLOaMLUaxLqbvLqb4L2cIL2b8Lkb0LQb4LBcmLvc8LudJL2doL6d0MEePMEegMMdTMfcNMeazMtafMoZyMlZjMyZAMvYOM0YYM-XyNGXcM-WgM8V4MyVBMvU8MgUyMcUWMfTYMUSrMYR2MkRRMhQsMUQaMAQEL4QBLwQELoQOLkQcLqQoLaQwLYQ6LcQ8LnRGLuQ_L3REL-RhMLRoMGRTL8RTLzRbLuRsLwR_LuReLqRiLgRSLfRSLYRLLSQfLQQdLiQRLeQTLQQALKPpK6PgK6PeK1PQK0PiKoPfKbPAKc|PKJ1PeJyPtJ4QZJ8QgJyQbJuQiJoRIJaRMJeRMJkR5JcSKJeSuIQTAIATBH7TJH2ToH-TiHqTOHMS1G2SsGpSsGYSyGOSzF3SgFmSYFWSZFKSMFASKExRyEcRMEUREEYQ-ExQ0E7QwFPQjFsQlF8QsGGQqGUQkGrQYG2QYHRQSHYQGHYP-HiPyHiPeHaPUHcPCHYOqHoOUIAOSIMOYIkOTIrOYI4OmJMO3JWO4JkPGJs|TeGGTkF0TUFGTKFCTCFMTAFWTGFfTEFwTQF0|YfFUYqEbYnEWY2ESZfEhZ4EkaHEfaQEUaYEcanEEbED-bMEFbWEGboE1bmFEbaFSbUFSbEFja_F3a2F8awGMaoFqagFraOF4aTGGaBGKZ0GEZvF4ZdF6ZWFwZMFqZFFg|a7D2bOD2bMDqbGDoa-Dv|dIEWdYEHdkEGdZD0dSDzdND-dREE|dID4dQD0dKDqc2DZcoDccqDhc-Ds|akKRa0KUbAKaa8KeauKm|Z3JuZ_JzaOJ0aUJ8aXJ6aiKDakKOarKRauKIapKCamJyaVJvaPJpaLJv|ZxJoZ3JsZ8JnZ4JfZzJeZwJm|Z-JoaFJuaKJsaIJoaBJm|ZAI1ZFJAZKI_ZHI2ZEIw|auKoa2Ksa0K4a6K3azLEa0LOayLS|ZDIeZMIeZIIQZKIIZUICZDIJ|ZKHlZSHpZbHzZgHmZcHgZVHhZMHk|ZKH1ZRH5ZZH9ZcH3ZYH0ZQHwZMHw|YMHMYeHUYwHkY8HcY3HYY0HIY6HHY0HDYsGuYPG0YJHF|XEHeXQHcX6GyX5GlXzGkXoGu|X2GgX8GkYbGgYkGbYYGY|YnGYZjGZZSGOY7GR|Y9GmY-GxY6G1Y_HDZEHIZYHKZWHEZFHFZBG-ZQG-ZHG4ZOGqZHGsZCG0ZCGm|Z3G7aGG-aOGyaaG6a6GvbCGmbKGkbIGcbaGObIGQa6Gba0GVapGUafGaaYGYadGgaaGnaEGwaAGu|V4HzV-HtWBHmV-HhV4HgV3Hp|YIIiYMIdYRIeYTIkYPIm|PPK8PvLCPwLKPbLcPfLiPYLnPPLnPJLiPQLVPYLUPZLNPRLMPTLHPOLEPYLDPMK8|PKLHPMLTPDLWO9LTO2LRO4LMO0LG|N4MCNwMGN6MJN3MOOdMOOkMIOeMEOLL_|K_KwLfKsLgKzLSK6LRLELIK_|JAIwJOI2JcI0J1InJkImJiIu|J0IeJ8ImKKIkKSIfKKIdJ-Id|TsMoUIMkT2MvUFM6UoNAT7M2TqMq'.split('|').map(dec);
+const SEAS = 'R0KQR3KcR-KmSGKrSQKgSeKkSmKuSuKtSkKiSvKbS4KSSeKQSNKUR8KQ|TgKqTxKsTyKjToKgTwKUT2KOT2J-TkJ7TdKCTfKMTWKWTTKg'.split('|').map(dec);
+
+/* ---- SCENE 1: INSIDE THE EARTH. A globe with a wedge cut out; tap a layer; convection loops. ---- */
+const LAYERS = [
+{k:'crust', en:'Crust', de:'Erdkruste', r0:.962, r1:1, ly:-.80, lr:.981,
+note:'The crust is the thin, rocky outer layer. We live on it. It is broken into big pieces: the tectonic plates (Erdplatten).',
+rows:[['State','Zustand','solid rock'],['Temperature','Temperatur','cool at the top, hot below'],['Thickness','Dicke','about 5 to 70 km']]},
+{k:'mantle', en:'Mantle', de:'Erdmantel', r0:.55, r1:.962, ly:-.55, lr:.80,
+note:'The mantle is the thickest layer. It is very hot rock. The rock is solid, but it can flow very, very slowly.',
+rows:[['State','Zustand','solid, but it flows slowly'],['Temperature','Temperatur','about 500 to 4000 °C'],['Thickness','Dicke','about 2900 km']]},
+{k:'outer', en:'Outer core', de:'äußerer Kern', r0:.19, r1:.55, ly:-.30, lr:.40,
+note:'The outer core is liquid metal, mostly iron and nickel. It is extremely hot.',
+rows:[['State','Zustand','liquid metal'],['Temperature','Temperatur','about 4000 to 5000 °C'],['Thickness','Dicke','about 2200 km']]},
+{k:'inner', en:'Inner core', de:'innerer Kern', r0:0, r1:.19, ly:-.06, lr:.10,
+note:'The inner core is a ball of solid metal: iron and nickel. It is the hottest layer. The pressure (Druck) is so high that the metal stays solid.',
+rows:[['State','Zustand','solid metal'],['Temperature','Temperatur','about 5400 °C, as hot as the surface of the Sun'],['Radius','Radius','about 1200 km']]}
+];
+const LBY = {}; LAYERS.forEach(l => LBY[l.k] = l);
+const QI = [
+{q:'Which layer is liquid?', de:'Welche Schicht ist flüssig?', a:'outer', ok:'Yes! The outer core is liquid metal.'},
+{q:'Which layer do we live on?', de:'Auf welcher Schicht leben wir?', a:'crust', ok:'Yes! We live on the thin crust.'},
+{q:'Where are the convection currents?', de:'Wo sind die Konvektionsströme?', a:'mantle', ok:'Yes! Hot rock in the mantle rises and sinks.'},
+{q:'Which layer is the hottest?', de:'Welche Schicht ist am heißesten?', a:'inner', ok:'Yes! The inner core is about 5400 °C.'}
+];
+const WA0 = -100 * RAD, WA1 = 0, WMID = -50 * RAD;
+const CELLS = [[-83, -1], [-50, 1], [-17, -1]];
+const PB = [-66.5 * RAD, -33.5 * RAD];
+const I = {sel: null, conv: false, ca: 0, t: 0, seen: {}, check: false, qi: 0, first: [], miss: false, wait: 0, checked: false, hits: []};
+function iLayout(){
+I.d = sizeCv(I.cv); I.W = I.cv.width; I.H = I.cv.height; I.narrow = I.W / I.d < 600;
+I.R = I.narrow ? Math.min(I.W * .31, I.H * .37) : Math.min(I.H * .40, I.W * .33);
+I.cx = I.W * (I.narrow ? .37 : .40); I.cy = I.H * .55; iCache();
+}
+function sector(c, r0, r1, a0, a1){ const {cx, cy} = I; c.beginPath(); c.arc(cx, cy, r1, a0, a1); if (r0 > 0) c.arc(cx, cy, r0, a1, a0, true); else c.lineTo(cx, cy); c.closePath(); }
+const LCOL = {
+crust: (c, R) => { const g = c.createRadialGradient(I.cx, I.cy, R * .962, I.cx, I.cy, R); g.addColorStop(0, '#5C4E3E'); g.addColorStop(1, '#A39276'); return g; },
+mantle: (c, R) => { const g = c.createRadialGradient(I.cx, I.cy, R * .55, I.cx, I.cy, R * .962); g.addColorStop(0, '#F3843B'); g.addColorStop(.3, '#D2552A'); g.addColorStop(.75, '#9C3820'); g.addColorStop(1, '#6A2316'); return g; },
+outer: (c, R) => { const g = c.createRadialGradient(I.cx, I.cy, R * .19, I.cx, I.cy, R * .55); g.addColorStop(0, '#FFE28E'); g.addColorStop(.5, '#FDB64C'); g.addColorStop(1, '#EE8A31'); return g; },
+inner: (c, R) => { const g = c.createRadialGradient(I.cx - R * .04, I.cy - R * .05, 0, I.cx, I.cy, R * .19); g.addColorStop(0, '#FFFFF6'); g.addColorStop(.55, '#FFF1BC'); g.addColorStop(1, '#FFD366'); return g; }
+};
+function iCache(){
+const cv = I.cache || (I.cache = document.createElement('canvas')); cv.width = I.W; cv.height = I.H;
+const c = cv.getContext('2d'), {cx, cy, R} = I; let g;
+g = c.createRadialGradient(cx, cy, R * .9, cx, cy, R * 1.4); g.addColorStop(0, 'rgba(90,150,210,.16)'); g.addColorStop(1, 'rgba(90,150,210,0)'); c.fillStyle = g; c.fillRect(0, 0, I.W, I.H);
+c.save(); c.shadowColor = 'rgba(0,0,0,.65)'; c.shadowBlur = R * .16; c.shadowOffsetY = R * .05; c.beginPath(); c.arc(cx, cy, R, 0, TAU); c.fillStyle = '#0E2C44'; c.fill(); c.restore();
+
+c.save(); c.beginPath(); c.arc(cx, cy, R, 0, TAU); c.clip();
+g = c.createRadialGradient(cx - R * .38, cy - R * .42, R * .05, cx, cy, R); g.addColorStop(0, '#5A9CC4'); g.addColorStop(.45, '#255E86'); g.addColorStop(1, '#0B2236'); c.fillStyle = g; c.fillRect(cx - R, cy - R, 2 * R, 2 * R);
+const L0 = -22 * RAD, P0 = 14 * RAD, s0 = Math.sin(P0), c0 = Math.cos(P0);
+const pr = (lon, lat) => { const l = lon * RAD - L0, p = lat * RAD, cp = Math.cos(p); let x = cp * Math.sin(l), y = c0 * Math.sin(p) - s0 * cp * Math.cos(l);
+if (s0 * Math.sin(p) + c0 * cp * Math.cos(l) < 0){ const n = Math.hypot(x, y) || 1; x /= n; y /= n; } return [cx + x * R, cy - y * R]; };
+g = c.createLinearGradient(cx, cy - R, cx, cy + R); g.addColorStop(0, '#8E9663'); g.addColorStop(.45, '#9C8D5E'); g.addColorStop(1, '#6F7E4A');
+for (const poly of LAND){ c.beginPath(); for (let i = 0; i < poly.length; i += 2){ const [x, y] = pr(poly[i], poly[i + 1]); i ? c.lineTo(x, y) : c.moveTo(x, y); } c.closePath(); c.fillStyle = g; c.fill(); }
+c.fillStyle = '#255E86'; for (const poly of SEAS){ c.beginPath(); for (let i = 0; i < poly.length; i += 2){ const [x, y] = pr(poly[i], poly[i + 1]); i ? c.lineTo(x, y) : c.moveTo(x, y); } c.fill(); }
+g = c.createRadialGradient(cx - R * .45, cy - R * .5, R * .2, cx - R * .1, cy - R * .1, R * 1.25); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(.6, 'rgba(0,0,0,.18)'); g.addColorStop(1, 'rgba(0,0,0,.72)'); c.fillStyle = g; c.fillRect(cx - R, cy - R, 2 * R, 2 * R);
+g = c.createRadialGradient(cx, cy, R * .86, cx, cy, R); g.addColorStop(0, 'rgba(140,200,255,0)'); g.addColorStop(1, 'rgba(150,205,255,.38)'); c.fillStyle = g; c.fillRect(cx - R, cy - R, 2 * R, 2 * R);
+c.restore();
+c.beginPath(); c.arc(cx, cy, R * 1.008, 0, TAU); c.strokeStyle = 'rgba(150,205,255,.25)'; c.lineWidth = R * .012; c.stroke();
+
+c.save(); c.beginPath(); c.arc(cx, cy, R, 0, TAU); c.clip(); sector(c, 0, R * 1.2, WA0, WA1); c.fillStyle = '#000'; c.shadowColor = 'rgba(0,0,0,.7)'; c.shadowBlur = R * .06; c.fill(); c.restore();
+
+for (const L of LAYERS){ sector(c, L.r0 * R, L.r1 * R, WA0, WA1); c.fillStyle = LCOL[L.k](c, R); c.fill(); }
+
+const rnd = rng(7); c.save(); sector(c, R * .55, R, WA0, WA1); c.clip();
+for (let i = 0; i < 900; i++){ const a = WA0 + rnd() * (WA1 - WA0), r = R * (.55 + rnd() * .45), sz = R * (.003 + rnd() * .008);
+c.fillStyle = rnd() < .5 ? 'rgba(0,0,0,.10)' : 'rgba(255,220,180,.07)'; c.beginPath(); c.arc(cx + r * Math.cos(a), cy + r * Math.sin(a), sz, 0, TAU); c.fill(); }
+c.restore();
+
+c.save(); c.globalCompositeOperation = 'lighter'; c.beginPath(); c.moveTo(cx, cy); c.arc(cx, cy, R * .5, WA0, WA1); c.closePath(); c.clip();
+g = c.createRadialGradient(cx, cy, R * .12, cx, cy, R * .45); g.addColorStop(0, 'rgba(255,240,190,.45)'); g.addColorStop(1, 'rgba(255,200,120,0)'); c.fillStyle = g; c.fillRect(cx - R, cy - R, 2 * R, 2 * R); c.restore();
+
+c.lineWidth = Math.max(1, R * .006);
+for (const r of [.19, .55, .962]){ c.beginPath(); c.arc(cx, cy, r * R, WA0, WA1); c.strokeStyle = 'rgba(30,10,5,.35)'; c.stroke(); }
+
+sector(c, 0, R, WMID, WA1); c.fillStyle = 'rgba(0,0,0,.12)'; c.fill();
+sector(c, 0, R, WA0, WMID); c.fillStyle = 'rgba(255,250,240,.035)'; c.fill();
+c.lineCap = 'round';
+for (const a of [WA0, WMID, WA1]){ c.beginPath(); c.moveTo(cx, cy); c.lineTo(cx + R * Math.cos(a), cy + R * Math.sin(a)); c.strokeStyle = a === WMID ? 'rgba(255,240,220,.16)' : 'rgba(255,238,215,.55)'; c.lineWidth = Math.max(1, R * (a === WMID ? .004 : .007)); c.stroke(); }
+}
+const polar = (a, r) => [I.cx + r * Math.cos(a), I.cy + r * Math.sin(a)];
+function iDraw(dt){
+const c = I.c, {W, H, cx, cy, R, d} = I; I.t += dt; I.ca += ((I.conv ? 1 : 0) - I.ca) * Math.min(1, dt * 3);
+c.setTransform(1, 0, 0, 1, 0, 0); bg(c, W, H); c.drawImage(I.cache, 0, 0);
+
+if (I.sel){ for (const L of LAYERS){ if (L.k === I.sel) continue; sector(c, L.r0 * R, L.r1 * R, WA0, WA1); c.fillStyle = 'rgba(14,9,7,.34)'; c.fill(); }
+const L = LBY[I.sel], pulse = .7 + .3 * Math.sin(I.t * 3.2);
+sector(c, L.r0 * R, L.r1 * R, WA0, WA1); c.fillStyle = 'rgba(255,240,205,.10)'; c.fill(); c.strokeStyle = `rgba(242,205,130,${pulse})`; c.lineWidth = 2.2 * d; c.lineJoin = 'round'; c.stroke();
+if (I.sel === 'crust'){ c.beginPath(); c.arc(cx, cy, R + 1.5 * d, WA1, WA0 + TAU); c.strokeStyle = `rgba(242,205,130,${pulse * .7})`; c.stroke(); } }
+
+const ca = I.ca;
+c.save(); sector(c, R * .962, R, WA0, WA1); c.clip(); c.lineWidth = Math.max(1, R * .005);
+const regions = [[WA0, PB[0], 1], [PB[0], PB[1], -1], [PB[1], WA1, 1]];
+for (const [a0, a1, dir] of regions){ const span = a1 - a0, stp = 4.5 * RAD;
+for (let k = -1; k < span / stp + 1; k++){ const a = a0 + ((k * stp + dir * I.pm) % span + span) % span;
+const [x0, y0] = polar(a, R * .965), [x1, y1] = polar(a, R * .995); c.strokeStyle = 'rgba(40,28,18,.35)'; c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke(); } }
+c.restore();
+for (const [i, a] of PB.entries()){ const [x0, y0] = polar(a, R * .955), [x1, y1] = polar(a, R * 1.004); c.strokeStyle = '#1A110C'; c.lineWidth = Math.max(1.5, R * .009); c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke();
+if (i === 1 && ca > .02){ const [gx, gy] = polar(a, R * .975), g = c.createRadialGradient(gx, gy, 0, gx, gy, R * .05); g.addColorStop(0, `rgba(255,190,100,${.85 * ca})`); g.addColorStop(1, 'rgba(255,120,50,0)'); c.fillStyle = g; c.fillRect(gx - R * .05, gy - R * .05, R * .1, R * .1); } }
+
+if (ca > .01){
+c.save(); sector(c, R * .555, R * .958, WA0, WA1); c.clip(); c.globalAlpha = ca;
+const rm = R * .757, dr = R * .15, dA = 14 * RAD;
+for (const [deg, dir] of CELLS){ const a0 = deg * RAD;
+c.beginPath(); for (let k = 0; k <= 48; k++){ const v = k / 48 * TAU, [x, y] = polar(a0 + dA * Math.cos(v), rm + dr * Math.sin(v)); k ? c.lineTo(x, y) : c.moveTo(x, y); }
+c.strokeStyle = 'rgba(255,225,190,.3)'; c.lineWidth = Math.max(1, R * .005); c.stroke();
+for (let k = 0; k < 6; k++){ const v = I.t * .42 * dir + k / 6 * TAU;
+const [x, y] = polar(a0 + dA * Math.cos(v), rm + dr * Math.sin(v)), [x2, y2] = polar(a0 + dA * Math.cos(v - .12 * dir), rm + dr * Math.sin(v - .12 * dir));
+const ang = Math.atan2(y - y2, x - x2), rise = Math.cos(v) * dir, sz = R * .045;
+c.strokeStyle = rise > 0 ? `rgba(255,232,170,${.75 + .25 * rise})` : `rgba(255,160,110,${.7})`; c.lineWidth = Math.max(2, R * .013); c.lineCap = c.lineJoin = 'round';
+c.beginPath(); c.moveTo(x - Math.cos(ang - .55) * sz, y - Math.sin(ang - .55) * sz); c.lineTo(x, y); c.lineTo(x - Math.cos(ang + .55) * sz, y - Math.sin(ang + .55) * sz); c.stroke(); } }
+c.restore();
+
+c.save(); c.globalAlpha = ca; c.strokeStyle = 'rgba(238,235,229,.8)'; c.lineWidth = Math.max(1.5, R * .008); c.lineCap = 'round';
+for (const [a0, a1, dir] of [[WA0 + .05, PB[0] - .06, 1], [PB[0] + .06, PB[1] - .06, -1], [PB[1] + .06, WA1 - .03, 1]]){
+const r = R * 1.055, sh = Math.sin(I.t * 1.4) * .012, from = dir > 0 ? a0 : a1, to = (dir > 0 ? a1 : a0) + dir * sh;
+c.beginPath(); c.arc(cx, cy, r, Math.min(from, to), Math.max(from, to)); c.stroke();
+const [hx, hy] = polar(to, r), tg = to + Math.PI / 2 * dir, sz = R * .03; const back = tg + Math.PI;
+c.beginPath(); c.moveTo(hx + Math.cos(back - .5) * sz, hy + Math.sin(back - .5) * sz); c.lineTo(hx, hy); c.lineTo(hx + Math.cos(back + .5) * sz, hy + Math.sin(back + .5) * sz); c.stroke(); }
+c.restore();
+const [tx, ty] = polar(-112 * RAD, R * 1.09); lab2(c, tx, ty - 4 * d, 'tectonic plates', 'Erdplatten', (I.narrow ? 11 : 13) * d, 'right', 'rgba(238,235,229,.9)', ca);
+}
+
+const px = (I.narrow ? 11 : 14) * d, lx = cx + R * 1.16; I.hits = [];
+for (const L of LAYERS){ const y = cy + L.ly * R, a = Math.asin(L.ly / L.lr), x = cx + L.lr * R * Math.cos(a), on = I.sel === L.k;
+c.strokeStyle = on ? 'rgba(242,205,130,.95)' : 'rgba(238,235,229,.55)'; c.lineWidth = Math.max(1, d); c.beginPath(); c.moveTo(x, y); c.lineTo(lx - 4 * d, y); c.stroke();
+c.fillStyle = on ? '#F2CD82' : '#EEEBE5'; c.beginPath(); c.arc(x, y, 2.6 * d, 0, TAU); c.fill();
+lab2(c, lx, y + px * .3, L.en, L.de, px, 'left', on ? '#F3D592' : 'rgba(238,235,229,.92)');
+I.hits.push([L.k, lx - 8 * d, y - px * 1.2, lx + px * 7.5, y + px * 2]); }
+c.save(); c.textAlign = 'right'; c.fillStyle = 'rgba(238,235,229,.55)'; c.font = `${(I.narrow ? 10.5 : 12) * d}px ${FONT}`;
+c.fillText(I.narrow ? 'Not to scale: crust drawn thicker' : 'Not to scale: the crust is drawn thicker than it really is.', W - 14 * d, 26 * d); c.restore();
+}
+function iPick(k){
+if (I.check){ iAnswer(k); return; }
+I.sel = k; if (k) I.seen[k] = 1; iInfo();
+}
+function iInfo(){
+document.querySelectorAll('[data-layer]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.layer === I.sel)));
+$('iConvB').setAttribute('aria-pressed', String(I.conv)); $('iConv').hidden = !I.conv || I.check;
+const nm = $('iName'), facts = $('iFacts');
+if (I.check){
+$('iEye').innerHTML = I.qi < QI.length ? `Quick check ${I.qi + 1} of ${QI.length} <i>(Teste dich)</i>` : 'Quick check <i>(Teste dich)</i>';
+$('iProg').hidden = false; $('iProg').innerHTML = QI.map((q, i) => `<span class="${i < I.first.length ? (I.first[i] ? 'ok' : 'bad') : i === I.qi ? 'now' : ''}"></span>`).join('');
+facts.hidden = true; $('iRes').hidden = false;
+if (I.qi < QI.length){ swapText(nm, QI[I.qi].q); $('iDe').textContent = QI[I.qi].de; $('iNote').textContent = 'Tap the layer on the Earth, or use the buttons below.'; }
+else { const n = I.first.filter(Boolean).length; swapText(nm, 'Well done'); $('iDe').textContent = 'Gut gemacht';
+$('iNote').textContent = `You got ${n} of ${QI.length} right the first time.`; }
+$('iCheck').innerHTML = 'Explore again <i>erkunden</i>'; $('iTag').textContent = 'Quick check';
+} else {
+$('iEye').innerHTML = 'Inside the Earth <i>(Im Inneren der Erde)</i>'; $('iProg').hidden = true; $('iRes').hidden = true; facts.hidden = false;
+$('iCheck').innerHTML = 'Quick check <i>Teste dich</i>'; $('iTag').textContent = 'Tap a layer';
+const L = I.sel && LBY[I.sel];
+if (L){ swapText(nm, L.en); $('iDe').textContent = L.de; $('iNote').textContent = L.note;
+facts.innerHTML = L.rows.map(([en, de, v]) => `<span>${en}<i>${de}</i></span><b>${v}</b>`).join(''); }
+else { swapText(nm, 'The Earth'); $('iDe').textContent = 'Die Erde';
+$('iNote').textContent = 'The Earth has layers, a bit like an onion. A piece is cut out here, so you can look inside. Tap a layer.';
+facts.innerHTML = '<span>To the centre<i>bis zur Mitte</i></span><b>about 6400 km</b><span>Layers<i>Schichten</i></span><b>4</b>'; }
+}
+let tip;
+if (I.check) tip = I.qi < QI.length ? 'Tap the right layer.' : 'Press Explore again to look around.';
+else if (!Object.keys(I.seen).length) tip = 'Try this: tap the thinnest layer.';
+else if (!I.seen.outer) tip = 'Try this: find the layer that is liquid.';
+else if (!I.conv) tip = 'Try this: switch on the convection currents.';
+else if (!I.checked) tip = 'Watch the plates on top. Then try the quick check.';
+else tip = 'Where do the plates move apart? Where do they push together?';
+$('iTip').textContent = tip;
+}
+function iAnswer(k){
+if (I.qi >= QI.length || I.wait > 0) return; const q = QI[I.qi]; I.sel = k;
+const r = $('iRes');
+if (k === q.a){ if (I.first.length === I.qi) I.first.push(!I.miss); r.className = 'res'; r.textContent = q.ok; I.wait = 1.6; }
+else { I.miss = true; r.className = 'res bad'; r.textContent = `Not quite: that is the ${LBY[k].en.toLowerCase()}. Try again.`; }
+iInfo();
+}
+function iTick(dt){
+I.pm = (I.pm || 0) + dt * .045 * I.ca;
+if (I.wait > 0){ I.wait -= dt; if (I.wait <= 0){ I.qi++; I.miss = false; I.sel = null; $('iRes').textContent = ''; if (I.qi >= QI.length) I.checked = true; iInfo(); } }
+iDraw(dt);
+}
+function iInit(){
+I.cv = $('cvI'); I.c = I.cv.getContext('2d');
+I.cv.addEventListener('pointerdown', e => { const r = I.cv.getBoundingClientRect(), x = (e.clientX - r.left) * I.d, y = (e.clientY - r.top) * I.d;
+for (const [k, x0, y0, x1, y1] of I.hits) if (x >= x0 && x <= x1 && y >= y0 && y <= y1){ iPick(k); return; }
+const dx = x - I.cx, dy = y - I.cy, rr = Math.hypot(dx, dy) / I.R, a = Math.atan2(dy, dx);
+if (rr > 1.02){ if (!I.check){ I.sel = null; iInfo(); } return; }
+if (a >= WA0 && a <= WA1){ iPick(LAYERS.find(L => rr >= L.r0 && rr <= L.r1 + .02).k); } else iPick('crust'); });
+document.querySelectorAll('[data-layer]').forEach(b => b.onclick = () => iPick(b.dataset.layer));
+$('iConvB').onclick = () => { I.conv = !I.conv; iInfo(); };
+$('iCheck').onclick = () => { I.check = !I.check; I.qi = 0; I.first = []; I.miss = false; I.wait = 0; I.sel = null; $('iRes').textContent = ''; iInfo(); };
+new ResizeObserver(() => { if (!$('sIn').hidden) iLayout(); }).observe($('iMain'));
+iInfo();
+}
+
+/* ---- SCENE 2: PLATE BOUNDARIES. A block of the Earth: front = cross-section, top = surface ---- */
+const FX0 = 6, FX1 = 78, FY1 = 58, DX = 14, DY = -10, SEA = 24, XB = 40, RUN = 9;
+const CONT = '#8E7C63', OCEAN = '#4B4E56';
+const PT = {
+apart: {en:'Moving apart', de:'Platten bewegen sich auseinander', ex:'Example: the Mid-Atlantic Ridge and Iceland.',
+steps:['The two plates move apart.', 'Magma rises from the mantle into the gap.', 'The magma cools and makes new crust. The ocean gets wider, about 2.5 cm each year.'],
+q:'yes, small ones', v:'yes, mostly under the sea', ev:[[1.3, 'q'], [2.6, 'v'], [3.8, 'q'], [6.2, 'q'], [7.9, 'q']], watch:'Watch the gap between the plates'},
+sink: {en:'One plate sinks', de:'Eine Platte taucht ab', ex:'Example: the Andes in South America, and Japan.',
+steps:['The oceanic plate is denser (heavier). It moves towards the continent.', 'It sinks under the continental plate into the mantle. The plates get stuck and jerk: earthquakes.', 'Deep down the rock melts. Magma rises, and a volcano erupts.'],
+q:'yes, strong ones', v:'yes', ev:[[1.4, 'q', 0], [3.0, 'q', 1], [4.6, 'q', 2], [6.0, 'v'], [7.6, 'q', 3]], watch:'Watch the oceanic plate sink'},
+fold: {en:'Fold mountains', de:'Faltengebirge', ex:'Example: the Himalayas in Asia.',
+steps:['Two continental plates push together.', 'Neither plate sinks. The rock layers crumple and fold.', 'The mountains get higher and higher, a few millimetres each year.'],
+q:'yes, strong ones', v:'almost none', ev:[[2.4, 'q'], [4.4, 'q'], [6.3, 'q'], [8.1, 'q']], watch:'Watch the rock layers fold'},
+slide: {en:'Sliding past', de:'Platten gleiten aneinander vorbei', ex:'Example: the San Andreas Fault in California.',
+steps:['The two plates slide past each other.', 'They get stuck. The rocks bend more and more.', 'Suddenly they slip: an earthquake! Then it starts again.'],
+q:'yes, strong ones', v:'no', ev:[[3.0, 'q'], [6.0, 'q'], [8.8, 'q']], watch:'Watch the road'}
+};
+const P = {type: 'apart', run: false, t: 0, done: false, fx: [], parts: [], marks: [], shake: 0, q: false, v: false, tried: {}, vol: 0, flow: 0, cool: 0, sp: 0, p: 0, U: 0, S: 0, melt: 0, evi: 0};
+const X = x => P.ox + x * P.s, Y = y => P.oy + y * P.s;
+function pLayout(){ P.d = sizeCv(P.cv); const W = P.cv.width, H = P.cv.height, d = P.d;
+P.s = Math.min(W / 92, (H - 64 * d) / 61); P.ox = (W - 88 * P.s) / 2 - 5 * P.s; P.oy = (H - 64 * d - 61 * P.s) / 2 + 2 * P.s + 22 * d; }
+function trace(c, x0, x1, f, rev){ const n = Math.max(2, Math.ceil(Math.abs(x1 - x0) / .5)); for (let i = 0; i <= n; i++){ const x = x0 + (x1 - x0) * (rev ? 1 - i / n : i / n); c.lineTo(X(x), Y(f(x))); } }
+function band(c, x0, x1, ft, fb){ c.beginPath(); c.moveTo(X(x0), Y(ft(x0))); trace(c, x0, x1, ft, false); trace(c, x0, x1, fb, true); c.closePath(); }
+function shadeV(c, y0, y1, a = .38){ const g = c.createLinearGradient(0, Y(y0), 0, Y(y1)); g.addColorStop(0, 'rgba(255,245,225,.06)'); g.addColorStop(1, `rgba(0,0,0,${a})`); c.fillStyle = g; c.fill(); }
+function vline(c, x, y0, y1){ c.beginPath(); c.moveTo(X(x), Y(y0)); c.lineTo(X(x), Y(y1)); c.stroke(); }
+function strata(c, x0, x1, ft, fb, fr, col){ c.strokeStyle = col; c.lineWidth = Math.max(1, P.s * .07); for (const f of fr){ c.beginPath(); c.moveTo(X(x0), Y(lerp(ft(x0), fb(x0), f))); trace(c, x0, x1, x => lerp(ft(x), fb(x), f)); c.stroke(); } }
+const PAL_L = ['#A38D6B', '#87745A', '#B19C78', '#7A6851'], PAL_R = ['#8F887B', '#736D62', '#9E9787', '#625D55'];
+function glow(c, x, y, r, col, a){ const g = c.createRadialGradient(X(x), Y(y), 0, X(x), Y(y), r * P.s); g.addColorStop(0, `rgba(${col},${a})`); g.addColorStop(1, `rgba(${col},0)`); c.fillStyle = g; c.fillRect(X(x) - r * P.s, Y(y) - r * P.s, 2 * r * P.s, 2 * r * P.s); }
+
+/* geometry of the current boundary. surf: top of the solid ground; mtop: top of the mantle */
+function geo(){
+const T = P.type, s = P.s;
+if (T === 'apart'){
+const sp = P.sp, xL = XB - 19 - sp, xR = XB + 19 + sp;
+const floor = x => 28.6 - 2.4 * Math.exp(-(((x - XB) / 8) ** 2)) + .9 * Math.exp(-(((x - XB) / 1.1) ** 2));
+const land = x => Math.max(1 - sstep(xL - 2.5, xL + 2.5, x), sstep(xR - 2.5, xR + 2.5, x));
+const surf = x => lerp(floor(x), 21.4 + .4 * Math.sin(x * .8), land(x)), bot = x => lerp(floor(x) + 4.2, 37.5, land(x));
+return {sea: true, surf, mtop: bot, side: bot(FX1), rift: XB,
+crust(c){
+band(c, FX0, FX1, surf, bot); const gr = c.createLinearGradient(X(FX0), 0, X(FX1), 0), f = x => clamp((x - FX0) / (FX1 - FX0), 0, 1);
+gr.addColorStop(0, CONT); gr.addColorStop(f(xL + .3), CONT); gr.addColorStop(f(xL + .6), OCEAN); gr.addColorStop(f(xR - .6), OCEAN); gr.addColorStop(f(xR - .3), CONT); gr.addColorStop(1, CONT);
+c.fillStyle = gr; c.fill(); shadeV(c, 21, 38);
+c.save(); c.clip(); const hg = c.createLinearGradient(X(XB - 7), 0, X(XB + 7), 0);
+hg.addColorStop(0, 'rgba(230,90,40,0)'); hg.addColorStop(.36, 'rgba(240,110,50,.45)'); hg.addColorStop(.5, 'rgba(255,175,95,.95)'); hg.addColorStop(.64, 'rgba(240,110,50,.45)'); hg.addColorStop(1, 'rgba(230,90,40,0)');
+c.fillStyle = hg; c.fillRect(X(XB - 7), Y(20), 14 * s, 20 * s);
+strata(c, FX0, xL, surf, bot, [.35, .7], 'rgba(60,45,30,.35)'); strata(c, xR, FX1, surf, bot, [.35, .7], 'rgba(60,45,30,.35)');
+const ph = sp % 5; c.strokeStyle = 'rgba(0,0,0,.3)'; c.lineWidth = Math.max(1, s * .1);
+for (let j = 0; j < 9; j++) for (const x of [XB - ph - 5 * j, XB + ph + 5 * j]) if (x > FX0 && x < FX1) vline(c, x, surf(x), bot(x));
+c.restore();
+},
+under(c){
+const a = Math.min(1.2, .55 + .3 * (P.run ? 1 : 0) + .4 * P.vol + .1 * Math.sin(P.clock * 5));
+c.save(); c.globalCompositeOperation = 'lighter'; c.translate(X(XB), Y(36)); c.scale(1, .6); const g = c.createRadialGradient(0, 0, 0, 0, 0, 7 * s);
+g.addColorStop(0, `rgba(255,205,120,${a})`); g.addColorStop(.45, `rgba(240,110,40,${a * .55})`); g.addColorStop(1, 'rgba(240,90,30,0)'); c.fillStyle = g; c.fillRect(-7 * s, -7 * s, 14 * s, 14 * s); c.restore();
+c.save(); c.globalCompositeOperation = 'lighter'; const lg = c.createLinearGradient(0, Y(floor(XB)), 0, Y(36)); lg.addColorStop(0, `rgba(255,190,100,${a})`); lg.addColorStop(1, `rgba(255,140,60,${a * .6})`);
+c.strokeStyle = lg; c.lineWidth = s * .9; c.beginPath(); c.moveTo(X(XB), Y(36)); c.lineTo(X(XB), Y(floor(XB) + .2)); c.stroke(); c.restore();
+c.save(); c.setLineDash([s * 1.2, s * 1.2]); c.lineDashOffset = -P.clock * s * 2.2; c.strokeStyle = 'rgba(255,215,170,.42)'; c.lineWidth = Math.max(1.2, s * .18);
+for (const k of [-1, 1]){ c.beginPath(); c.moveTo(X(XB + k * .8), Y(56)); c.bezierCurveTo(X(XB + k * .8), Y(42), X(XB + k * 6), Y(38.5), X(XB + k * 20), Y(40.5)); c.stroke(); }
+c.restore(); c.fillStyle = 'rgba(255,215,170,.6)'; for (const k of [-1, 1]) arrowHead(c, XB + k * 20, 40.5, k * 1, .1, 1.1);
+},
+labels(c, px){ lab2(c, X(XB - 13), Y(25.9), 'ocean', 'Ozean', px, 'center'); lab2(c, X(XB + 6.5), Y(42), 'magma', 'Magma', px);
+if (P.sp > 2.5) lab2(c, X(XB + 3), Y(35), 'new crust', 'neue Kruste', px, 'left', 'rgba(255,220,190,.95)'); },
+quake(){ const x = XB + (Math.random() - .5) * 2.6; return [x, floor(x) + 1.4]; }, crater: [XB, floor(XB)]
+};
+}
+if (T === 'sink'){
+const XT = 35, XC = 44, XV = 57, ZV = .22, HV = 9, RV = 6.5, sp = P.sp;
+const slabTop = x => x < XT ? 28.8 + 3.8 * sstep(XT - 10, XT, x) : 32.6 + .5 * (x - XT) + .011 * (x - XT) ** 2;
+const slope = x => x < XT ? 0 : .5 + .022 * (x - XT), th = x => 4.2 * Math.sqrt(1 + slope(x) ** 2), slabBot = x => slabTop(x) + th(x);
+const cone = x => HV * Math.pow(Math.max(0, 1 - Math.hypot(x - XV, ZV * 17.2) / RV), 1.15);
+const landBase = x => 22.6 - 2.6 * Math.exp(-(((x - 62) / 10) ** 2)), landY = x => landBase(x) - cone(x);
+const contTop = x => lerp(32.6, landY(x), sstep(XT, XC + 2, x)), AX = XV + ZV * DX, AY = landBase(XV) - HV + ZV * DY;
+const contBot = x => Math.max(contTop(x), Math.min(40 + 3 * Math.exp(-(((x - 62) / 10) ** 2)), slabTop(x) - .1));
+const surf = x => x < XT ? slabTop(x) : contTop(x);
+return {sea: true, surf, tsurf: x => x < XT ? slabTop(x) : lerp(32.6, landBase(x), sstep(XT, XC + 2, x)), mtop: x => x < XT ? slabBot(x) : contBot(x), side: contBot(FX1), slabTop,
+top(c){
+const pts = [], ax = X(AX), ay = Y(AY), ang = q => Math.atan2(q[1] - ay, q[0] - ax); let lo = 0, hi = 0;
+for (let i = 0; i < 48; i++){ const t = i / 48 * TAU, x = XV + RV * Math.cos(t), z = ZV + RV / 17.2 * Math.sin(t); pts.push([X(x + z * DX), Y(landBase(x) + z * DY)]); }
+pts.forEach((q, i) => { if (ang(q) < ang(pts[lo])) lo = i; if (ang(q) > ang(pts[hi])) hi = i; });
+const shape = f => { const P2 = q => [lerp(ax, q[0], f), lerp(ay, q[1], f)]; c.beginPath(); pts.forEach((q, i) => i ? c.lineTo(...P2(q)) : c.moveTo(...P2(q))); c.closePath(); c.fill();
+c.beginPath(); c.moveTo(ax, ay); c.lineTo(...P2(pts[lo])); c.lineTo(...P2(pts[hi])); c.closePath(); c.fill(); };
+const g = c.createLinearGradient(X(XV - RV), 0, X(XV + RV + 4), 0); g.addColorStop(0, '#B09E80'); g.addColorStop(.45, '#8C7D67'); g.addColorStop(1, '#5A5045'); c.fillStyle = g; shape(1);
+c.fillStyle = 'rgba(238,235,228,.95)'; shape(.26);
+c.fillStyle = '#3A2C24'; c.beginPath(); c.ellipse(ax, ay + s * .3, s * .55, s * .2, 0, 0, TAU); c.fill();
+c.save(); c.lineCap = c.lineJoin = 'round';
+if (P.flow > 0){ const a = (1 - P.cool) * .95 + .05;
+for (const t of [-2.6, -1.5, -.45]){ const x = XV + RV * Math.cos(t), z = ZV + RV / 17.2 * Math.sin(t), qx = X(x + z * DX), qy = Y(landBase(x) + z * DY), tt = P.flow * .9;
+c.beginPath(); c.moveTo(ax, ay); for (let k = 1; k <= 12; k++){ const u = k / 12 * tt; c.lineTo(lerp(ax, qx, u) + Math.sin(k * 1.7 + t * 3) * s * .2 * u, lerp(ay, qy, u)); }
+c.strokeStyle = `rgba(${Math.round(90 + 120 * a)},${Math.round(40 + 30 * a)},25,.9)`; c.lineWidth = s * .55; c.stroke(); c.strokeStyle = `rgba(255,${Math.round(120 + 70 * a)},60,${a})`; c.lineWidth = s * .2; c.stroke(); } }
+c.globalCompositeOperation = 'lighter'; if (P.vol > 0) glow(c, AX, AY, 2.2, '255,170,80', P.vol);
+c.restore();
+},
+crust(c){
+band(c, FX0, 78, slabTop, slabBot); const gr = c.createLinearGradient(X(XT + 4), 0, X(XT + 30), 0);
+gr.addColorStop(0, OCEAN); gr.addColorStop(.5, '#5C4640'); gr.addColorStop(1, '#8A3A22'); c.fillStyle = gr; c.fill(); shadeV(c, 28, 60, .3);
+
+const pts = []; let L = 0; for (let x = FX0; x <= 78; x += .5){ const y = slabTop(x); if (pts.length){ const q = pts[pts.length - 1]; L += Math.hypot(x - q[0], y - q[1]); } pts.push([x, y, L]); }
+c.save(); c.clip(); c.strokeStyle = 'rgba(0,0,0,.32)'; c.lineWidth = Math.max(1, s * .1);
+for (let Lk = sp % 5; Lk < L; Lk += 5){ let i = 1; while (i < pts.length - 1 && pts[i][2] < Lk) i++; const [x, y] = pts[i], m = slope(x), n = Math.hypot(1, m);
+c.beginPath(); c.moveTo(X(x), Y(y)); c.lineTo(X(x - m / n * th(x) * .95), Y(y + 1 / n * th(x) * .95)); c.stroke(); }
+c.restore();
+band(c, XT, FX1, contTop, contBot); c.fillStyle = CONT; c.fill(); shadeV(c, 16, 44);
+c.save(); c.clip(); strata(c, XT, FX1, contTop, contBot, [.3, .62], 'rgba(60,45,30,.32)');
+c.strokeStyle = 'rgba(0,0,0,.22)'; c.lineWidth = Math.max(1, s * .1); for (let x = FX1 - (sp * .3) % 6; x > XT + 4; x -= 6) vline(c, x, contTop(x), contBot(x)); c.restore();
+},
+under(c){
+const m = P.melt; if (m <= .01) return; c.save(); c.globalCompositeOperation = 'lighter';
+glow(c, 57, slabTop(57) - .6, 4.5, '255,140,60', .55 * m);
+c.restore();
+},
+over(c){
+const m = P.melt; if (m <= .01) return; c.save(); c.globalCompositeOperation = 'lighter';
+glow(c, XV, 35, 4.2, '255,170,80', (.45 + .1 * Math.sin(P.clock * 4)) * m);
+const a = Math.max(P.vol, .25 * m);
+const lg = c.createLinearGradient(0, Y(35), 0, Y(AY)); lg.addColorStop(0, `rgba(255,140,60,${a})`); lg.addColorStop(1, `rgba(255,200,120,${a})`);
+c.strokeStyle = lg; c.lineWidth = s * .42; c.beginPath(); c.moveTo(X(XV), Y(35)); c.quadraticCurveTo(X(XV + .4), Y(24), X(AX), Y(AY + .2)); c.stroke(); c.restore();
+},
+blob(){ const x = 55 + Math.random() * 4; return [x, slabTop(x) - .6, XV, 35]; },
+labels(c, px){ lab2(c, X(FX0 + 1.5), Y(36.6), 'oceanic plate', 'ozeanische Platte', px); lab2(c, X(70), Y(28.5), 'continental plate', 'kontinentale Platte', px, 'center');
+lab2(c, X(XT - 4), Y(26.4), 'trench', 'Tiefseegraben', px, 'center'); if (P.melt > .3) lab2(c, X(XV + 3.6), Y(36.5), 'magma', 'Magma', px); },
+quake(i){ const x = [XT + 1.5, 47, 55.5, 63][i]; return [x, slabTop(x) + 1.2]; }, crater: [AX, AY], cone: true
+};
+}
+if (T === 'fold'){
+const p = P.p, env = x => Math.exp(-(((x - XB) / 10.5) ** 2));
+const surf = x => 22 - p * 7.8 * env(x) * (.8 + .2 * Math.cos((x - XB) * 1.1)) + .25 * Math.sin(x * .9);
+const bot = x => 37 + p * 11 * Math.exp(-(((x - XB) / 10) ** 2));
+const off = x => p * 2.3 * env(x) * Math.sin((x - XB) * .95 + .5), F = [0, .24, .48, .74, 1];
+const yb = j => x => { const a = surf(x), b = bot(x); return a + F[j] * (b - a) + off(x) * Math.sin(Math.PI * F[j]); };
+return {sea: false, surf, mtop: bot, side: bot(FX1),
+crust(c){
+for (const [x0, x1, pal] of [[FX0, XB, PAL_L], [XB, FX1, PAL_R]]){ c.save(); c.beginPath(); c.rect(X(x0), 0, (x1 - x0) * s, P.cv.height); c.clip();
+for (let j = 0; j < 4; j++){ band(c, FX0, FX1, yb(j), yb(j + 1)); c.fillStyle = pal[j]; c.fill(); } c.restore(); }
+band(c, FX0, FX1, surf, bot); shadeV(c, 14, 50, .42);
+c.save(); c.clip(); c.strokeStyle = 'rgba(0,0,0,.2)'; c.lineWidth = Math.max(1, s * .09);
+for (let j = 0; j < 8; j++){ const d0 = 3 + 5 * j, dd = d0 * (1 - 6 * p / (d0 + 8)); for (const x of [XB - dd, XB + dd]) if (x > FX0 && x < FX1) vline(c, x, surf(x), bot(x)); }
+c.setLineDash([s * .8, s * .6]); c.strokeStyle = 'rgba(25,18,12,.65)'; c.lineWidth = Math.max(1.2, s * .16); vline(c, XB, surf(XB), bot(XB)); c.restore();
+},
+labels(c, px){ lab2(c, X(FX0 + 1.5), Y(41.5), 'continental plate', 'kontinentale Platte', px); lab2(c, X(FX1 - 1.5), Y(41.5), 'continental plate', 'kontinentale Platte', px, 'right');
+if (p > .45) lab2(c, X(XB - 3), Y(12.4), 'fold mountains', 'Faltengebirge', px, 'right', '#F3DDB0', clamp((p - .45) * 4, 0, 1)); },
+quake(){ const x = XB + (Math.random() - .5) * 14; return [x, lerp(surf(x), bot(x), .25 + Math.random() * .45)]; }
+};
+}
+
+const surf = x => 22 + .15 * Math.sin(x * .5), bot = () => 36, F = [0, .34, .68, 1];
+const dz = x => { const sg = x < XB ? 1 : -1, a = Math.abs(x - XB); return sg * (P.S / 2 + (P.U - P.S / 2) * (2 / Math.PI) * Math.atan(a / 5)); };
+return {sea: false, surf, mtop: bot, side: 36, dz,
+crust(c){
+for (const [x0, x1, pal] of [[FX0, XB, PAL_L], [XB, FX1, PAL_R]]) for (let j = 0; j < 3; j++){ band(c, x0, x1, x => lerp(surf(x), 36, F[j]), x => lerp(surf(x), 36, F[j + 1])); c.fillStyle = pal[j]; c.fill(); }
+band(c, FX0, FX1, surf, bot); shadeV(c, 18, 38);
+c.strokeStyle = 'rgba(20,14,10,.8)'; c.lineWidth = Math.max(1.5, s * .2); vline(c, XB, surf(XB), 36);
+for (const [x, away] of [[XB - 12, 1], [XB + 12, 0]]){ const cx = X(x), cy = Y(28.2), r = s * 1.15;
+c.strokeStyle = 'rgba(245,240,230,.92)'; c.lineWidth = Math.max(1.5, s * .16); c.beginPath(); c.arc(cx, cy, r, 0, TAU); c.stroke();
+if (away){ const k = r * .62; c.beginPath(); c.moveTo(cx - k, cy - k); c.lineTo(cx + k, cy + k); c.moveTo(cx + k, cy - k); c.lineTo(cx - k, cy + k); c.stroke(); }
+else { c.fillStyle = 'rgba(245,240,230,.95)'; c.beginPath(); c.arc(cx, cy, r * .3, 0, TAU); c.fill(); } }
+},
+top(c){
+const T = (x, z) => [X(x + z * DX), Y(surf(x) + z * DY)];
+c.strokeStyle = 'rgba(30,20,14,.75)'; c.lineWidth = Math.max(1.5, s * .22); c.beginPath(); c.moveTo(...T(XB, 0)); c.lineTo(...T(XB, 1)); c.stroke();
+const path = (x0, x1, z) => { c.beginPath(); const n = 40; for (let i = 0; i <= n; i++){ const x = x0 + (x1 - x0) * i / n, [px, py] = T(x, z + dz(x)); i ? c.lineTo(px, py) : c.moveTo(px, py); } };
+for (const [x0, x1] of [[FX0 + .1, XB - .05], [XB + .05, FX1 - .1]]){
+c.lineCap = 'butt'; path(x0, x1, .5); c.strokeStyle = '#2E2D2B'; c.lineWidth = s * 1.05; c.stroke(); c.strokeStyle = 'rgba(255,255,255,.08)'; c.lineWidth = s * 1.25; c.stroke();
+path(x0, x1, .5); c.strokeStyle = '#2E2D2B'; c.lineWidth = s * 1.0; c.stroke();
+c.setLineDash([s * .7, s * .7]); path(x0, x1, .5); c.strokeStyle = '#E8D9A6'; c.lineWidth = Math.max(1, s * .1); c.stroke(); c.setLineDash([]);
+path(x0, x1, .86); c.strokeStyle = 'rgba(70,50,32,.9)'; c.lineWidth = Math.max(1, s * .08); c.stroke();
+for (let x = x0 + .6; x < x1; x += 2.2){ const [px, py] = T(x, .86 + dz(x)); c.beginPath(); c.moveTo(px, py); c.lineTo(px, py - s * .75); c.stroke(); } }
+for (const t of TREES){ const z = t.z + dz(t.x), [px, py] = T(t.x, z), h = s * 2.1 * t.h;
+c.fillStyle = 'rgba(0,0,0,.25)'; c.beginPath(); c.ellipse(px + s * .5, py, s * .7 * t.h, s * .28, 0, 0, TAU); c.fill();
+c.fillStyle = '#4A3424'; c.fillRect(px - s * .1, py - h * .35, s * .2, h * .35);
+const g = c.createLinearGradient(px - s * .6, 0, px + s * .6, 0); g.addColorStop(0, '#5E7A45'); g.addColorStop(1, '#2F4527'); c.fillStyle = g;
+c.beginPath(); c.moveTo(px, py - h); c.lineTo(px + s * .62 * t.h, py - h * .28); c.lineTo(px - s * .62 * t.h, py - h * .28); c.closePath(); c.fill(); }
+c.save(); c.globalAlpha = .85; for (const [x, z0, z1] of [[XB - 17, .15, .9], [XB + 17, .9, .15]]){ const [ax, ay] = T(x, z0), [bx, by] = T(x, z1); flatArrow(c, ax, ay, bx, by); } c.restore();
+},
+labels(c, px){ lab2(c, X(XB - 12), Y(31.4), 'moves away', 'weg von dir', px, 'center'); lab2(c, X(XB + 12), Y(31.4), 'moves towards you', 'auf dich zu', px, 'center');
+lab2(c, X(XB + DX + .8), Y(22 + DY - 1.4), 'fault', 'Verwerfung', px); },
+quake(){ return [XB, 29.5]; }
+};
+}
+const TREES = (() => { const r = rng(11), out = []; while (out.length < 18){ const x = FX0 + 2 + r() * (FX1 - FX0 - 4), z = .06 + r() * .9;
+if (Math.abs(x - XB) < 2.5 || Math.abs(z - .5) < .14 || Math.abs(z - .86) < .07) continue; out.push({x, z, h: .8 + r() * .5}); } return out.sort((a, b) => b.z - a.z); })();
+function arrowHead(c, x, y, dx, dy, sz){ const a = Math.atan2(dy, dx), s = P.s * sz; c.beginPath(); c.moveTo(X(x) + Math.cos(a) * s * .6, Y(y) + Math.sin(a) * s * .6);
+c.lineTo(X(x) + Math.cos(a + 2.5) * s, Y(y) + Math.sin(a + 2.5) * s); c.lineTo(X(x) + Math.cos(a - 2.5) * s, Y(y) + Math.sin(a - 2.5) * s); c.closePath(); c.fill(); }
+function flatArrow(c, ax, ay, bx, by){ const a = Math.atan2(by - ay, bx - ax), L = Math.hypot(bx - ax, by - ay), s = P.s, hw = s * 1.3, hl = s * 2.2, w = s * .45;
+c.save(); c.translate(ax, ay); c.rotate(a); c.beginPath(); c.moveTo(0, -w); c.lineTo(L - hl, -w); c.lineTo(L - hl, -hw); c.lineTo(L, 0); c.lineTo(L - hl, hw); c.lineTo(L - hl, w); c.lineTo(0, w); c.closePath();
+c.fillStyle = 'rgba(243,236,222,.85)'; c.shadowColor = 'rgba(0,0,0,.5)'; c.shadowBlur = s * .8; c.shadowOffsetY = s * .3; c.fill(); c.restore(); }
+/* colour of the ground on the top face */
+function topRGB(x, y){
+const T = P.type;
+if (y > SEA && (T === 'apart' || T === 'sink')){ const k = T === 'apart' ? Math.max(0, 1 - Math.abs(x - XB) / 1.8) : 0; return [64 + 190 * k * .8, 84 + 60 * k * .8, 94 - 30 * k]; }
+if (T === 'slide') return (Math.floor((x + 1) / 4.5) % 2) ? [122, 130, 80] : [140, 138, 88];
+if (y > SEA - .8 && T !== 'fold') return [182, 166, 124];
+if (y < 15.4) return [234, 231, 223];
+if (y < 18.5) return [134, 122, 104];
+return [110, 122, 76];
+}
+function pDraw(dt){
+const c = P.c, W = P.cv.width, H = P.cv.height, s = P.s, d = P.d, G = geo();
+c.setTransform(1, 0, 0, 1, 0, 0); bg(c, W, H);
+c.save(); if (P.shake > 0 && !REDUCED) c.translate((Math.random() - .5) * P.shake * s * 1.1, (Math.random() - .5) * P.shake * s * .7);
+const N = 144, xs = [], ys = [], ts = [], tf = G.tsurf || G.surf; for (let i = 0; i <= N; i++){ const x = FX0 + (FX1 - FX0) * i / N; xs.push(x); ys.push(G.surf(x)); ts.push(tf(x)); }
+
+c.save(); c.translate(X((FX0 + FX1 + DX) / 2), Y(FY1 - 1.5)); c.scale(1, .16); const sg = c.createRadialGradient(0, 0, 0, 0, 0, 52 * s); sg.addColorStop(0, 'rgba(0,0,0,.6)'); sg.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = sg; c.fillRect(-52 * s, -52 * s, 104 * s, 104 * s); c.restore();
+
+const sx = (y0, y1, col) => { c.beginPath(); c.moveTo(X(FX1), Y(y0)); c.lineTo(X(FX1 + DX), Y(y0 + DY)); c.lineTo(X(FX1 + DX), Y(y1 + DY)); c.lineTo(X(FX1), Y(y1)); c.closePath(); c.fillStyle = col; c.fill(); };
+sx(G.side, FY1, '#5A2417'); sx(ts[N], G.side, '#5B4E3F');
+c.strokeStyle = 'rgba(255,240,220,.12)'; c.lineWidth = 1; c.beginPath(); c.moveTo(X(FX1), Y(ts[N])); c.lineTo(X(FX1 + DX), Y(ts[N] + DY)); c.lineTo(X(FX1 + DX), Y(FY1 + DY)); c.stroke();
+
+const quad = i => { const x1 = xs[i], y1 = ts[i], x2 = xs[i + 1], y2 = ts[i + 1], sl = (y2 - y1) / (x2 - x1), k = clamp(1 - .28 * sl, .55, 1.35), rgb = topRGB((x1 + x2) / 2, (y1 + y2) / 2);
+c.beginPath(); c.moveTo(X(x1), Y(y1)); c.lineTo(X(x2), Y(y2)); c.lineTo(X(x2 + DX), Y(y2 + DY)); c.lineTo(X(x1 + DX), Y(y1 + DY)); c.closePath();
+c.fillStyle = c.strokeStyle = `rgb(${rgb.map(v => Math.round(clamp(v * k, 0, 255))).join(',')})`; c.lineWidth = 1; c.fill(); c.stroke(); };
+for (let i = 0; i < N; i++) if ((ts[i] + ts[i + 1]) / 2 > SEA || !G.sea) quad(i);
+const wet = []; if (G.sea){ let a = null; for (let i = 0; i <= N; i++){ const under = ys[i] > SEA; if (under && a === null) a = i; if ((!under || i === N) && a !== null){ wet.push([a, under ? i : i - 1]); a = null; } } }
+for (const [a, b] of wet){ const xa = xs[Math.max(0, a - 1)], xb = xs[Math.min(N, b + 1)];
+c.beginPath(); c.moveTo(X(xa), Y(SEA)); c.lineTo(X(xb), Y(SEA)); c.lineTo(X(xb + DX), Y(SEA + DY)); c.lineTo(X(xa + DX), Y(SEA + DY)); c.closePath();
+const g = c.createLinearGradient(0, Y(SEA), 0, Y(SEA + DY)); g.addColorStop(0, 'rgba(70,150,195,.55)'); g.addColorStop(1, 'rgba(110,180,215,.38)'); c.fillStyle = g; c.fill(); }
+if (G.sea) for (let i = 0; i < N; i++) if ((ts[i] + ts[i + 1]) / 2 <= SEA) quad(i);
+if (G.top) G.top(c);
+
+c.beginPath(); c.moveTo(X(FX0), Y(G.mtop(FX0))); trace(c, FX0, FX1, G.mtop); c.lineTo(X(FX1), Y(FY1)); c.lineTo(X(FX0), Y(FY1)); c.closePath();
+let g = c.createLinearGradient(0, Y(28), 0, Y(FY1)); g.addColorStop(0, '#5E2316'); g.addColorStop(.5, '#8A3219'); g.addColorStop(1, '#B9501F'); c.fillStyle = g; c.fill();
+c.save(); c.beginPath(); c.rect(X(FX0), 0, (FX1 - FX0) * s, Y(FY1)); c.clip();
+if (G.under) G.under(c);
+G.crust(c);
+if (G.over) G.over(c);
+c.restore();
+
+for (const [a, b] of wet){ c.beginPath(); c.moveTo(X(xs[a]), Y(SEA)); for (let i = a; i <= b; i++) c.lineTo(X(xs[i]), Y(ys[i])); c.lineTo(X(xs[b]), Y(SEA)); c.closePath();
+g = c.createLinearGradient(0, Y(SEA), 0, Y(34)); g.addColorStop(0, 'rgba(60,140,190,.72)'); g.addColorStop(1, 'rgba(18,55,95,.85)'); c.fillStyle = g; c.fill();
+c.strokeStyle = 'rgba(190,230,255,.65)'; c.lineWidth = Math.max(1, s * .1); c.beginPath(); c.moveTo(X(xs[a]), Y(SEA)); c.lineTo(X(xs[b]), Y(SEA)); c.stroke(); }
+
+c.beginPath(); c.moveTo(X(xs[0]), Y(ys[0])); for (let i = 1; i <= N; i++) c.lineTo(X(xs[i]), Y(ys[i])); c.strokeStyle = 'rgba(255,248,235,.22)'; c.lineWidth = Math.max(1, s * .06); c.stroke();
+
+pParts(c, G);
+
+for (const m of P.marks){ c.fillStyle = '#F2CD82'; c.beginPath(); c.arc(X(m.x), Y(m.y), Math.max(2.5 * d, s * .3), 0, TAU); c.fill(); }
+for (const f of P.fx){ const u = 1 - f.life / 1.8, a = 1 - u;
+c.save(); c.beginPath(); c.moveTo(X(FX0), Y(G.surf(FX0))); trace(c, FX0, FX1, G.surf); c.lineTo(X(FX1), Y(FY1)); c.lineTo(X(FX0), Y(FY1)); c.closePath(); c.clip();
+c.strokeStyle = '#F6E2B4'; c.lineWidth = Math.max(1.5, s * .16); for (let k = 0; k < 3; k++){ const r = u * 15 - k * 2.6; if (r <= 0) continue; c.globalAlpha = a * .85; c.beginPath(); c.arc(X(f.x), Y(f.y), r * s, 0, TAU); c.stroke(); }
+c.restore();
+c.save(); c.globalCompositeOperation = 'lighter'; glow(c, f.x, f.y, 1.8, '255,214,140', a * .8); c.restore();
+const ey = G.surf(f.ex), z = .22, ox = f.ex + z * DX, oy = ey + z * DY, e2 = [DX / 17.2, DY / 17.2];
+c.strokeStyle = '#F6E2B4'; c.lineWidth = Math.max(1.5, s * .15);
+for (let k = 0; k < 2; k++){ const r = (u * 2.2 - k * .45) * 4; if (r <= 0) continue; c.globalAlpha = a; c.beginPath();
+for (let j = 0; j <= 36; j++){ const t = j / 36 * TAU, x = ox + r * Math.cos(t) + r * Math.sin(t) * e2[0], y = oy + r * Math.sin(t) * e2[1]; j ? c.lineTo(X(x), Y(y)) : c.moveTo(X(x), Y(y)); } c.stroke(); }
+c.globalAlpha = 1; lab2(c, X(ox), Y(oy - 3.2), 'Earthquake', 'Erdbeben', Math.max(12 * d, s * 1.15), 'center', '#FFE7B5', clamp(f.life * 1.5, 0, 1)); }
+
+const ar = (x0, x1, y) => { const ax = X(x0), bx = X(x1), yy = Y(y); flatArrow(c, ax, yy, bx, yy); };
+if (P.type === 'apart'){ ar(XB - 9, XB - 17, 17.4); ar(XB + 9, XB + 17, 17.4); }
+else if (P.type === 'sink'){ ar(14, 24, 18.4); ar(80, 72, 14.2); }
+else if (P.type === 'fold'){ ar(10, 19, 15.5); ar(70, 61, 15.5); }
+
+const px = clamp(s * .95, 10.5 * d, 14 * d); lab2(c, X(FX0 + 1.5), Y(54.2), 'mantle', 'Erdmantel', px); G.labels(c, px);
+if (P.vol > 0 && G.crater){ const [vx, vy] = G.crater; lab2(c, X(vx + (P.type === 'apart' ? 9 : 2)), Y(P.type === 'apart' ? 22.4 : vy - 3.6), P.type === 'apart' ? 'Volcano under the sea' : 'Volcano', P.type === 'apart' ? 'Vulkan unter Wasser' : 'Vulkan', Math.max(12 * d, s * 1.15), 'left', '#FFD2B4', clamp(P.vol * 3, 0, 1)); }
+c.restore();
+}
+function pParts(c, G){
+const s = P.s;
+for (const q of P.parts) if (q.k === 'ash'){ const a = q.life / q.max, g = c.createRadialGradient(X(q.x), Y(q.y), 0, X(q.x), Y(q.y), q.r * s); g.addColorStop(0, `rgba(128,122,116,${.5 * a})`); g.addColorStop(.6, `rgba(110,105,100,${.3 * a})`); g.addColorStop(1, 'rgba(100,96,92,0)'); c.fillStyle = g; c.beginPath(); c.arc(X(q.x), Y(q.y), q.r * s, 0, TAU); c.fill(); }
+for (const q of P.parts) if (q.k === 'lava'){ const a = Math.min(1, q.life / q.max * 1.6); c.fillStyle = `rgba(255,${Math.round(70 + 150 * q.life / q.max)},${Math.round(30 + 60 * q.life / q.max)},${a})`; c.beginPath(); c.arc(X(q.x), Y(q.y), Math.max(1.2, q.r * s), 0, TAU); c.fill(); }
+c.save(); c.globalCompositeOperation = 'lighter';
+for (const q of P.parts){ const a = q.life / q.max;
+if (q.k === 'lava') glow(c, q.x, q.y, .8, '255,120,40', .35 * a);
+else if (q.k === 'blob'){ glow(c, q.x, q.y, q.r * 2, '255,130,50', .5); c.fillStyle = 'rgba(255,180,100,.8)'; c.beginPath(); c.arc(X(q.x), Y(q.y), q.r * .55 * s, 0, TAU); c.fill(); }
+}
+c.restore();
+for (const q of P.parts) if (q.k === 'bub'){ c.strokeStyle = `rgba(225,242,255,${.55 * q.life / q.max})`; c.lineWidth = Math.max(1, s * .07); c.beginPath(); c.arc(X(q.x), Y(q.y), q.r * s, 0, TAU); c.stroke(); }
+}
+function pEvent(e){
+const G = geo();
+if (e[1] === 'q'){ const [x, y] = G.quake(e[2]); P.fx.push({x, y, ex: x, life: 1.8}); P.marks.push({x, y}); P.shake = 1; if (!P.q){ P.q = true; pTests(); } }
+else { P.vol = 1; if (!P.v){ P.v = true; pTests(); } }
+}
+function pTick(dt){
+P.clock = (P.clock || 0) + dt;
+if (P.run){ P.t += dt; const u = clamp(P.t / RUN, 0, 1);
+if (P.type === 'apart' || P.type === 'sink') P.sp = (P.type === 'apart' ? 9 : 11) * u;
+if (P.type === 'fold') P.p = ease(u);
+if (P.type === 'slide') P.U = .02 * P.t;
+if (P.type === 'sink') P.melt = sstep(3.6, 5.6, P.t);
+const evs = PT[P.type].ev; while (P.evi < evs.length && P.t >= evs[P.evi][0]){ const e = evs[P.evi++]; if (P.type === 'slide') P.S = 2 * P.U; pEvent(e); }
+pSteps(Math.min(2, Math.floor(u * 3)));
+if (P.t >= RUN + .4){ P.run = false; P.done = true; P.tried[P.type] = 1; pButtons(); pTests(); pSteps(3); } }
+P.shake = Math.max(0, P.shake - dt * 2.2);
+for (const f of P.fx) f.life -= dt; P.fx = P.fx.filter(f => f.life > 0);
+const G = geo();
+
+if (P.vol > 0){ P.vol = Math.max(0, P.vol - dt / 4.5); P.cool = 0;
+if (G.cone){ P.flow = Math.min(1, P.flow + dt / 3); const [vx, vy] = G.crater;
+for (let k = 0; k < 40 * dt + Math.random() * .8; k++) P.parts.push({k: 'lava', x: vx + (Math.random() - .5) * .8, y: vy - .2, vx: (Math.random() - .5) * 5, vy: -(7 + Math.random() * 7) * (.5 + P.vol * .6), r: .12 + Math.random() * .16, life: 1.1, max: 1.1, g: 16});
+if (Math.random() < dt * 12) P.parts.push({k: 'ash', x: vx + (Math.random() - .5), y: vy - 1, vx: -(.8 + Math.random() * 1.2), vy: -(2.6 + Math.random() * 2), r: 1.4, grow: 1.5, life: 5, max: 5}); }
+else { const [vx, vy] = G.crater;
+if (Math.random() < dt * 14) P.parts.push({k: 'bub', x: vx + (Math.random() - .5) * 1.4, y: vy - .4, vx: 0, vy: -(3 + Math.random() * 2), r: .2 + Math.random() * .25, life: 3, max: 3, ph: Math.random() * 6});
+} }
+else if (P.flow > 0) P.cool = Math.min(1, P.cool + dt / 7);
+if (P.type === 'sink' && P.melt > .05 && Math.random() < dt * 1.6 * P.melt){ const [x, y, tx, ty] = G.blob(); P.parts.push({k: 'blob', x, y, tx, ty, vx: 0, vy: 0, r: .55 + Math.random() * .35, life: 9, max: 9, ph: Math.random() * 6}); }
+for (const q of P.parts){ q.life -= dt;
+if (q.k === 'lava'){ q.vy += q.g * dt; q.x += q.vx * dt; q.y += q.vy * dt; const gy = G.cone ? 1e9 : G.surf(q.x); if (q.y > gy && q.vy > 0){ q.y = gy; q.vx *= .3; q.vy = 0; q.life = Math.min(q.life, .3); } }
+else if (q.k === 'ash'){ q.x += q.vx * dt; q.y += q.vy * dt; q.vy *= (1 - dt * .2); q.r += q.grow * dt; }
+else if (q.k === 'bub'){ q.y += q.vy * dt; q.x += Math.sin(P.clock * 4 + q.ph) * dt * .6; if (q.y < SEA) q.life = 0; }
+else if (q.k === 'blob'){ const dx = q.tx - q.x, dy = q.ty - q.y, L = Math.hypot(dx, dy); if (L < .7) q.life = 0; q.x += (dx / L * 1.6 + Math.sin(P.clock * 2 + q.ph) * .5) * dt; q.y += dy / L * 1.6 * dt; } }
+P.parts = P.parts.filter(q => q.life > 0 && q.y > -6);
+pDraw(dt);
+}
+function pSteps(i){ document.querySelectorAll('#pSteps li').forEach((li, k) => { li.classList.toggle('on', k === i || (i === 3 && k === 2)); li.classList.toggle('done', k < i); }); }
+function pTests(){ const T = PT[P.type], qb = $('pQ'), vb = $('pV');
+qb.textContent = P.q ? T.q : P.done ? 'no' : '?'; qb.className = P.q ? 'yes' : P.done ? 'no' : '';
+vb.textContent = P.v ? T.v : P.done ? T.v : '?'; vb.className = P.v ? 'yes' : P.done ? 'no' : '';
+let tip; const n = Object.keys(P.tried).length;
+if (P.run) tip = T.watch + '.';
+else if (!P.done) tip = 'Guess first: will there be earthquakes here? Volcanoes? Then press Move the plates.';
+else if (n < 4) tip = 'Now choose another boundary below.';
+else tip = 'Which boundary makes new crust? Which one makes fold mountains? Which one has no volcanoes?';
+$('pTip').textContent = tip; $('pTag').textContent = P.run ? T.watch : 'Side view, cut open. Not to scale';
+}
+function pButtons(){ $('pGo').disabled = P.run; document.querySelectorAll('[data-b]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.b === P.type))); }
+function pReset(){ Object.assign(P, {run: false, t: 0, done: false, fx: [], parts: [], marks: [], shake: 0, q: false, v: false, vol: 0, flow: 0, cool: 0, sp: 0, p: 0, U: 0, S: 0, melt: 0, evi: 0});
+const T = PT[P.type]; swapText($('pName'), T.en); $('pDe').textContent = T.de; $('pEx').textContent = T.ex;
+$('pSteps').innerHTML = T.steps.map((s, i) => `<li><b>${i + 1}</b>${s}</li>`).join(''); pSteps(-1); pButtons(); pTests(); }
+function pGo(){ if (P.run) return; pReset(); P.run = true; pButtons(); pTests(); pSteps(0); }
+function pInit(){
+P.cv = $('cvP'); P.c = P.cv.getContext('2d');
+document.querySelectorAll('[data-b]').forEach(b => b.onclick = () => { P.type = b.dataset.b; pReset(); });
+$('pGo').onclick = pGo; $('pReset').onclick = pReset;
+new ResizeObserver(() => { if (!$('sPl').hidden) pLayout(); }).observe($('pMain'));
+pReset();
+}
+
+/* ---- SCENE 3: WORLD MAP. Miller projection, Pacific Ocean in the middle ---- */
+const C0 = 150;
+/* boundaries: a = apart, t = together, r = together (Ring of Fire), c = collision, s = slide past */
+const BND = 'aQQNDPyMvPAMlOTMOOJMCNhLzNILaM-LGNXKtNcKPNIJ7MqJdMMI6MCISMWH5NIHbOEHHOnGzOnGVOiFyOnFKOiEnOYEEOTDhO2C-PoCy|aPoCyQzC5R-DcTJEEUFEnVBFF|aVBFFU3FtUyGQU3G4UeHWUKH5TsIITJH-S_IA|aS_IBSrIhSXJM|aS4H8SrHqShHWScHCSXGuSNGVSUF8|aVBFFVuEEWqDrX1DSZADIaLDDbWClcICR|aBuCHD6CWF3CqGpDSG4EEG9E2G4FeHCGGHWGuHlHWHgH-HWIXHMIrHHI1|aHCEOH-EEIwD1JYDmJsDa|aHqHMINHMI6HKJJHK|aFtKPFmKeFgKtFcK8|sHHI1G4JJGsJdGkJnGaJuGOJ2GEJ_F6KM|rF6KMF4KZF2KoFwK0FoK-|sFcK-FPLLFALcE0Lo|rE0LoEYLsEELsDwLiDcLYDILSCvLMCWLFB9LBBkLAdTLBc6LIchLScXLQcNLEb5K3blKqbRKgbCKWa4KMa3KAazJ2auJuatJiawJOazI6a9ImbKINbEIAa2H5afH0aQHq|radJuaQJnaBJiZ3JaZtJOZjJDZUI6ZMI4ZCIwY-IhY8ISY_II|rZeINZjH-ZjHqZiHbZjHM|rW9IQW4H-W3HvW8HgXGHOXSG9XeGsXuGcX_GSYTGOYnGLY7GKZPGMZjGSZ0GYaBGi|rZ8HEaQG9akG2a4GybMGsbgGibvGcb-GScNGLcmGEcuFyc1Fec_FS|scrGBdJF8diF6CEF3|rCEF0CHFjCCFPB4E7BuEndsEWdkEGddD6dWDw|sdWDwdGDsc4DkcrDachDNcSC0cICgcDCR|rHYImHqIaH-IQISIKIhIEIwH-I6H2JEHsJJHo|sJMHmJMHYJMHK|rJiHgJaHMJTG4JPGpJYGVJnGBJ7FtKFFeKEFKKBExJ-EdJ3EJJyD1JuDcJsDNJuC8J7Cv|sKUCsLGC0MHC2MqC0NSCs|tNSCsNmClNmCYNSCU|sIwIRJEIUJYIgJsIkKAIlKZIjKtIf|tKtIfK6IUK8IIK3H8|sK3H5KeH5KFH9JxH4JnHs|sNcKFOEJ7OnJ2PKJ2|tPKJ2PeJ0P3J6QVJ8QmJ8Q2J-RMJ-RUJ2ReJxRsJwR2J0SDJxSSJyScJ2|sSXJNSZJdSbJsSeJ6|cSeJ6SrKAS6KCTJJ7TTJuTiJdTuJQUAJJ|tUFJCUeI_UyJA|sU0JEU3JWU-JkVIJuVSJ0|cVSJ0VcJsVsJiV6JXWMJOWgJKW0JMXDJP|sXGJMXKI_XIIwXDIeW-IS|sRqKMR-KOSSKPSmKMS1KI|sUIIAUSIXUcIuUeI_|tZKM0ZoMgaLMHazLzbgLkcILa'.split('|').map(s => [s[0], ...dec(s.slice(1))]);
+const BCOL = {a: '233,199,123', t: '240,138,93', r: '240,138,93', c: '240,138,93', s: '159,184,232'};
+const VOLC = (() => { const p = dec('DsLuCWLKGFKpGHKsGIKlGFKRG_KgH7IhHiIkICIhIiIKI5H-JAH2JFH0KxIWK2IMK2IFJvHaJgG_JeG7KDFxKVFNKRE6KAD9J-D0IgG-DgIjDeIjcLLacCLMbmKyaeJzZ1JgZ4JmadJ4bAIdZCIOZSIEZFIIXUHSX3GkYQGcYdGaYqGYY2GZZbHQbhGta9Guc3FgB7FbdWD-deEGOGMCOGMAN5MCNaKCOVJPQzJ_QwKOQ0KERnJ4TGKITtJ2SjGzR6G6SzIGScG0QWHXT_FY'); return 'Mount Redoubt, Alaska|Cleveland, Aleutian Islands|Mount St Helens, USA|Mount Rainier, USA|Mount Hood, USA|Mount Shasta, USA|Yellowstone, USA (hot spot)|Popocatépetl, Mexico|Colima, Mexico|Pico de Orizaba, Mexico|Fuego, Guatemala|Masaya, Nicaragua|Arenal, Costa Rica|Irazú, Costa Rica|Soufrière Hills, Montserrat|Mount Pelée, Martinique|La Soufrière, St Vincent|Nevado del Ruiz, Colombia|Cotopaxi, Ecuador|Chimborazo, Ecuador|El Misti, Peru|Láscar, Chile|Ojos del Salado, Chile|Villarrica, Chile|Osorno, Chile|Sierra Negra, Galápagos|Kīlauea, Hawaii (hot spot)|Mauna Loa, Hawaii (hot spot)|Klyuchevskaya, Kamchatka|Avachinsky, Kamchatka|Sarychev, Kuril Islands|Mount Fuji, Japan|Sakurajima, Japan|Aso, Japan|Asama, Japan|Pagan, Mariana Islands|Pinatubo, Philippines|Mayon, Philippines|Taal, Philippines|Sinabung, Indonesia|Krakatau, Indonesia|Merapi, Indonesia|Bromo, Indonesia|Agung, Bali|Tambora, Indonesia|Karangetang, Indonesia|Rabaul, Papua New Guinea|Manam, Papua New Guinea|Yasur, Vanuatu|Hunga Tonga, Tonga|Ruapehu, New Zealand|Whakaari, New Zealand|Hekla, Iceland|Eyjafjallajökull, Iceland|Fagradalsfjall, Iceland|Pico, Azores|Teide, Tenerife|Etna, Italy|Vesuvius, Italy|Stromboli, Italy|Santorini, Greece|Mount Ararat, Türkiye|Damavand, Iran|Kilimanjaro, Tanzania|Nyiragongo, DR Congo|Erta Ale, Ethiopia|Ol Doinyo Lengai, Tanzania|Mount Cameroon, Cameroon|Piton de la Fournaise, Réunion'.split('|').map((n, i) => [p[2 * i], p[2 * i + 1], n]); })();
+const BIGQ = [[142.37,38.32,'Japan, 2011'],[-73.05,-38.24,'Chile, 1960 (the strongest ever measured)'],[95.85,3.32,'Sumatra, 2004'],[-122.5,37.75,'San Francisco, 1906'],
+[84.73,28.23,'Nepal, 2015'],[37.04,37.17,'Türkiye and Syria, 2023'],[-72.53,18.45,'Haiti, 2010'],[-147.65,60.9,'Alaska, 1964']];
+/* strong-earthquake dots: generated along the boundaries (seeded, so always the same) */
+const QUAKES = (() => { const r = rng(23), out = [];
+for (const b of BND){ const t = b[0], p = b.slice(1), step = {a: 7.5, s: 3.4, t: 2.4, r: 2, c: 1.6}[t], jit = {a: 1, s: 1.1, t: 1.7, r: 1.9, c: 2.8}[t];
+let carry = r() * step; for (let i = 0; i + 3 < p.length; i += 2){ let x0 = p[i], y0 = p[i + 1], x1 = p[i + 2], y1 = p[i + 3]; if (x1 - x0 > 180) x1 -= 360; if (x0 - x1 > 180) x1 += 360;
+const L = Math.hypot(x1 - x0, y1 - y0); for (let d = carry; d < L; d += step * (.7 + r() * .6)){ const u = d / L; out.push([x0 + (x1 - x0) * u + (r() - .5) * 2 * jit, y0 + (y1 - y0) * u + (r() - .5) * 2 * jit]); carry = d + step - L; } } }
+for (const [x, y] of [[90,33],[100,32],[103,31],[96,36],[85,35],[78,42],[70,37],[58,34],[48,34],[44,41],[27,38],[23,38.5],[-89.6,36.6],[-155.4,19.3],[102,25],[75,39]]) out.push([x, y]);
+return out.filter(q => q[1] > -59 && q[1] < 79); })();
+const PLATES = [['PACIFIC|PLATE', -140, 30], ['NORTH AMERICAN|PLATE', -100, 50], ['SOUTH AMERICAN|PLATE', -58, -12], ['EURASIAN PLATE', 85, 56], ['AFRICAN PLATE', 18, 4],
+['INDO-AUSTRALIAN|PLATE', 92, -22], ['NAZCA|PLATE', -90, -20], ['ANTARCTIC PLATE', 40, -53.5]];
+const M = {on: {bound: true, volc: false, quake: false, ring: false}, a: {bound: 1, ring: 0}, tv: 0, tq: 0, pick: null, used: {}, t: 0, last: 'bound', answered: false};
+const MY = lat => 1.25 * Math.log(Math.tan(Math.PI / 4 + .4 * lat * RAD)), YT = MY(80), YB = MY(-60);
+const mx = lon => M.x + (((lon - (C0 - 180)) % 360 + 360) % 360) / 360 * M.w, mxRaw = lon => M.x + (lon - (C0 - 180)) / 360 * M.w, my = lat => M.y + (YT - MY(lat)) / (YT - YB) * M.h;
+function unwrap(p){ const o = p.slice(); o[0] = ((o[0] - (C0 - 180)) % 360 + 360) % 360 + (C0 - 180); for (let i = 2; i < o.length; i += 2){ while (o[i] - o[i - 2] > 180) o[i] -= 360; while (o[i - 2] - o[i] > 180) o[i] += 360; } return o; }
+const LANDU = LAND.map(unwrap), SEASU = SEAS.map(unwrap), BNDU = BND.map(b => [b[0], unwrap(b.slice(1))]);
+function mPath(c, p, k, close){ c.beginPath(); for (let i = 0; i < p.length; i += 2){ const x = mxRaw(p[i] + k), y = my(p[i + 1]); i ? c.lineTo(x, y) : c.moveTo(x, y); } if (close) c.closePath(); }
+function mLayout(){ M.d = sizeCv(M.cv); const W = M.cv.width, H = M.cv.height, d = M.d, m = 16 * d, top = 46 * d, botm = 40 * d;
+M.w = Math.min(W - 2 * m, (H - top - botm) * 2.069); M.h = M.w / 2.069; M.x = (W - M.w) / 2; M.y = top + (H - top - botm - M.h) / 2; mCache(); }
+function mCache(){
+const cv = M.cache || (M.cache = document.createElement('canvas')); cv.width = M.cv.width; cv.height = M.cv.height; const c = cv.getContext('2d'), d = M.d, r = 10 * d;
+c.save(); c.beginPath(); c.roundRect ? c.roundRect(M.x, M.y, M.w, M.h, r) : c.rect(M.x, M.y, M.w, M.h);
+c.shadowColor = 'rgba(0,0,0,.55)'; c.shadowBlur = 24 * d; c.shadowOffsetY = 8 * d; c.fillStyle = '#0D1C26'; c.fill(); c.shadowColor = 'transparent'; c.clip();
+let g = c.createRadialGradient(M.x + M.w * .5, M.y + M.h * .45, 0, M.x + M.w * .5, M.y + M.h * .5, M.w * .6); g.addColorStop(0, '#173445'); g.addColorStop(1, '#0B1820'); c.fillStyle = g; c.fillRect(M.x, M.y, M.w, M.h);
+c.strokeStyle = 'rgba(200,225,240,.07)'; c.lineWidth = d;
+for (let lon = -180; lon <= 180; lon += 30){ const x = mx(lon); c.beginPath(); c.moveTo(x, M.y); c.lineTo(x, M.y + M.h); c.stroke(); }
+for (const lat of [-40, -20, 20, 40, 60]){ const y = my(lat); c.beginPath(); c.moveTo(M.x, y); c.lineTo(M.x + M.w, y); c.stroke(); }
+c.strokeStyle = 'rgba(200,225,240,.14)'; c.beginPath(); c.moveTo(M.x, my(0)); c.lineTo(M.x + M.w, my(0)); c.stroke();
+g = c.createLinearGradient(0, M.y, 0, M.y + M.h); g.addColorStop(0, '#6A6553'); g.addColorStop(.5, '#5E5847'); g.addColorStop(1, '#55503F');
+for (const k of [-360, 0, 360]){ for (const p of LANDU){ mPath(c, p, k, true); c.fillStyle = g; c.fill(); c.strokeStyle = 'rgba(255,245,225,.16)'; c.lineWidth = .8 * d; c.stroke(); }
+for (const p of SEASU){ mPath(c, p, k, true); c.fillStyle = '#132B39'; c.fill(); } }
+c.restore();
+c.beginPath(); c.roundRect ? c.roundRect(M.x, M.y, M.w, M.h, r) : c.rect(M.x, M.y, M.w, M.h); c.strokeStyle = 'rgba(236,233,227,.16)'; c.lineWidth = d; c.stroke();
+c.fillStyle = 'rgba(238,235,229,.5)'; c.font = `${11 * d}px ${FONT}`; c.textAlign = 'left'; c.fillText(M.w < 560 * d ? 'Simplified map' : 'Simplified map. Strong earthquakes: typical places, not single events.', M.x + 2 * d, M.y + M.h + 20 * d);
+}
+function mDraw(dt){
+const c = M.c, W = M.cv.width, H = M.cv.height, d = M.d; M.t += dt;
+M.a.bound += ((M.on.bound ? 1 : 0) - M.a.bound) * Math.min(1, dt * 4); M.a.ring += ((M.on.ring ? 1 : 0) - M.a.ring) * Math.min(1, dt * 3);
+M.tv = clamp(M.tv + dt * (M.on.volc ? 1 : -4), 0, 3); M.tq = clamp(M.tq + dt * (M.on.quake ? 1 : -4), 0, 4);
+c.setTransform(1, 0, 0, 1, 0, 0); bg(c, W, H); c.drawImage(M.cache, 0, 0);
+c.save(); c.beginPath(); c.rect(M.x, M.y, M.w, M.h); c.clip(); c.lineJoin = c.lineCap = 'round';
+if (M.a.ring > .01){ const pu = .75 + .25 * Math.sin(M.t * 2.4);
+for (const [t, p] of BNDU) if (t === 'r') for (const k of [-360, 0, 360]){ mPath(c, p, k); c.strokeStyle = `rgba(240,110,50,${.16 * M.a.ring * pu})`; c.lineWidth = 22 * d; c.stroke(); c.strokeStyle = `rgba(255,150,80,${.22 * M.a.ring * pu})`; c.lineWidth = 9 * d; c.stroke(); }
+lab2(c, mx(-172), my(-3), 'Ring of Fire', 'Pazifischer Feuerring', clamp(M.w / 60, 11 * d, 15 * d), 'center', '#FFC9A6', M.a.ring); }
+if (M.a.bound > .01){ c.globalAlpha = M.a.bound;
+for (const [t, p] of BNDU) for (const k of [-360, 0, 360]){ mPath(c, p, k); c.strokeStyle = `rgba(${BCOL[t]},.28)`; c.lineWidth = 5 * d; c.stroke(); c.strokeStyle = `rgb(${BCOL[t]})`; c.lineWidth = 1.7 * d; c.stroke(); }
+c.fillStyle = 'rgba(238,235,229,.5)'; c.font = `600 ${10 * d}px ${FONT}`; c.textAlign = 'center';
+if (M.w > 520 * d) for (const [n, lo, la] of PLATES) n.split('|').forEach((s, i) => c.fillText(s, mx(lo), my(la) + i * 12 * d));
+c.globalAlpha = 1; }
+M.vis = [];
+if (M.tq > 0){ QUAKES.forEach((q, i) => { const u = clamp((M.tq - i * .004) / .3, 0, 1); if (!u) return; c.fillStyle = `rgba(255,226,150,${.78 * u})`; c.beginPath(); c.arc(mx(q[0]), my(q[1]), 2.3 * d * (u < 1 ? 1.6 - .6 * u : 1), 0, TAU); c.fill(); });
+BIGQ.forEach((q, i) => { const u = clamp((M.tq - .4 - i * .05) / .3, 0, 1); if (!u) return; const x = mx(q[0]), y = my(q[1]);
+c.fillStyle = `rgba(255,232,170,${u})`; c.beginPath(); c.arc(x, y, 4.2 * d, 0, TAU); c.fill(); c.strokeStyle = `rgba(255,232,170,${.6 * u})`; c.lineWidth = 1.2 * d; c.beginPath(); c.arc(x, y, 7.5 * d, 0, TAU); c.stroke();
+M.vis.push([x, y, 'Strong earthquake: ' + q[2]]); }); }
+if (M.tv > 0){ c.shadowColor = 'rgba(240,120,60,.8)'; VOLC.forEach((v, i) => { const u = clamp((M.tv - i * .012) / .3, 0, 1); if (!u) return; const x = mx(v[0]), y = my(v[1]), sz = 5.2 * d * (u < 1 ? .4 + .9 * u : 1);
+c.shadowBlur = 6 * d; c.fillStyle = '#F38A55'; c.beginPath(); c.moveTo(x, y - sz); c.lineTo(x + sz * .95, y + sz * .62); c.lineTo(x - sz * .95, y + sz * .62); c.closePath(); c.fill();
+c.shadowBlur = 0; c.strokeStyle = 'rgba(40,16,8,.7)'; c.lineWidth = .8 * d; c.stroke(); M.vis.push([x, y, 'Volcano: ' + v[2]]); }); c.shadowColor = 'transparent'; }
+c.restore();
+if (M.pick){ const [x, y, txt] = M.pick; c.save(); c.strokeStyle = '#F2CD82'; c.lineWidth = 2 * d; c.beginPath(); c.arc(x, y, 11 * d, 0, TAU); c.stroke();
+c.font = `500 ${13 * d}px ${FONT}`; const w = c.measureText(txt).width + 22 * d, h = 28 * d; let bx = x + 16 * d, by = y - h - 8 * d; if (bx + w > W - 8 * d) bx = x - 16 * d - w; if (by < 8 * d) by = y + 14 * d;
+c.fillStyle = 'rgba(12,12,13,.86)'; c.strokeStyle = 'rgba(242,205,130,.6)'; c.lineWidth = d; c.beginPath(); c.roundRect ? c.roundRect(bx, by, w, h, h / 2) : c.rect(bx, by, w, h); c.fill(); c.stroke();
+c.fillStyle = '#EEEBE5'; c.textBaseline = 'middle'; c.fillText(txt, bx + 11 * d, by + h / 2 + d); c.restore(); }
+}
+const MTXT = {
+bound: ['Tectonic plates', 'Erdplatten', 'The crust is broken into large pieces: the tectonic plates. The lines show where two plates meet. Switch on the volcanoes and the earthquakes.'],
+volc: ['Volcanoes', 'Vulkane', 'Each triangle is an active volcano. Look: most of them are close to a plate boundary. A few, like Hawaii, are in the middle of a plate, above a very hot place in the mantle (a hot spot).'],
+quake: ['Earthquakes', 'Erdbeben', 'Each dot is a place where strong earthquakes happen. Almost all of them are along plate boundaries, where plates push, pull or slide.'],
+ring: ['Ring of Fire', 'Pazifischer Feuerring', 'All around the Pacific Ocean, plates sink under other plates. So there are many volcanoes and earthquakes here: the Ring of Fire.'],
+none: ['The Earth', 'Die Erde', 'Switch on the plate boundaries, the volcanoes and the earthquakes.']
+};
+function mInfo(){
+document.querySelectorAll('[data-m]').forEach(b => b.setAttribute('aria-pressed', String(M.on[b.dataset.m])));
+const k = M.on[M.last] ? M.last : (['ring', 'quake', 'volc', 'bound'].find(x => M.on[x]) || 'none'), T = MTXT[k];
+swapText($('mName'), T[0]); $('mDe').textContent = T[1]; $('mNote').textContent = T[2];
+document.querySelectorAll('#mLeg [data-l]').forEach(s => s.classList.toggle('dim', !M.on[{b: 'bound', v: 'volc', q: 'quake'}[s.dataset.l]]));
+$('mChk').hidden = !(M.used.volc || M.used.quake);
+let tip; if (!M.used.volc) tip = 'Try this: switch on the volcanoes.'; else if (!M.used.quake) tip = 'Now switch on the earthquakes. Where are they?';
+else if (!M.used.ring) tip = 'Find the Ring of Fire around the Pacific Ocean.'; else tip = 'Tap a volcano or a big earthquake dot to see its name.';
+$('mTip').textContent = tip;
+}
+function mInit(){
+M.cv = $('cvM'); M.c = M.cv.getContext('2d');
+document.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { const k = b.dataset.m; M.on[k] = !M.on[k]; M.used[k] = 1; M.last = k; M.pick = null;
+if (k === 'ring' && M.on.ring && !M.on.volc){ M.on.volc = true; M.used.volc = 1; }  mInfo(); });
+document.querySelectorAll('#mAns button').forEach(b => b.onclick = () => { const ok = b.dataset.a === 'b';
+document.querySelectorAll('#mAns button').forEach(q => q.className = ''); b.className = ok ? 'right' : 'wrong';
+$('mRes').className = ok ? 'res' : 'res bad'; $('mRes').textContent = ok ? 'Yes! Most of them are near plate boundaries.' : 'Look again at the map. Where are most of the triangles and dots?'; });
+M.cv.addEventListener('pointerdown', e => { const r = M.cv.getBoundingClientRect(), x = (e.clientX - r.left) * M.d, y = (e.clientY - r.top) * M.d; let best = null, bd = 18 * M.d;
+for (const v of (M.vis || [])){ const dd = Math.hypot(v[0] - x, v[1] - y); if (dd < bd){ bd = dd; best = v; } } M.pick = best; });
+new ResizeObserver(() => { if (!$('sMap').hidden) mLayout(); }).observe($('mMain'));
+mInfo();
+}
+
+/* ---- tabs and loop ---- */
+let tab = 'in';
+const TABS = {in: ['tIn', 'sIn', () => iLayout()], pl: ['tPl', 'sPl', () => pLayout()], map: ['tMap', 'sMap', () => mLayout()]};
+function setTab(t){ tab = t; for (const [k, [b, s]] of Object.entries(TABS)){ $(s).hidden = k !== t; $(b).setAttribute('aria-selected', String(k === t)); }
+TABS[t][2](); try { localStorage.setItem('earthlab-tab', t); } catch (e) {} }
+for (const [k, [b]] of Object.entries(TABS)) $(b).onclick = () => setTab(k);
+iInit(); pInit(); mInit();
+let saved = null; try { saved = localStorage.getItem('earthlab-tab'); } catch (e) {}
+setTab(TABS[saved] ? saved : 'in');
+document.addEventListener('keydown', e => { if (e.code === 'Space' && tab === 'pl' && !/BUTTON|INPUT/.test(document.activeElement.tagName)){ e.preventDefault(); pGo(); } });
+let last = performance.now();
+function loop(now){ const dt = Math.min(.05, (now - last) / 1000); last = now; if (tab === 'in') iTick(dt); else if (tab === 'pl') pTick(dt); else mDraw(dt); requestAnimationFrame(loop); }
+requestAnimationFrame(loop);
+</script>
+
+</body></html>

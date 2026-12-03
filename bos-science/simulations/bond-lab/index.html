@@ -1,0 +1,740 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Bond Lab</title>
+<link rel="stylesheet" href="../../assets/fonts/instrument-sans.css"><link rel="stylesheet" href="../../assets/fonts/instrument-serif.css"><link rel="stylesheet" href="../../assets/fonts/ibm-plex-mono.css">
+<style>
+/* Layout: the graphite lab bench of the Atoms Lab. Left: the name of what you see and whether it is an element or a compound. Right: one stage where atoms move, meet and join. One quiet rail of controls at the bottom. */
+:root{
+  --bg:#0C0C0D;
+  --line:rgba(236,233,227,.10);
+  --text:#EEEBE5;
+  --muted:#9D988F;
+  --ivory:#E7E0D0;
+  --heat:#F08A5D;
+  --lilac:#BCA9EA;
+  --gold:#D9B26B;
+  --sans:"Instrument Sans","Helvetica Neue",Helvetica,Arial,sans-serif;
+  --serif:"Instrument Serif",Georgia,"Times New Roman",serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:dark;
+}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+.app{box-sizing:border-box;height:100%;display:grid;grid-template-rows:auto minmax(0,1fr);gap:12px;padding-inline:28px;padding-block:16px 14px;
+  background:radial-gradient(120% 90% at 62% 40%,#1B1A1A 0%,var(--bg) 62%)}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;min-width:0;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand img{width:30px;height:30px;border-radius:50%}
+.brand b{font-weight:600;font-size:13px;letter-spacing:.06em;color:var(--ivory)}
+.brand span{color:var(--muted);font-size:13px}
+.seg{display:inline-flex;border:1px solid rgba(236,233,227,.22);border-radius:99px;padding:3px;gap:2px}
+.seg button{border:0;padding:7px 16px}
+.seg button[aria-selected="true"]{background:var(--ivory);color:#151517}
+.head-r{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.seg button[aria-selected="true"] i{color:#3E2F66}
+
+.scene{display:grid;grid-template-columns:minmax(240px,310px) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:14px 28px;min-height:0}
+aside{display:flex;flex-direction:column;gap:18px;min-width:0;align-self:center}
+.eyebrow{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.eyebrow i{font-family:var(--serif);font-style:italic;letter-spacing:0;text-transform:none;color:var(--lilac);font-size:14px}
+.big{margin:4px 0 0;font-family:var(--serif);font-weight:400;font-size:clamp(42px,5vw,70px);line-height:.98;letter-spacing:-.01em;text-wrap:balance}
+.big.swap{animation:swap .55s cubic-bezier(.2,.7,.2,1)}
+@keyframes swap{from{opacity:0;transform:translateY(10px);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
+.de{font-family:var(--serif);font-style:italic;color:var(--lilac);font-size:22px;line-height:1.1;margin-top:4px}
+.made{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;font-size:15px;color:#CFCAC1}
+.made span{display:inline-flex;align-items:center;gap:7px}
+.dot{width:13px;height:13px;border-radius:50%;flex:none;box-shadow:inset -2px -3px 4px rgba(0,0,0,.35),inset 2px 2px 3px rgba(255,255,255,.35)}
+.verdict{display:inline-flex;align-items:baseline;gap:8px;align-self:flex-start;border-radius:99px;padding:6px 14px;font-size:14px;border:1px solid rgba(236,233,227,.25)}
+.verdict b{font-weight:600}
+.verdict i{font-family:var(--serif);font-style:italic;color:var(--lilac);font-size:16px}
+.verdict.el{border-color:rgba(217,178,107,.6);color:#F3DDB0}
+.verdict.cp{border-color:rgba(240,138,93,.6);color:#FFD2BE}
+.verdict.no{color:var(--muted)}
+.p{margin:0;font-size:15px;line-height:1.45;color:#CFCAC1;max-width:32ch}
+.small{font-size:13px;color:var(--muted);line-height:1.45}
+.list{display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--line);padding-top:12px}
+.list div{display:flex;justify-content:space-between;gap:12px;font-size:14px;color:#CFCAC1}
+.list div b{font-family:var(--mono);font-weight:500;color:var(--gold);font-variant-numeric:tabular-nums}
+.steps{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none}
+.steps li{display:flex;gap:10px;align-items:baseline;font-size:14.5px;line-height:1.4;color:var(--muted);transition:color .3s}
+.steps li b{font-family:var(--mono);font-weight:500;font-size:12px;width:16px;flex:none}
+.steps li.on{color:var(--text)}
+.steps li.on b{color:var(--gold)}
+.steps li.done{color:#B9B3A8}
+.props{display:flex;flex-direction:column;gap:7px}
+.props div{display:flex;gap:9px;align-items:center;font-size:14.5px;color:#CFCAC1;transition:opacity .4s}
+.props div.dim{opacity:.35}
+.props .arrow{font-family:var(--serif);color:var(--gold);font-size:20px;line-height:1;margin-left:2px}
+.count{display:grid;grid-template-columns:1fr auto auto;gap:4px 14px;font-size:14px;color:#CFCAC1;border-top:1px solid var(--line);padding-top:12px;align-items:center}
+.count .h{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.count b{font-family:var(--mono);font-weight:500;color:var(--gold);text-align:right;font-variant-numeric:tabular-nums}
+.ok{font-size:14px;color:#F3DDB0;min-height:1.4em}
+
+main{position:relative;min-width:0;min-height:0;border-radius:18px;overflow:hidden;background:#070707;box-shadow:0 0 0 1px var(--line),0 24px 60px rgba(0,0,0,.35)}
+main canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.tag{position:absolute;left:14px;top:12px;font-size:12.5px;color:rgba(238,235,229,.82);background:rgba(12,12,13,.62);border:1px solid rgba(236,233,227,.16);
+  padding:5px 11px;border-radius:99px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.tip{position:absolute;right:14px;bottom:12px;font-size:12.5px;color:rgba(238,235,229,.7);max-width:52%;text-align:right;line-height:1.35}
+
+footer{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px;justify-content:center;border-top:1px solid var(--line);padding-top:12px}
+.group{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.glabel{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-right:4px}
+button{font:inherit;font-size:13.5px;color:var(--text);background:transparent;border:1px solid rgba(236,233,227,.24);
+  border-radius:99px;padding:8px 15px;cursor:pointer;display:inline-flex;align-items:center;gap:7px;transition:background .2s,border-color .2s,color .2s,opacity .2s}
+button:hover{border-color:var(--ivory);background:rgba(236,233,227,.06)}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+button[aria-pressed="true"]{background:var(--ivory);border-color:var(--ivory);color:#151517}
+button[aria-pressed="true"] i{color:#3E2F66}
+button:disabled{opacity:.38;cursor:not-allowed}
+button i{font-family:var(--serif);font-style:italic;color:var(--lilac);font-size:15px}
+button.go{background:var(--gold);border-color:var(--gold);color:#1A1612;font-weight:600}
+button.go:hover{background:#E6C485}
+
+.energy{display:flex;gap:10px;align-items:flex-start;font-size:14.5px;line-height:1.4;color:#FFD2BE;transition:opacity .5s}
+.energy.dim{opacity:0}
+.energy .glow{width:12px;height:12px;border-radius:50%;flex:none;margin-top:4px;background:radial-gradient(circle,#FFF3D6 0%,#F2C66E 45%,#F08A5D 100%);box-shadow:0 0 10px 3px rgba(240,138,93,.55)}
+.energy i{font-family:var(--serif);font-style:italic;color:var(--lilac);font-size:16px}
+.thermo{position:absolute;right:14px;top:12px;display:flex;flex-direction:column;align-items:center;gap:0;pointer-events:none;padding:8px 10px 9px;border-radius:14px;background:rgba(12,12,13,.62);border:1px solid rgba(236,233,227,.12);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.thermo .tube{position:relative;width:10px;height:clamp(90px,24vh,150px);border-radius:6px 6px 0 0;border:1px solid rgba(236,233,227,.28);border-bottom:0;background:rgba(236,233,227,.04);overflow:hidden}
+.thermo .fill{position:absolute;left:2px;right:2px;bottom:0;border-radius:3px 3px 0 0;background:linear-gradient(to top,#F08A5D,#F2C66E);transition:height .25s linear}
+.thermo .bulb{width:20px;height:20px;border-radius:50%;margin-top:-2px;border:1px solid rgba(236,233,227,.28);background:radial-gradient(circle at 38% 35%,#FFD9B8,#F08A5D 55%,#B5491F)}
+.thermo .tl{margin-top:6px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);text-align:center;line-height:1.3}
+.thermo .tl i{display:block;font-family:var(--serif);font-style:italic;letter-spacing:0;text-transform:none;color:var(--lilac);font-size:13px}
+.thermo .hot{font-size:10.5px;color:rgba(238,235,229,.55);margin-bottom:4px;letter-spacing:.08em;text-transform:uppercase}
+.toast{position:absolute;left:14px;bottom:12px;display:flex;gap:9px;align-items:center;font-size:13px;color:#FFE3D2;background:rgba(12,12,13,.7);border:1px solid rgba(240,138,93,.45);
+  padding:6px 13px;border-radius:99px;opacity:0;transform:translateY(6px);transition:opacity .35s,transform .35s;pointer-events:none;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.toast.on{opacity:1;transform:none}
+.toast i{font-family:var(--serif);font-style:italic;color:var(--lilac);font-size:15px}
+.toast .glow{width:10px;height:10px;border-radius:50%;background:radial-gradient(circle,#FFF3D6 0%,#F2C66E 45%,#F08A5D 100%);box-shadow:0 0 8px 2px rgba(240,138,93,.55)}
+@media (max-width:860px),(max-height:560px){
+  html,body{height:auto}
+  .app{height:auto;padding-inline:16px}
+  .scene{grid-template-columns:minmax(0,1fr)}
+  main{height:clamp(340px,96vw,600px);order:1}
+  aside{order:2;align-self:start}
+  footer{order:3}
+}
+@media (prefers-reduced-motion:reduce){.big.swap{animation:none}}
+</style>
+
+<div class="app">
+  <header>
+    <div class="brand"><img alt="" src="data:image/png;base64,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"><b>BOUNDLESS | ONLINESCHOOL</b><span>Science · Class 7/8 · Lesson 9 · Elements and compounds</span></div>
+    <div class="head-r"><div class="seg" role="tablist" aria-label="Simulation">
+      <button id="tBuild" role="tab" type="button" aria-selected="true">Build particles <i>Teilchen bauen</i></button>
+      <button id="tWatch" role="tab" type="button" aria-selected="false">Watch atoms join <i>Atome verbinden sich</i></button>
+    </div>
+    <div class="seg" aria-label="Look">
+      <button id="mStick" type="button" aria-selected="true">Ball and stick <i>Kugel-Stab</i></button>
+      <button id="mReal" type="button" aria-selected="false">Realistic <i>realistisch</i></button>
+    </div></div>
+  </header>
+
+  <!-- ===================================================== BUILD -->
+  <section class="scene" id="sBuild">
+    <aside>
+      <div>
+        <div class="eyebrow">Your particle <i>(dein Teilchen)</i></div>
+        <div class="big" id="bName">Water</div>
+        <div class="de" id="bDe">Wasser</div>
+        <div class="made" id="bMade"></div>
+      </div>
+      <div class="verdict" id="bVerdict"></div>
+      <p class="p" id="bNote"></p>
+      <div class="list" id="bList"></div>
+    </aside>
+    <main id="bMain">
+      <canvas id="cvB" aria-label="Atoms that you can drag together"></canvas>
+      <div class="tag">Drag an atom to another atom and let go. If they fit, they join.</div>
+      <div class="tip" id="bTip">Try: 2 hydrogen + 1 oxygen</div>
+      <div class="toast" id="bToast"><span class="glow"></span>Energy is released: heat and light <i>Wärme und Licht</i></div>
+    </main>
+    <footer>
+      <div class="group"><span class="glabel">Add</span>
+        <button type="button" data-add="H"><span class="dot" style="background:#E9EFF0"></span>hydrogen <i>Wasserstoff</i></button>
+        <button type="button" data-add="O"><span class="dot" style="background:#E8734A"></span>oxygen <i>Sauerstoff</i></button>
+        <button type="button" data-add="C"><span class="dot" style="background:#4D585D"></span>carbon <i>Kohlenstoff</i></button>
+        <button type="button" data-add="N"><span class="dot" style="background:#4C86E0"></span>nitrogen <i>Stickstoff</i></button>
+        <button type="button" data-add="Cl"><span class="dot" style="background:#6DBA5C"></span>chlorine <i>Chlor</i></button>
+      </div>
+      <div class="group">
+        <button type="button" id="bSplit">Split all particles <i>trennen</i></button>
+        <button type="button" id="bClear">Start again</button>
+      </div>
+    </footer>
+  </section>
+
+  <!-- ===================================================== WATCH -->
+  <section class="scene" id="sWatch" hidden>
+    <aside>
+      <div>
+        <div class="eyebrow">Reaction <i>(Reaktion)</i></div>
+        <div class="big" id="wName">Hydrogen + oxygen</div>
+        <div class="de" id="wDe">Wasserstoff + Sauerstoff</div>
+      </div>
+      <ol class="steps" id="wSteps">
+        <li><b>1</b>The two elements mix.</li>
+        <li><b>2</b>A spark gives a little energy. The particles break apart.</li>
+        <li><b>3</b>The atoms join in a new way. Energy is released.</li>
+        <li><b>4</b>A new substance! It is a compound.</li>
+      </ol>
+      <div class="props" id="wProps"></div>
+      <div class="energy dim" id="wEnergy"></div>
+      <div class="count" id="wCount"></div>
+      <div class="ok" id="wOk"></div>
+    </aside>
+    <main id="wMain">
+      <canvas id="cvW" aria-label="Animation of atoms joining to make a compound"></canvas>
+      <div class="tag" id="wTag">Before</div>
+      <div class="thermo" aria-hidden="true"><div class="hot">hot</div><div class="tube"><div class="fill" id="wFill"></div></div><div class="bulb"></div><div class="tl">Temperature<i>Temperatur</i></div></div>
+    </main>
+    <footer>
+      <div class="group" id="wPick"></div>
+      <div class="group">
+        <button type="button" class="go" id="wGo">Join the atoms</button>
+        <button type="button" id="wReset">Again</button>
+      </div>
+    </footer>
+  </section>
+</div>
+
+<script>
+'use strict';
+/* =====================================================================================
+   ATOMS AND BONDS
+   Atoms are glossy balls; a bond is drawn as a bright stick between two atoms (two sticks
+   for a double bond). Each element can only make a fixed number of bonds:
+   hydrogen 1, oxygen 2, carbon 4. Bond lengths and angles are kept by constraints, so a
+   water particle is bent (104.5 degrees) and carbon dioxide is straight.
+   ===================================================================================== */
+const EL = {
+  H:  {name:'hydrogen', de:'Wasserstoff', r:.50, val:1, c:['#E9EFF0','#FFFFFF','#8C9AA0'], ink:'#2D3436'},
+  O:  {name:'oxygen',   de:'Sauerstoff',  r:.78, val:2, c:['#E8734A','#FFD6C4','#8F3315'], ink:'#FFFFFF'},
+  C:  {name:'carbon',   de:'Kohlenstoff', r:.80, val:4, c:['#4D585D','#B4BEC2','#1C2427'], ink:'#FFFFFF'},
+  N:  {name:'nitrogen', de:'Stickstoff',  r:.74, val:3, c:['#4C86E0','#CFE0FF','#1D4A8C'], ink:'#FFFFFF'},
+  Na: {name:'sodium',   de:'Natrium',     r:.70, val:1, c:['#9B8FD0','#E4DEFB','#4D4385'], ink:'#FFFFFF'},
+  Cl: {name:'chlorine', de:'Chlor',       r:.96, val:1, c:['#6DBA5C','#D2F0C8','#2E6B22'], ink:'#FFFFFF'}
+};
+const BL = (a, b) => {                      // bond length in world units
+  const k = [a, b].sort().join('');
+  return {HH:1.25, HO:1.45, OO:1.75, CO:1.8, CH:1.55, ClCl:1.95, CC:1.6, NN:1.5, HN:1.45, ClH:1.75, CN:1.6, NO:1.6}[k] || (EL[a].r + EL[b].r) * 1.5;
+};
+const MAXO = {NN:3, OO:2, CO:2};                 // double and triple bonds
+const maxOrder = (a, b) => MAXO[[a, b].sort().join('')] || 1;
+/* two looks: "ball and stick" shows the bonds; "realistic" shows atoms at their real sizes, overlapping like in a real particle */
+const RR = {H:.95, C:1.5, N:1.4, O:1.35, Na:.75, Cl:1.25};
+let MODEL = 'stick';
+const rad = el => MODEL === 'real' ? RR[el] : EL[el].r;
+const NAMES = {
+  'H2':   {en:'Hydrogen', de:'Wasserstoff', kind:'el', note:'Two hydrogen atoms, joined. Only one type of atom, so hydrogen is an element.'},
+  'O2':   {en:'Oxygen', de:'Sauerstoff', kind:'el', note:'Two oxygen atoms, joined by a double bond. Only one type of atom: an element.'},
+  'H2O':  {en:'Water', de:'Wasser', kind:'cp', note:'One oxygen atom holds two hydrogen atoms. The particle is bent, like a boomerang.'},
+  'CO2':  {en:'Carbon dioxide', de:'Kohlenstoffdioxid', kind:'cp', note:'One carbon atom in the middle, an oxygen atom on each side. We breathe it out.'},
+  'CH4':  {en:'Methane', de:'Methan', kind:'cp', note:'One carbon atom holds four hydrogen atoms. Methane is the gas in a gas cooker.'},
+  'H2O2': {en:'Hydrogen peroxide', de:'Wasserstoffperoxid', kind:'cp', note:'Like water, but with one more oxygen atom. It is used to bleach hair.'},
+  'Cl2':  {en:'Chlorine', de:'Chlor', kind:'el', note:'Two chlorine atoms, joined. Only one type of atom: an element.'},
+  'N2':   {en:'Nitrogen', de:'Stickstoff', kind:'el', note:'Two nitrogen atoms, joined by a triple bond. Most of the air is nitrogen.'},
+  'H3N':  {en:'Ammonia', de:'Ammoniak', kind:'cp', note:'One nitrogen atom holds three hydrogen atoms. Ammonia smells very strong, like some cleaning products.'},
+  'HCl':  {en:'Hydrogen chloride', de:'Chlorwasserstoff', kind:'cp', note:'One hydrogen atom and one chlorine atom. In water it makes an acid, like the acid in your stomach.'}
+};
+const ORDER = ['C', 'H', 'N', 'O', 'Na', 'Cl'];
+function formulaKey(cnt){ return ORDER.filter(e => cnt[e]).map(e => e + (cnt[e] > 1 ? cnt[e] : '')).join(''); }
+
+/* ---------- world ---------- */
+class World {
+  constructor(w, h){ this.w = w; this.h = h; this.atoms = []; this.fx = []; this.temp = 1; this.grav = 0; this.wall = null; this.stick = 0; this.time = 0; }
+  add(el, x, y, kick = 1){ const a = {id: World.nid = (World.nid || 0) + 1, el, x, y, px: x - (Math.random() - .5) * .04 * kick, py: y - (Math.random() - .5) * .04 * kick,
+    bonds: [], glow: 0, site: null, fixed: false, drag: false, mol: 0, born: this.time}; this.atoms.push(a); return a; }
+  free(a){ return EL[a.el].val - a.bonds.reduce((s, b) => s + b.o, 0); }
+  bonded(a, b){ return a.bonds.some(x => x.to === b); }
+  bond(a, b, o = 1){ a.bonds.push({to: b, o}); b.bonds.push({to: a, o}); a.glow = b.glow = 1; this.spark((a.x + b.x) / 2, (a.y + b.y) / 2, 10, '#F3DDB0'); }
+  unbondAll(){ for (const a of this.atoms){ if (a.bonds.length) this.spark(a.x, a.y, 3, '#F08A5D'); a.bonds = []; } }
+  /* energy that is released when atoms join: a warm wave (heat) and fast rays (light) */
+  energy(x, y, col = '#F08A5D', k = 1){
+    this.fx.push({wave: true, x, y, life: 1, col, k});
+    const n = Math.round(5 + 5 * k), t0 = Math.random() * 6.283;
+    for (let i = 0; i < n; i++){ const t = t0 + i / n * 6.283 + (Math.random() - .5) * .3, s = .16 + Math.random() * .1; this.fx.push({ray: true, x, y, vx: Math.cos(t) * s, vy: Math.sin(t) * s, life: 1}); }
+  }
+  spark(x, y, n, col){ for (let i = 0; i < n; i++){ const t = Math.random() * 6.283, s = .03 + Math.random() * .07; this.fx.push({x, y, vx: Math.cos(t) * s, vy: Math.sin(t) * s, life: 1, col}); } }
+  comps(){ // connected particles
+    let id = 0; for (const a of this.atoms) a.mol = -1;
+    const out = [];
+    for (const a of this.atoms){ if (a.mol >= 0) continue; const list = []; const st = [a]; a.mol = id;
+      while (st.length){ const q = st.pop(); list.push(q); for (const b of q.bonds) if (b.to.mol < 0){ b.to.mol = id; st.push(b.to); } }
+      out.push(list); id++; }
+    return out;
+  }
+  step(dt){
+    this.time += dt;
+    const A = this.atoms, n = A.length, T = this.temp;
+    // integrate (Verlet with damping and random kicks: atoms always jiggle and drift)
+    for (const a of A){
+      if (a.drag){ a.px = a.x; a.py = a.y; continue; }
+      if (a.fixed){ const vx = (a.x - a.px), vy = (a.y - a.py); a.px = a.x; a.py = a.y;
+        a.x += vx * .6 + (a.site[0] - a.x) * .25 + (Math.random() - .5) * .006 * Math.max(1, T * 3); a.y += vy * .6 + (a.site[1] - a.y) * .25 + (Math.random() - .5) * .006 * Math.max(1, T * 3); continue; }
+      const damp = this.liquid ? .90 : .992;
+      let vx = (a.x - a.px) * damp, vy = (a.y - a.py) * damp;
+      const kick = .0042 * T / Math.sqrt(a.bonds.length + 1);
+      a.nx = (a.nx || 0) * .985 + (Math.random() - .5) * kick * .09; a.ny = (a.ny || 0) * .985 + (Math.random() - .5) * kick * .09;   // smooth, drifting motion
+      vx += a.nx + (Math.random() - .5) * kick * .25; vy += a.ny + (Math.random() - .5) * kick * .25;
+      vy -= this.grav * dt * dt; if (this.liquid) vx += (this.w / 2 - a.x) * .00002;
+      if (a.pull){ const dx = a.pull.x - a.x, dy = a.pull.y - a.y, d = Math.hypot(dx, dy) + 1e-6; const k = Math.min(.009, .003 * d); vx += dx / d * k; vy += dy / d * k; }
+      if (a.site){ vx += (a.site[0] - a.x) * .004; vy += (a.site[1] - a.y) * .004; vx *= .95; vy *= .95; }
+      const v = Math.hypot(vx, vy), vm = .09 * Math.sqrt(T); if (v > vm){ vx *= vm / v; vy *= vm / v; }
+      a.px = a.x; a.py = a.y; a.x += vx; a.y += vy;
+    }
+    // constraints
+    for (let it = 0; it < 4; it++){
+      for (const a of A) for (const b of a.bonds){ const c = b.to; if (c.id < a.id) continue;
+        this.dist(a, c, BL(a.el, c.el) * (b.o === 2 ? .96 : 1), .5); }
+      for (const a of A){ let nb = a.bonds.map(b => b.to); const m = nb.length; if (m < 2) continue;
+        // partners sorted around the atom, so neighbours keep equal gaps (a cross for 4, a star for 3)
+        nb = nb.slice().sort((p, q) => Math.atan2(p.y - a.y, p.x - a.x) - Math.atan2(q.y - a.y, q.x - a.x));
+        const pairs = [];
+        if (m === 2) pairs.push([0, 1, a.el === 'O' ? 104.5 : 180]);
+        else { for (let i = 0; i < m; i++) pairs.push([i, (i + 1) % m, 360 / m]); if (m === 4){ pairs.push([0, 2, 180]); pairs.push([1, 3, 180]); } }
+        for (const [i, j, ang] of pairs){
+          const L1 = BL(a.el, nb[i].el), L2 = BL(a.el, nb[j].el);
+          const target = Math.sqrt(L1 * L1 + L2 * L2 - 2 * L1 * L2 * Math.cos(ang * Math.PI / 180));
+          this.dist(nb[i], nb[j], target, .5); } }
+      // atoms must not overlap (except bonded ones), and stay in the box
+      for (let i = 0; i < n; i++){ const a = A[i];
+        for (let j = i + 1; j < n; j++){ const b = A[j];
+          const dx = b.x - a.x, dy = b.y - a.y; const md = (MODEL === 'real' ? (RR[a.el] + RR[b.el]) * .86 : (EL[a.el].r + EL[b.el].r) * 1.12) * (this.liquid && a.mol !== b.mol ? .94 : 1);
+          if (dx > md || dx < -md || dy > md || dy < -md) continue;
+          if (this.bonded(a, b)) continue;
+          if (this.ignore && ((this.ignore[0] === a && this.ignore[1] === b) || (this.ignore[0] === b && this.ignore[1] === a))) continue;
+          const d = Math.hypot(dx, dy) || 1e-6; if (d < md && !(a.bonds.some(x => this.bonded(x.to, b)))) this.push(a, b, dx, dy, d, md); }
+        const r = rad(a.el); if (a.drag) continue;
+        if (a.x < r){ a.x = r; a.px = a.x + (a.x - a.px) * .3; } if (a.x > this.w - r){ a.x = this.w - r; a.px = a.x + (a.x - a.px) * .3; }
+        if (a.y < r){ a.y = r; a.py = a.y + (a.y - a.py) * .3; } if (a.y > this.h - r){ a.y = this.h - r; a.py = a.y + (a.y - a.py) * .3; }
+        if (this.wall !== null && !a.fixed){ const side = a.side; if (side === 0 && a.x > this.wall - r){ a.x = this.wall - r; a.px = a.x; } if (side === 1 && a.x < this.wall + r){ a.x = this.wall + r; a.px = a.x; } }
+      }
+    }
+    // water likes water: weak pull between nearby particles after it forms
+    if (this.liquid){
+      for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++){ const a = A[i], b = A[j]; if (a.mol === b.mol) continue;
+        const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy); if (d > 3.2 || d < .01) continue;
+        const k = .0016 * (d - 2.0) / d; a.x += dx * k; a.y += dy * k; b.x -= dx * k; b.y -= dy * k; }
+    }
+    for (const a of A) a.glow = Math.max(0, a.glow - dt * .9);
+    for (const f of this.fx){ if (f.ring){ f.life -= dt * .9; continue; } if (f.wave){ f.life -= dt * 1.1; continue; } if (f.ray){ f.x += f.vx; f.y += f.vy; f.life -= dt * 2.4; continue; } f.x += f.vx; f.y += f.vy; f.vx *= .93; f.vy *= .93; f.life -= dt * 1.6; }
+    this.fx = this.fx.filter(f => f.life > 0);
+  }
+  dist(a, b, L, k){ const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1e-6, e = (d - L) / d * k;
+    const wa = a.drag || a.fixed ? 0 : 1, wb = b.drag || b.fixed ? 0 : 1, s = wa + wb; if (!s) return;
+    a.x += dx * e * wa / s * 2 * .5; a.y += dy * e * wa / s * 2 * .5; b.x -= dx * e * wb / s * 2 * .5; b.y -= dy * e * wb / s * 2 * .5; }
+  push(a, b, dx, dy, d, md){ const e = (md - d) / d * .5; const wa = a.drag || a.fixed ? 0 : 1, wb = b.drag || b.fixed ? 0 : 1, s = wa + wb; if (!s) return;
+    a.x -= dx * e * wa / s * 2 * .5; a.y -= dy * e * wa / s * 2 * .5; b.x += dx * e * wb / s * 2 * .5; b.y += dy * e * wb / s * 2 * .5; }
+}
+
+/* ---------- drawing ---------- */
+const spriteCache = new Map();
+function sphereSprite(r, c){
+  const key = r.toFixed(1) + c[0]; if (spriteCache.has(key)) return spriteCache.get(key);
+  const s = Math.ceil(r * 2 + 6), cv = document.createElement('canvas'); cv.width = cv.height = s; const x = cv.getContext('2d');
+  const g = x.createRadialGradient(s/2 - r*.35, s/2 - r*.38, r*.06, s/2, s/2, r*1.02);
+  g.addColorStop(0, c[1]); g.addColorStop(.45, c[0]); g.addColorStop(1, c[2]);
+  x.fillStyle = g; x.beginPath(); x.arc(s/2, s/2, r, 0, 7); x.fill();
+  x.save(); x.beginPath(); x.arc(s/2, s/2, r, 0, 7); x.clip();
+  const rim = x.createRadialGradient(s/2 + r*.5, s/2 + r*.55, r*.1, s/2 + r*.5, s/2 + r*.55, r*.9);
+  rim.addColorStop(0, 'rgba(255,255,255,.22)'); rim.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = rim; x.fillRect(0, 0, s, s); x.restore();
+  x.fillStyle = 'rgba(255,255,255,.55)'; x.beginPath(); x.ellipse(s/2 - r*.34, s/2 - r*.4, r*.27, r*.16, -.6, 0, 7); x.fill();
+  x.fillStyle = 'rgba(255,255,255,.8)'; x.beginPath(); x.arc(s/2 - r*.42, s/2 - r*.44, r*.06, 0, 7); x.fill();
+  if (spriteCache.size > 300) spriteCache.clear(); spriteCache.set(key, cv); return cv;
+}
+const shadowCache = new Map();
+function shadowSprite(r){
+  const key = r.toFixed(1); if (shadowCache.has(key)) return shadowCache.get(key);
+  const s = Math.ceil(r * 3.2), cv = document.createElement('canvas'); cv.width = cv.height = s; const x = cv.getContext('2d');
+  const g = x.createRadialGradient(s/2, s/2, r * .2, s/2, s/2, r * 1.5); g.addColorStop(0, 'rgba(0,0,0,.55)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+  x.fillStyle = g; x.fillRect(0, 0, s, s); if (shadowCache.size > 100) shadowCache.clear(); shadowCache.set(key, cv); return cv;
+}
+class View {
+  constructor(cv, world){ this.cv = cv; this.ctx = cv.getContext('2d'); this.w = world; this.s = 30; this.ox = 0; this.oy = 0; this.labels = true; this.names = true; }
+  size(){ const r = this.cv.getBoundingClientRect(), d = Math.min(window.devicePixelRatio || 1, 2);
+    this.cv.width = Math.max(2, Math.round(r.width * d)); this.cv.height = Math.max(2, Math.round(r.height * d)); this.d = d;
+    this.s = Math.min(this.cv.width / this.w.w, this.cv.height / this.w.h); this.ox = (this.cv.width - this.w.w * this.s) / 2; this.oy = (this.cv.height - this.w.h * this.s) / 2; }
+  X(x){ return this.ox + x * this.s; } Y(y){ return this.oy + (this.w.h - y) * this.s; }
+  toWorld(px, py){ return [(px * this.d - this.ox) / this.s, this.w.h - (py * this.d - this.oy) / this.s]; }
+  draw(extra){
+    const c = this.ctx, W = this.cv.width, H = this.cv.height, s = this.s, w = this.w;
+    c.clearRect(0, 0, W, H);
+    const g = c.createRadialGradient(W * .5, H * .42, 10, W * .5, H * .5, Math.max(W, H) * .75);
+    g.addColorStop(0, '#1C1B1C'); g.addColorStop(1, '#080808'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+    if (extra && extra.under) extra.under(c, this);
+    // bonds: bright sticks under the atoms (hidden inside the atoms in the realistic look)
+    if (MODEL === 'stick') for (const a of w.atoms) for (const b of a.bonds){ const o = b.to; if (o.id < a.id) continue;
+      const x1 = this.X(a.x), y1 = this.Y(a.y), x2 = this.X(o.x), y2 = this.Y(o.y);
+      const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L;
+      const glow = Math.max(a.glow, o.glow), off = b.o === 2 ? s * .13 : b.o === 3 ? s * .17 : 0, wid = s * (b.o === 1 ? .2 : b.o === 2 ? .14 : .1);
+      for (const k of (b.o === 2 ? [-1, 1] : b.o === 3 ? [-1, 0, 1] : [0])){
+        const ax = x1 + nx * off * k, ay = y1 + ny * off * k, bx = x2 + nx * off * k, by = y2 + ny * off * k;
+        if (glow > 0){ c.save(); c.globalAlpha = glow; c.strokeStyle = 'rgba(242,198,110,.85)'; c.shadowColor = '#F2C66E'; c.shadowBlur = s * .9; c.lineCap = 'round'; c.lineWidth = wid * 1.6; c.beginPath(); c.moveTo(ax, ay); c.lineTo(bx, by); c.stroke(); c.restore(); }
+        c.strokeStyle = 'rgba(20,18,16,.85)'; c.lineWidth = wid * 1.35; c.lineCap = 'round'; c.beginPath(); c.moveTo(ax, ay); c.lineTo(bx, by); c.stroke();
+        const lg = c.createLinearGradient(ax + nx * wid / 2, ay + ny * wid / 2, ax - nx * wid / 2, ay - ny * wid / 2);
+        lg.addColorStop(0, '#FFFFFF'); lg.addColorStop(.35, glow > .05 ? '#F7E2B5' : '#E4DED2'); lg.addColorStop(1, '#6E685F');
+        c.strokeStyle = lg; c.lineWidth = wid; c.beginPath(); c.moveTo(ax, ay); c.lineTo(bx, by); c.stroke();
+      }
+    }
+    // soft shadows first, so every atom seems to float a little above the floor
+    for (const a of w.atoms){ const r = rad(a.el) * s, sh = shadowSprite(r); c.globalAlpha = .55; c.drawImage(sh, this.X(a.x) + r * .18 - sh.width / 2, this.Y(a.y) + r * .32 - sh.height / 2); }
+    c.globalAlpha = 1;
+    // atoms
+    const order = w.atoms.slice().sort((p, q) => rad(q.el) - rad(p.el));
+    for (const a of order){
+      const r = rad(a.el) * s, spr = sphereSprite(r, EL[a.el].c), x = this.X(a.x), y = this.Y(a.y);
+      if (a.glow > 0){ c.save(); c.globalAlpha = a.glow * .5; const gg = c.createRadialGradient(x, y, r * .6, x, y, r * 2.2); gg.addColorStop(0, 'rgba(242,198,110,.9)'); gg.addColorStop(1, 'rgba(242,198,110,0)'); c.fillStyle = gg; c.fillRect(x - r * 2.2, y - r * 2.2, r * 4.4, r * 4.4); c.restore(); }
+      c.drawImage(spr, x - spr.width / 2, y - spr.height / 2);
+      if (this.labels && r > 9){ c.fillStyle = EL[a.el].ink; c.font = `600 ${Math.round(Math.min(r * .78, s * .62))}px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(a.el, x, y + r * .04); }
+    }
+    // sparks
+    for (const f of w.fx){
+      if (f.wave){ const u = 1 - f.life, R = s * (.6 + u * 3.4 * (.7 + .3 * f.k)), x = this.X(f.x), y = this.Y(f.y);
+        const g = c.createRadialGradient(x, y, R * .55, x, y, R); g.addColorStop(0, 'rgba(240,138,93,0)'); g.addColorStop(.75, f.col); g.addColorStop(1, 'rgba(240,138,93,0)');
+        c.globalAlpha = Math.max(0, f.life) * .38 * (.5 + .5 * f.k); c.fillStyle = g; c.beginPath(); c.arc(x, y, R, 0, 7); c.fill();
+        const h = c.createRadialGradient(x, y, 0, x, y, s * 1.4); h.addColorStop(0, 'rgba(255,243,214,.9)'); h.addColorStop(1, 'rgba(255,243,214,0)');
+        c.globalAlpha = Math.max(0, f.life - .55) * 1.6 * f.k; c.fillStyle = h; c.fillRect(x - s * 1.4, y - s * 1.4, s * 2.8, s * 2.8); continue; }
+      if (f.ray){ const x = this.X(f.x), y = this.Y(f.y), tx = this.X(f.x - f.vx * 4), ty = this.Y(f.y - f.vy * 4);
+        const g = c.createLinearGradient(tx, ty, x, y); g.addColorStop(0, 'rgba(255,243,214,0)'); g.addColorStop(1, 'rgba(255,243,214,1)');
+        c.globalAlpha = Math.max(0, f.life); c.strokeStyle = g; c.lineWidth = Math.max(1.5, s * .06); c.lineCap = 'round'; c.beginPath(); c.moveTo(tx, ty); c.lineTo(x, y); c.stroke(); continue; }
+      if (f.ring){ const u = 1 - f.life; c.globalAlpha = Math.max(0, f.life) * .8; c.strokeStyle = '#F2C66E'; c.lineWidth = s * .06 * f.life + 1;
+        c.beginPath(); c.arc(this.X(f.x), this.Y(f.y), s * (1.2 + u * 2.6), 0, 7); c.stroke(); continue; }
+      c.globalAlpha = Math.max(0, f.life); c.fillStyle = f.col; c.beginPath(); c.arc(this.X(f.x), this.Y(f.y), s * .07 * (.5 + f.life), 0, 7); c.fill(); }
+    c.globalAlpha = 1;
+    if (extra && extra.over) extra.over(c, this);
+  }
+}
+const FONT = '"Instrument Sans","Helvetica Neue",Helvetica,Arial,sans-serif';
+
+/* =====================================================================================
+   BUILD PARTICLES
+   ===================================================================================== */
+const B = {world: new World(22, 13.5), view: null, last: null, drag: null, cooldown: 0, active: null, activeUntil: 0, heat: 0, toastT: 0};
+function bSetup(){
+  const w = B.world; w.atoms = []; w.fx = []; w.temp = .45; B.active = null; B.heat = 0; B.toastT = 0;
+  const put = (el, n) => { for (let i = 0; i < n; i++){ let x, y, ok, t = 0; do { x = 2 + Math.random() * (w.w - 4); y = 2 + Math.random() * (w.h - 4); ok = w.atoms.every(a => Math.hypot(a.x - x, a.y - y) > 2.6); } while (!ok && t++ < 400); w.add(el, x, y); } };
+  // one finished water particle in the middle, so the panel opens with a real example
+  const o = w.add('O', w.w / 2, w.h / 2), h1 = w.add('H', w.w / 2 + 1.15, w.h / 2 + .9), h2 = w.add('H', w.w / 2 - 1.15, w.h / 2 + .9);
+  w.bond(o, h1, 1); w.bond(o, h2, 1); o.glow = h1.glow = h2.glow = 0; w.fx = [];
+  put('H', 5); put('O', 2); put('C', 1); put('N', 1); put('Cl', 1);
+  B.last = o; w.comps(); bInfo();
+}
+function bAdd(el){ const w = B.world; if (w.atoms.length > 46) return; const a = w.add(el, w.w / 2 + (Math.random() - .5) * 4, w.h - 1.5); a.glow = .6; }
+/* while you drag an atom, a dotted gold line shows which atom it would join; let go and they join */
+function bCandidate(){
+  const w = B.world, a = B.drag; if (!a || w.free(a) <= 0) return null;
+  let best = null, bd = 1e9;
+  for (const b of w.atoms){ if (b === a || b.mol === a.mol || w.free(b) <= 0) continue;
+    const d = Math.hypot(a.x - b.x, a.y - b.y); if (d < BL(a.el, b.el) + 1.5 && d < bd){ bd = d; best = b; } }
+  return best;
+}
+function bJoin(a, b){
+  const w = B.world, o = Math.min(w.free(a), w.free(b), maxOrder(a.el, b.el));
+  w.bond(a, b, o); w.comps(); B.last = a;
+  // energy is released: a warm wave, light, and the atoms around move faster for a moment
+  const ex = (a.x + b.x) / 2, ey = (a.y + b.y) / 2; w.energy(ex, ey, 'rgba(240,138,93,.9)', .8);
+  for (const q of w.atoms){ if (q.mol === a.mol || q.drag || q.fixed) continue; const dx = q.x - ex, dy = q.y - ey, d = Math.hypot(dx, dy) || 1; if (d < 4.5){ const k = .05 * (1 - d / 4.5); q.px -= dx / d * k; q.py -= dy / d * k; } }
+  B.heat = Math.min(1, B.heat + .4); B.toastT = 2.6;
+  const cl = w.atoms.filter(q => q.mol === a.mol), dd = describe(cl);
+  if (dd.free === 0 && dd.info){ let mx = 0, my = 0; for (const q of cl){ mx += q.x; my += q.y; } w.fx.push({ring: true, x: mx / cl.length, y: my / cl.length, life: 1}); }
+  bInfo();
+}
+function describe(list){
+  const cnt = {}; let free = 0; for (const a of list){ cnt[a.el] = (cnt[a.el] || 0) + 1; free += B.world.free(a); }
+  const key = formulaKey(cnt), types = Object.keys(cnt).length;
+  return {cnt, key, types, free, info: NAMES[key]};
+}
+function bInfo(){
+  const w = B.world, comps = w.comps();
+  let target = B.last && w.atoms.includes(B.last) ? comps.find(cl => cl.includes(B.last)) : null;
+  if (!target){ target = comps.slice().sort((p, q) => q.length - p.length)[0]; }
+  if (!target) return;
+  const d = describe(target), nameEl = document.getElementById('bName'), deEl = document.getElementById('bDe');
+  let en, de, verdict, cls, note;
+  if (target.length === 1){ const e = EL[target[0].el]; en = 'One ' + e.name + ' atom'; de = e.de; verdict = 'Not joined yet'; cls = 'no';
+    note = 'A single atom. Drag it to another atom: it can join ' + (d.free === 1 ? 'one more atom.' : d.free + ' more atoms.'); }
+  else if (d.free > 0){ en = 'Not finished'; de = 'noch nicht fertig'; verdict = d.types === 1 ? 'Element so far' : 'Compound so far'; cls = 'no';
+    note = 'This particle can still join ' + (d.free === 1 ? 'one more atom.' : d.free + ' more atoms.'); }
+  else if (d.info){ en = d.info.en; de = d.info.de; note = d.info.note; cls = d.info.kind; verdict = cls === 'el' ? 'Element' : 'Compound'; }
+  else { en = d.types === 1 ? 'An element' : 'A compound'; de = d.types === 1 ? 'ein Element' : 'eine Verbindung'; cls = d.types === 1 ? 'el' : 'cp'; verdict = cls === 'el' ? 'Element' : 'Compound';
+    note = 'A particle we have not met yet. Count the types of atom!'; }
+  if (nameEl.textContent !== en){ nameEl.textContent = en; nameEl.classList.remove('swap'); void nameEl.offsetWidth; nameEl.classList.add('swap'); }
+  deEl.textContent = de;
+  document.getElementById('bMade').innerHTML = Object.entries(d.cnt).map(([e, n]) => `<span><span class="dot" style="background:${EL[e].c[0]}"></span>${n} ${EL[e].name}</span>`).join('');
+  const v = document.getElementById('bVerdict'); v.className = 'verdict ' + cls;
+  v.innerHTML = cls === 'no' ? verdict : `<b>${verdict}</b> ${d.types === 1 ? 'one type of atom' : d.types + ' types of atom'} <i>${cls === 'el' ? 'Element' : 'Verbindung'}</i>`;
+  document.getElementById('bNote').textContent = note;
+  // finished particles in the box
+  const done = {}; for (const cl of comps){ const q = describe(cl); if (cl.length > 1 && q.free === 0){ const nm = q.info ? q.info.en : (q.types === 1 ? 'element' : 'compound'); done[nm] = (done[nm] || 0) + 1; } }
+  const L = Object.entries(done);
+  document.getElementById('bList').innerHTML = L.length ? '<div class="eyebrow">Finished particles in the box</div>' + L.map(([k, n]) => `<div><span>${k}</span><b>${n}</b></div>`).join('') : '';
+  const plan = [['Water', '2 hydrogen + 1 oxygen'], ['Carbon dioxide', '1 carbon + 2 oxygen'], ['Methane', '1 carbon + 4 hydrogen'],
+                ['Ammonia', '1 nitrogen + 3 hydrogen'], ['Hydrogen chloride', '1 hydrogen + 1 chlorine']];
+  const next = plan.find(([k]) => !done[k]);
+  document.getElementById('bTip').textContent = next ? 'Try: ' + next[1] + ' (' + next[0].toLowerCase() + ')' : 'You built all five compounds. Can you find one more?';
+}
+function bInit(){
+  B.view = new View(document.getElementById('cvB'), B.world); bSetup();
+  const cv = B.view.cv;
+  cv.addEventListener('pointerdown', e => {
+    const r = cv.getBoundingClientRect(), [x, y] = B.view.toWorld(e.clientX - r.left, e.clientY - r.top);
+    let best = null, bd = 1.4; for (const a of B.world.atoms){ const d = Math.hypot(a.x - x, a.y - y); if (d < bd){ bd = d; best = a; } }
+    if (best){ B.drag = best; best.drag = true; B.last = best; B.active = best; cv.setPointerCapture(e.pointerId); bInfo(); }
+  });
+  cv.addEventListener('pointermove', e => { if (!B.drag) return; const r = cv.getBoundingClientRect(), [x, y] = B.view.toWorld(e.clientX - r.left, e.clientY - r.top);
+    B.drag.x = Math.max(.5, Math.min(B.world.w - .5, x)); B.drag.y = Math.max(.5, Math.min(B.world.h - .5, y)); });
+  const up = () => { if (B.drag){ const a = B.drag, c = bCandidate(); a.drag = false; a.px = a.x; a.py = a.y; B.drag = null; if (c) bJoin(a, c); } };
+  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+  document.querySelectorAll('[data-add]').forEach(b => b.onclick = () => bAdd(b.dataset.add));
+  document.getElementById('bSplit').onclick = () => { B.world.unbondAll(); for (const a of B.world.atoms){ a.px = a.x - (Math.random() - .5) * .25; a.py = a.y - (Math.random() - .5) * .25; } B.cooldown = 1.2; bInfo(); };
+  document.getElementById('bClear').onclick = bSetup;
+  new ResizeObserver(() => B.view.size()).observe(document.getElementById('bMain'));
+}
+let bInfoT = 0;
+function bTick(dt){
+  const w = B.world; w.comps();
+  for (let i = 0; i < 3; i++) w.step(dt / 3);
+  B.cand = bCandidate();
+  // the atom you aim at waits for you: no pushing away, and it leans a little towards the dragged atom
+  w.ignore = B.cand && B.drag ? [B.drag, B.cand] : null;
+  if (B.cand && B.drag){ const a = B.drag, b = B.cand, d = Math.hypot(a.x - b.x, a.y - b.y) || 1, L = BL(a.el, b.el);
+    if (d < L * .9){ b.x += (b.x - a.x) / d * (L - d) * .2; b.y += (b.y - a.y) / d * (L - d) * .2; } }
+  bInfoT -= dt; if (bInfoT <= 0){ bInfoT = .5; bInfo(); }
+  B.heat = Math.max(0, B.heat - dt * .14); w.temp = .45 + B.heat * 1.1;
+  B.toastT -= dt; document.getElementById('bToast').classList.toggle('on', B.toastT > 0);
+  B.view.draw({over: (c, v) => { drawPreview(c, v); drawNames(c, v); }});
+}
+function drawPreview(c, v){
+  const a = B.drag, b = B.cand; if (!a || !b) return;
+  const t = performance.now() / 1000;
+  c.save(); c.strokeStyle = '#F2C66E'; c.lineWidth = Math.max(2, v.s * .07); c.setLineDash([v.s * .14, v.s * .14]); c.lineDashOffset = -t * v.s;
+  c.beginPath(); c.moveTo(v.X(a.x), v.Y(a.y)); c.lineTo(v.X(b.x), v.Y(b.y)); c.stroke(); c.setLineDash([]);
+  c.globalAlpha = .55 + .25 * Math.sin(t * 6); c.lineWidth = Math.max(1.5, v.s * .05);
+  c.beginPath(); c.arc(v.X(b.x), v.Y(b.y), rad(b.el) * v.s + v.s * .22, 0, 7); c.stroke(); c.restore();
+}
+function drawNames(c, v){
+  // small names under finished particles
+  const comps = v.w.comps();
+  c.textAlign = 'center'; c.textBaseline = 'top'; c.font = `500 ${Math.round(v.s * .42)}px ${FONT}`;
+  const placed = [];
+  for (const cl of comps){ if (cl.length < 2) continue; const d = describe(cl); if (d.free !== 0 || !d.info) continue;
+    let mx = 0, my = 1e9; for (const a of cl){ mx += a.x; my = Math.min(my, a.y - rad(a.el)); } mx /= cl.length;
+    const age = Math.min(1, (v.w.time - Math.max(...cl.map(a => a.born))) / 1);
+    const txt = d.info.en.toLowerCase(), tw = c.measureText(txt).width, px = v.X(mx), py = v.Y(my) + v.s * .3, ph = v.s * .62;
+    const box = [px - tw / 2 - ph, py - ph * .3, px + tw / 2 + ph, py + ph * 1.2];
+    if (placed.some(q => box[0] < q[2] && box[2] > q[0] && box[1] < q[3] && box[3] > q[1])) continue; placed.push(box);
+    c.globalAlpha = .9; c.fillStyle = 'rgba(12,12,13,.72)'; c.strokeStyle = d.info.kind === 'el' ? 'rgba(217,178,107,.55)' : 'rgba(240,138,93,.55)'; c.lineWidth = Math.max(1, v.s * .03);
+    c.beginPath(); if (c.roundRect) c.roundRect(px - tw / 2 - ph * .5, py - ph * .08, tw + ph, ph, ph / 2); else c.rect(px - tw / 2 - ph * .5, py - ph * .08, tw + ph, ph); c.fill(); c.stroke();
+    c.fillStyle = d.info.kind === 'el' ? '#F3DDB0' : '#FFD2BE'; c.fillText(txt, px, py + ph * .14); }
+  c.globalAlpha = 1;
+}
+
+/* =====================================================================================
+   WATCH ATOMS JOIN
+   Each reaction starts with two elements. A spark breaks their particles apart, then every
+   atom is guided to its new partners. Nothing is added or taken away: the counter proves it.
+   ===================================================================================== */
+const RX = {
+  water: {en:'Hydrogen + oxygen', de:'Wasserstoff + Sauerstoff', prod:'Water', prodDe:'Wasser',
+    before:[['H','hydrogen: a gas'],['O','oxygen: a gas']], after:'water: a liquid. It forms drops.',
+    setup(w){ w.temp = 1; w.grav = 0; w.wall = w.w / 2;
+      for (let i = 0; i < 8; i++){ const p = rnd(w, 0); const a = w.add('H', p[0], p[1]), b = w.add('H', p[0] + 1.2, p[1]); a.side = b.side = 0; w.bond(a, b, 1); a.glow = b.glow = 0; }
+      for (let i = 0; i < 4; i++){ const p = rnd(w, 1); const a = w.add('O', p[0], p[1]), b = w.add('O', p[0] + 1.7, p[1]); a.side = b.side = 1; w.bond(a, b, 2); a.glow = b.glow = 0; }
+      w.fx = []; },
+    groups(w){ return molGroups(w, 'O', [['H', 1], ['H', 1]]); },
+    heat: 1, flame: 'rgba(255,214,170,.95)', bang: true,
+    energy: 'A loud bang! Lots of heat and light are released. <i>Knall, Wärme und Licht</i>',
+    finish(w){ Wt.base = .35; Wt.condense = true; }},
+  co2: {en:'Carbon + oxygen', de:'Kohlenstoff + Sauerstoff', prod:'Carbon dioxide', prodDe:'Kohlenstoffdioxid',
+    before:[['C','carbon: a black solid'],['O','oxygen: a gas']], after:'carbon dioxide: a gas that we breathe out.',
+    setup(w){ w.temp = 1; w.grav = 0; w.wall = w.w / 2;
+      const sites = [[0,0],[1,0],[2,0],[.5,.87],[1.5,.87],[1,1.73]];
+      for (const [i, j] of sites){ const a = w.add('C', 3.6 + i * 1.65, 1 + j * 1.65); a.site = [a.x, a.y]; a.fixed = true; a.side = 0; }
+      for (let i = 0; i < 6; i++){ const p = rnd(w, 1); const a = w.add('O', p[0], p[1]), b = w.add('O', p[0] + 1.7, p[1]); a.side = b.side = 1; w.bond(a, b, 2); a.glow = b.glow = 0; }
+      w.fx = []; },
+    groups(w){ return molGroups(w, 'C', [['O', 2], ['O', 2]]); },
+    heat: .75, flame: 'rgba(255,150,80,.95)',
+    energy: 'The carbon glows and burns. Heat and light are released, like on a barbecue. <i>Wärme und Licht</i>',
+    finish(w){ Wt.base = 1.1; }},
+  nh3: {en:'Nitrogen + hydrogen', de:'Stickstoff + Wasserstoff', prod:'Ammonia', prodDe:'Ammoniak',
+    before:[['N','nitrogen: a gas, most of the air'],['H','hydrogen: a gas that burns']], after:'ammonia: a gas with a very strong smell.',
+    setup(w){ w.temp = 1; w.grav = 0; w.wall = w.w / 2; gas(w, 'N', 3, 0, 3); gas(w, 'H', 9, 1, 1); w.fx = []; },
+    groups(w){ return molGroups(w, 'N', [['H', 1], ['H', 1], ['H', 1]]); },
+    heat: .22, flame: 'rgba(240,138,93,.8)',
+    energy: 'Only a little heat is released. In real life this reaction is slow and needs high pressure. <i>nur wenig Wärme</i>',
+    finish(w){ Wt.base = 1.1; }},
+  hcl: {en:'Hydrogen + chlorine', de:'Wasserstoff + Chlor', prod:'Hydrogen chloride', prodDe:'Chlorwasserstoff',
+    before:[['H','hydrogen: a gas that burns'],['Cl','chlorine: a poisonous green gas']], after:'hydrogen chloride: a gas. In water it makes an acid, like in your stomach.',
+    setup(w){ w.temp = 1; w.grav = 0; w.wall = w.w / 2; gas(w, 'H', 6, 0, 1); gas(w, 'Cl', 6, 1, 1); w.fx = []; },
+    groups(w){ return molGroups(w, 'Cl', [['H', 1]]); },
+    heat: .9, flame: 'rgba(255,236,200,.95)', bang: true,
+    energy: 'A bang! Heat and light are released. Even sunlight can start it. <i>Knall, Wärme und Licht</i>',
+    finish(w){ Wt.base = 1.1; }},
+  salt: {en:'Sodium + chlorine', de:'Natrium + Chlor', prod:'Salt', prodDe:'Kochsalz',
+    before:[['Na','sodium: a soft metal'],['Cl','chlorine: a poisonous green gas']], after:'salt: white crystals, safe to eat.',
+    setup(w){ w.temp = 1; w.grav = 0; w.wall = w.w / 2;
+      for (let j = 0; j < 3; j++) for (let i = 0; i < 4; i++){ const a = w.add('Na', 2.2 + i * 1.5 + (j % 2) * .75, 1 + j * 1.3); a.site = [a.x, a.y]; a.fixed = true; a.side = 0; }
+      for (let i = 0; i < 6; i++){ const p = rnd(w, 1); const a = w.add('Cl', p[0], p[1]), b = w.add('Cl', p[0] + 1.95, p[1]); a.side = b.side = 1; w.bond(a, b, 1); a.glow = b.glow = 0; }
+      w.fx = []; },
+    groups(w){ // a grid: sodium and chlorine take turns, held together in all directions
+      const cols = 6, rows = 4, sp = 1.95, x0 = w.w / 2 - (cols - 1) * sp / 2, y0 = 1.2, out = [];
+      const na = w.atoms.filter(a => a.el === 'Na'), cl = w.atoms.filter(a => a.el === 'Cl');
+      const sites = []; for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) sites.push({x: x0 + i * sp, y: y0 + j * sp, el: (i + j) % 2 ? 'Na' : 'Cl', i, j});
+      sites.sort((p, q) => p.j - q.j || Math.abs(p.x - w.w / 2) - Math.abs(q.x - w.w / 2));
+      for (const s of sites){ const pool = s.el === 'Na' ? na : cl; let bi = -1, bd = 1e9;
+        pool.forEach((a, k) => { if (a.used) return; const d = Math.hypot(a.x - s.x, a.y - s.y); if (d < bd){ bd = d; bi = k; } });
+        if (bi >= 0){ pool[bi].used = true; out.push({site: s, atom: pool[bi]}); } }
+      return out; },
+    heat: 1, flame: 'rgba(255,204,74,.95)',
+    energy: 'A bright yellow flame and lots of heat are released. <i>gelbe Flamme und viel Wärme</i>',
+    finish(w){ Wt.base = .5; }}
+};
+function gas(w, el, n, side, o){ for (let i = 0; i < n; i++){ const p = rnd(w, side); const L = BL(el, el); const a = w.add(el, p[0], p[1]), b = w.add(el, p[0] + L, p[1]); a.side = b.side = side; w.bond(a, b, o); a.glow = b.glow = 0; } }
+function rnd(w, side){ const x0 = side ? w.w / 2 + 1.2 : 1.2, x1 = side ? w.w - 2.6 : w.w / 2 - 2.6; let x, y, t = 0, ok;
+  do { x = x0 + Math.random() * (x1 - x0); y = 1.5 + Math.random() * (w.h - 3); ok = w.atoms.every(a => Math.hypot(a.x - x, a.y - y) > 2.4); } while (!ok && t++ < 500); return [x, y]; }
+function molGroups(w, centre, partners){
+  const out = [], pool = w.atoms.slice(); pool.forEach(a => a.used = false);
+  const cs = pool.filter(a => a.el === centre);
+  for (const c of cs){ c.used = true; const g = {centre: c, parts: []};
+    for (const [el, o] of partners){ let best = null, bd = 1e9; for (const a of pool){ if (a.used || a.el !== el) continue; const d = Math.hypot(a.x - c.x, a.y - c.y); if (d < bd){ bd = d; best = a; } }
+      if (best){ best.used = true; g.parts.push({atom: best, o, done: false}); } }
+    out.push(g); }
+  return out;
+}
+const Wt = {world: new World(22, 13.5), view: null, key: 'water', phase: 'ready', t: 0, groups: null, before: null};
+function wCount(){ const c = {}; for (const a of Wt.world.atoms) c[a.el] = (c[a.el] || 0) + 1; return c; }
+function wSetup(key){
+  Wt.key = key || Wt.key; const r = RX[Wt.key], w = Wt.world;
+  w.atoms = []; w.fx = []; w.liquid = false; w.grav = 0; w.wallFade = 0; r.setup(w); Wt.phase = 'ready'; Wt.t = 0; Wt.groups = null; Wt.flash = 0; Wt.flashCol = '255,236,190';
+  Wt.heat = 0; Wt.base = 1; Wt.condense = false; Wt.shake = 0; Wt.bonds = 0;
+  const en = document.getElementById('wEnergy'); en.innerHTML = '<span class="glow"></span><span>' + r.energy + '</span>'; en.classList.add('dim');
+  Wt.before = wCount();
+  const nm = document.getElementById('wName'); nm.textContent = r.en; nm.classList.remove('swap'); void nm.offsetWidth; nm.classList.add('swap');
+  document.getElementById('wDe').textContent = r.de;
+  document.getElementById('wProps').innerHTML = r.before.map(([e, t]) => `<div><span class="dot" style="background:${EL[e].c[0]}"></span>${t}</div>`).join('') +
+    `<div class="dim" id="wAfter"><span class="arrow">→</span>${r.after}</div>`;
+  wRenderCount(false); document.getElementById('wOk').textContent = '';
+  document.getElementById('wTag').textContent = 'Before: two elements';
+  document.getElementById('wGo').disabled = false;
+  setStep(-1);
+  document.querySelectorAll('#wPick button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.k === Wt.key)));
+}
+function wRenderCount(after){
+  const b = Wt.before, a = wCount();
+  document.getElementById('wCount').innerHTML = '<span class="h">Atoms</span><span class="h">before</span><span class="h">after</span>' +
+    Object.keys(b).map(e => `<span><span class="dot" style="display:inline-block;vertical-align:-2px;margin-right:7px;background:${EL[e].c[0]}"></span>${EL[e].name}</span><b>${b[e]}</b><b>${after ? a[e] || 0 : '?'}</b>`).join('');
+}
+function setStep(i){ document.querySelectorAll('#wSteps li').forEach((li, k) => { li.classList.toggle('on', k === i); li.classList.toggle('done', k < i); }); }
+function wGo(){ if (Wt.phase !== 'ready') return; Wt.phase = 'mix'; Wt.t = 0; setStep(0); document.getElementById('wGo').disabled = true; document.getElementById('wTag').textContent = 'The elements mix'; }
+function wTick(dt){
+  const w = Wt.world, r = RX[Wt.key]; Wt.t += dt;
+  if (Wt.phase === 'mix'){
+    w.wallFade = Math.min(1, Wt.t / .6); if (Wt.t > .6) w.wall = null;
+    if (Wt.t > 2.4){ // spark
+      Wt.phase = 'spark'; Wt.t = 0; setStep(1); Wt.flash = 1; Wt.flashCol = '255,236,190'; document.getElementById('wTag').textContent = 'A spark breaks the particles apart';
+      w.unbondAll(); for (const a of w.atoms){ a.fixed = false; a.site = null; a.px = a.x - (Math.random() - .5) * .35; a.py = a.y - (Math.random() - .5) * .35; }
+      w.temp = 1.6;
+    }
+  } else if (Wt.phase === 'spark'){
+    if (Wt.t > 1.1){ Wt.phase = 'join'; Wt.t = 0; setStep(2); document.getElementById('wTag').textContent = 'The atoms join. Energy is released'; Wt.groups = r.groups(w); w.temp = .7;
+      Wt.total = Wt.key === 'salt' ? Wt.groups.length : Wt.groups.reduce((s, g) => s + g.parts.length, 0); document.getElementById('wEnergy').classList.remove('dim'); }
+  } else if (Wt.phase === 'join'){
+    let left = 0;
+    if (Wt.key === 'salt'){
+      Wt.groups.forEach((g, k) => { const a = g.atom; if (a.fixed) return; left++;
+        const t0 = k * .11; if (Wt.t < t0) return;
+        if (!g.from) g.from = [a.x, a.y];
+        const u = Math.min(1, (Wt.t - t0) / .9), e = u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;   // smooth glide into the grid
+        const lift = Math.sin(Math.PI * u) * 1.2;
+        a.drag = true; a.x = g.from[0] + (g.site.x - g.from[0]) * e; a.y = g.from[1] + (g.site.y - g.from[1]) * e + lift;
+        if (u >= 1){ a.drag = false; a.x = g.site.x; a.y = g.site.y; a.px = a.x; a.py = a.y; a.site = [g.site.x, g.site.y]; a.fixed = true; a.glow = 1; w.spark(a.x, a.y, 6, '#F3DDB0'); wRelease(a.x, a.y); } });
+    } else {
+      Wt.groups.forEach((g, k) => { const start = k * .22; if (Wt.t < start) { left++; return; }
+        for (const p of g.parts){ if (p.done) continue; left++;
+          const L = BL(g.centre.el, p.atom.el); p.atom.pull = {x: g.centre.x, y: g.centre.y}; g.centre.pull = null;
+          if (Math.hypot(p.atom.x - g.centre.x, p.atom.y - g.centre.y) < L + .8){ w.bond(g.centre, p.atom, p.o); p.done = true; p.atom.pull = null; wRelease((g.centre.x + p.atom.x) / 2, (g.centre.y + p.atom.y) / 2); } } });
+    }
+    if (left === 0 && Wt.t > 1){ Wt.phase = 'done'; Wt.t = 0; setStep(3); r.finish(w);
+      document.getElementById('wTag').textContent = Wt.key === 'water' ? 'After: hot water vapour. It cools down' : 'After: a new substance. It is hot';
+      const nm = document.getElementById('wName'); nm.textContent = r.prod; nm.classList.remove('swap'); void nm.offsetWidth; nm.classList.add('swap');
+      document.getElementById('wDe').textContent = r.prodDe;
+      document.querySelectorAll('#wProps div').forEach(d => d.classList.toggle('dim', d.id !== 'wAfter'));
+      wRenderCount(true); document.getElementById('wOk').textContent = 'Same atoms before and after. No atom is lost, they are only joined in a new way.'; }
+  }
+  // heat: particles move faster when it is hot; afterwards everything slowly cools down
+  if (Wt.phase === 'join') w.temp = .7 + Wt.heat * 1.1;
+  if (Wt.phase === 'done'){ Wt.heat = Math.max(0, Wt.heat - dt * .085); w.temp = Wt.base + Wt.heat * 1.5;
+    if (Wt.condense && Wt.heat < .3){ Wt.condense = false; w.liquid = true; w.grav = 30; document.getElementById('wTag').textContent = 'Cooled down: the vapour becomes liquid water'; }
+    else if (!Wt.condense && Wt.heat <= 0 && Wt.key !== 'water') document.getElementById('wTag').textContent = 'After: a new substance. It has cooled down'; }
+  document.getElementById('wFill').style.height = (14 + Wt.heat * 80).toFixed(1) + '%';
+  const cv = Wt.view.cv; Wt.shake = Math.max(0, Wt.shake - dt * 2.2);
+  cv.style.transform = Wt.shake > 0 && !REDUCED ? `translate(${((Math.random() - .5) * 9 * Wt.shake).toFixed(1)}px,${((Math.random() - .5) * 9 * Wt.shake).toFixed(1)}px)` : '';
+  w.comps();
+  for (let i = 0; i < 3; i++) w.step(dt / 3);
+  Wt.flash = Math.max(0, (Wt.flash || 0) - dt * 1.6);
+  Wt.view.draw({under: wUnder, over: wOver});
+}
+const REDUCED = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+function wRelease(x, y){ // one new bond: its share of the reaction's energy
+  const r = RX[Wt.key], w = Wt.world; Wt.bonds++;
+  Wt.heat = Math.min(1, Wt.heat + r.heat / Math.max(1, Wt.total));
+  w.energy(x, y, r.flame, r.heat);
+  if (r.heat > .5){ Wt.flash = Math.max(Wt.flash, .22 * r.heat); Wt.flashCol = Wt.key === 'salt' ? '255,214,110' : '255,214,175'; }
+  if (r.bang && Wt.bonds <= 3) Wt.shake = 1;
+}
+function wUnder(c, v){
+  const w = v.w;
+  if (Wt.heat > 0){ // the whole box glows warm while it is hot
+    const W = v.cv.width, H = v.cv.height, col = Wt.key === 'salt' ? '255,196,74' : '240,138,93', g = c.createRadialGradient(W / 2, H * .62, 10, W / 2, H * .62, Math.max(W, H) * .7);
+    g.addColorStop(0, `rgba(${col},${(.2 * Wt.heat).toFixed(3)})`); g.addColorStop(1, `rgba(${col},0)`); c.fillStyle = g; c.fillRect(0, 0, W, H); }
+  if (w.wall !== null || (Wt.phase === 'mix' && w.wallFade < 1)){ const a = w.wall !== null ? 1 - (w.wallFade || 0) : 0; if (a > 0){
+    c.save(); c.globalAlpha = .7 * a; const x = v.X(w.w / 2); const g = c.createLinearGradient(x - 6, 0, x + 6, 0);
+    g.addColorStop(0, 'rgba(231,224,208,0)'); g.addColorStop(.5, 'rgba(231,224,208,.55)'); g.addColorStop(1, 'rgba(231,224,208,0)');
+    c.fillStyle = g; c.fillRect(x - 6, v.Y(w.h), 12, w.h * v.s); c.restore(); } }
+  if (Wt.key === 'salt' && (Wt.phase === 'join' || Wt.phase === 'done')){ // faint grid lines between neighbours in the crystal
+    const fixed = w.atoms.filter(a => a.fixed && a.site); c.save(); c.strokeStyle = 'rgba(231,224,208,.22)'; c.lineWidth = v.s * .06;
+    for (let i = 0; i < fixed.length; i++) for (let j = i + 1; j < fixed.length; j++){ const a = fixed[i], b = fixed[j];
+      const d = Math.hypot(a.site[0] - b.site[0], a.site[1] - b.site[1]); if (d < 2.1 && a.el !== b.el){ c.beginPath(); c.moveTo(v.X(a.x), v.Y(a.y)); c.lineTo(v.X(b.x), v.Y(b.y)); c.stroke(); } }
+    c.restore(); }
+}
+function wOver(c, v){
+  if (Wt.flash > 0){ const W = v.cv.width, H = v.cv.height, g = c.createRadialGradient(W / 2, H / 2, 10, W / 2, H / 2, Math.max(W, H) * .7);
+    g.addColorStop(0, `rgba(${Wt.flashCol},${.55 * Wt.flash})`); g.addColorStop(1, `rgba(${Wt.flashCol},0)`); c.fillStyle = g; c.fillRect(0, 0, W, H); }
+  if (Wt.phase === 'done' && Wt.key !== 'water' && Wt.key !== 'salt') drawNames(c, v);
+}
+function wInit(){
+  Wt.view = new View(document.getElementById('cvW'), Wt.world);
+  const pick = document.getElementById('wPick');
+  [['water', 'Water', 'Wasser'], ['co2', 'Carbon dioxide', 'Kohlenstoffdioxid'], ['nh3', 'Ammonia', 'Ammoniak'], ['hcl', 'Hydrogen chloride', 'Chlorwasserstoff'], ['salt', 'Salt', 'Kochsalz']].forEach(([k, en, de]) => {
+    const b = document.createElement('button'); b.type = 'button'; b.dataset.k = k; b.innerHTML = `${en} <i>${de}</i>`; b.onclick = () => wSetup(k); pick.appendChild(b); });
+  document.getElementById('wGo').onclick = wGo; document.getElementById('wReset').onclick = () => wSetup();
+  wSetup('water');
+  new ResizeObserver(() => Wt.view.size()).observe(document.getElementById('wMain'));
+}
+/* water drops: names are not drawn for the salt grid (it has no single particles) */
+NAMES['ClNa'] = null;
+
+/* =====================================================================================
+   tabs and loop
+   ===================================================================================== */
+let tab = 'build';
+function setTab(t){ tab = t; document.getElementById('sBuild').hidden = t !== 'build'; document.getElementById('sWatch').hidden = t !== 'watch';
+  document.getElementById('tBuild').setAttribute('aria-selected', String(t === 'build')); document.getElementById('tWatch').setAttribute('aria-selected', String(t === 'watch'));
+  (t === 'build' ? B.view : Wt.view).size(); try { localStorage.setItem('bondlab-tab', t); } catch (e) {} }
+document.getElementById('tBuild').onclick = () => setTab('build');
+document.getElementById('tWatch').onclick = () => setTab('watch');
+function setModel(m){ MODEL = m; document.getElementById('mStick').setAttribute('aria-selected', String(m === 'stick')); document.getElementById('mReal').setAttribute('aria-selected', String(m === 'real'));
+  try { localStorage.setItem('bondlab-model', m); } catch (e) {} }
+document.getElementById('mStick').onclick = () => setModel('stick');
+document.getElementById('mReal').onclick = () => setModel('real');
+try { if (localStorage.getItem('bondlab-model') === 'real') setModel('real'); } catch (e) {}
+bInit(); wInit();
+try { if (localStorage.getItem('bondlab-tab') === 'watch') setTab('watch'); } catch (e) {}
+B.view.size(); Wt.view.size();
+let last = performance.now();
+function loop(now){ const dt = Math.min(.05, (now - last) / 1000); last = now; if (tab === 'build') bTick(dt); else wTick(dt); requestAnimationFrame(loop); }
+requestAnimationFrame(loop);
+</script>
+
+</body></html>

@@ -1,0 +1,578 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Magnet Lab</title>
+<link rel="stylesheet" href="../../assets/fonts/instrument-sans.css"><link rel="stylesheet" href="../../assets/fonts/instrument-serif.css"><link rel="stylesheet" href="../../assets/fonts/ibm-plex-mono.css">
+<style>
+/* Magnet Lab: the graphite lab bench of the other labs. Left: what you see. Right: one stage (a sheet of paper with magnets,
+   or a desk with an electromagnet). One quiet rail of controls at the bottom. */
+:root{
+  --bg:#0C0C0D; --line:rgba(236,233,227,.10); --text:#EEEBE5; --muted:#9D988F; --ivory:#E7E0D0;
+  --heat:#F08A5D; --lilac:#BCA9EA; --gold:#D9B26B;
+  --sans:"Instrument Sans","Helvetica Neue",Helvetica,Arial,sans-serif;
+  --serif:"Instrument Serif",Georgia,"Times New Roman",serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:dark;
+}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+.app{box-sizing:border-box;height:100%;display:grid;grid-template-rows:auto minmax(0,1fr);gap:12px;padding-inline:28px;padding-block:16px 14px;
+  background:radial-gradient(120% 90% at 62% 40%,#1B1A1A 0%,var(--bg) 62%)}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;min-width:0;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand img{width:30px;height:30px;border-radius:50%}
+.brand b{font-weight:600;font-size:13px;letter-spacing:.06em;color:var(--ivory)}
+.brand span{color:var(--muted);font-size:13px}
+.seg{display:inline-flex;border:1px solid rgba(236,233,227,.22);border-radius:99px;padding:3px;gap:2px}
+.seg button{border:0;padding:7px 16px}
+.seg button[aria-selected="true"]{background:var(--ivory);color:#151517}
+.seg button[aria-selected="true"] i{color:#3E2F66}
+.scene{display:grid;grid-template-columns:minmax(240px,300px) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:14px 28px;min-height:0}
+aside{display:flex;flex-direction:column;gap:16px;min-width:0;align-self:center}
+.eyebrow{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.eyebrow i{font-family:var(--serif);font-style:italic;letter-spacing:0;text-transform:none;color:var(--lilac);font-size:14px}
+.big{margin:4px 0 0;font-family:var(--serif);font-weight:400;font-size:clamp(40px,4.6vw,64px);line-height:.98;letter-spacing:-.01em;text-wrap:balance}
+.big.swap{animation:swap .55s cubic-bezier(.2,.7,.2,1)}
+@keyframes swap{from{opacity:0;transform:translateY(10px);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
+.de{font-family:var(--serif);font-style:italic;color:var(--lilac);font-size:22px;line-height:1.1;margin-top:4px}
+.p{margin:0;font-size:15px;line-height:1.45;color:#CFCAC1;max-width:32ch}
+.p i,.steps i,.rule i{font-family:var(--serif);font-style:italic;color:var(--lilac);font-size:16px}
+.steps{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none;border-top:1px solid var(--line);padding-top:12px}
+.steps .h{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.steps li{display:flex;gap:10px;align-items:baseline;font-size:14.5px;line-height:1.4;color:var(--muted);transition:color .3s}
+.steps li b{font-family:var(--mono);font-weight:500;font-size:12px;width:16px;flex:none}
+.steps li.on{color:var(--text)}
+.steps li.on b{color:var(--gold)}
+.steps li.done{color:#B9B3A8}
+.steps li.done b{color:#7FD6A4}
+.rule{font-size:14px;line-height:1.45;color:#F3DDB0;border-left:2px solid var(--gold);padding-left:12px;max-width:34ch;margin:0}
+.tbl{display:grid;grid-template-columns:auto auto auto 1fr;gap:5px 14px;font-size:14px;color:#CFCAC1;border-top:1px solid var(--line);padding-top:12px;align-items:center}
+.tbl .h{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.tbl b{font-family:var(--mono);font-weight:500;color:var(--gold);font-variant-numeric:tabular-nums}
+.tbl .bar{height:8px;border-radius:4px;background:linear-gradient(90deg,#B9C0C4,#E7E0D0);min-width:2px}
+.tbl .new{animation:swap .5s}
+.fair{font-size:14px;color:#D8F5E4;min-height:1.3em}
+.fair i{font-family:var(--serif);font-style:italic;color:var(--lilac);font-size:15px}
+main{position:relative;min-width:0;min-height:0;border-radius:18px;overflow:hidden;background:#070707;box-shadow:0 0 0 1px var(--line),0 24px 60px rgba(0,0,0,.35)}
+main canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.tag{position:absolute;left:14px;top:12px;font-size:12.5px;color:rgba(238,235,229,.86);background:rgba(12,12,13,.62);border:1px solid rgba(236,233,227,.16);
+  padding:5px 11px;border-radius:99px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);max-width:calc(100% - 40px);pointer-events:none}
+.note{position:absolute;right:14px;bottom:10px;font-size:11.5px;color:rgba(238,235,229,.5);pointer-events:none}
+.toast{position:absolute;left:50%;bottom:14px;transform:translate(-50%,6px);font-size:13px;color:#FFE3D2;background:rgba(12,12,13,.78);border:1px solid rgba(240,138,93,.45);
+  padding:6px 14px;border-radius:99px;opacity:0;transition:opacity .35s,transform .35s;pointer-events:none;white-space:nowrap;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.toast i{font-family:var(--serif);font-style:italic;color:var(--lilac);font-size:15px}
+footer{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;justify-content:center;border-top:1px solid var(--line);padding-top:12px}
+.group{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.glabel{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-right:2px}
+button{font:inherit;font-size:13.5px;color:var(--text);background:transparent;border:1px solid rgba(236,233,227,.24);
+  border-radius:99px;padding:8px 15px;cursor:pointer;display:inline-flex;align-items:center;gap:7px;transition:background .2s,border-color .2s,color .2s,opacity .2s;min-height:38px}
+button:hover{border-color:var(--ivory);background:rgba(236,233,227,.06)}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+button[aria-pressed="true"]{background:var(--ivory);border-color:var(--ivory);color:#151517}
+button[aria-pressed="true"] i{color:#3E2F66}
+button:disabled{opacity:.38;cursor:not-allowed}
+button i{font-family:var(--serif);font-style:italic;color:var(--lilac);font-size:15px}
+button.go{background:var(--gold);border-color:var(--gold);color:#1A1612;font-weight:600}
+button.go:hover{background:#E6C485}
+button.go i{color:#3E2F66}
+button.go.off{background:#F08A5D;border-color:#F08A5D}
+.seg2{display:inline-flex;border:1px solid rgba(236,233,227,.22);border-radius:99px;padding:3px;gap:2px;flex-wrap:wrap;justify-content:center}
+.seg2 button{border:0;padding:7px 13px;min-height:32px}
+@media (max-width:860px),(max-height:560px){
+  html,body{height:auto}
+  .app{height:auto;padding-inline:14px}
+  .scene{grid-template-columns:minmax(0,1fr)}
+  main{height:clamp(320px,90vw,600px);order:1}
+  aside{order:2;align-self:start}
+  footer{order:3}
+}
+@media (min-width:861px) and (max-width:1180px) and (orientation:portrait){
+  html,body{height:auto}
+  .app{height:auto}
+  .scene{grid-template-columns:minmax(0,1fr)}
+  main{height:min(70vw,62vh);order:1}
+  aside{order:2;align-self:start}
+  footer{order:3}
+}
+@media (prefers-reduced-motion:reduce){.big.swap{animation:none}}
+</style>
+
+<div class="app">
+  <header>
+    <div class="brand"><img alt="" src="data:image/png;base64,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"><b>BOUNDLESS | ONLINESCHOOL</b><span>Science · Class 7/8 · Lesson 17 · Magnets</span></div>
+    <div class="seg" role="tablist" aria-label="Simulation">
+      <button id="tField" role="tab" type="button" aria-selected="true">Magnetic field <i>Magnetfeld</i></button>
+      <button id="tEm" role="tab" type="button" aria-selected="false">Electromagnet <i>Elektromagnet</i></button>
+    </div>
+  </header>
+
+  <!-- ===================================================== MAGNETIC FIELD -->
+  <section class="scene" id="sField">
+    <aside>
+      <div>
+        <div class="eyebrow">Magnets on paper <i>(Magnete auf Papier)</i></div>
+        <div class="big" id="fName">A bar magnet</div>
+        <div class="de" id="fDe">ein Stabmagnet</div>
+      </div>
+      <p class="p" id="fSay">Drag the magnet and the compass. The red end of the needle points along the field.</p>
+      <ol class="steps" id="fSteps"></ol>
+      <p class="rule" id="fRule" hidden></p>
+    </aside>
+    <main id="fMain">
+      <canvas id="cvF" aria-label="A sheet of paper with a bar magnet and a compass. Drag them."></canvas>
+      <div class="tag" id="fTag">Drag the magnet or the compass</div>
+      <div class="note">The field is really in all directions: here we see it on the paper.</div>
+    </main>
+    <footer>
+      <div class="seg2" role="group" aria-label="Show" id="fShow">
+        <button type="button" data-v="filings" aria-pressed="true">Iron filings <i>Eisenspäne</i></button>
+        <button type="button" data-v="lines" aria-pressed="false">Field lines <i>Feldlinien</i></button>
+        <button type="button" data-v="compasses" aria-pressed="false">Many compasses <i>viele Kompasse</i></button>
+      </div>
+      <div class="group">
+        <button type="button" id="fTwo" aria-pressed="false">Second magnet <i>zweiter Magnet</i></button>
+        <button type="button" id="fFlip" disabled>Turn it round <i>umdrehen</i></button>
+        <button type="button" id="fTap">Tap the paper <i>klopfen</i></button>
+      </div>
+    </footer>
+  </section>
+
+  <!-- ===================================================== ELECTROMAGNET -->
+  <section class="scene" id="sEm" hidden>
+    <aside>
+      <div>
+        <div class="eyebrow">Build an electromagnet <i>(Elektromagnet bauen)</i></div>
+        <div class="big" id="eName">Switched off</div>
+        <div class="de" id="eDe">ausgeschaltet</div>
+      </div>
+      <p class="p" id="eSay">A coil of copper wire round an iron nail. Close the switch: does the nail pick up paper clips?</p>
+      <div class="tbl" id="eTbl" hidden></div>
+      <div class="fair" id="eFair"></div>
+    </aside>
+    <main id="eMain">
+      <canvas id="cvE" aria-label="An iron nail with a coil of wire, a battery, a switch and paper clips. Tap the switch."></canvas>
+      <div class="tag" id="eTag">Tap the switch</div>
+      <div class="toast" id="eToast"></div>
+      <div class="note">Drawn bigger than in real life.</div>
+    </main>
+    <footer>
+      <div class="group"><span class="glabel">Turns</span><div class="seg2" role="group" aria-label="Turns" id="eTurns">
+        <button type="button" data-v="10" aria-pressed="true">10</button><button type="button" data-v="20" aria-pressed="false">20</button>
+        <button type="button" data-v="30" aria-pressed="false">30</button><button type="button" data-v="40" aria-pressed="false">40</button></div></div>
+      <div class="group"><span class="glabel">Cells</span><div class="seg2" role="group" aria-label="Cells" id="eCells">
+        <button type="button" data-v="1" aria-pressed="true">1</button><button type="button" data-v="2" aria-pressed="false">2</button><button type="button" data-v="3" aria-pressed="false">3</button></div></div>
+      <div class="seg2" role="group" aria-label="Core" id="eCore">
+        <button type="button" data-v="iron" aria-pressed="true">Iron nail <i>Eisen</i></button>
+        <button type="button" data-v="none" aria-pressed="false">No core <i>ohne</i></button>
+        <button type="button" data-v="copper" aria-pressed="false">Copper rod <i>Kupfer</i></button>
+      </div>
+      <div class="group">
+        <button type="button" class="go" id="eSw">Switch on <i>einschalten</i></button>
+        <button type="button" id="eRec" disabled>Write it down <i>notieren</i></button>
+        <button type="button" id="eField" aria-pressed="false">Show the field <i>Feld</i></button>
+      </div>
+    </footer>
+  </section>
+</div>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const ease = t => t < 0 ? 0 : t > 1 ? 1 : t * t * (3 - 2 * t);
+const lin = (c, x0, y0, x1, y1, st) => { const g = c.createLinearGradient(x0, y0, x1, y1); st.forEach(([o, col]) => g.addColorStop(o, col)); return g; };
+function rr(c, x, y, w, h, r){ c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+const FONT = {sans: '"Instrument Sans",Helvetica,Arial,sans-serif', serif: '"Instrument Serif",Georgia,serif', mono: '"IBM Plex Mono",Menlo,monospace'};
+function txt(c, t, x, y, size, col, align = 'center', font = 'sans', weight = 600){ c.font = (font === 'serif' ? 'italic ' : '') + weight + ' ' + size + 'px ' + FONT[font]; c.fillStyle = col; c.textAlign = align; c.textBaseline = 'middle'; c.fillText(t, x, y); }
+function setPressed(group, el){ for (const b of group.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b === el)); }
+function swapBig(el, t){ if (el.textContent === t) return; el.textContent = t; el.classList.remove('swap'); void el.offsetWidth; el.classList.add('swap'); }
+
+class View {
+  constructor(cv, w, h){ this.cv = cv; this.c = cv.getContext('2d'); this.w = w; this.h = h; this.s = 1; this.ox = 0; this.oy = 0; this.d = 1; }
+  size(){ const r = this.cv.getBoundingClientRect(), d = Math.min(window.devicePixelRatio || 1, 2);
+    this.cv.width = Math.max(2, Math.round(r.width * d)); this.cv.height = Math.max(2, Math.round(r.height * d)); this.d = d; this.cw = r.width; this.ch = r.height;
+    this.s = Math.min(r.width / this.w, r.height / this.h); this.ox = (r.width - this.w * this.s) / 2; this.oy = (r.height - this.h * this.s) / 2;
+    this.x0 = -this.ox / this.s; this.y0 = -this.oy / this.s; this.x1 = this.x0 + r.width / this.s; this.y1 = this.y0 + r.height / this.s; }
+  begin(){ const c = this.c; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, this.cv.width, this.cv.height); c.setTransform(this.d * this.s, 0, 0, this.d * this.s, this.d * this.ox, this.d * this.oy); return c; }
+  toWorld(e){ const r = this.cv.getBoundingClientRect(); return [(e.clientX - r.left - this.ox) / this.s, (e.clientY - r.top - this.oy) / this.s]; }
+}
+
+/* =====================================================================================
+   1  THE MAGNETIC FIELD: magnets on a sheet of paper
+   ===================================================================================== */
+const FW = 1000, FH = 640, ML = 250, MH = 58, PIN = 26;
+const F = {view: null, mags: [], comp: {x: 760, y: 470, a: -Math.PI / 2, va: 0}, mode: 'filings', filings: [], fil: 0, drag: null, done: {}, two: false, lines: null, dirty: true, tapT: 0, compasses: null};
+function poles(){ const P = []; for (const m of F.mags){ const d = ML / 2 - PIN, cs = Math.cos(m.a);
+  P.push({x: m.x + cs * d, y: m.y, q: 1}, {x: m.x - cs * d, y: m.y, q: -1}); } return P; }
+function field(x, y, P){ let bx = 0, by = 0; for (const p of P){ const dx = x - p.x, dy = y - p.y, r2 = dx * dx + dy * dy + 60, r3 = r2 * Math.sqrt(r2); bx += p.q * dx / r3; by += p.q * dy / r3; } return [bx, by]; }
+const inMag = (x, y, pad = 0) => F.mags.some(m => Math.abs(x - m.x) < ML / 2 + pad && Math.abs(y - m.y) < MH / 2 + pad);
+
+function makeFilings(){
+  const P = poles(), V = F.view, out = []; const x0 = V.x0, y0 = V.y0, w = V.x1 - V.x0, h = V.y1 - V.y0;
+  const n = Math.round(clamp(w * h / 180, 1800, 4200)); let tries = 0;
+  while (out.length < n && tries < n * 14){ tries++;
+    const x = x0 + Math.random() * w, y = y0 + Math.random() * h; if (inMag(x, y, 3)) continue;
+    const [bx, by] = field(x, y, P), m = Math.hypot(bx, by);
+    if (Math.random() > Math.min(1, Math.pow(m * 14000, .8))) continue;
+    out.push({x, y, a: Math.random() * Math.PI, ta: Math.atan2(by, bx), l: 3.2 + Math.random() * 3.6, w: .7 + Math.random() * .7, k: .55 + Math.random() * .45}); }
+  F.filings = out; F.fil = 0;
+}
+function traceLines(){
+  const P = poles(), L = [], V = F.view, per = F.mags.length > 1 ? 14 : 18;
+  for (const p of P){ if (p.q < 0) continue;
+    for (let k = 0; k < per; k++){ const th = (k + .5) / per * 2 * Math.PI; let x = p.x + Math.cos(th) * 44, y = p.y + Math.sin(th) * 44;
+      if (inMag(x, y, 1)) continue;
+      const pts = [[p.x, p.y], [x, y]];
+      for (let s = 0; s < 900; s++){ const [bx, by] = field(x, y, P), m = Math.hypot(bx, by) || 1e-9; x += bx / m * 3; y += by / m * 3; pts.push([x, y]);
+        if (x < V.x0 - 300 || x > V.x1 + 300 || y < V.y0 - 300 || y > V.y1 + 300) break;
+        if (P.some(o => o.q < 0 && Math.hypot(x - o.x, y - o.y) < 12)) break; }
+      L.push(pts); } }
+  F.lines = L;
+}
+function fNew(){
+  F.mags = [{x: 470, y: 300, a: 0, vx: 0}];
+  if (F.two) F.mags.push({x: 470 + 340, y: 300, a: 0, vx: 0});
+  F.dirty = true; makeFilings(); fAside();
+}
+
+/* drawing */
+let paperCv = null;
+function paperPattern(c){
+  if (!paperCv){ paperCv = document.createElement('canvas'); paperCv.width = paperCv.height = 160; const x = paperCv.getContext('2d');
+    x.fillStyle = '#F4EFE3'; x.fillRect(0, 0, 160, 160); const id = x.getImageData(0, 0, 160, 160);
+    for (let i = 0; i < id.data.length; i += 4){ const n = (Math.random() - .5) * 10; id.data[i] += n; id.data[i + 1] += n; id.data[i + 2] += n * .8; }
+    x.putImageData(id, 0, 0); }
+  return c.createPattern(paperCv, 'repeat');
+}
+function drawMagnet(c, m, lift){
+  const x = m.x, y = m.y, L = ML, H = MH, flip = Math.cos(m.a) < 0;
+  c.save(); c.fillStyle = 'rgba(40,30,20,' + (.28 - lift * .08) + ')'; c.filter = 'none';
+  const sh = c.createRadialGradient(x + 6, y + 14 + lift * 8, 10, x + 6, y + 14 + lift * 8, L * .62);
+  sh.addColorStop(0, 'rgba(40,30,20,.35)'); sh.addColorStop(1, 'rgba(40,30,20,0)'); c.fillStyle = sh;
+  c.beginPath(); c.ellipse(x + 6, y + 14 + lift * 8, L * .62, H * 1.0, 0, 0, 7); c.fill(); c.restore();
+  c.save(); c.translate(x, y - lift * 4);
+  const halves = [[0, flip ? ['#5A86CF', '#2F5FA8', '#1C3D73'] : ['#E86A5E', '#C8322A', '#86190F'], flip ? 'S' : 'N'],
+                  [-L / 2, flip ? ['#E86A5E', '#C8322A', '#86190F'] : ['#5A86CF', '#2F5FA8', '#1C3D73'], flip ? 'N' : 'S']];
+  for (const [x0, col, lt] of halves){
+    c.save(); rr(c, x0, -H / 2, L / 2, H, 7); c.clip();
+    c.fillStyle = lin(c, 0, -H / 2, 0, H / 2, [[0, col[0]], [.35, col[1]], [1, col[2]]]); c.fillRect(x0, -H / 2, L / 2, H);
+    c.fillStyle = 'rgba(255,255,255,.28)'; c.fillRect(x0, -H / 2 + 3, L / 2, 4);
+    c.restore();
+    txt(c, lt, x0 + L / 4, 2, 30, 'rgba(255,255,255,.92)', 'center', 'sans', 700);
+  }
+  c.strokeStyle = 'rgba(0,0,0,.25)'; c.lineWidth = 1; c.beginPath(); c.moveTo(0, -H / 2); c.lineTo(0, H / 2); c.stroke();
+  c.restore();
+}
+function needle(c, x, y, r, a, ring = true){
+  if (ring){ c.save(); c.fillStyle = 'rgba(40,30,20,.25)'; c.beginPath(); c.arc(x + 3, y + 5, r * 1.04, 0, 7); c.fill();
+    c.fillStyle = lin(c, x - r, y - r, x + r, y + r, [[0, '#F7F8F8'], [1, '#C9CED1']]); c.beginPath(); c.arc(x, y, r, 0, 7); c.fill();
+    c.strokeStyle = '#7C868B'; c.lineWidth = r * .07; c.stroke(); c.fillStyle = '#FFFFFF'; c.beginPath(); c.arc(x, y, r * .86, 0, 7); c.fill();
+    c.strokeStyle = 'rgba(45,52,54,.35)'; c.lineWidth = 1; for (let k = 0; k < 16; k++){ const t = k / 16 * 2 * Math.PI, r1 = r * (k % 4 ? .78 : .72); c.beginPath(); c.moveTo(x + Math.cos(t) * r1, y + Math.sin(t) * r1); c.lineTo(x + Math.cos(t) * r * .84, y + Math.sin(t) * r * .84); c.stroke(); }
+    c.restore(); }
+  c.save(); c.translate(x, y); c.rotate(a);
+  const L = r * .74, W = r * .16;
+  c.fillStyle = '#D23A2E'; c.beginPath(); c.moveTo(L, 0); c.lineTo(0, -W); c.lineTo(0, W); c.closePath(); c.fill();
+  c.fillStyle = '#B9C0C4'; c.beginPath(); c.moveTo(-L, 0); c.lineTo(0, -W); c.lineTo(0, W); c.closePath(); c.fill();
+  c.fillStyle = 'rgba(255,255,255,.35)'; c.beginPath(); c.moveTo(L, 0); c.lineTo(0, -W); c.lineTo(0, 0); c.closePath(); c.fill();
+  c.fillStyle = '#2D3436'; c.beginPath(); c.arc(0, 0, W * .5, 0, 7); c.fill();
+  c.restore();
+  if (ring){ c.save(); const g = c.createRadialGradient(x - r * .35, y - r * .4, 1, x, y, r); g.addColorStop(0, 'rgba(255,255,255,.35)'); g.addColorStop(.5, 'rgba(255,255,255,0)'); c.fillStyle = g; c.beginPath(); c.arc(x, y, r * .86, 0, 7); c.fill(); c.restore(); }
+}
+function fDraw(t){
+  const V = F.view, c = V.begin();
+  c.fillStyle = paperPattern(c); c.fillRect(V.x0, V.y0, V.x1 - V.x0, V.y1 - V.y0);
+  const vg = c.createRadialGradient(500, 320, 200, 500, 320, 760); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(60,40,20,.22)'); c.fillStyle = vg; c.fillRect(V.x0, V.y0, V.x1 - V.x0, V.y1 - V.y0);
+  const P = poles(), moving = !!F.drag && F.drag.kind === 'mag';
+  if (F.mode === 'filings'){
+    const al = moving ? .25 : ease(F.fil);
+    c.lineCap = 'round';
+    for (const f of F.filings){ c.strokeStyle = 'rgba(52,56,60,' + (f.k * al) + ')'; c.lineWidth = f.w; const ca = Math.cos(f.a) * f.l / 2, sa = Math.sin(f.a) * f.l / 2;
+      c.beginPath(); c.moveTo(f.x - ca, f.y - sa); c.lineTo(f.x + ca, f.y + sa); c.stroke(); }
+  } else if (F.mode === 'lines'){
+    if (F.dirty || !F.lines) traceLines();
+    c.strokeStyle = 'rgba(0,128,128,.85)'; c.lineWidth = 1.6; c.lineJoin = 'round'; c.lineCap = 'round';
+    for (const pts of F.lines){ c.beginPath(); c.moveTo(pts[0][0], pts[0][1]); for (let i = 2; i < pts.length; i += 2) c.lineTo(pts[i][0], pts[i][1]); c.stroke();
+      const i = Math.floor(pts.length * .5); if (pts.length > 20){ const [x1, y1] = pts[i - 2], [x2, y2] = pts[i + 2] || pts[i], a = Math.atan2(y2 - y1, x2 - x1), [ax, ay] = pts[i];
+        c.save(); c.translate(ax, ay); c.rotate(a); c.fillStyle = 'rgba(0,128,128,.95)'; c.beginPath(); c.moveTo(7, 0); c.lineTo(-5, -5); c.lineTo(-5, 5); c.closePath(); c.fill(); c.restore(); } }
+  } else {
+    if (!F.compasses) F.compasses = [];
+    const g = 58; let k = 0;
+    for (let y = Math.ceil(V.y0 / g) * g; y < V.y1; y += g) for (let x = Math.ceil(V.x0 / g) * g; x < V.x1; x += g){
+      if (inMag(x, y, 18)) continue; const [bx, by] = field(x, y, P); const ta = Math.atan2(by, bx);
+      if (F.compasses[k] === undefined) F.compasses[k] = ta; let d = ta - F.compasses[k]; d = Math.atan2(Math.sin(d), Math.cos(d)); F.compasses[k] += d * .18;
+      needle(c, x, y, 17, F.compasses[k], true); k++; }
+  }
+  for (const m of F.mags) drawMagnet(c, m, F.drag && F.drag.m === m ? 1 : 0);
+  // the big compass
+  const C = F.comp; needle(c, C.x, C.y, 44, C.a, true);
+  if (!F.done.compass) { c.save(); c.globalAlpha = .55 + .35 * Math.sin(t * 3); txt(c, 'drag me', C.x, C.y + 62, 15, '#5B4A86', 'center', 'serif', 400); c.restore(); }
+  // force arrows between two magnets
+  if (F.mags.length > 1){ const st = pairState(); if (st && st.near){ const [a, b] = F.mags.slice().sort((p, q) => p.x - q.x), mx = (a.x + ML / 2 + b.x - ML / 2) / 2, col = st.attract ? '#0E7F7B' : '#C4552E';
+    c.save(); c.strokeStyle = col; c.fillStyle = col; c.lineWidth = 3; c.lineCap = 'round';
+    for (const sg of [-1, 1]){ const x1 = mx + sg * (st.attract ? 34 : 8), x2 = mx + sg * (st.attract ? 8 : 34), y = (a.y + b.y) / 2 - MH / 2 - 26;
+      c.beginPath(); c.moveTo(x1, y); c.lineTo(x2, y); c.stroke(); const dir = Math.sign(x2 - x1); c.beginPath(); c.moveTo(x2 + dir * 6, y); c.lineTo(x2 - dir * 3, y - 6); c.lineTo(x2 - dir * 3, y + 6); c.closePath(); c.fill(); }
+    c.restore(); } }
+}
+function pairState(){ if (F.mags.length < 2) return null; const [a, b] = F.mags.slice().sort((p, q) => p.x - q.x);
+  const aR = Math.cos(a.a) > 0 ? 'N' : 'S', bL = Math.cos(b.a) > 0 ? 'S' : 'N', gap = (b.x - ML / 2) - (a.x + ML / 2);
+  return {attract: aR !== bL, gap, near: gap < 170 && Math.abs(a.y - b.y) < MH * 1.2, faces: aR + bL}; }
+function fTick(dt, t){
+  // magnets pull or push each other when they are close and nobody holds them
+  if (F.mags.length > 1 && !F.drag){ const st = pairState(); const [a, b] = F.mags.slice().sort((p, q) => p.x - q.x);
+    if (st.near){ const f = (st.attract ? 1 : -1) * 9000 / Math.pow(Math.max(st.gap, 0) + 40, 2);
+      a.vx += f * dt * 60; b.vx -= f * dt * 60; if (st.attract) { const dy = b.y - a.y; a.y += dy * dt * 2; b.y -= dy * dt * 2; } }
+    for (const m of F.mags){ m.vx *= Math.exp(-dt * 4); m.x += m.vx * dt; m.x = clamp(m.x, F.view.x0 + ML / 2 + 6, F.view.x1 - ML / 2 - 6); }
+    const g2 = (b.x - ML / 2) - (a.x + ML / 2); if (g2 < 0){ const fix = -g2 / 2; a.x -= fix; b.x += fix; a.vx = b.vx = 0; }
+    if (Math.abs(a.vx) + Math.abs(b.vx) > 2){ F.dirty = true; F.settle = .35; } else if (F.settle > 0){ F.settle -= dt; if (F.settle <= 0){ makeFilings(); F.lines = null; fAside(); } } }
+  // compass needle turns towards the field, with a little swing
+  const C = F.comp, [bx, by] = field(C.x, C.y, poles()); let ta = Math.atan2(by, bx); if (Math.hypot(bx, by) < 1e-7) ta = -Math.PI / 2;
+  let d = Math.atan2(Math.sin(ta - C.a), Math.cos(ta - C.a)); C.va += d * dt * 60 - C.va * dt * 6; C.a += C.va * dt;
+  // iron filings settle along the field
+  if (F.mode === 'filings'){ F.fil = Math.min(1, F.fil + dt * 1.6); const k = 1 - Math.exp(-dt * (F.tapT > 0 ? 14 : 5));
+    for (const f of F.filings){ let dd = f.ta - f.a; dd = Math.atan2(Math.sin(2 * dd), Math.cos(2 * dd)) / 2; f.a += dd * k; } if (F.tapT > 0) F.tapT -= dt; }
+  if (F.mode === 'lines' && F.dirty){ F.lines = null; }
+  fDraw(t); F.dirty = false;
+}
+const F_STEPS = [['compass', 'Move the compass round the magnet. Where does the red end point?'], ['filings', 'Look at the iron filings. Where are they thickest?'],
+  ['lines', 'Show the field lines. Do they go from N to S?'], ['two', 'Add a second magnet and push them close.'], ['flip', 'Turn the second magnet round. What changes?']];
+function fAside(){
+  const st = pairState();
+  if (!st){ swapBig($('fName'), 'A bar magnet'); $('fDe').textContent = 'ein Stabmagnet';
+    $('fSay').innerHTML = F.mode === 'filings' ? 'The iron filings <i>(Eisenspäne)</i> line up along the magnetic field. They are thickest at the poles: there the field is strongest.'
+      : F.mode === 'lines' ? 'Field lines <i>(Feldlinien)</i> come out of the north pole and go into the south pole. Where they are close, the field is strong.'
+      : 'Every compass needle is a tiny magnet. It turns along the field. The red end points the way the field goes.'; }
+  else { swapBig($('fName'), st.near ? (st.attract ? 'They attract' : 'They repel') : 'Two magnets'); $('fDe').textContent = st.near ? (st.attract ? 'sie ziehen sich an' : 'sie stoßen sich ab') : 'zwei Magnete';
+    $('fSay').innerHTML = st.near ? (st.attract ? 'An <b>' + st.faces[0] + '</b> pole and an <b>' + st.faces[1] + '</b> pole face each other. Different poles attract: the field lines join the two magnets.'
+      : 'Two <b>' + st.faces[0] + '</b> poles face each other. Same poles repel: the field lines push away from each other.') : 'Push the two magnets close together. Then turn one round.'; }
+  $('fSteps').innerHTML = '<li class="h">Try this</li>' + F_STEPS.map(([k, s], i) => { const on = !F.done[k] && F_STEPS.findIndex(([kk]) => !F.done[kk]) === i;
+    return '<li class="' + (F.done[k] ? 'done' : on ? 'on' : '') + '"><b>' + (F.done[k] ? '✓' : i + 1) + '</b><span>' + s + '</span></li>'; }).join('');
+  const r = $('fRule'); r.hidden = !(F.done.flip);
+  r.innerHTML = '<b>Rule</b> <i>(Merke)</i>: Same poles repel, different poles attract. Field lines go from N to S.';
+  $('fTag').textContent = F.mags.length > 1 ? 'Drag a magnet close to the other one' : 'Drag the magnet or the compass';
+}
+function fInit(){
+  F.view = new View($('cvF'), FW, FH); F.view.size(); fNew();
+  const cv = $('cvF');
+  cv.addEventListener('pointerdown', e => { const [x, y] = F.view.toWorld(e);
+    const C = F.comp; if (Math.hypot(x - C.x, y - C.y) < 52){ F.drag = {kind: 'comp', dx: x - C.x, dy: y - C.y}; }
+    else { const m = F.mags.slice().reverse().find(m => Math.abs(x - m.x) < ML / 2 + 6 && Math.abs(y - m.y) < MH / 2 + 10); if (m){ F.drag = {kind: 'mag', m, dx: x - m.x, dy: y - m.y}; m.vx = 0; } }
+    if (F.drag) try { cv.setPointerCapture(e.pointerId); } catch (_) {} });
+  cv.addEventListener('pointermove', e => { const d = F.drag; if (!d) return; const [x, y] = F.view.toWorld(e), V = F.view;
+    if (d.kind === 'comp'){ F.comp.x = clamp(x - d.dx, V.x0 + 48, V.x1 - 48); F.comp.y = clamp(y - d.dy, V.y0 + 48, V.y1 - 48); if (!F.done.compass && Math.hypot(F.comp.x - 760, F.comp.y - 470) > 80){ F.done.compass = true; fAside(); } }
+    else { d.m.x = clamp(x - d.dx, V.x0 + ML / 2 + 6, V.x1 - ML / 2 - 6); d.m.y = clamp(y - d.dy, V.y0 + MH, V.y1 - MH); F.dirty = true; } });
+  const up = () => { if (F.drag && F.drag.kind === 'mag'){ makeFilings(); F.lines = null; fAside(); } F.drag = null; };
+  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+  for (const b of $('fShow').querySelectorAll('button')) b.onclick = () => { setPressed($('fShow'), b); F.mode = b.dataset.v; F.done[F.mode === 'compasses' ? 'compass' : F.mode] = true;
+    if (F.mode === 'filings') makeFilings(); F.lines = null; F.dirty = true; fAside(); };
+  $('fTwo').onclick = () => { F.two = !F.two; $('fTwo').setAttribute('aria-pressed', String(F.two)); $('fFlip').disabled = !F.two; if (F.two) F.done.two = true; F.compasses = null; fNew(); };
+  $('fFlip').onclick = () => { const m = F.mags[1]; if (!m) return; m.a = m.a ? 0 : Math.PI; F.done.flip = true; F.dirty = true; makeFilings(); F.lines = null; fAside(); };
+  $('fTap').onclick = () => { F.tapT = .6; for (const f of F.filings) f.a += (Math.random() - .5) * 1.4; };
+  F.done.filings = true; fAside();
+  new ResizeObserver(() => { F.view.size(); makeFilings(); F.lines = null; F.compasses = null; }).observe($('fMain'));
+}
+
+/* =====================================================================================
+   2  THE ELECTROMAGNET: an iron nail, a coil, cells, a switch and paper clips
+   ===================================================================================== */
+const EW = 1000, EH = 640;
+const NX = 400, NTOP = 150, NTIP = 410, CTOP = 182, CBOT = 372, TRAY = 568;
+const E = {view: null, turns: 10, cells: 1, core: 'iron', on: false, onT: 0, field: false, clips: [], rec: [], t: 0, pulse: 0};
+function strength(){ const k = E.core === 'iron' ? 1 : .09; return E.turns * E.cells * k; }
+function clipsHeld(){ return clamp(Math.round(strength() * .33 - .7), 0, 22); }
+function clipHome(i){ const row = Math.floor(i / 8), col = i % 8; return [296 + col * 28 + (row % 2) * 14, TRAY - 8 - row * 4, Math.PI / 2 + (row % 2 ? .25 : -.2) + Math.sin(i * 7.3) * .12]; }
+function clipHang(i){ // a chain of 4 under the tip, the rest hang in a bunch round it
+  if (i < 4) return [NX + (i % 2 ? 2 : -2), NTIP + 4 + i * 33, 0, i % 2];
+  const k = i - 4, side = k % 2 ? 1 : -1, lvl = Math.floor(k / 2);
+  return [NX + side * (12 + (lvl % 3) * 9), NTIP + 10 + Math.floor(lvl / 3) * 26 + (lvl % 3) * 9, side * (.35 + (lvl % 3) * .18), 0]; }
+function eNew(){ E.clips = []; for (let i = 0; i < 22; i++){ const [x, y, a] = clipHome(i); E.clips.push({x, y, a, tx: x, ty: y, ta: a, flat: 1, tf: 1, vy: 0, delay: 0, held: false}); } }
+function eSet(){
+  const n = E.on ? clipsHeld() : 0;
+  E.clips.forEach((c, i) => { const held = i < n;
+    if (held && !c.held){ const [x, y, a, turned] = clipHang(i); c.tx = x; c.ty = y; c.ta = a; c.tf = turned ? .35 : 0; c.delay = i * .05; c.held = true; }
+    else if (!held && c.held){ const [x, y, a] = clipHome(i); c.tx = x; c.ty = y; c.ta = a; c.tf = 1; c.delay = (n - i) * .02 + .02; c.held = false; c.fall = true; } });
+}
+function eAside(){
+  const n = clipsHeld();
+  if (!E.on){ swapBig($('eName'), 'Switched off'); $('eDe').textContent = 'ausgeschaltet';
+    $('eSay').innerHTML = E.rec.length ? 'Change <b>one</b> thing: the turns, the cells or the core. Then switch on again.' : 'A coil of copper wire round an iron nail. Close the switch: does the nail pick up paper clips?'; }
+  else { swapBig($('eName'), n === 0 ? 'No clips' : n + (n === 1 ? ' paper clip' : ' paper clips')); $('eDe').textContent = n === 1 ? '1 Büroklammer' : n + ' Büroklammern';
+    $('eSay').innerHTML = E.core === 'iron' ? 'The current makes a magnetic field in the coil. The iron nail makes it much stronger: the nail is now an <b>electromagnet</b> <i>(Elektromagnet)</i>.'
+      : E.core === 'copper' ? 'Copper is not magnetic. A copper rod does not make the field stronger: the coil alone is only a weak magnet.'
+      : 'Without a core the coil is only a weak magnet. Put the iron nail back in!'; }
+  $('eTag').textContent = E.on ? 'Tap the switch to switch off' : 'Tap the switch';
+  $('eRec').disabled = !E.on;
+}
+const CORE_NAME = {iron: 'iron', none: 'none', copper: 'copper'};
+function eRecord(){
+  const r = {turns: E.turns, cells: E.cells, core: E.core, n: clipsHeld()};
+  if (E.rec.some(o => o.turns === r.turns && o.cells === r.cells && o.core === r.core)) { toast('You wrote this one down already.'); return; }
+  E.rec.push(r); if (E.rec.length > 6) E.rec.shift();
+  const max = Math.max(...E.rec.map(o => o.n), 1);
+  $('eTbl').hidden = false;
+  $('eTbl').innerHTML = '<span class="h">turns</span><span class="h">cells</span><span class="h">core</span><span class="h">clips</span>' +
+    E.rec.map((o, i) => { const cls = i === E.rec.length - 1 ? ' class="new"' : ''; return '<b' + cls + '>' + o.turns + '</b><b' + cls + '>' + o.cells + '</b><span' + cls + '>' + CORE_NAME[o.core] + '</span><span' + cls + ' style="display:flex;align-items:center;gap:8px"><span class="bar" style="width:' + Math.round(o.n / max * 90) + 'px"></span><b>' + o.n + '</b></span>'; }).join('');
+  // a fair test: only one thing changed since the last row
+  const a = E.rec[E.rec.length - 2], b = r;
+  if (a){ const ch = ['turns', 'cells', 'core'].filter(k => a[k] !== b[k]);
+    $('eFair').innerHTML = ch.length === 1 ? 'Fair test <i>(fairer Versuch)</i>: you changed only the ' + (ch[0] === 'turns' ? 'number of turns' : ch[0] === 'cells' ? 'number of cells' : 'core') + '. ' +
+      (b.n > a.n ? 'More clips: stronger!' : b.n < a.n ? 'Fewer clips: weaker.' : 'Same number of clips.') : ch.length > 1 ? 'You changed ' + ch.length + ' things at once. Which one made the difference? Change only one.' : ''; }
+}
+let toastT = 0;
+function toast(t){ const el = $('eToast'); el.innerHTML = t; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 3200); }
+function eToggle(){ E.on = !E.on; E.onT = 0; E.warned = false; const b = $('eSw'); b.innerHTML = E.on ? 'Switch off <i>ausschalten</i>' : 'Switch on <i>einschalten</i>'; b.classList.toggle('off', E.on); eSet(); eAside(); }
+
+/* drawing the desk */
+let woodCv = null;
+function wood(){ if (woodCv) return woodCv; woodCv = document.createElement('canvas'); woodCv.width = 1200; woodCv.height = 220; const x = woodCv.getContext('2d');
+  x.fillStyle = lin(x, 0, 0, 0, 220, [[0, '#5A3A24'], [1, '#2A1A10']]); x.fillRect(0, 0, 1200, 220);
+  for (let k = 0; k < 140; k++){ x.strokeStyle = 'rgba(' + (k % 2 ? '255,220,180' : '20,10,4') + ',' + (.03 + Math.random() * .05) + ')'; x.lineWidth = .6 + Math.random() * 1.6;
+    const y = Math.random() * 220; x.beginPath(); x.moveTo(0, y); for (let px = 0; px <= 1200; px += 60) x.lineTo(px, y + Math.sin(px * .004 + k) * 4); x.stroke(); }
+  return woodCv; }
+function wireCurve(c, pts, col, w = 6){
+  c.save(); c.lineCap = 'round'; c.lineJoin = 'round';
+  const path = () => { c.beginPath(); c.moveTo(...pts[0]); for (let i = 1; i < pts.length - 1; i++){ const mx = (pts[i][0] + pts[i + 1][0]) / 2, my = (pts[i][1] + pts[i + 1][1]) / 2; c.quadraticCurveTo(pts[i][0], pts[i][1], mx, my); } c.lineTo(...pts[pts.length - 1]); };
+  c.strokeStyle = 'rgba(0,0,0,.35)'; c.lineWidth = w + 3; c.translate(2, 4); path(); c.stroke(); c.translate(-2, -4);
+  c.strokeStyle = col[0]; c.lineWidth = w; path(); c.stroke();
+  c.strokeStyle = col[1]; c.lineWidth = w * .35; c.translate(-w * .15, -w * .2); path(); c.stroke();
+  c.restore();
+}
+function paperClip(c, x, y, a, flat, alpha = 1){
+  // a gem clip, hanging (flat = 0, seen from the side as a thin loop) or lying (flat = 1)
+  c.save(); c.translate(x, y); c.rotate(a); c.globalAlpha = alpha; const sx = .35 + .65 * (1 - flat * 0) ;
+  c.strokeStyle = 'rgba(0,0,0,.3)'; c.lineWidth = 3.2; c.lineCap = 'round'; c.lineJoin = 'round';
+  const L = 38, w = flat ? 11 : 11 * (.25 + .75 * (1 - flat));
+  const draw = () => { c.beginPath(); c.moveTo(w * .25, L * .5); c.lineTo(w * .25, L * .14); c.arc(0, L * .14, w * .25, 0, Math.PI, false); c.lineTo(-w * .25, L * .86);
+    c.arc(w * .1, L * .86, w * .35, Math.PI, 0, false); c.lineTo(w * .45, L * .08); c.arc(0, L * .08, w * .45, 0, Math.PI, false); c.lineTo(-w * .45, L * .7); };
+  if (flat){ c.save(); c.translate(1.5, 2); c.rotate(0); draw(); c.stroke(); c.restore(); }
+  c.strokeStyle = '#D5DADC'; c.lineWidth = 2.6; draw(); c.stroke();
+  c.strokeStyle = 'rgba(255,255,255,.75)'; c.lineWidth = .8; draw(); c.stroke();
+  c.restore();
+}
+function eDraw(t){
+  const V = E.view, c = V.begin();
+  // background wall and desk
+  c.fillStyle = lin(c, 0, V.y0, 0, 470, [[0, '#121416'], [1, '#1C1F22']]); c.fillRect(V.x0, V.y0, V.x1 - V.x0, 600 - V.y0);
+  const lamp = c.createRadialGradient(560, 120, 20, 560, 200, 620); lamp.addColorStop(0, 'rgba(255,214,160,.12)'); lamp.addColorStop(1, 'rgba(255,214,160,0)'); c.fillStyle = lamp; c.fillRect(V.x0, V.y0, V.x1 - V.x0, 600 - V.y0);
+  c.drawImage(wood(), V.x0 - 50, 590, V.x1 - V.x0 + 100, Math.max(60, V.y1 - 590));
+  c.fillStyle = 'rgba(255,220,180,.08)'; c.fillRect(V.x0, 590, V.x1 - V.x0, 2);
+  const S = strength(), live = E.on, flow = live ? E.t : 0;
+  // field lines of the coil (behind everything else)
+  if (E.field && live){
+    const P = [{x: NX, y: CTOP - 6, q: 1}, {x: NX, y: CBOT + 6, q: -1}], a = clamp(.18 + S / 120, .2, .75);
+    c.save(); c.strokeStyle = 'rgba(90,170,255,' + a + ')'; c.lineWidth = 1.6; c.setLineDash([10, 8]); c.lineDashOffset = -E.t * 30;
+    for (let k = 0; k < 12; k++){ const th = (k + .5) / 12 * 2 * Math.PI; let x = NX + Math.cos(th) * 16, y = CTOP - 6 + Math.sin(th) * 16; c.beginPath(); c.moveTo(x, y);
+      for (let s = 0; s < 700; s++){ let bx = 0, by = 0; for (const p of P){ const dx = x - p.x, dy = y - p.y, r2 = dx * dx + dy * dy + 40, r3 = r2 * Math.sqrt(r2); bx += p.q * dx / r3; by += p.q * dy / r3; }
+        const m = Math.hypot(bx, by); x += bx / m * 3; y += by / m * 3; c.lineTo(x, y); if (Math.hypot(x - NX, y - CBOT - 6) < 12 || y > 590 || y < V.y0 - 50) break; }
+      c.stroke(); }
+    c.restore();
+    txt(c, E.core === 'iron' ? 'N' : 'N', NX + 34, CTOP - 4, 20, 'rgba(232,106,94,.95)'); txt(c, 'S', NX + 34, CBOT + 10, 20, 'rgba(90,134,207,.95)');
+  }
+  // the stand: base, post and arm (wood)
+  const woodLight = ['#C9A27A', '#9A7350', '#6A4A30'];
+  c.save(); c.fillStyle = 'rgba(0,0,0,.4)'; c.beginPath(); c.ellipse(430, 594, 210, 12, 0, 0, 7); c.fill(); c.restore();
+  c.fillStyle = lin(c, 0, 560, 0, 592, [[0, woodLight[0]], [.4, woodLight[1]], [1, woodLight[2]]]); rr(c, 240, 560, 380, 32, 5); c.fill();
+  c.fillStyle = lin(c, 540, 0, 580, 0, [[0, woodLight[1]], [.5, woodLight[0]], [1, woodLight[2]]]); rr(c, 540, 120, 36, 446, 4); c.fill();
+  c.fillStyle = lin(c, 0, 116, 0, 146, [[0, woodLight[0]], [1, woodLight[2]]]); rr(c, 360, 116, 216, 30, 4); c.fill();
+  // tray on the base
+  c.fillStyle = lin(c, 0, 550, 0, 566, [[0, '#3A3F43'], [1, '#202427']]); rr(c, 282, 548, 236, 16, 4); c.fill();
+  // clips that lie in the tray (behind the nail)
+  for (const cl of E.clips) if (!cl.held && cl.flat > .5 && cl.y > 500) paperClip(c, cl.x, cl.y, cl.a, 1);
+  // the core (nail / none / copper rod) and the coil
+  const coreCol = E.core === 'iron' ? ['#EEF1F2', '#9AA1A5', '#555D61'] : ['#FFD2B0', '#C97A4A', '#6E3016'];
+  const turnsVis = E.turns, cy0 = CTOP, cy1 = CBOT, rx = 26, step = (cy1 - cy0) / turnsVis;
+  // back halves of the turns
+  c.save(); c.lineCap = 'round';
+  for (let k = 0; k < turnsVis; k++){ const y = cy0 + (k + .5) * step; c.strokeStyle = '#6E3818'; c.lineWidth = Math.min(4.2, step * .7); c.beginPath(); c.ellipse(NX, y, rx, Math.min(7, step * 1.2), 0, Math.PI, 2 * Math.PI); c.stroke(); }
+  c.restore();
+  if (E.core !== 'none'){
+    c.fillStyle = lin(c, NX - 9, 0, NX + 9, 0, [[0, coreCol[2]], [.35, coreCol[0]], [.6, coreCol[1]], [1, coreCol[2]]]); c.fillRect(NX - 9, NTOP + 6, 18, NTIP - NTOP - 22);
+    if (E.core === 'iron'){ c.beginPath(); c.moveTo(NX - 9, NTIP - 16); c.lineTo(NX, NTIP); c.lineTo(NX + 9, NTIP - 16); c.closePath(); c.fill();
+      c.fillStyle = lin(c, NX - 22, 0, NX + 22, 0, [[0, '#6E777C'], [.4, '#F0F3F4'], [1, '#5C6468']]); rr(c, NX - 22, NTOP - 2, 44, 10, 3); c.fill(); }
+    else { rr(c, NX - 9, NTIP - 22, 18, 10, 4); c.fill(); c.fillStyle = lin(c, NX - 14, 0, NX + 14, 0, [[0, '#6E3016'], [.5, '#E8A57C'], [1, '#6E3016']]); rr(c, NX - 14, NTOP - 2, 28, 10, 3); c.fill(); }
+  } else { c.fillStyle = 'rgba(255,255,255,.05)'; c.fillRect(NX - 9, CTOP, 18, CBOT - CTOP); }
+  // a little hook that holds the core
+  c.fillStyle = '#7C868B'; c.fillRect(NX - 3, 140, 6, 14);
+  // warm coil when strong current
+  const warm = live ? clamp((E.onT - 2) / 5, 0, 1) * clamp((E.cells * E.turns - 60) / 60, 0, 1) : 0;
+  // front halves of the turns
+  c.save(); c.lineCap = 'round';
+  for (let k = 0; k < turnsVis; k++){ const y = cy0 + (k + .5) * step, lw = Math.min(4.6, step * .75), ry = Math.min(7, step * 1.2);
+    c.strokeStyle = warm > 0 ? 'rgb(' + Math.round(201 + 54 * warm) + ',' + Math.round(122 - 30 * warm) + ',' + Math.round(74 - 40 * warm) + ')' : '#C97A4A'; c.lineWidth = lw; c.beginPath(); c.ellipse(NX, y, rx, ry, 0, 0, Math.PI); c.stroke();
+    c.strokeStyle = 'rgba(255,214,180,.75)'; c.lineWidth = lw * .3; c.beginPath(); c.ellipse(NX, y - lw * .15, rx, ry, 0, Math.PI * .25, Math.PI * .75); c.stroke(); }
+  c.restore();
+  // battery holder with cells (right), switch (middle), wires
+  const BX = 700, BY = 500, cw = 70;
+  const nC = E.cells, hw = nC * cw + 24;
+  c.save(); c.fillStyle = 'rgba(0,0,0,.4)'; c.beginPath(); c.ellipse(BX + hw / 2, 596, hw * .6, 10, 0, 0, 7); c.fill(); c.restore();
+  c.fillStyle = lin(c, 0, BY, 0, BY + 60, [[0, '#3A3F43'], [1, '#15181A']]); rr(c, BX, BY + 30, hw, 60, 6); c.fill();
+  for (let k = 0; k < nC; k++){ const x = BX + 12 + k * cw, y = BY + 38;
+    c.fillStyle = lin(c, 0, y, 0, y + 40, [[0, '#5A5F63'], [.4, '#25292C'], [1, '#0F1112']]); rr(c, x, y, cw * .62, 40, 5); c.fill();
+    c.fillStyle = lin(c, 0, y, 0, y + 40, [[0, '#FFB08F'], [.4, '#E8734A'], [1, '#8F3315']]); c.fillRect(x + cw * .6, y, cw * .3, 40);
+    c.fillStyle = '#B9C2C6'; rr(c, x + cw * .9, y + 13, 5, 14, 2); c.fill();
+    txt(c, '+', x + cw * .75, y + 20, 18, '#fff', 'center', 'sans', 700); txt(c, '−', x + cw * .2, y + 20, 18, '#fff', 'center', 'sans', 700); }
+  // knife switch on a little base
+  const SX = 660, SY = 470;
+  c.fillStyle = lin(c, 0, SY, 0, SY + 24, [[0, '#C9A27A'], [1, '#6A4A30']]); rr(c, SX - 60, SY, 120, 24, 4); c.fill();
+  c.fillStyle = '#C9A24A'; rr(c, SX - 50, SY - 12, 12, 14, 2); c.fill(); rr(c, SX + 38, SY - 12, 12, 14, 2); c.fill();
+  const lev = E.on ? 0 : -.75;
+  c.save(); c.translate(SX - 44, SY - 8); c.rotate(lev); c.fillStyle = lin(c, 0, -3, 0, 3, [[0, '#EEF2F3'], [1, '#7C868B']]); c.fillRect(0, -3, 94, 6);
+  c.fillStyle = '#C4552E'; rr(c, 86, -8, 26, 16, 6); c.fill(); c.restore();
+  if (!E.on){ c.save(); c.globalAlpha = .5 + .4 * Math.sin(t * 3); txt(c, 'tap', SX + 60, SY - 66, 15, '#F3DDB0', 'center', 'serif', 400); c.restore(); }
+  // wires: coil top → switch left; switch right → battery +; battery − → coil bottom
+  const eTop = [NX + rx, CTOP + step * .5], eBot = [NX + rx, CBOT - step * .5];
+  const wA = [eTop, [470, 170], [560, 300], [600, 430], [SX - 44, SY - 6]];
+  const bPlus = [BX + hw - 6, BY + 50], bMinus = [BX + 6, BY + 50];
+  const wB = [[SX + 44, SY - 6], [760, 430], [BX + hw + 30, BY + 10], bPlus];
+  const wC = [bMinus, [BX - 40, BY + 70], [520, 520], [470, 400], eBot];
+  wireCurve(c, wA, ['#B3261E', '#F2877C']); wireCurve(c, wB, ['#B3261E', '#F2877C']); wireCurve(c, wC, ['#1E2225', '#6E777C']);
+  // electrons in the wires when the switch is closed (from − round to +)
+  if (live){ const path = [bMinus, ...wC.slice(1), ...[[NX - rx, CBOT], [NX + rx, CTOP]], ...wA, [SX + 44, SY - 6], ...wB.slice(1)];
+    const segs = []; let tot = 0; for (let i = 1; i < path.length; i++){ const l = Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]); segs.push(l); tot += l; }
+    const n = Math.floor(tot / 46), sp = 30 + E.cells * 22;
+    for (let k = 0; k < n; k++){ let d = ((k / n) * tot + flow * sp) % tot, i = 0; while (i < segs.length && d > segs[i]){ d -= segs[i]; i++; } if (i >= segs.length) continue;
+      const f = d / segs[i], ex = path[i][0] + (path[i + 1][0] - path[i][0]) * f, ey = path[i][1] + (path[i + 1][1] - path[i][1]) * f;
+      const g = c.createRadialGradient(ex - 1, ey - 1, .5, ex, ey, 5); g.addColorStop(0, '#D6E6FF'); g.addColorStop(.6, '#4C8CE6'); g.addColorStop(1, 'rgba(30,76,140,0)'); c.fillStyle = g; c.beginPath(); c.arc(ex, ey, 5, 0, 7); c.fill(); } }
+  // clips in the air or held by the nail (in front)
+  for (const cl of E.clips) if (cl.held || cl.flat <= .5 || cl.y <= 500) paperClip(c, cl.x, cl.y, cl.a, cl.flat);
+  // labels
+  txt(c, E.turns + ' turns', NX - 70, (CTOP + CBOT) / 2, 15, 'rgba(238,235,229,.7)', 'right', 'sans', 500);
+  txt(c, E.core === 'iron' ? 'iron nail' : E.core === 'copper' ? 'copper rod' : 'no core', NX - 70, (CTOP + CBOT) / 2 + 22, 15, 'rgba(188,169,234,.85)', 'right', 'serif', 400);
+  txt(c, E.cells + (E.cells > 1 ? ' cells' : ' cell'), BX + hw / 2, BY + 108, 15, 'rgba(238,235,229,.7)', 'center', 'sans', 500);
+}
+function eTick(dt, t){
+  E.t += dt; if (E.on){ E.onT += dt; if (!E.warned && E.onT > 4 && E.cells * E.turns >= 90){ E.warned = true; toast('The coil gets warm! Switch off after a few seconds <i>(wird warm)</i>.'); } }
+  for (const cl of E.clips){
+    if (cl.delay > 0){ cl.delay -= dt; continue; }
+    if (cl.held){ const k = 1 - Math.exp(-dt * 9); cl.x += (cl.tx - cl.x) * k; cl.y += (cl.ty - cl.y) * k; cl.a += (cl.ta - cl.a) * k; cl.flat += (cl.tf - cl.flat) * k; }
+    else if (cl.fall){ cl.vy += 1800 * dt; cl.y += cl.vy * dt; cl.x += (cl.tx - cl.x) * (1 - Math.exp(-dt * 6)); cl.a += (cl.ta - cl.a) * (1 - Math.exp(-dt * 5)); cl.flat += (1 - cl.flat) * (1 - Math.exp(-dt * 6));
+      if (cl.y >= cl.ty){ cl.y = cl.ty; cl.vy = -cl.vy * .25; if (Math.abs(cl.vy) < 40){ cl.vy = 0; cl.fall = false; cl.flat = 1; } } } }
+  eDraw(t);
+}
+function eInit(){
+  E.view = new View($('cvE'), EW, EH); E.view.size(); eNew();
+  const pick = (id, key, num) => { for (const b of $(id).querySelectorAll('button')) b.onclick = () => { setPressed($(id), b); E[key] = num ? +b.dataset.v : b.dataset.v; E.onT = 0; E.warned = false; eSet(); eAside(); }; };
+  pick('eTurns', 'turns', true); pick('eCells', 'cells', true); pick('eCore', 'core', false);
+  $('eSw').onclick = eToggle; $('eRec').onclick = eRecord;
+  $('eField').onclick = () => { E.field = !E.field; $('eField').setAttribute('aria-pressed', String(E.field)); };
+  const cv = $('cvE');
+  cv.addEventListener('pointerdown', e => { const [x, y] = E.view.toWorld(e); if (x > 580 && x < 760 && y > 380 && y < 510) eToggle(); });
+  eAside();
+  new ResizeObserver(() => E.view.size()).observe($('eMain'));
+}
+
+/* =====================================================================================
+   tabs and loop
+   ===================================================================================== */
+let tab = 'field';
+function setTab(t){ tab = t; $('sField').hidden = t !== 'field'; $('sEm').hidden = t !== 'em';
+  $('tField').setAttribute('aria-selected', String(t === 'field')); $('tEm').setAttribute('aria-selected', String(t === 'em'));
+  (t === 'field' ? F.view : E.view).size(); if (t === 'field'){ makeFilings(); F.lines = null; } try { localStorage.setItem('magnetlab-tab', t); } catch (e) {} }
+$('tField').onclick = () => setTab('field'); $('tEm').onclick = () => setTab('em');
+fInit(); eInit();
+try { if (localStorage.getItem('magnetlab-tab') === 'em') setTab('em'); } catch (e) {}
+let last = performance.now();
+function loop(now){ const dt = Math.min(.05, Math.max(0, (now - last) / 1000)); last = now; const t = now / 1000; if (tab === 'field') fTick(dt, t); else eTick(dt, t); requestAnimationFrame(loop); }
+requestAnimationFrame(loop);
+window.addEventListener('keydown', e => { if (e.code === 'Space' && tab === 'em'){ e.preventDefault(); eToggle(); } });
+</script>
+</body></html>

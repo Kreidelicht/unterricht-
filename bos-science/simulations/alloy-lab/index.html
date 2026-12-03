@@ -1,0 +1,643 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Alloy Lab</title>
+<link rel="stylesheet" href="../../assets/fonts/instrument-sans.css"><link rel="stylesheet" href="../../assets/fonts/instrument-serif.css"><link rel="stylesheet" href="../../assets/fonts/ibm-plex-mono.css">
+<style>
+
+/* Layout: the graphite lab bench of the Atoms Lab. Left: the name of what you see and whether it is an element or a compound. Right: one stage where atoms move, meet and join. One quiet rail of controls at the bottom. */
+:root{
+  --bg:#0C0C0D;
+  --line:rgba(236,233,227,.10);
+  --text:#EEEBE5;
+  --muted:#9D988F;
+  --ivory:#E7E0D0;
+  --heat:#F08A5D;
+  --lilac:#BCA9EA;
+  --gold:#D9B26B;
+  --sans:"Instrument Sans","Helvetica Neue",Helvetica,Arial,sans-serif;
+  --serif:"Instrument Serif",Georgia,"Times New Roman",serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:dark;
+}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+.app{box-sizing:border-box;height:100%;display:grid;grid-template-rows:auto minmax(0,1fr);gap:12px;padding-inline:28px;padding-block:16px 14px;
+  background:radial-gradient(120% 90% at 62% 40%,#1B1A1A 0%,var(--bg) 62%)}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;min-width:0;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand img{width:30px;height:30px;border-radius:50%}
+.brand b{font-weight:600;font-size:13px;letter-spacing:.06em;color:var(--ivory)}
+.brand span{color:var(--muted);font-size:13px}
+.seg{display:inline-flex;border:1px solid rgba(236,233,227,.22);border-radius:99px;padding:3px;gap:2px}
+.seg button{border:0;padding:7px 16px}
+.seg button[aria-selected="true"]{background:var(--ivory);color:#151517}
+.head-r{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.seg button[aria-selected="true"] i{color:#3E2F66}
+
+.scene{display:grid;grid-template-columns:minmax(240px,310px) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:14px 28px;min-height:0}
+aside{display:flex;flex-direction:column;gap:18px;min-width:0;align-self:center}
+.eyebrow{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.eyebrow i{font-family:var(--serif);font-style:italic;letter-spacing:0;text-transform:none;color:var(--lilac);font-size:14px}
+.big{margin:4px 0 0;font-family:var(--serif);font-weight:400;font-size:clamp(42px,5vw,70px);line-height:.98;letter-spacing:-.01em;text-wrap:balance}
+.big.swap{animation:swap .55s cubic-bezier(.2,.7,.2,1)}
+@keyframes swap{from{opacity:0;transform:translateY(10px);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
+.de{font-family:var(--serif);font-style:italic;color:var(--lilac);font-size:22px;line-height:1.1;margin-top:4px}
+.made{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;font-size:15px;color:#CFCAC1}
+.made span{display:inline-flex;align-items:center;gap:7px}
+.dot{width:13px;height:13px;border-radius:50%;flex:none;box-shadow:inset -2px -3px 4px rgba(0,0,0,.35),inset 2px 2px 3px rgba(255,255,255,.35)}
+.verdict{display:inline-flex;align-items:baseline;gap:8px;align-self:flex-start;border-radius:99px;padding:6px 14px;font-size:14px;border:1px solid rgba(236,233,227,.25)}
+.verdict b{font-weight:600}
+.verdict i{font-family:var(--serif);font-style:italic;color:var(--lilac);font-size:16px}
+.verdict.el{border-color:rgba(217,178,107,.6);color:#F3DDB0}
+.verdict.cp{border-color:rgba(240,138,93,.6);color:#FFD2BE}
+.verdict.no{color:var(--muted)}
+.p{margin:0;font-size:15px;line-height:1.45;color:#CFCAC1;max-width:32ch}
+.small{font-size:13px;color:var(--muted);line-height:1.45}
+.list{display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--line);padding-top:12px}
+.list div{display:flex;justify-content:space-between;gap:12px;font-size:14px;color:#CFCAC1}
+.list div b{font-family:var(--mono);font-weight:500;color:var(--gold);font-variant-numeric:tabular-nums}
+.steps{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none}
+.steps li{display:flex;gap:10px;align-items:baseline;font-size:14.5px;line-height:1.4;color:var(--muted);transition:color .3s}
+.steps li b{font-family:var(--mono);font-weight:500;font-size:12px;width:16px;flex:none}
+.steps li.on{color:var(--text)}
+.steps li.on b{color:var(--gold)}
+.steps li.done{color:#B9B3A8}
+.props{display:flex;flex-direction:column;gap:7px}
+.props div{display:flex;gap:9px;align-items:center;font-size:14.5px;color:#CFCAC1;transition:opacity .4s}
+.props div.dim{opacity:.35}
+.props .arrow{font-family:var(--serif);color:var(--gold);font-size:20px;line-height:1;margin-left:2px}
+.count{display:grid;grid-template-columns:1fr auto auto;gap:4px 14px;font-size:14px;color:#CFCAC1;border-top:1px solid var(--line);padding-top:12px;align-items:center}
+.count .h{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.count b{font-family:var(--mono);font-weight:500;color:var(--gold);text-align:right;font-variant-numeric:tabular-nums}
+.ok{font-size:14px;color:#F3DDB0;min-height:1.4em}
+
+main{position:relative;min-width:0;min-height:0;border-radius:18px;overflow:hidden;background:#070707;box-shadow:0 0 0 1px var(--line),0 24px 60px rgba(0,0,0,.35)}
+main canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.tag{position:absolute;left:14px;top:12px;font-size:12.5px;color:rgba(238,235,229,.82);background:rgba(12,12,13,.62);border:1px solid rgba(236,233,227,.16);
+  padding:5px 11px;border-radius:99px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.tip{position:absolute;right:14px;bottom:12px;font-size:12.5px;color:rgba(238,235,229,.7);max-width:52%;text-align:right;line-height:1.35}
+
+footer{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px;justify-content:center;border-top:1px solid var(--line);padding-top:12px}
+.group{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.glabel{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-right:4px}
+button{font:inherit;font-size:13.5px;color:var(--text);background:transparent;border:1px solid rgba(236,233,227,.24);
+  border-radius:99px;padding:8px 15px;cursor:pointer;display:inline-flex;align-items:center;gap:7px;transition:background .2s,border-color .2s,color .2s,opacity .2s}
+button:hover{border-color:var(--ivory);background:rgba(236,233,227,.06)}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+button[aria-pressed="true"]{background:var(--ivory);border-color:var(--ivory);color:#151517}
+button[aria-pressed="true"] i{color:#3E2F66}
+button:disabled{opacity:.38;cursor:not-allowed}
+button i{font-family:var(--serif);font-style:italic;color:var(--lilac);font-size:15px}
+button.go{background:var(--gold);border-color:var(--gold);color:#1A1612;font-weight:600}
+button.go:hover{background:#E6C485}
+
+.energy{display:flex;gap:10px;align-items:flex-start;font-size:14.5px;line-height:1.4;color:#FFD2BE;transition:opacity .5s}
+.energy.dim{opacity:0}
+.energy .glow{width:12px;height:12px;border-radius:50%;flex:none;margin-top:4px;background:radial-gradient(circle,#FFF3D6 0%,#F2C66E 45%,#F08A5D 100%);box-shadow:0 0 10px 3px rgba(240,138,93,.55)}
+.energy i{font-family:var(--serif);font-style:italic;color:var(--lilac);font-size:16px}
+.thermo{position:absolute;right:14px;top:12px;display:flex;flex-direction:column;align-items:center;gap:0;pointer-events:none;padding:8px 10px 9px;border-radius:14px;background:rgba(12,12,13,.62);border:1px solid rgba(236,233,227,.12);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.thermo .tube{position:relative;width:10px;height:clamp(90px,24vh,150px);border-radius:6px 6px 0 0;border:1px solid rgba(236,233,227,.28);border-bottom:0;background:rgba(236,233,227,.04);overflow:hidden}
+.thermo .fill{position:absolute;left:2px;right:2px;bottom:0;border-radius:3px 3px 0 0;background:linear-gradient(to top,#F08A5D,#F2C66E);transition:height .25s linear}
+.thermo .bulb{width:20px;height:20px;border-radius:50%;margin-top:-2px;border:1px solid rgba(236,233,227,.28);background:radial-gradient(circle at 38% 35%,#FFD9B8,#F08A5D 55%,#B5491F)}
+.thermo .tl{margin-top:6px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);text-align:center;line-height:1.3}
+.thermo .tl i{display:block;font-family:var(--serif);font-style:italic;letter-spacing:0;text-transform:none;color:var(--lilac);font-size:13px}
+.thermo .hot{font-size:10.5px;color:rgba(238,235,229,.55);margin-bottom:4px;letter-spacing:.08em;text-transform:uppercase}
+.toast{position:absolute;left:14px;bottom:12px;display:flex;gap:9px;align-items:center;font-size:13px;color:#FFE3D2;background:rgba(12,12,13,.7);border:1px solid rgba(240,138,93,.45);
+  padding:6px 13px;border-radius:99px;opacity:0;transform:translateY(6px);transition:opacity .35s,transform .35s;pointer-events:none;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.toast.on{opacity:1;transform:none}
+.toast i{font-family:var(--serif);font-style:italic;color:var(--lilac);font-size:15px}
+.toast .glow{width:10px;height:10px;border-radius:50%;background:radial-gradient(circle,#FFF3D6 0%,#F2C66E 45%,#F08A5D 100%);box-shadow:0 0 8px 2px rgba(240,138,93,.55)}
+@media (max-width:860px),(max-height:560px){
+  html,body{height:auto}
+  .app{height:auto;padding-inline:16px}
+  .scene{grid-template-columns:minmax(0,1fr)}
+  main{height:clamp(340px,96vw,600px);order:1}
+  aside{order:2;align-self:start}
+  footer{order:3}
+}
+@media (prefers-reduced-motion:reduce){.big.swap{animation:none}}
+
+
+/* ---- Alloy Lab additions: a pot of hot metal and a block of layers, the bar of metal on the left ---- */
+.verdict.mx{border-color:rgba(188,169,234,.6);color:#E3D9FF}
+.tbl{display:grid;grid-template-columns:1fr auto;gap:6px 16px;font-size:14px;color:#CFCAC1;border-top:1px solid var(--line);padding-top:12px;align-items:center}
+.tbl .h{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.tbl .h.r{text-align:right}
+.tbl b{font-family:var(--mono);font-weight:500;color:var(--gold);text-align:right;font-variant-numeric:tabular-nums;letter-spacing:.08em}
+.tbl b.no{color:var(--muted);letter-spacing:0}
+.tbl b.soft{color:#FFD2BE;letter-spacing:0}
+.tbl b.hard{color:#F3DDB0;letter-spacing:0}
+.tbl i{font-family:var(--serif);font-style:italic;color:var(--lilac);font-size:15px}
+.seg2{display:inline-flex;border:1px solid rgba(236,233,227,.22);border-radius:99px;padding:3px;gap:2px;flex-wrap:wrap;justify-content:center}
+.seg2 button{border:0;padding:7px 13px}
+.seg2 button[aria-pressed="true"]{background:var(--ivory);color:#151517}
+.seg2 button[aria-pressed="true"] i{color:#3E2F66}
+.go i{color:#3E2F66}
+.recipe{font-size:14px;line-height:1.45;color:#F3DDB0;border-left:2px solid var(--gold);padding-left:12px;max-width:34ch;margin:0}
+.recipe i{font-family:var(--serif);font-style:italic;color:var(--lilac);font-size:15.5px}
+.p i,.steps i{font-family:var(--serif);font-style:italic;color:var(--lilac);font-size:16px}
+.bar{display:flex;align-items:center;gap:14px}
+.ingot{position:relative;width:96px;height:40px;flex:none;border-radius:7px 7px 4px 4px;transition:background .9s;
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.35),inset 0 -6px 10px rgba(0,0,0,.35),0 10px 18px rgba(0,0,0,.45)}
+.ingot::after{content:"";position:absolute;left:10px;right:22px;top:7px;height:5px;border-radius:4px;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.55),rgba(255,255,255,0))}
+.bar .small{max-width:22ch}
+.made{margin-top:0}
+.tag{max-width:calc(100% - 150px)}
+@media (max-width:860px),(max-height:560px){
+  main{height:clamp(270px,68vw,600px)}
+  .tag{max-width:calc(100% - 86px);font-size:12px}
+  .thermo{padding:6px 7px 7px}
+  .thermo .tube{height:64px}
+  .thermo .tl{display:none}
+}
+</style>
+
+<div class="app">
+  <header>
+    <div class="brand"><img alt="" src="data:image/png;base64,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"><b>BOUNDLESS | ONLINESCHOOL</b><span>Science · Class 7/8 · Lesson 13 · Alloys</span></div>
+    <div class="head-r"><div class="seg" role="tablist" aria-label="Simulation">
+      <button id="tMake" role="tab" type="button" aria-selected="true">Make an alloy <i>Legierung herstellen</i></button>
+      <button id="tPush" role="tab" type="button" aria-selected="false">Push the layers <i>Schichten verschieben</i></button>
+    </div></div>
+  </header>
+
+  <!-- ===================================================== MAKE AN ALLOY -->
+  <section class="scene" id="sMake">
+    <aside>
+      <div>
+        <div class="eyebrow">Zoom into the hot pot <i>(Blick in den Tiegel)</i></div>
+        <div class="big" id="mName">Iron</div>
+        <div class="de" id="mDe">Eisen</div>
+      </div>
+      <div class="bar"><div class="ingot" id="mIngot"></div><div class="small" id="mBarTxt">A piece of pure iron</div></div>
+      <div class="made" id="mMade"></div>
+      <ol class="steps" id="mSteps"></ol>
+      <div class="verdict mx" id="mVerdict" hidden><b>Alloy</b> a mixture of a metal with other elements <i>Legierung</i></div>
+      <div class="tbl" id="mTbl" hidden></div>
+      <p class="recipe" id="mFact" hidden></p>
+    </aside>
+    <main id="mMain">
+      <canvas id="cvM" aria-label="Atoms of a metal in a hot pot"></canvas>
+      <div class="tag" id="mTag">Solid iron. Heat it!</div>
+      <div class="thermo" aria-hidden="true"><div class="hot" id="mDeg">20 °C</div><div class="tube"><div class="fill" id="mFill" style="height:4%"></div></div><div class="bulb"></div><div class="tl">Temperature<i>Temperatur</i></div></div>
+    </main>
+    <footer>
+      <div class="seg2" role="group" aria-label="Alloy" id="mPick">
+        <button type="button" data-r="steel" aria-pressed="true">Steel <i>Stahl</i></button>
+        <button type="button" data-r="stainless" aria-pressed="false">Stainless steel <i>Edelstahl</i></button>
+        <button type="button" data-r="brass" aria-pressed="false">Brass <i>Messing</i></button>
+        <button type="button" data-r="bronze" aria-pressed="false">Bronze <i>Bronze</i></button>
+        <button type="button" data-r="gold18" aria-pressed="false">18 carat gold <i>18 Karat</i></button>
+      </div>
+      <div class="group">
+        <button type="button" class="go" id="mGo">Heat it <i>erhitzen</i></button>
+        <button type="button" id="mAgain">Start again</button>
+      </div>
+    </footer>
+  </section>
+
+  <!-- ===================================================== PUSH THE LAYERS -->
+  <section class="scene" id="sPush" hidden>
+    <aside>
+      <div>
+        <div class="eyebrow">Zoom into a metal <i>(ins Metall hineinzoomen)</i></div>
+        <div class="big" id="pName">Pure copper</div>
+        <div class="de" id="pDe">reines Kupfer</div>
+      </div>
+      <div class="made" id="pMade"></div>
+      <div class="verdict" id="pVerdict" hidden></div>
+      <p class="p" id="pNote">Push the top layers to the right. Do they slide?</p>
+      <div class="tbl" id="pTbl"></div>
+      <p class="recipe" id="pRule" hidden><b>Rule</b> <i>(Merke)</i>: In an alloy, atoms of a different size stop the layers from sliding. So an alloy is harder than the pure metal.</p>
+    </aside>
+    <main id="pMain">
+      <canvas id="cvP" aria-label="Layers of metal atoms. Drag the top layers to the right."></canvas>
+      <div class="tag" id="pTag">Drag the pusher to the right</div>
+    </main>
+    <footer>
+      <div class="seg2" role="group" aria-label="Metal" id="pPick">
+        <button type="button" data-m="cu" aria-pressed="true">Pure copper <i>Kupfer</i></button>
+        <button type="button" data-m="bronze" aria-pressed="false">Bronze <i>Bronze</i></button>
+        <button type="button" data-m="fe" aria-pressed="false">Pure iron <i>Eisen</i></button>
+        <button type="button" data-m="steel" aria-pressed="false">Steel <i>Stahl</i></button>
+      </div>
+      <div class="group">
+        <button type="button" class="go" id="pGo">Push <i>schieben</i></button>
+        <button type="button" id="pAgain">Start again</button>
+      </div>
+    </footer>
+  </section>
+</div>
+
+<script>
+'use strict';
+/* ---------- elements: colours of the shiny metal spheres ---------- */
+const EL = {
+  Fe: {en:'iron',     de:'Eisen',       c:['#8A9197','#E4E8EB','#373D42']},
+  C:  {en:'carbon',   de:'Kohlenstoff', c:['#4A5256','#B9C2C6','#15191B']},
+  Cr: {en:'chromium', de:'Chrom',       c:['#8FA3B8','#E8F0F8','#3E5064']},
+  Ni: {en:'nickel',   de:'Nickel',      c:['#B3A98F','#F5F0E0','#5D5541']},
+  Cu: {en:'copper',   de:'Kupfer',      c:['#C9774D','#FFD7BD','#6A2B12']},
+  Zn: {en:'zinc',     de:'Zink',        c:['#9FAAB3','#F0F4F7','#4C5862']},
+  Sn: {en:'tin',      de:'Zinn',        c:['#D7D3C8','#FFFFFF','#736E62']},
+  Au: {en:'gold',     de:'Gold',        c:['#E0B43C','#FFF2B5','#7D5A0C']},
+  Ag: {en:'silver',   de:'Silber',      c:['#C8CFD5','#FFFFFF','#69737B']}
+};
+const R0 = .47;            // radius of a base atom (the spacing of the layers is 1)
+const cap = s => s[0].toUpperCase() + s.slice(1);
+const ING = {
+  iron:['#B9BEC2','#7C8389','#41474C'], steel:['#D3D8DC','#8E969C','#4B5257'], stainless:['#F1F4F6','#B4BCC2','#6A7379'],
+  copper:['#F4B08A','#C46A3F','#6E3016'], brass:['#F6DF8F','#C9A23E','#6F5615'], bronze:['#E8BC83','#A8743A','#5A3A16'],
+  gold:['#FFE58A','#DDAF2E','#7E5A08'], gold18:['#FBE3A0','#D3A548','#7A5717']
+};
+/* the five recipes. r = radius in the model (the differences in size are made a bit bigger, so you can see them) */
+const RECIPES = {
+  steel:    {name:'Steel', de:'Stahl', base:'Fe', mp:1538, ing:'steel', baseIng:'iron', hard:[2, 4],
+             add:[{el:'C', n:6, r:.22, hole:true}], addBtn:'Add carbon <i>Kohlenstoff dazu</i>', addTxt:'a little carbon',
+             fact:'Steel is iron with a little carbon. The tiny carbon atoms sit in the gaps between the iron atoms. Steel is much harder and stronger than iron: bridges, cars, tools.'},
+  stainless:{name:'Stainless steel', de:'Edelstahl', base:'Fe', mp:1538, ing:'stainless', baseIng:'iron', hard:[2, 4],
+             add:[{el:'Cr', n:11, r:.49}, {el:'Ni', n:5, r:.455}], addBtn:'Add chromium and nickel <i>Chrom und Nickel dazu</i>', addTxt:'chromium and nickel',
+             fact:'Stainless steel is iron with chromium and nickel. It is hard and it does not rust <i>(rostet nicht)</i>: spoons, pots and sinks.'},
+  brass:    {name:'Brass', de:'Messing', base:'Cu', mp:1085, ing:'brass', baseIng:'copper', hard:[2, 3],
+             add:[{el:'Zn', n:20, r:.53}], addBtn:'Add zinc <i>Zink dazu</i>', addTxt:'zinc',
+             fact:'Brass is copper with zinc. It looks like gold, but it is cheaper and harder than copper: keys, door handles, trumpets.'},
+  bronze:   {name:'Bronze', de:'Bronze', base:'Cu', mp:1085, ing:'bronze', baseIng:'copper', hard:[2, 4],
+             add:[{el:'Sn', n:8, r:.6}], addBtn:'Add tin <i>Zinn dazu</i>', addTxt:'tin',
+             fact:'Bronze is copper with tin. People made bronze more than 5000 years ago, in the Bronze Age <i>(Bronzezeit)</i>: bells, medals and statues.'},
+  gold18:   {name:'18 carat gold', de:'18-karätiges Gold', base:'Au', mp:1064, ing:'gold18', baseIng:'gold', hard:[1, 3],
+             add:[{el:'Cu', n:10, r:.39}, {el:'Ag', n:5, r:.47}], addBtn:'Add copper and silver <i>Kupfer und Silber dazu</i>', addTxt:'copper and silver',
+             fact:'Pure gold (24 carat) is very soft. 18 carat gold is 3 parts gold and 1 part copper and silver. A ring of 18 carat gold does not bend or scratch so easily.'}
+};
+const dots = n => '●'.repeat(n) + '○'.repeat(5 - n);
+const ingot = c => `linear-gradient(172deg,${c[0]} 0%,${c[1]} 48%,${c[2]} 100%)`;
+const made = list => list.map(([el, r, extra]) => `<span><span class="dot" style="background:radial-gradient(circle at 35% 32%,${EL[el].c[1]},${EL[el].c[0]} 50%,${EL[el].c[2]});width:${Math.round(10 + r * 12)}px;height:${Math.round(10 + r * 12)}px"></span>${cap(EL[el].en)}${extra || ''}</span>`).join('');
+
+/* ---------- drawing helpers ---------- */
+const spriteCache = new Map();
+function sphereSprite(r, c){
+  const key = r.toFixed(1) + c[0]; if (spriteCache.has(key)) return spriteCache.get(key);
+  const s = Math.ceil(r * 2 + 6), cv = document.createElement('canvas'); cv.width = cv.height = s; const x = cv.getContext('2d');
+  const g = x.createRadialGradient(s/2 - r*.35, s/2 - r*.38, r*.06, s/2, s/2, r*1.02);
+  g.addColorStop(0, c[1]); g.addColorStop(.45, c[0]); g.addColorStop(1, c[2]);
+  x.fillStyle = g; x.beginPath(); x.arc(s/2, s/2, r, 0, 7); x.fill();
+  x.save(); x.beginPath(); x.arc(s/2, s/2, r, 0, 7); x.clip();
+  const rim = x.createRadialGradient(s/2 + r*.5, s/2 + r*.55, r*.1, s/2 + r*.5, s/2 + r*.55, r*.9);
+  rim.addColorStop(0, 'rgba(255,255,255,.22)'); rim.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = rim; x.fillRect(0, 0, s, s); x.restore();
+  x.fillStyle = 'rgba(255,255,255,.55)'; x.beginPath(); x.ellipse(s/2 - r*.34, s/2 - r*.4, r*.27, r*.16, -.6, 0, 7); x.fill();
+  x.fillStyle = 'rgba(255,255,255,.8)'; x.beginPath(); x.arc(s/2 - r*.42, s/2 - r*.44, r*.06, 0, 7); x.fill();
+  if (spriteCache.size > 300) spriteCache.clear(); spriteCache.set(key, cv); return cv;
+}
+const shadowCache = new Map();
+function shadowSprite(r){
+  const key = r.toFixed(1); if (shadowCache.has(key)) return shadowCache.get(key);
+  const s = Math.ceil(r * 3.2), cv = document.createElement('canvas'); cv.width = cv.height = s; const x = cv.getContext('2d');
+  const g = x.createRadialGradient(s/2, s/2, r * .2, s/2, s/2, r * 1.5); g.addColorStop(0, 'rgba(0,0,0,.55)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+  x.fillStyle = g; x.fillRect(0, 0, s, s); if (shadowCache.size > 100) shadowCache.clear(); shadowCache.set(key, cv); return cv;
+}
+class View {
+  constructor(cv, w, h){ this.cv = cv; this.ctx = cv.getContext('2d'); this.w = w; this.h = h; this.s = 30; this.ox = 0; this.oy = 0; this.d = 1; }
+  size(){ const r = this.cv.getBoundingClientRect(), d = Math.min(window.devicePixelRatio || 1, 2);
+    this.cv.width = Math.max(2, Math.round(r.width * d)); this.cv.height = Math.max(2, Math.round(r.height * d)); this.d = d;
+    this.s = Math.min(this.cv.width / this.w, this.cv.height / this.h); this.ox = (this.cv.width - this.w * this.s) / 2; this.oy = (this.cv.height - this.h * this.s) / 2; }
+  X(x){ return this.ox + x * this.s; } Y(y){ return this.oy + (this.h - y) * this.s; }
+  toWorld(px, py){ return [(px * this.d - this.ox) / this.s, this.h - (py * this.d - this.oy) / this.s]; }
+  bg(){ const c = this.ctx, W = this.cv.width, H = this.cv.height;
+    c.clearRect(0, 0, W, H);
+    const g = c.createRadialGradient(W * .5, H * .42, 10, W * .5, H * .5, Math.max(W, H) * .75);
+    g.addColorStop(0, '#1C1B1C'); g.addColorStop(1, '#080808'); c.fillStyle = g; c.fillRect(0, 0, W, H); }
+  atoms(list, tint){ const c = this.ctx, s = this.s;
+    for (const a of list){ const r = a.r * s, sh = shadowSprite(r); c.globalAlpha = .5; c.drawImage(sh, this.X(a.dx) + r * .18 - sh.width / 2, this.Y(a.dy) + r * .32 - sh.height / 2); }
+    c.globalAlpha = 1;
+    for (const a of list){ const r = a.r * s, spr = sphereSprite(r, EL[a.el].c); c.drawImage(spr, this.X(a.dx) - spr.width / 2, this.Y(a.dy) - spr.height / 2);
+      if (a.ring > .01){ c.strokeStyle = `rgba(240,138,93,${a.ring})`; c.lineWidth = Math.max(1.5, s * .06); c.beginPath(); c.arc(this.X(a.dx), this.Y(a.dy), r + s * .09, 0, 7); c.stroke(); } }
+  }
+  label(t, x, y, o = {}){ const c = this.ctx; c.font = `${o.w || 500} ${Math.round(Math.max(11 * this.d, this.s * (o.size || .36)))}px "Instrument Sans",Helvetica,Arial,sans-serif`;
+    c.fillStyle = o.col || 'rgba(238,235,229,.72)'; c.textAlign = o.align || 'center'; c.textBaseline = 'middle'; c.fillText(t, this.X(x), this.Y(y)); }
+}
+function rr(c, x, y, w, h, r){ c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+/* atoms of a different size bend the layers around them a little */
+function bend(a, odd, x, y){ if (a.hole || Math.abs(a.r - R0) > .02) return [x, y];
+  let ox = x, oy = y; for (const b of odd){ const dx = x - b.x, dy = y - b.y, d = Math.hypot(dx, dy); if (d < 1.6 && d > .01){
+    const f = (b.hole ? .07 : (b.r - R0) * .55) * (1 - d / 1.6) * 1.6; ox += dx / d * f; oy += dy / d * f; } }
+  return [ox, oy]; }
+const ease = t => t < 0 ? 0 : t > 1 ? 1 : t * t * (3 - 2 * t);
+const $ = id => document.getElementById(id);
+function swap(el, txt){ if (el.textContent === txt) return; el.textContent = txt; el.classList.remove('swap'); void el.offsetWidth; el.classList.add('swap'); }
+
+/* =====================================================================================
+   1  MAKE AN ALLOY: melt the metal, add the other element, stir, let it cool
+   ===================================================================================== */
+const M = {W: 16, H: 10.8, cols: 10, rows: 6, x0: 1.9, y0: 1.6, mt: .6, hold: .7};
+let MK;   // state
+function mSite(c, r){ return [M.x0 + .5 + c, M.y0 + .5 + r]; }
+function mNew(key){
+  const R = RECIPES[key], hole = R.add.some(a => a.hole), nAdd = R.add.reduce((s, a) => s + (a.hole ? 0 : a.n), 0);
+  const nBase = M.cols * M.rows - nAdd, atoms = [];
+  for (let i = 0; i < nBase; i++){ const c = i % M.cols, r = Math.floor(i / M.cols), [x, y] = mSite(c, r);
+    atoms.push(mAtom(R.base, R0, x, y)); }
+  const view = MK && MK.view;
+  MK = {view, key, R, atoms, T: 0, phase: 'solid', time: 0, stir: 0, flame: 0, freeze: 0, drag: null, hole, msg: '', added: false};
+  mUI();
+}
+function mAtom(el, r, x, y){ return {el, r, x, y, px: x, py: y, sx: x, sy: y, dx: x, dy: y, ph: Math.random() * 6.283, ph2: Math.random() * 6.283, w: 7 + Math.random() * 5, ring: 0, liquid: false}; }
+function mUI(){
+  const R = MK.R, b = EL[R.base], p = MK.phase, done = p === 'done';
+  swap($('mName'), done ? R.name : cap(b.en)); swap($('mDe'), done ? R.de : b.de);
+  $('mIngot').style.background = ingot(ING[done ? R.ing : R.baseIng]);
+  $('mBarTxt').textContent = done ? `A piece of ${R.name.toLowerCase()}: ${b.en} + ${R.addTxt}` : `A piece of pure ${b.en}`;
+  const legend = [[R.base, R0]]; if (MK.added || done) for (const a of R.add) legend.push([a.el, a.r]);
+  $('mMade').innerHTML = made(legend);
+  const st = [`Heat the ${b.en} until it melts.`, `Add ${R.addTxt}.`, 'Stir the hot liquid metal. <i>umrühren</i>', 'Let it cool. It becomes solid again.'];
+  const at = {solid: 0, heating: 0, molten: 1, adding: 1, added: 2, stirring: 2, stirred: 3, cooling: 3, done: 4}[p];
+  $('mSteps').innerHTML = st.map((t, i) => `<li class="${i < at ? 'done' : i === at ? 'on' : ''}"><b>${i + 1}</b><span>${t}</span></li>`).join('');
+  $('mVerdict').hidden = !done; $('mTbl').hidden = !done; $('mFact').hidden = !done;
+  if (done){ $('mTbl').innerHTML = `<span class="h">Hardness <i>Härte</i></span><span></span><span>Pure ${b.en}</span><b>${dots(R.hard[0])}</b><span>${R.name}</span><b>${dots(R.hard[1])}</b>`; $('mFact').innerHTML = R.fact; }
+  const go = $('mGo');
+  go.innerHTML = {solid: 'Heat it <i>erhitzen</i>', heating: 'Heating …', molten: R.addBtn, adding: R.addBtn, added: 'Stir <i>umrühren</i>', stirring: 'Stirring …',
+    stirred: 'Let it cool <i>abkühlen</i>', cooling: 'Cooling …', done: 'Start again <i>neu</i>'}[p];
+  go.disabled = ['heating', 'adding', 'stirring', 'cooling'].includes(p); go.hidden = done;
+  $('mTag').textContent = mTag();
+}
+function mTag(){
+  const R = MK.R, b = EL[R.base].en, p = MK.phase;
+  if (p === 'solid') return `Solid ${b}: the atoms sit in neat layers. Heat it!`;
+  if (p === 'heating') return MK.T < M.mt ? 'The atoms vibrate more and more …' : `Melted! Liquid ${b}: the atoms move around.`;
+  if (p === 'molten') return `Liquid ${b} at ${R.mp} °C and more. Now add ${R.addTxt}.`;
+  if (p === 'adding' || p === 'added') return 'The new atoms are still on top. Stir! (or drag in the pot)';
+  if (p === 'stirring') return 'Stirring … the atoms get mixed.';
+  if (p === 'stirred') return 'Now the atoms are mixed. Let it cool.';
+  if (p === 'cooling') return MK.T > M.mt ? 'It cools down …' : 'Solid again! The atoms find their places in the layers.';
+  return `${R.name}: an alloy. The atoms are mixed, but not joined.`;
+}
+function mGo(){
+  const p = MK.phase;
+  if (p === 'solid') MK.phase = 'heating';
+  else if (p === 'molten'){ MK.phase = 'adding'; mAdd(); }
+  else if (p === 'added'){ MK.phase = 'stirring'; MK.stir = 3; }
+  else if (p === 'stirred'){ MK.phase = 'cooling'; }
+  else if (p === 'done'){ mNew(MK.key); return; }
+  mUI();
+}
+function mAdd(){
+  const list = []; for (const a of MK.R.add) for (let i = 0; i < a.n; i++) list.push(a);
+  list.sort(() => Math.random() - .5);
+  list.forEach((a, i) => { const x = M.x0 + .7 + Math.random() * (M.cols - 1.4), y = 9.4 + (i % 4) * .55 + Math.random() * .3;
+    const at = mAtom(a.el, a.r, x, y); at.liquid = true; at.hole = !!a.hole; at.born = MK.time + i * .05; at.px = x; at.py = y + .02; MK.atoms.push(at); });
+  MK.added = true; setTimeout(() => { if (MK.phase === 'adding'){ MK.phase = 'added'; mUI(); } }, 1400);
+}
+/* freeze: put every atom on a place in the layers. The added atoms end up spread through the whole piece (well stirred),
+   each one goes to a free place near it, and the base atoms fill the rest row by row from the bottom */
+function spread(places, k, gap){
+  let pick = [];
+  for (let g = gap; g >= 0 && pick.length < k; g -= .5){ pick = [];
+    for (const p of [...places].sort(() => Math.random() - .5)){ if (pick.length >= k) break;
+      if (pick.every(q => Math.hypot(q[0] - p[0], q[1] - p[1]) >= g)) pick.push(p); } }
+  return pick;
+}
+function nearest(atoms, places){
+  const free = places.slice();
+  for (const a of [...atoms].sort(() => Math.random() - .5)){ let bi = 0, bd = 1e9;
+    free.forEach((h, i) => { const d = (h[0] - a.x) ** 2 + (h[1] - a.y) ** 2; if (d < bd){ bd = d; bi = i; } });
+    const h = free.splice(bi, 1)[0]; a.sx = h[0]; a.sy = h[1]; }
+}
+function mFreeze(){
+  const base = MK.atoms.filter(a => a.el === MK.R.base && !a.hole), extra = MK.atoms.filter(a => a.el !== MK.R.base && !a.hole), holes = MK.atoms.filter(a => a.hole);
+  const sites = []; for (let r = 0; r < M.rows; r++) for (let c = 0; c < M.cols; c++) sites.push(mSite(c, r));
+  const chosen = spread(sites, extra.length, 1.9); nearest(extra, chosen);
+  const rest = sites.filter(p => !chosen.includes(p));
+  base.sort((a, b) => a.y - b.y); let i = 0;
+  for (let r = 0; r < M.rows; r++){ const row = rest.filter(p => Math.abs(p[1] - (M.y0 + .5 + r)) < .01).sort((a, b) => a[0] - b[0]);
+    const grp = base.slice(i, i + row.length).sort((a, b) => a.x - b.x); i += row.length;
+    grp.forEach((a, j) => { a.sx = row[j][0]; a.sy = row[j][1]; }); }
+  const gaps = []; for (let r = 0; r < M.rows - 1; r++) for (let c = 0; c < M.cols - 1; c++) gaps.push([M.x0 + 1 + c, M.y0 + 1 + r]);
+  nearest(holes, spread(gaps, holes.length, 2.6));
+  for (const a of MK.atoms){ a.fx = a.x; a.fy = a.y; a.liquid = false; }
+  MK.freeze = 1e-6;
+}
+function mPhysics(h){
+  const A = MK.atoms.filter(a => a.liquid && (a.born === undefined || a.born <= MK.time)), T = MK.T, g = 26 * h * h;
+  const xl = M.x0, xr = M.x0 + M.cols, yb = M.y0, cx = M.x0 + M.cols / 2, cy = M.y0 + 3;
+  const stir = MK.stir > 0 ? Math.min(1, MK.stir) : 0;
+  for (const a of A){
+    let vx = (a.x - a.px) * .985, vy = (a.y - a.py) * .985;
+    const jit = T * (.010 + stir * .008); vx += (Math.random() - .5) * jit; vy += (Math.random() - .5) * jit;
+    if (stir){ const sx = cx + 3 * Math.sin(MK.time * 1.9), sgn = Math.sin(MK.time * 1.3) > 0 ? 1 : -1, dx = a.x - sx, dy = a.y - cy, d = Math.hypot(dx, dy) + .6;
+      vx += -dy / d * .0026 * stir * sgn; vy += dx / d * .0026 * stir * sgn; }
+    if (MK.drag && MK.drag.on){ const dx = a.x - MK.drag.x, dy = a.y - MK.drag.y, d2 = dx * dx + dy * dy; if (d2 < 2.6){ const k = (1 - d2 / 2.6) * .5; vx += (MK.drag.vx * h - vx) * k * .3; vy += (MK.drag.vy * h - vy) * k * .3; } }
+    const sp = Math.hypot(vx, vy), mx = .06; if (sp > mx){ vx *= mx / sp; vy *= mx / sp; }
+    a.px = a.x; a.py = a.y; a.x += vx; a.y += vy - g * Math.min(1, a.r / R0);
+  }
+  for (let it = 0; it < 3; it++){
+    for (let i = 0; i < A.length; i++){ const a = A[i];
+      for (let j = i + 1; j < A.length; j++){ const b = A[j], dx = b.x - a.x, dy = b.y - a.y, md = (a.r + b.r) * 1.04, d2 = dx * dx + dy * dy;
+        if (d2 < md * md && d2 > 1e-9){ const d = Math.sqrt(d2), o = (md - d) / d * .5; a.x -= dx * o; a.y -= dy * o; b.x += dx * o; b.y += dy * o; } } }
+    for (const a of A){ if (a.x < xl + a.r) a.x = xl + a.r; if (a.x > xr - a.r) a.x = xr - a.r; if (a.y < yb + a.r) a.y = yb + a.r;
+      if (a.y < 8.6) a.inside = true; if (a.inside && a.y > 8.9 - a.r){ a.y = 8.9 - a.r; if (a.py < a.y) a.py = a.y; } }
+  }
+}
+function mTick(dt){
+  MK.time += dt; const p = MK.phase;
+  const target = p === 'heating' || p === 'molten' || p === 'adding' || p === 'added' || p === 'stirring' || p === 'stirred' ? M.hold : 0;
+  const was = MK.T;
+  if (MK.T < target) MK.T = Math.min(target, MK.T + dt * .26); else if (MK.T > target) MK.T = Math.max(target, MK.T - dt * .24);
+  MK.flame += ((target > 0 ? 1 : 0) - MK.flame) * Math.min(1, dt * 4);
+  if (was < M.mt && MK.T >= M.mt){ for (const a of MK.atoms){ a.liquid = true; a.px = a.x + (Math.random() - .5) * .03; a.py = a.y + (Math.random() - .5) * .03; } mUI(); }
+  if (p === 'heating' && MK.T >= M.hold){ MK.phase = 'molten'; mUI(); }
+  if (p === 'cooling' && was >= M.mt && MK.T < M.mt){ mFreeze(); mUI(); }
+  if (p === 'cooling' && MK.T <= 0 && MK.freeze >= 1){ MK.phase = 'done'; mUI(); }
+  if (MK.stir > 0){ MK.stir -= dt; if (MK.stir <= 0 && p === 'stirring'){ MK.phase = 'stirred'; mUI(); } }
+  if (MK.drag && MK.drag.on && (p === 'added' || p === 'stirring')){ MK.drag.moved += dt; if (MK.drag.moved > 1.4 && p === 'added'){ MK.phase = 'stirred'; mUI(); } }
+  const n = Math.max(1, Math.round(dt / (1 / 120))), h = dt / n;
+  for (let i = 0; i < n; i++) mPhysics(h);
+  if (MK.freeze > 0 && MK.freeze < 1) MK.freeze = Math.min(1, MK.freeze + dt * .8);
+  const amp = .015 + Math.min(MK.T, M.mt) * .11, odd = MK.atoms.filter(a => !a.liquid && (a.hole || Math.abs(a.r - R0) > .02));
+  for (const a of MK.atoms){
+    if (a.liquid){ a.dx = a.x; a.dy = a.y; continue; }
+    let bx = a.sx, by = a.sy;
+    if (MK.freeze > 0 && MK.freeze < 1){ const e = ease(MK.freeze); bx = a.fx + (a.sx - a.fx) * e; by = a.fy + (a.sy - a.fy) * e; }
+    a.x = bx; a.y = by; const [ox, oy] = bend(a, odd, bx, by);
+    a.dx = ox + Math.sin(MK.time * a.w + a.ph) * amp; a.dy = oy + Math.cos(MK.time * a.w * 1.3 + a.ph2) * amp;
+  }
+  $('mFill').style.height = (4 + MK.T * 92) + '%';
+  $('mDeg').textContent = Math.round((20 + MK.T / M.mt * (MK.R.mp - 20)) / 10) * 10 + ' °C';
+  if (p === 'heating' || p === 'cooling' || p === 'stirring') $('mTag').textContent = mTag();
+  mDraw();
+}
+function mDraw(){
+  const v = MK.view, c = v.ctx, s = v.s, T = MK.T; v.bg();
+  const ox = M.x0 - .6, ow = M.cols + 1.2, top = 9.0, bot = M.y0 - .6;
+  // flame under the pot
+  if (MK.flame > .02){ c.save(); c.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 9; i++){ const x = M.x0 + .6 + i * (M.cols - 1.2) / 8, hgt = (.55 + .25 * Math.sin(MK.time * 9 + i * 1.7) + .12 * Math.sin(MK.time * 23 + i)) * MK.flame, w = .42;
+      const X = v.X(x), Yb = v.Y(.12), Yt = v.Y(.12 + hgt * 1.25);
+      const g = c.createLinearGradient(0, Yb, 0, Yt); g.addColorStop(0, `rgba(80,130,255,${.75 * MK.flame})`); g.addColorStop(.35, `rgba(255,150,70,${.8 * MK.flame})`); g.addColorStop(1, 'rgba(255,210,140,0)');
+      c.fillStyle = g; c.beginPath(); c.moveTo(X - w * s, Yb); c.quadraticCurveTo(X - w * s * .8, (Yb + Yt) / 2, X, Yt); c.quadraticCurveTo(X + w * s * .8, (Yb + Yt) / 2, X + w * s, Yb); c.closePath(); c.fill(); }
+    c.restore(); }
+  // the pot (crucible), cut open
+  const g = c.createLinearGradient(v.X(ox), 0, v.X(ox + ow), 0); g.addColorStop(0, '#4A423B'); g.addColorStop(.25, '#7B7067'); g.addColorStop(.6, '#5A5049'); g.addColorStop(1, '#2E2824');
+  c.fillStyle = g; rr(c, v.X(ox), v.Y(top), ow * s, (top - bot) * s, s * .5); c.fill();
+  c.fillStyle = '#0A0909'; rr(c, v.X(M.x0), v.Y(top + .2), M.cols * s, (top + .2 - M.y0) * s, s * .18); c.fill();
+  if (T > .15){ const a = Math.min(1, (T - .15) / .55); const gl = c.createRadialGradient(v.X(M.x0 + M.cols / 2), v.Y(M.y0 + 2.6), s, v.X(M.x0 + M.cols / 2), v.Y(M.y0 + 2.6), s * 7.5);
+    gl.addColorStop(0, `rgba(255,120,40,${.38 * a})`); gl.addColorStop(1, 'rgba(255,90,20,0)'); c.fillStyle = gl; c.fillRect(v.X(M.x0), v.Y(top), M.cols * s, (top - M.y0) * s); }
+  c.fillStyle = 'rgba(255,255,255,.16)'; c.fillRect(v.X(ox) + s * .15, v.Y(top), (M.x0 - ox) * s - s * .15, s * .07); c.fillRect(v.X(M.x0 + M.cols), v.Y(top), (M.x0 - ox) * s - s * .15, s * .07);
+  v.atoms(MK.atoms.filter(a => a.born === undefined || a.born <= MK.time));
+  // hot atoms glow
+  if (T > .3){ c.save(); c.globalCompositeOperation = 'overlay'; c.fillStyle = `rgba(255,110,30,${Math.min(.55, (T - .3) * 1.3)})`; c.fillRect(v.X(M.x0), v.Y(top), M.cols * s, (top - M.y0) * s); c.restore(); }
+  const liq = MK.atoms.some(a => a.liquid);
+  v.label(liq ? 'liquid' : 'solid', ox + ow + .2, M.y0 + .4, {align: 'left', col: liq ? 'rgba(255,190,150,.75)' : 'rgba(238,235,229,.5)', size: .34});
+  v.label(liq ? 'flüssig' : 'fest', ox + ow + .2, M.y0 - .05, {align: 'left', col: 'rgba(188,169,234,.7)', size: .3});
+}
+function mInit(){
+  MK = {view: new View($('cvM'), M.W, M.H)}; mNew('steel');
+  $('mGo').onclick = mGo; $('mAgain').onclick = () => mNew(MK.key);
+  for (const b of $('mPick').querySelectorAll('button')) b.onclick = () => { for (const o of $('mPick').querySelectorAll('button')) o.setAttribute('aria-pressed', String(o === b));
+    mNew(b.dataset.r); };
+  const cv = $('cvM');
+  cv.addEventListener('pointerdown', e => { const [x, y] = MK.view.toWorld(e.offsetX, e.offsetY); MK.drag = {on: true, x, y, vx: 0, vy: 0, t: performance.now(), moved: 0}; cv.setPointerCapture(e.pointerId); });
+  cv.addEventListener('pointermove', e => { if (!MK.drag || !MK.drag.on) return; const [x, y] = MK.view.toWorld(e.offsetX, e.offsetY), now = performance.now(), dt = Math.max(.008, (now - MK.drag.t) / 1000);
+    MK.drag.vx = MK.drag.vx * .5 + (x - MK.drag.x) / dt * .5; MK.drag.vy = MK.drag.vy * .5 + (y - MK.drag.y) / dt * .5; MK.drag.x = x; MK.drag.y = y; MK.drag.t = now; });
+  const up = () => { if (MK.drag) MK.drag.on = false; }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+  new ResizeObserver(() => MK.view.size()).observe($('mMain'));
+}
+
+/* =====================================================================================
+   2  PUSH THE LAYERS: pure metal slides, alloy is stuck
+   ===================================================================================== */
+const P = {W: 16, H: 10, cols: 10, rows: 6, x0: 2.6, y0: 1.8, cut: 3, umax: 2.5, block: .2};
+const MET = {
+  cu:     {name:'Pure copper', de:'reines Kupfer', base:'Cu', alloy:false, short:'Copper',
+           note:'All the atoms are copper atoms. They have the same size. The layers slide over each other easily, so pure copper is soft. It bends.'},
+  bronze: {name:'Bronze', de:'Bronze (Kupfer + Zinn)', base:'Cu', add:'Sn', r:.6, alloy:true, short:'Bronze',
+           note:'The tin atoms are bigger than the copper atoms. They stick out and stop the layers from sliding. So bronze is harder than copper.'},
+  fe:     {name:'Pure iron', de:'reines Eisen', base:'Fe', alloy:false, short:'Iron',
+           note:'All the atoms are iron atoms. They have the same size. The layers slide over each other, so pure iron is quite soft.'},
+  steel:  {name:'Steel', de:'Stahl (Eisen + Kohlenstoff)', base:'Fe', add:'C', r:.22, alloy:true, short:'Steel', hole:true,
+           note:'The tiny carbon atoms sit in the gaps between the iron atoms. They lock the layers, so the layers cannot slide. Steel is much harder than iron.'}
+};
+let PS;
+function pNew(key){
+  const m = MET[key], atoms = [], top = r => r >= P.cut;
+  for (let r = 0; r < P.rows; r++) for (let c = 0; c < P.cols; c++) atoms.push({el: m.base, r: R0, c, row: r, top: top(r), big: false, ring: 0, ph: Math.random() * 6.283, w: 8 + Math.random() * 5});
+  if (m.add && !m.hole){                                // swap some atoms for bigger ones, two of them right at the place where the layers would slide
+    const pick = new Set(['3,2', '7,3', '1,4', '5,0', '8,1', '4,5', '9,4', '0,1']);
+    for (const a of atoms) if (pick.has(a.c + ',' + a.row)){ a.el = m.add; a.r = m.r; a.big = true; }
+  }
+  if (m.hole){                                          // carbon in the gaps: two in the sliding plane, more in other gaps
+    for (const [c, r] of [[2.5, 3], [6.5, 3], [4.5, 1], [8.5, 2], [1.5, 5], [5.5, 5], [7.5, 1]])
+      atoms.push({el: 'C', r: m.r, c, row: r - .5, top: r - .5 > P.cut - .5, hole: true, big: true, ring: 0, ph: Math.random() * 6.283, w: 9});
+  }
+  PS = Object.assign(PS || {}, {key, m, atoms, u: 0, t: 0, drag: null, strain: 0, auto: 0, time: 0, best: 0, pushed: false, settle: 0});
+  swap($('pName'), m.name); swap($('pDe'), m.de);
+  const legend = [[m.base, R0]]; if (m.add) legend.push([m.add, m.r]); $('pMade').innerHTML = made(legend);
+  $('pNote').textContent = 'Push the top layers to the right. Do they slide?';
+  $('pVerdict').hidden = true; $('pTag').textContent = 'Drag to the right, or press Push'; pTable();
+}
+const PRES = {};                                         // results of the tests: key -> moved (atoms) or -1 for stuck
+function pTable(){
+  $('pTbl').innerHTML = '<span class="h">Metal</span><span class="h r">Layers slide?</span>' + ['cu', 'bronze', 'fe', 'steel'].map(k => {
+    const v = PRES[k]; return `<span>${MET[k].name}</span>` + (v === undefined ? '<b class="no">not tested</b>' : v > 0 ? `<b class="soft">yes: soft</b>` : `<b class="hard">no: hard</b>`); }).join('');
+  const pure = PRES.cu > 0 || PRES.fe > 0, alloy = PRES.bronze === -1 || PRES.steel === -1; $('pRule').hidden = !(pure && alloy);
+}
+function pResult(){
+  const m = PS.m; if (PS.pushed) return; PS.pushed = true;
+  PRES[PS.key] = m.alloy ? -1 : Math.max(1, Math.round(PS.best)); pTable();
+  const v = $('pVerdict'); v.hidden = false;
+  v.className = 'verdict ' + (m.alloy ? 'el' : 'cp');
+  v.innerHTML = m.alloy ? '<b>Hard</b> the layers are stuck <i>hart</i>' : '<b>Soft</b> the layers slide <i>weich</i>';
+  $('pNote').textContent = m.note;
+}
+function pPos(a){
+  const sh = a.top ? PS.u : 0;
+  return [P.x0 + .5 + a.c + sh, P.y0 + .5 + a.row];
+}
+function pTick(dt){
+  PS.time += dt; const m = PS.m;
+  if (PS.auto > 0){ PS.auto += dt; PS.t = ease(PS.auto / 1.6) * (m.alloy ? 2.2 : P.umax); if (PS.auto > 1.9){ PS.auto = 0; pRelease(); } }
+  const lim = m.alloy ? P.block : P.umax;
+  const want = Math.max(0, Math.min(PS.t, lim));
+  PS.strain = m.alloy ? Math.max(0, PS.t - P.block) : 0;
+  const k = m.alloy ? 14 : 7; PS.u += (want - PS.u) * Math.min(1, dt * k);
+  if (!m.alloy && Math.abs(PS.u) > .3) PS.best = Math.max(PS.best, PS.u);
+  if (PS.strain > .15 || (!m.alloy && PS.u > .5)) pResult();
+  if (PS.drag || PS.auto) $('pTag').textContent = m.alloy ? (PS.strain > .1 ? `Stuck! The ${EL[m.add].en} atoms block the layers.` : 'Push …') : (PS.u > .6 ? 'The layers slide! The metal changes its shape.' : 'Push …');
+  pDraw();
+}
+function pRelease(){
+  const m = PS.m; PS.drag = null;
+  if (m.alloy){ PS.t = 0; if (PS.pushed) $('pTag').textContent = 'The layers spring back. The alloy keeps its shape: it is hard.'; }
+  else { PS.t = Math.round(Math.max(0, Math.min(P.umax, PS.u))); if (PS.t > 0) $('pTag').textContent = `The top layers moved ${PS.t} atom${PS.t > 1 ? 's' : ''} along. Soft: the metal bent.`; }
+}
+function pDraw(){
+  const v = PS.view, c = v.ctx, s = v.s, m = PS.m; v.bg();
+  const xL = P.x0, xR = P.x0 + P.cols, yC = P.y0 + P.cut, yT = P.y0 + P.rows;
+  // bench and the clamp that holds the bottom layers still
+  const gb = c.createLinearGradient(0, v.Y(P.y0), 0, v.Y(P.y0 - 1.1)); gb.addColorStop(0, '#5B5F63'); gb.addColorStop(1, '#25282B');
+  c.fillStyle = gb; rr(c, v.X(xL - 1.6), v.Y(P.y0 - .08), (P.cols + 3.4) * s, 1.0 * s, s * .2); c.fill();
+  const gc = c.createLinearGradient(v.X(xR + .12), 0, v.X(xR + 1.4), 0); gc.addColorStop(0, '#6F7478'); gc.addColorStop(1, '#2D3033');
+  c.fillStyle = gc; rr(c, v.X(xR + .12), v.Y(yC - .06), 1.25 * s, (yC - .06 - P.y0 + .1) * s, s * .14); c.fill();
+  const gl = c.createLinearGradient(v.X(xL - 1.4), 0, v.X(xL - .12), 0); gl.addColorStop(0, '#2D3033'); gl.addColorStop(1, '#6F7478');
+  c.fillStyle = gl; rr(c, v.X(xL - 1.37), v.Y(yC - .06), 1.25 * s, (yC - .06 - P.y0 + .1) * s, s * .14); c.fill();
+  v.label('The bottom layers are held still', (xL + xR) / 2, P.y0 - .55, {size: .32, col: 'rgba(238,235,229,.6)'});
+  // the plane where the layers could slide
+  c.save(); c.setLineDash([s * .18, s * .14]); c.strokeStyle = 'rgba(217,178,107,.45)'; c.lineWidth = Math.max(1, s * .03);
+  c.beginPath(); c.moveTo(v.X(xL - .2), v.Y(yC)); c.lineTo(v.X(xR + P.umax + .2), v.Y(yC)); c.stroke(); c.restore();
+  // atom positions, with the lattice bent a little around atoms of a different size
+  const big = [];
+  for (const a of PS.atoms){ const [x, y] = pPos(a); a.bx = x; a.by = y; if (a.big) big.push(a); }
+  const st = Math.min(1, PS.strain / 1.6);
+  for (const a of PS.atoms){
+    let x = a.bx, y = a.by;
+    if (!a.big) for (const b of big){ const dx = x - b.bx, dy = y - b.by, d = Math.hypot(dx, dy); if (d < 1.6 && d > .01){
+      const push = b.hole ? .07 : (b.r - R0) * .55; const f = push * (1 - d / 1.6) * 1.6; x += dx / d * f; y += dy / d * f; } }
+    const near = big.some(b => Math.hypot(a.bx - b.bx, a.by - b.by) < 1.6);
+    const jig = .012 + (near ? st * .07 : 0);
+    a.dx = x + Math.sin(PS.time * a.w + a.ph) * jig; a.dy = y + Math.cos(PS.time * a.w * 1.2 + a.ph) * jig;
+    const blocking = a.big && Math.abs(a.by - yC) < 1.1;
+    a.ring += ((blocking && PS.strain > .1 ? .9 : 0) - a.ring) * .15;
+  }
+  v.atoms(PS.atoms.filter(a => !a.hole)); v.atoms(PS.atoms.filter(a => a.hole));
+  // the pusher
+  const px = xL + PS.u + .01, ph = yT - yC + .2;
+  const gp = c.createLinearGradient(v.X(px - 1.1), 0, v.X(px), 0); gp.addColorStop(0, '#3C4044'); gp.addColorStop(.6, '#9AA0A5'); gp.addColorStop(1, '#C9CED2');
+  c.fillStyle = gp; rr(c, v.X(px - 1.0), v.Y(yT + .1), 1.0 * s, ph * s, s * .16); c.fill();
+  c.fillStyle = '#25282B'; rr(c, v.X(px - 1.9), v.Y(yC + (yT - yC) / 2 + .35), .95 * s, .7 * s, s * .2); c.fill();
+  // the push arrow: longer when you push harder
+  const force = PS.drag || PS.auto ? (m.alloy ? .5 + Math.min(2.2, PS.strain) : .6) : 0;
+  const yA = yT + .75, x0 = px - .9;
+  if (force > 0){ const x1 = x0 + .8 + force * 1.1;
+    c.strokeStyle = '#F08A5D'; c.fillStyle = '#F08A5D'; c.lineWidth = s * .14; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(v.X(x0), v.Y(yA)); c.lineTo(v.X(x1 - .3), v.Y(yA)); c.stroke();
+    c.beginPath(); c.moveTo(v.X(x1), v.Y(yA)); c.lineTo(v.X(x1 - .5), v.Y(yA + .32)); c.lineTo(v.X(x1 - .5), v.Y(yA - .32)); c.closePath(); c.fill();
+    v.label(m.alloy && PS.strain > .3 ? 'push harder …' : 'push', x1 + .3, yA, {align: 'left', size: .32, col: 'rgba(255,210,190,.85)'}); }
+  else v.label('drag →', px - .5, yA, {size: .34, col: 'rgba(238,235,229,.6)'});
+}
+function pInit(){
+  PS = {}; pNew('cu'); PS.view = new View($('cvP'), P.W, P.H);
+  const cv = $('cvP');
+  cv.addEventListener('pointerdown', e => { if (PS.auto) return; const [x] = PS.view.toWorld(e.offsetX, e.offsetY); PS.drag = {x0: x, t0: PS.t}; cv.setPointerCapture(e.pointerId); });
+  cv.addEventListener('pointermove', e => { if (!PS.drag) return; const [x] = PS.view.toWorld(e.offsetX, e.offsetY); PS.t = Math.max(0, PS.drag.t0 + (x - PS.drag.x0)); });
+  const up = () => { if (PS.drag) pRelease(); }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+  $('pGo').onclick = () => { if (PS.auto) return; if (PS.u > .5 && !PS.m.alloy) pNew(PS.key); PS.auto = 1e-6; };
+  $('pAgain').onclick = () => pNew(PS.key);
+  for (const b of $('pPick').querySelectorAll('button')) b.onclick = () => { for (const o of $('pPick').querySelectorAll('button')) o.setAttribute('aria-pressed', String(o === b)); pNew(b.dataset.m); };
+  new ResizeObserver(() => PS.view.size()).observe($('pMain'));
+}
+
+/* =====================================================================================
+   tabs and loop
+   ===================================================================================== */
+let tab = 'make';
+function setTab(t){ tab = t; $('sMake').hidden = t !== 'make'; $('sPush').hidden = t !== 'push';
+  $('tMake').setAttribute('aria-selected', String(t === 'make')); $('tPush').setAttribute('aria-selected', String(t === 'push'));
+  (t === 'make' ? MK.view : PS.view).size(); try { localStorage.setItem('alloylab-tab', t); } catch (e) {} }
+$('tMake').onclick = () => setTab('make');
+$('tPush').onclick = () => setTab('push');
+mInit(); pInit();
+try { if (localStorage.getItem('alloylab-tab') === 'push') setTab('push'); } catch (e) {}
+MK.view.size(); PS.view.size();
+let last = performance.now();
+function loop(now){ const dt = Math.min(.05, Math.max(0, (now - last) / 1000)); last = now; if (tab === 'make') mTick(dt); else pTick(dt); requestAnimationFrame(loop); }
+requestAnimationFrame(loop);
+</script>
+
+</body></html>

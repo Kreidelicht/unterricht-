@@ -1,0 +1,740 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Bacteria Lab</title>
+<link rel="stylesheet" href="../../assets/fonts/quicksand.css">
+<style>
+:root{
+  --ground:#F2F8F7; --panel:#FFFFFF; --line:#CFE0DE; --ink:#1F3333; --muted:#5E7574;
+  --teal:#008B8B; --teal-d:#0B4747; --mint:#5FBFBF; --mint-soft:#E0F5F5;
+  --orange:#E8734A; --orange-soft:#FFF0EB; --gold:#EDB021; --dna:#7B5EA7; --trans:#5B7C99;
+  --stage:#0B3B3B; --stage-2:#0F5252; --focus:#EDB021;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --ground:#07201F; --panel:#0D2C2B; --line:#1E4645; --ink:#E6F2F1; --muted:#9DB8B6;
+    --mint-soft:#0F3A39; --orange-soft:#3A2119; --trans:#9FB9D3; --stage:#061E1E; --stage-2:#0B3838;
+  }
+}
+:root[data-theme="dark"]{
+  --ground:#07201F; --panel:#0D2C2B; --line:#1E4645; --ink:#E6F2F1; --muted:#9DB8B6;
+  --mint-soft:#0F3A39; --orange-soft:#3A2119; --trans:#9FB9D3; --stage:#061E1E; --stage-2:#0B3838;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--ground);color:var(--ink);font-family:"Quicksand","Avenir Next","Segoe UI",system-ui,sans-serif;font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased}
+.app{min-height:100%;display:flex;flex-direction:column;padding:12px 16px 20px;gap:12px;max-width:1240px;margin:0 auto}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px}
+.brand .owl{width:34px;height:34px;border-radius:50%;background:var(--orange);display:grid;place-items:center;flex:none}
+.brand .owl svg{width:22px;height:22px}
+.brand b{font-weight:700;color:var(--teal);letter-spacing:.02em}
+.brand span{color:var(--muted);font-size:13px}
+.tabs{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px;gap:4px}
+.tabs button{border:0;background:transparent;color:var(--muted);font:inherit;font-weight:600;padding:8px 16px;border-radius:999px;cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--teal);color:#fff}
+.tabs button:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.de{color:var(--trans);font-style:italic;font-weight:500}
+h1{font-size:22px;margin:0;font-weight:700;letter-spacing:-.01em;text-wrap:balance}
+.lead{margin:2px 0 0;color:var(--muted);font-size:14px;max-width:70ch}
+.scene{display:none;flex-direction:column;gap:12px}
+.scene.on{display:flex}
+/* ---- scene 1 */
+.micro{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:14px;align-items:start}
+.stage{position:relative;background:radial-gradient(circle at 50% 45%,var(--stage-2),var(--stage) 70%);border-radius:18px;padding:14px;min-height:420px;display:grid;place-items:center;overflow:hidden}
+.stage canvas{width:100%;height:auto;display:block;max-width:100%}
+.stage .hud{position:absolute;left:16px;top:14px;color:#CFE6E4;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;opacity:.85}
+.stage .hud2{position:absolute;right:16px;top:14px;color:#CFE6E4;font-size:12px;font-weight:600;font-variant-numeric:tabular-nums;opacity:.85}
+.rail{display:flex;flex-direction:column;gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.card h2{margin:0 0 8px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--teal);font-weight:700}
+.signs{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.signs li{display:grid;grid-template-columns:26px 1fr;align-items:center;gap:10px;padding:5px 6px;border-radius:9px;transition:background .25s}
+.signs li .dot{width:22px;height:22px;border-radius:50%;background:var(--line);display:grid;place-items:center;color:#fff;font-size:11px;font-weight:700;transition:background .2s,transform .2s}
+.signs li .txt{font-size:14px;line-height:1.2}
+.signs li .txt small{display:block;color:var(--trans);font-style:italic;font-size:12px}
+.signs li.hot{background:var(--mint-soft)}
+.signs li.hot .dot{background:var(--teal);transform:scale(1.12)}
+.signs li.hot .txt{font-weight:700}
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px;counter-reset:s}
+.steps li{position:relative;padding:6px 8px 6px 30px;border-radius:8px;font-size:13.5px;color:var(--muted)}
+.steps li::before{counter-increment:s;content:counter(s);position:absolute;left:6px;top:6px;width:18px;height:18px;border-radius:50%;background:var(--line);color:var(--ink);font-size:11px;font-weight:700;display:grid;place-items:center}
+.steps li.now{background:var(--orange-soft);color:var(--ink);font-weight:600}
+.steps li.now::before{background:var(--orange);color:#fff}
+.steps li.done::before{background:var(--mint);color:#fff}
+.ctrls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-weight:600;font-size:14px;padding:8px 14px;border-radius:999px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.btn.primary{background:var(--teal);border-color:var(--teal);color:#fff}
+.btn.warm{background:var(--orange);border-color:var(--orange);color:#fff}
+.btn[aria-pressed="true"]{background:var(--mint-soft);border-color:var(--teal);color:var(--teal-d)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.seg button{border:0;background:var(--panel);color:var(--muted);font:inherit;font-weight:600;font-size:13px;padding:7px 11px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--teal);color:#fff}
+.hint{font-size:13px;color:var(--muted);margin:6px 0 0}
+/* ---- scene 2 */
+.lab{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.dish{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.dish .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.dish .top h3{margin:0;font-size:16px}
+.dish .top .count{font-variant-numeric:tabular-nums;font-weight:700;font-size:22px;color:var(--teal-d)}
+.dish canvas{width:100%;height:auto;display:block;border-radius:12px}
+.dish.b .top .count{color:var(--orange)}
+.temp{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;font-size:14px}
+.temp input[type=range]{width:100%;accent-color:var(--teal)}
+.dish.b .temp input[type=range]{accent-color:var(--orange)}
+.temp output{font-variant-numeric:tabular-nums;font-weight:700;min-width:5ch;text-align:right}
+.meta{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--muted);flex-wrap:wrap}
+.meta b{color:var(--ink);font-variant-numeric:tabular-nums}
+.badge{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--mint-soft);color:var(--teal-d)}
+.badge.warn{background:var(--orange-soft);color:#B5502B}
+.chartwrap{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.chartwrap .top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.chartwrap h2{margin:0;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--teal);font-weight:700}
+.chartwrap canvas{width:100%;height:auto;display:block}
+.clock{font-variant-numeric:tabular-nums;font-weight:700;font-size:20px;color:var(--ink)}
+.clock small{font-weight:600;color:var(--muted);font-size:13px;margin-left:6px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.model{font-size:12.5px;color:var(--muted);max-width:90ch}
+@media (max-width:820px){
+  .micro{grid-template-columns:1fr}
+  .lab{grid-template-columns:1fr}
+  .stage{min-height:0}
+}
+@media (prefers-reduced-motion: reduce){ .signs li .dot{transition:none} }
+</style>
+
+<div class="app">
+  <header>
+    <div class="brand">
+      <div class="owl" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><ellipse cx="12" cy="14" rx="7.5" ry="8" fill="#fff"/><circle cx="9.3" cy="12" r="2.2" fill="#0B4747"/><circle cx="14.7" cy="12" r="2.2" fill="#0B4747"/><circle cx="9.8" cy="11.6" r=".7" fill="#fff"/><circle cx="15.2" cy="11.6" r=".7" fill="#fff"/><path d="M12 14.2l-1.2 1.6h2.4z" fill="#E8734A"/><path d="M6 8l2.5-3 2 2.5M18 8l-2.5-3-2 2.5" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/></svg></div>
+      <div><b>BOUNDLESS | ONLINESCHOOL</b><br><span>Science &middot; Class 7/8 &middot; Lesson 3 &middot; Alive or not?</span></div>
+    </div>
+    <div class="tabs" role="tablist" aria-label="Scenes">
+      <button role="tab" id="tab-micro" aria-selected="true" aria-controls="scene-micro">Microscope</button>
+      <button role="tab" id="tab-lab" aria-selected="false" aria-controls="scene-lab">Growth lab</button>
+    </div>
+  </header>
+
+  <!-- ================= SCENE 1 ================= -->
+  <section class="scene on" id="scene-micro" role="tabpanel" aria-labelledby="tab-micro">
+    <div>
+      <h1>One cell, one whole life</h1>
+      <p class="lead">Watch a single bacterium <span class="de">(Bakterium)</span> swim, eat, grow and split in two. Every sign of life lights up on the right the moment it happens.</p>
+    </div>
+    <div class="micro">
+      <div class="stage">
+        <div class="hud">field of view &middot; about 0.01 mm across</div>
+        <div class="hud2" id="hud-count">1 bacterium &middot; 0 divisions</div>
+        <canvas id="cv-micro" width="760" height="620" aria-label="Animated bacterium in a microscope field of view"></canvas>
+      </div>
+      <aside class="rail">
+        <div class="card">
+          <div class="ctrls">
+            <button class="btn primary" id="b-play" aria-pressed="true">Pause</button>
+            <button class="btn" id="b-labels" aria-pressed="false">Labels</button>
+            <button class="btn warm" id="b-feed">Add food</button>
+          </div>
+          <div class="ctrls" style="margin-top:8px">
+            <span style="font-size:13px;color:var(--muted)">Speed</span>
+            <div class="seg" id="speed-micro">
+              <button aria-pressed="false" data-v="0.5">&frac12;&times;</button>
+              <button aria-pressed="true" data-v="1">1&times;</button>
+              <button aria-pressed="false" data-v="2">2&times;</button>
+              <button aria-pressed="false" data-v="4">4&times;</button>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Seven signs of life <span class="de" style="text-transform:none;letter-spacing:0">(MRS GREN)</span></h2>
+          <ul class="signs" id="signs">
+            <li data-k="movement"><span class="dot">M</span><span class="txt">Movement<small>Bewegung</small></span></li>
+            <li data-k="respiration"><span class="dot">R</span><span class="txt">Respiration<small>Atmung: Energie aus Nahrung</small></span></li>
+            <li data-k="sensitivity"><span class="dot">S</span><span class="txt">Sensitivity<small>Reizbarkeit</small></span></li>
+            <li data-k="growth"><span class="dot">G</span><span class="txt">Growth<small>Wachstum</small></span></li>
+            <li data-k="reproduction"><span class="dot">R</span><span class="txt">Reproduction<small>Fortpflanzung</small></span></li>
+            <li data-k="excretion"><span class="dot">E</span><span class="txt">Excretion<small>Ausscheidung</small></span></li>
+            <li data-k="nutrition"><span class="dot">N</span><span class="txt">Nutrition<small>Ernährung</small></span></li>
+          </ul>
+        </div>
+        <div class="card">
+          <h2>Binary fission <span class="de" style="text-transform:none;letter-spacing:0">(Zweiteilung)</span></h2>
+          <ol class="steps" id="steps">
+            <li>The cell eats and grows longer.</li>
+            <li>The DNA loop is copied <span class="de">(DNA-Replikation)</span>.</li>
+            <li>The two DNA loops move to the two ends.</li>
+            <li>A new wall grows in the middle <span class="de">(Septum)</span>.</li>
+            <li>Two identical cells. Each starts again.</li>
+          </ol>
+          <p class="hint" id="focus-hint">Following the outlined cell.</p>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ================= SCENE 2 ================= -->
+  <section class="scene" id="scene-lab" role="tabpanel" aria-labelledby="tab-lab">
+    <div>
+      <h1>From one to a million</h1>
+      <p class="lead">Two dishes, one bacterium in each. Set the temperature <span class="de">(Temperatur)</span>, run the time-lapse and watch the numbers double, until the food runs out.</p>
+    </div>
+    <div class="card">
+      <div class="bar">
+        <div class="ctrls">
+          <button class="btn primary" id="l-play" aria-pressed="false">Start</button>
+          <button class="btn" id="l-reset">Reset</button>
+          <span style="font-size:13px;color:var(--muted)">Time-lapse</span>
+          <div class="seg" id="speed-lab">
+            <button aria-pressed="false" data-v="2">2 min/s</button>
+            <button aria-pressed="true" data-v="10">10 min/s</button>
+            <button aria-pressed="false" data-v="30">30 min/s</button>
+            <button aria-pressed="false" data-v="120">2 h/s</button>
+          </div>
+        </div>
+        <div class="clock" id="clock">0 h 00 min<small>day 1</small></div>
+      </div>
+    </div>
+    <div class="lab">
+      <div class="dish a">
+        <div class="top"><h3>Dish A <span class="de">(Schale A)</span></h3><div class="count" id="na">1</div></div>
+        <canvas id="cv-a" width="520" height="360" aria-label="Dish A with bacteria"></canvas>
+        <label class="temp"><span>Temperature</span><input type="range" id="ta" min="0" max="40" step="1" value="5"><output id="ta-out">5 &deg;C</output></label>
+        <div class="meta"><span>Doubles every <b id="da">&ndash;</b></span><span id="sa" class="badge">in the fridge</span></div>
+      </div>
+      <div class="dish b">
+        <div class="top"><h3>Dish B <span class="de">(Schale B)</span></h3><div class="count" id="nb">1</div></div>
+        <canvas id="cv-b" width="520" height="360" aria-label="Dish B with bacteria"></canvas>
+        <label class="temp"><span>Temperature</span><input type="range" id="tb" min="0" max="40" step="1" value="25"><output id="tb-out">25 &deg;C</output></label>
+        <div class="meta"><span>Doubles every <b id="db">&ndash;</b></span><span id="sb" class="badge">warm room</span></div>
+      </div>
+    </div>
+    <div class="chartwrap">
+      <div class="top">
+        <h2>Number of bacteria over time</h2>
+        <div class="seg" id="scale-seg">
+          <button aria-pressed="true" data-v="lin">Normal axis</button>
+          <button aria-pressed="false" data-v="log">Doubling axis (log)</button>
+        </div>
+      </div>
+      <canvas id="cv-chart" width="1100" height="380" aria-label="Growth curves for dish A and dish B"></canvas>
+      <p class="model">Model: each dish holds food for about one million bacteria. At 37 &deg;C (body temperature) a bacterium splits every 20 minutes; colder means slower, and below 4 &deg;C it almost stops. Real bacteria also slow down when their own waste (acid) builds up.</p>
+    </div>
+  </section>
+</div>
+
+<script>
+(function(){
+'use strict';
+const $ = s => document.querySelector(s);
+const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+const lerp = (a,b,t) => a + (b-a)*t;
+const TAU = Math.PI*2;
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- tabs ---------- */
+const tabs = [['tab-micro','scene-micro'],['tab-lab','scene-lab']];
+tabs.forEach(([t,s]) => $('#'+t).addEventListener('click', () => {
+  tabs.forEach(([t2,s2]) => { $('#'+t2).setAttribute('aria-selected', t2===t); $('#'+s2).classList.toggle('on', s2===s); });
+  fitAll();
+}));
+function segment(id, onChange){
+  const el = $('#'+id);
+  el.addEventListener('click', e => {
+    const b = e.target.closest('button'); if(!b) return;
+    [...el.children].forEach(c => c.setAttribute('aria-pressed', c===b));
+    onChange(b.dataset.v);
+  });
+}
+function fitCanvas(cv, ratio){
+  const w = cv.parentElement.clientWidth - (cv.parentElement.classList.contains('stage') ? 28 : 28);
+  const cssW = Math.max(200, w), cssH = Math.round(cssW*ratio);
+  const dpr = Math.min(2, window.devicePixelRatio||1);
+  cv.style.width = cssW+'px'; cv.style.height = cssH+'px';
+  cv.width = Math.round(cssW*dpr); cv.height = Math.round(cssH*dpr);
+  const ctx = cv.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0);
+  return {w:cssW, h:cssH};
+}
+
+/* =====================================================================
+   SCENE 1: microscope
+   ===================================================================== */
+const cvM = $('#cv-micro'), gM = cvM.getContext('2d');
+let MW = 760, MH = 620;
+const M = { playing:true, speed:1, labels:false, t:0, divisions:0, food:[], waste:[], debris:[], cells:[], flashes:{} , seed:7 };
+function rnd(){ M.seed = (M.seed*1664525 + 1013904223) % 4294967296; return M.seed/4294967296; }
+
+function fieldR(){ return Math.min(MW, MH)*0.46; }
+function center(){ return {x:MW/2, y:MH/2}; }
+
+function makeCell(x,y,angle,len){
+  return { x, y, angle, len, w:1, target:null, phase:0, ph:0, energy:0, wasteT:2+rnd()*3, pulse:0, flag:rnd()*TAU, wob:rnd()*TAU, born:M.t, gone:false, alpha:1 };
+}
+function spawnFood(n, near){
+  const c = center(), R = fieldR();
+  for(let i=0;i<n;i++){
+    let a = rnd()*TAU, d = Math.sqrt(rnd())*R*0.86;
+    let x = c.x+Math.cos(a)*d, y = c.y+Math.sin(a)*d;
+    if(near){ x = near.x + (rnd()-0.5)*R*0.5; y = near.y + (rnd()-0.5)*R*0.5; }
+    M.food.push({x, y, r:3.2+rnd()*2, ph:rnd()*TAU, vx:(rnd()-0.5)*3, vy:(rnd()-0.5)*3});
+  }
+}
+function resetMicro(){
+  const c = center();
+  M.cells = [makeCell(c.x-30, c.y+20, -0.3, 1.0)];
+  M.food = []; M.waste = []; M.debris = []; M.divisions = 0; M.t = 0;
+  spawnFood(14);
+  const R = fieldR();
+  for(let i=0;i<26;i++){ const a=rnd()*TAU, d=Math.sqrt(rnd())*R*0.95; M.debris.push({x:c.x+Math.cos(a)*d, y:c.y+Math.sin(a)*d, r:0.6+rnd()*1.4, ph:rnd()*TAU}); }
+}
+function flash(k, strength){ M.flashes[k] = Math.max(M.flashes[k]||0, strength||1); }
+
+/* geometry of a rod-shaped cell */
+const BASE_L = 118, BASE_W = 44;   // css px at 1.0
+function cellDims(c){ return { L: BASE_L*c.len, W: BASE_W*c.w }; }
+
+function stepCell(c, dt){
+  const {L,W} = cellDims(c);
+  c.flag += dt*9; c.wob += dt*1.3;
+  // ---- phases: 0 grow, 1 replicate DNA, 2 segregate, 3 septum, 4 split
+  if(c.phase===0){
+    // pick target food (sensitivity)
+    if(!c.target || c.target.eaten){
+      let best=null, bd=1e9;
+      for(const f of M.food){ if(f.eaten) continue; const d=Math.hypot(f.x-c.x,f.y-c.y); if(d<bd){bd=d;best=f;} }
+      if(best && best!==c.target){ flash('sensitivity', 1); }
+      c.target = best;
+    }
+    // steer
+    let want = c.angle + Math.sin(c.wob)*0.4;
+    if(c.target){ want = Math.atan2(c.target.y-c.y, c.target.x-c.x); }
+    let da = Math.atan2(Math.sin(want-c.angle), Math.cos(want-c.angle));
+    c.angle += clamp(da, -1.8*dt, 1.8*dt);
+    const sp = c.target ? 56 : 22;
+    c.x += Math.cos(c.angle)*sp*dt; c.y += Math.sin(c.angle)*sp*dt;
+    flash('movement', 0.6);
+    // stay inside field
+    const ce = center(), R = fieldR()*0.86, d = Math.hypot(c.x-ce.x, c.y-ce.y);
+    if(d > R){ const a = Math.atan2(c.y-ce.y, c.x-ce.x); c.x = ce.x+Math.cos(a)*R; c.y = ce.y+Math.sin(a)*R; c.angle = a+Math.PI+(rnd()-0.5); }
+    // eat
+    if(c.target){
+      // distance from the food to the cell's long axis (any part of the body can take it in)
+      const dx = Math.cos(c.angle), dy = Math.sin(c.angle);
+      const rx = c.target.x-c.x, ry = c.target.y-c.y;
+      const along = clamp(rx*dx+ry*dy, -L*0.5, L*0.5);
+      const px = c.x+dx*along, py = c.y+dy*along;
+      if(Math.hypot(c.target.x-px, c.target.y-py) < W*0.6){
+        c.target.eaten = true; c.energy += 1; c.target = null; flash('nutrition', 1); c.pulse = 1;
+      }
+    }
+    // respiration turns energy into growth
+    if(c.energy > 0){
+      const use = Math.min(c.energy, 0.45*dt);
+      c.energy -= use; c.len += use*0.2; flash('respiration', 1); flash('growth', 1);
+    } else { flash('respiration', 0.25); }
+    // excretion
+    c.wasteT -= dt;
+    if(c.wasteT <= 0){ c.wasteT = 3+rnd()*4; const side = rnd()<0.5?1:-1; const px = c.x+Math.cos(c.angle+side*Math.PI/2)*W*0.55, py = c.y+Math.sin(c.angle+side*Math.PI/2)*W*0.55; M.waste.push({x:px,y:py,vx:Math.cos(c.angle+side*Math.PI/2)*8,vy:Math.sin(c.angle+side*Math.PI/2)*8,a:1,r:2}); flash('excretion', 1); }
+    if(c.len >= 1.95){ c.phase = 1; c.ph = 0; c.len = 1.95; }
+  } else {
+    // slow drift while dividing
+    c.x += Math.cos(c.angle)*4*dt; c.y += Math.sin(c.angle)*4*dt;
+    c.ph += dt/ (c.phase===1?4.0 : c.phase===2?3.2 : c.phase===3?4.0 : 1.5);
+    flash('reproduction', 1);
+    if(c.ph >= 1){
+      c.ph = 0; c.phase++;
+      if(c.phase === 5){
+        // split into two
+        const dx = Math.cos(c.angle), dy = Math.sin(c.angle);
+        const d1 = makeCell(c.x+dx*L*0.27, c.y+dy*L*0.27, c.angle+(rnd()-0.5)*0.6, 1.0);
+        const d2 = makeCell(c.x-dx*L*0.27, c.y-dy*L*0.27, c.angle+Math.PI+(rnd()-0.5)*0.6, 1.0);
+        d1.flag = c.flag; d2.flag = c.flag+2;
+        M.divisions++;
+        c.gone = true;
+        M.cells.push(d1, d2);
+        // keep the field readable: extra cells swim away
+        const alive = M.cells.filter(k=>!k.gone && !k.leaving);
+        if(alive.length > 3){ d2.leaving = true; if(alive.length > 4) d1.leaving = true; }
+        if(M.food.filter(f=>!f.eaten).length < 5) spawnFood(8);
+      }
+    }
+  }
+  if(c.leaving){
+    const ce = center(); const a = Math.atan2(c.y-ce.y, c.x-ce.x); c.angle = lerp(c.angle, a, 0.05);
+    c.x += Math.cos(c.angle)*38*dt; c.y += Math.sin(c.angle)*38*dt;
+    if(Math.hypot(c.x-ce.x, c.y-ce.y) > fieldR()*0.98){ c.alpha -= dt*2; if(c.alpha<=0) c.gone = true; }
+  }
+  c.pulse = Math.max(0, c.pulse - dt*1.4);
+}
+
+function rodPath(ctx, L, W, pinch){
+  // capsule along x axis centred at 0, with optional waist (0..1)
+  const r = W/2, hl = L/2 - r, N = 36;
+  ctx.beginPath();
+  for(let i=0;i<=N;i++){ // top edge left->right
+    const t = i/N, x = -hl + t*2*hl;
+    const g = Math.exp(-Math.pow(x/(W*0.32),2));
+    const y = -r*(1 - pinch*0.97*g);
+    if(i===0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.arc(hl, 0, r, -Math.PI/2, Math.PI/2);
+  for(let i=N;i>=0;i--){
+    const t = i/N, x = -hl + t*2*hl;
+    const g = Math.exp(-Math.pow(x/(W*0.32),2));
+    ctx.lineTo(x, r*(1 - pinch*0.97*g));
+  }
+  ctx.arc(-hl, 0, r, Math.PI/2, Math.PI*1.5);
+  ctx.closePath();
+}
+function dnaLoop(ctx, cx, cy, s, ph, color, alpha){
+  ctx.save(); ctx.globalAlpha = alpha; ctx.strokeStyle = color; ctx.lineWidth = 2.2; ctx.lineJoin='round';
+  ctx.beginPath();
+  const n = 40;
+  for(let i=0;i<=n;i++){
+    const a = i/n*TAU;
+    const r = s*(1 + 0.28*Math.sin(3*a+ph) + 0.12*Math.sin(5*a-ph*0.7));
+    const x = cx + Math.cos(a)*r*1.25, y = cy + Math.sin(a)*r*0.8;
+    if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+  }
+  ctx.closePath(); ctx.stroke(); ctx.restore();
+}
+function drawCell(ctx, c, focus){
+  const {L,W} = cellDims(c);
+  const pinch = c.phase===3 ? c.ph : (c.phase===4 ? 1 : 0);
+  ctx.save(); ctx.globalAlpha = c.alpha; ctx.translate(c.x, c.y); ctx.rotate(c.angle);
+  // flagellum
+  ctx.save(); ctx.strokeStyle = 'rgba(190,232,228,0.9)'; ctx.lineWidth = 2; ctx.lineCap='round';
+  ctx.beginPath();
+  const fl = L*0.9;
+  for(let i=0;i<=40;i++){ const t=i/40, x=-L/2 - t*fl, y=Math.sin(t*9 - c.flag)*(2+t*9); if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y); }
+  ctx.stroke(); ctx.restore();
+  // slime coat
+  ctx.save(); rodPath(ctx, L+14, W+14, pinch*0.6); ctx.fillStyle='rgba(120,200,190,0.16)'; ctx.fill(); ctx.restore();
+  // shadow
+  ctx.save(); ctx.translate(3,4); rodPath(ctx, L, W, pinch); ctx.fillStyle='rgba(0,0,0,0.28)'; ctx.fill(); ctx.restore();
+  // body with cell wall
+  rodPath(ctx, L, W, pinch);
+  const grad = ctx.createLinearGradient(0,-W/2,0,W/2); grad.addColorStop(0,'#C9EEE9'); grad.addColorStop(0.55,'#8FD3CB'); grad.addColorStop(1,'#5FB3AA');
+  ctx.fillStyle = grad; ctx.fill();
+  ctx.lineWidth = 4.2; ctx.strokeStyle = '#0B6B6B'; ctx.stroke();              // cell wall
+  ctx.save(); rodPath(ctx, L-7, W-7, pinch); ctx.lineWidth = 1.3; ctx.strokeStyle = 'rgba(11,75,75,0.75)'; ctx.stroke(); ctx.restore(); // membrane
+  // energy pulse (respiration)
+  if(c.pulse>0){ ctx.save(); rodPath(ctx, L-10, W-10, pinch); ctx.fillStyle = `rgba(237,176,33,${0.35*c.pulse})`; ctx.fill(); ctx.restore(); }
+  // ribosomes
+  ctx.save(); ctx.fillStyle='rgba(11,75,75,0.35)';
+  for(let i=0;i<14;i++){ const a = i*2.399+c.born; const x = Math.cos(a*1.7)*L*0.4, y = Math.sin(a*2.3)*W*0.3; ctx.beginPath(); ctx.arc(x,y,1.3,0,TAU); ctx.fill(); }
+  ctx.restore();
+  // DNA
+  const s = W*0.36;
+  if(c.phase===0){ dnaLoop(ctx, 0, 0, s, c.wob, '#5B3F8F', 1); }
+  else if(c.phase===1){ // replication: second loop unwinds out of the first
+    dnaLoop(ctx, -s*0.35*c.ph, 0, s, c.wob, '#5B3F8F', 1);
+    dnaLoop(ctx, s*0.35*c.ph, 0, s*Math.max(0.15,c.ph), c.wob+1.3, '#7B5EA7', 0.35+0.65*c.ph);
+    // little "copying" sparkle
+    ctx.save(); ctx.fillStyle='rgba(237,176,33,0.9)'; const k = (c.ph*6)%1; ctx.beginPath(); ctx.arc(0, -s*0.9*Math.sin(k*Math.PI), 2.2, 0, TAU); ctx.fill(); ctx.restore();
+  } else if(c.phase===2){ const off = lerp(s*0.35, L*0.25, c.ph); dnaLoop(ctx, -off, 0, s, c.wob, '#5B3F8F', 1); dnaLoop(ctx, off, 0, s, c.wob+1.3, '#7B5EA7', 1); }
+  else { dnaLoop(ctx, -L*0.25, 0, s, c.wob, '#5B3F8F', 1); dnaLoop(ctx, L*0.25, 0, s, c.wob+1.3, '#7B5EA7', 1); }
+  // septum highlight
+  if(c.phase===3){ ctx.save(); ctx.strokeStyle='#E8734A'; ctx.lineWidth=3; ctx.lineCap='round'; const h = W/2*0.97*c.ph; ctx.beginPath(); ctx.moveTo(0,-W/2); ctx.lineTo(0,-W/2+h); ctx.moveTo(0,W/2); ctx.lineTo(0,W/2-h); ctx.stroke(); ctx.restore(); }
+  // focus outline
+  if(focus){ ctx.save(); rodPath(ctx, L+20, W+20, pinch*0.6); ctx.setLineDash([5,5]); ctx.lineDashOffset = -M.t*20; ctx.strokeStyle='rgba(237,176,33,0.9)'; ctx.lineWidth=1.5; ctx.stroke(); ctx.restore(); }
+  ctx.restore();
+}
+function drawLabels(ctx, c){
+  const {L,W} = cellDims(c);
+  const defs = [
+    ['cell wall','Zellwand', 0.15, -0.5],
+    ['cell membrane','Zellmembran', -0.28, 0.42],
+    ['cytoplasm','Zellplasma', 0.36, 0.22],
+    ['DNA loop','DNA-Ring', 0, 0],
+    ['slime coat','Schleimhülle', -0.15, -0.74],
+    ['flagellum (tail)','Geißel', -0.9, 0.1],
+  ];
+  const ce = center(), R = fieldR();
+  const items = defs.map(([en,de,fx,fy]) => {
+    const lx = fx*L, ly = fy*W;
+    return { en, de, ax: c.x + Math.cos(c.angle)*lx - Math.sin(c.angle)*ly, ay: c.y + Math.sin(c.angle)*lx + Math.cos(c.angle)*ly };
+  });
+  items.sort((a,b)=>a.ax-b.ax);
+  const left = items.slice(0,3).sort((a,b)=>a.ay-b.ay), right = items.slice(3).sort((a,b)=>a.ay-b.ay);
+  const narrow = MW - 2*R < 200;
+  const tx = side => narrow ? (side<0 ? ce.x - R*0.55 : ce.x + R*0.55) : (side<0 ? ce.x - R - 12 : ce.x + R + 12);
+  ctx.save(); ctx.textBaseline='middle';
+  [[left,-1],[right,1]].forEach(([arr, side]) => {
+    arr.forEach((it, i) => {
+      const slotY = ce.y - 60 + i*60;
+      const x = tx(side);
+      ctx.strokeStyle='rgba(237,176,33,0.85)'; ctx.lineWidth=1.3;
+      ctx.beginPath(); ctx.moveTo(it.ax, it.ay); ctx.lineTo(x + (side<0? 6 : -6), slotY); ctx.stroke();
+      ctx.fillStyle='#EDB021'; ctx.beginPath(); ctx.arc(it.ax, it.ay, 3, 0, TAU); ctx.fill();
+      ctx.textAlign = side<0 ? 'right' : 'left';
+      ctx.font = '700 13px Quicksand, sans-serif'; ctx.fillStyle = '#FFFFFF'; ctx.fillText(it.en, x, slotY-8);
+      ctx.font = 'italic 500 12px Quicksand, sans-serif'; ctx.fillStyle = '#A9C6DD'; ctx.fillText(it.de, x, slotY+8);
+    });
+  });
+  ctx.restore();
+}
+function drawMicro(){
+  const ctx = gM, ce = center(), R = fieldR();
+  ctx.clearRect(0,0,MW,MH);
+  // field of view
+  ctx.save();
+  ctx.beginPath(); ctx.arc(ce.x+4, ce.y+6, R, 0, TAU); ctx.fillStyle='rgba(0,0,0,0.35)'; ctx.fill();
+  ctx.beginPath(); ctx.arc(ce.x, ce.y, R, 0, TAU); ctx.clip();
+  const g = ctx.createRadialGradient(ce.x-R*0.3, ce.y-R*0.35, R*0.1, ce.x, ce.y, R*1.05);
+  g.addColorStop(0,'#F3FBF9'); g.addColorStop(0.55,'#DDEFEC'); g.addColorStop(1,'#9FC4BE');
+  ctx.fillStyle = g; ctx.fillRect(ce.x-R, ce.y-R, 2*R, 2*R);
+  // debris
+  for(const d of M.debris){ ctx.fillStyle='rgba(90,130,125,0.22)'; ctx.beginPath(); ctx.arc(d.x+Math.sin(M.t*0.6+d.ph)*3, d.y+Math.cos(M.t*0.5+d.ph)*3, d.r, 0, TAU); ctx.fill(); }
+  // food
+  for(const f of M.food){ if(f.eaten) continue; const pul = 1+0.12*Math.sin(M.t*3+f.ph); ctx.beginPath(); ctx.arc(f.x, f.y, f.r*pul, 0, TAU); ctx.fillStyle='#EDB021'; ctx.fill(); ctx.beginPath(); ctx.arc(f.x-f.r*0.3, f.y-f.r*0.3, f.r*0.35, 0, TAU); ctx.fillStyle='rgba(255,255,255,0.7)'; ctx.fill(); }
+  // waste
+  for(const w of M.waste){ ctx.beginPath(); ctx.arc(w.x, w.y, w.r, 0, TAU); ctx.fillStyle=`rgba(120,110,100,${0.45*w.a})`; ctx.fill(); }
+  // cells
+  const focus = focusCell();
+  for(const c of M.cells){ if(!c.gone) drawCell(ctx, c, c===focus); }
+  // vignette
+  const v = ctx.createRadialGradient(ce.x, ce.y, R*0.7, ce.x, ce.y, R); v.addColorStop(0,'rgba(0,40,40,0)'); v.addColorStop(1,'rgba(0,40,40,0.28)');
+  ctx.fillStyle = v; ctx.fillRect(ce.x-R, ce.y-R, 2*R, 2*R);
+  ctx.restore();
+  // rim
+  ctx.beginPath(); ctx.arc(ce.x, ce.y, R, 0, TAU); ctx.strokeStyle='#2A5C5C'; ctx.lineWidth=7; ctx.stroke();
+  ctx.beginPath(); ctx.arc(ce.x, ce.y, R-5, 0, TAU); ctx.strokeStyle='rgba(255,255,255,0.35)'; ctx.lineWidth=1.2; ctx.stroke();
+  // scale bar
+  ctx.save(); ctx.strokeStyle='#CFE6E4'; ctx.fillStyle='#CFE6E4'; ctx.lineWidth=2; ctx.font='600 12px Quicksand, sans-serif'; ctx.textAlign='center';
+  const bx = MW-24, by = MH-22, bl = BASE_L; ctx.beginPath(); ctx.moveTo(bx-bl, by); ctx.lineTo(bx, by); ctx.moveTo(bx-bl, by-4); ctx.lineTo(bx-bl, by+4); ctx.moveTo(bx, by-4); ctx.lineTo(bx, by+4); ctx.stroke();
+  ctx.fillText('0.002 mm', bx-bl/2, by-9); ctx.restore();
+  if(M.labels && focus) drawLabels(ctx, focus);
+}
+function focusCell(){
+  const alive = M.cells.filter(c=>!c.gone && !c.leaving);
+  if(!alive.length) return null;
+  // follow the cell furthest along in fission, else the longest
+  alive.sort((a,b)=> (b.phase - a.phase) || (b.len - a.len));
+  return alive[0];
+}
+function updateMicroUI(){
+  const alive = M.cells.filter(c=>!c.gone).length;
+  $('#hud-count').textContent = `${alive} ${alive===1?'bacterium':'bacteria'} · ${M.divisions} ${M.divisions===1?'division':'divisions'}`;
+  for(const li of $('#signs').children){ const k = li.dataset.k; li.classList.toggle('hot', (M.flashes[k]||0) > 0.05); }
+  const f = focusCell();
+  const stepIdx = f ? (f.phase===0 ? 0 : f.phase===4 ? 4 : f.phase) : 0;
+  [...$('#steps').children].forEach((li,i)=>{ li.classList.toggle('now', i===stepIdx); li.classList.toggle('done', i<stepIdx); });
+  $('#focus-hint').textContent = f ? (f.phase===0 ? `Following the outlined cell: ${(f.len*2).toFixed(1)} µm long, ${Math.round((f.len-1)/0.95*100)} % of the way to splitting.` : 'Following the outlined cell while it divides.') : 'Add food to start again.';
+}
+let lastM = 0;
+function loopMicro(ts){
+  requestAnimationFrame(loopMicro);
+  if(!$('#scene-micro').classList.contains('on')) { lastM = ts; return; }
+  let dt = Math.min(0.05, (ts-lastM)/1000||0); lastM = ts;
+  if(M.playing){
+    dt *= M.speed; M.t += dt;
+    const sub = Math.ceil(dt/0.05);
+    for(let i=0;i<sub;i++){ for(const c of M.cells){ if(!c.gone) stepCell(c, dt/sub); } }
+    M.cells = M.cells.filter(c=>!c.gone);
+    for(const f of M.food){ f.x += f.vx*dt; f.y += f.vy*dt; }
+    M.food = M.food.filter(f=>!f.eaten);
+    for(const w of M.waste){ w.x += w.vx*dt; w.y += w.vy*dt; w.r += dt*2.5; w.a -= dt*0.5; }
+    M.waste = M.waste.filter(w=>w.a>0);
+    for(const k in M.flashes){ M.flashes[k] = Math.max(0, M.flashes[k] - dt*1.6); }
+  }
+  drawMicro(); updateMicroUI();
+}
+$('#b-play').addEventListener('click', e => { M.playing = !M.playing; e.currentTarget.textContent = M.playing?'Pause':'Play'; e.currentTarget.setAttribute('aria-pressed', M.playing); });
+$('#b-labels').addEventListener('click', e => { M.labels = !M.labels; e.currentTarget.setAttribute('aria-pressed', M.labels); });
+$('#b-feed').addEventListener('click', () => { const f = focusCell(); spawnFood(8, f); flash('sensitivity',1); });
+segment('speed-micro', v => M.speed = parseFloat(v));
+
+/* =====================================================================
+   SCENE 2: growth lab
+   ===================================================================== */
+const K = 1e6;
+const L = { running:false, speed:10, tmin:0, scale:'lin', dishes:[
+  {id:'a', T:5,  N:1, pts:[], hist:[], cv:$('#cv-a'), col:'#0B8A8A', col2:'#5FBFBF'},
+  {id:'b', T:25, N:1, pts:[], hist:[], cv:$('#cv-b'), col:'#E8734A', col2:'#F3A98C'}
+]};
+function doublingMin(T){ // minutes; Infinity when no growth
+  if(T <= 4) return Infinity;
+  let f = Math.pow((Math.min(T,37)-4)/33, 2);
+  if(T > 37) f *= 1 - (T-37)/6;   // too hot: slows down
+  if(f <= 0.0005) return Infinity;
+  return 20/f;
+}
+function fmtDur(min){
+  if(!isFinite(min)) return 'practically never';
+  if(min < 60) return `${Math.round(min)} min`;
+  if(min < 60*48) { const h=Math.floor(min/60), m=Math.round(min%60); return m? `${h} h ${m} min` : `${h} h`; }
+  return `${Math.round(min/1440)} days`;
+}
+function fmtN(n){ n = Math.round(n); return n.toLocaleString('en-GB'); }
+function status(d){
+  if(d.N >= K*0.97) return ['no food left', true];
+  if(d.N >= K*0.5) return ['food running out', true];
+  if(d.T <= 8) return ['in the fridge', false];
+  if(d.T >= 33) return ['body temperature', false];
+  if(d.T >= 18) return ['warm room', false];
+  return ['cool', false];
+}
+function dishSize(d){ return {w:parseFloat(d.cv.style.width)||520, h:parseFloat(d.cv.style.height)||343}; }
+function resetLab(){
+  L.tmin = 0; L.running = false; $('#l-play').textContent='Start'; $('#l-play').setAttribute('aria-pressed','false');
+  for(const d of L.dishes){ d.N = 1; d.hist = [[0,1]]; d.pts = []; const {w,h} = dishSize(d); d.pts.push({x:w/2+(rnd()-0.5)*20, y:h/2+(rnd()-0.5)*20}); }
+}
+function growPoints(d){
+  const {w,h} = dishSize(d); const cx=w/2, cy=h/2, R=Math.min(w,h)*0.44;
+  const want = Math.min(Math.round(d.N), 2600);
+  let guard = 0;
+  while(d.pts.length < want && guard++ < 4000){
+    const p = d.pts[Math.floor(rnd()*d.pts.length)];
+    const a = rnd()*TAU;
+    let x, y;
+    if(rnd() < 0.04){ const rr = Math.sqrt(rnd())*R*0.9; x = cx+Math.cos(a)*rr; y = cy+Math.sin(a)*rr; }   // a new colony
+    else { const r = 4 + rnd()*13; x = p.x+Math.cos(a)*r; y = p.y+Math.sin(a)*r; }
+    const dd = Math.hypot(x-cx,y-cy); if(dd > R*0.93){ const k=R*0.93/dd; x = cx+(x-cx)*k; y = cy+(y-cy)*k; }
+    d.pts.push({x,y});
+  }
+}
+function drawDish(d){
+  const ctx = d.cv.getContext('2d'); const {w,h} = dishSize(d); const cx=w/2, cy=h/2, R=Math.min(w,h)*0.44;
+  ctx.clearRect(0,0,w,h);
+  // bench
+  const bg = ctx.createLinearGradient(0,0,0,h); bg.addColorStop(0, d.T<=8 ? '#E3F0F6' : d.T>=30 ? '#FBE9DC' : '#EEF6F4'); bg.addColorStop(1, d.T<=8 ? '#CFE2EC' : d.T>=30 ? '#F6D9C4' : '#DCEBE8');
+  ctx.fillStyle = bg; ctx.fillRect(0,0,w,h);
+  // shadow + glass
+  ctx.beginPath(); ctx.arc(cx+4, cy+8, R, 0, TAU); ctx.fillStyle='rgba(20,60,60,0.18)'; ctx.fill();
+  ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU);
+  const gl = ctx.createRadialGradient(cx-R*0.35, cy-R*0.4, R*0.1, cx, cy, R); gl.addColorStop(0,'#FFFFFF'); gl.addColorStop(0.7,'#F6FBFA'); gl.addColorStop(1,'#DCEAE8');
+  ctx.fillStyle = gl; ctx.fill();
+  // agar / nutrient tint: fades as food is eaten
+  const foodLeft = 1 - d.N/K;
+  ctx.beginPath(); ctx.arc(cx, cy, R*0.94, 0, TAU); ctx.fillStyle = `rgba(237,176,33,${0.08+0.22*foodLeft})`; ctx.fill();
+  // colonies
+  ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, R*0.94, 0, TAU); ctx.clip();
+  const n = d.pts.length; const size = n < 40 ? 4.2 : n < 400 ? 3 : 2.2;
+  ctx.fillStyle = d.col;
+  for(const p of d.pts){ ctx.beginPath(); ctx.arc(p.x, p.y, size, 0, TAU); ctx.fill(); }
+  if(d.N > 2600){ // dense growth: a film that thickens with log N
+    const t = clamp((Math.log10(d.N) - Math.log10(2600)) / (6 - Math.log10(2600)), 0, 1);
+    const film = ctx.createRadialGradient(cx, cy, R*0.2, cx, cy, R*0.94); const al = 0.05 + 0.7*Math.pow(t,1.3); film.addColorStop(0, hexA(d.col, al)); film.addColorStop(1, hexA(d.col, al*0.7));
+    ctx.fillStyle = film; ctx.fillRect(0,0,w,h);
+  }
+  ctx.restore();
+  // rim + gloss
+  ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.strokeStyle='rgba(60,100,100,0.55)'; ctx.lineWidth=3; ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(cx-R*0.35, cy-R*0.45, R*0.28, R*0.12, -0.6, 0, TAU); ctx.fillStyle='rgba(255,255,255,0.55)'; ctx.fill();
+  // thermometer glyph
+  ctx.save(); ctx.translate(w-30, 24); ctx.fillStyle = d.T<=8 ? '#3E8FB0' : d.T>=30 ? '#D2552B' : '#0B8A8A';
+  ctx.beginPath(); ctx.roundRect(-4, 0, 8, 46, 4); ctx.fill(); ctx.beginPath(); ctx.arc(0, 52, 8, 0, TAU); ctx.fill();
+  ctx.fillStyle='#fff'; ctx.beginPath(); ctx.roundRect(-1.5, 6, 3, 40*(1-clamp(d.T,0,40)/40), 1.5); ctx.fill();
+  ctx.restore();
+  // caption
+  ctx.fillStyle='rgba(31,51,51,0.75)'; ctx.font='600 12px Quicksand, sans-serif'; ctx.textAlign='left';
+  ctx.fillText(d.N >= K*0.97 ? 'plateau: no more food' : d.N > 2600 ? 'too many to count, a film grows' : 'each dot is one bacterium', 12, h-12);
+}
+function hexA(hex, a){ const r=parseInt(hex.slice(1,3),16), g=parseInt(hex.slice(3,5),16), b=parseInt(hex.slice(5,7),16); return `rgba(${r},${g},${b},${a})`; }
+function stepLab(dtMin){
+  for(const d of L.dishes){
+    const td = doublingMin(d.T);
+    if(isFinite(td)){
+      const r = Math.LN2/td;   // per minute
+      const dN = r*d.N*(1 - d.N/K)*dtMin;
+      d.N = clamp(d.N + dN, 1, K);
+    }
+    const last = d.hist[d.hist.length-1];
+    if(L.tmin - last[0] >= 2) d.hist.push([L.tmin, d.N]);
+  }
+  L.tmin += dtMin;
+}
+const cvC = $('#cv-chart'), gC = cvC.getContext('2d');
+function chartColors(){ const cs = getComputedStyle(document.documentElement); return { ink:cs.getPropertyValue('--ink').trim(), muted:cs.getPropertyValue('--muted').trim(), line:cs.getPropertyValue('--line').trim() }; }
+function drawChart(){
+  const w = parseFloat(cvC.style.width)||1100, h = parseFloat(cvC.style.height)||374;
+  const ctx = gC; ctx.clearRect(0,0,w,h);
+  const th = chartColors();
+  const padL = 64, padR = 90, padT = 16, padB = 40;
+  const X0 = padL, X1 = w-padR, Y0 = h-padB, Y1 = padT;
+  const tmax = Math.max(480, Math.ceil((L.tmin+30)/240)*240);   // at least 8 h, grow in 4 h steps
+  const log = L.scale==='log';
+  const ymax = log ? K*1.6 : Math.max(20, Math.min(K*1.05, Math.max(...L.dishes.map(d=>d.N))*1.25));
+  const yOf = v => log ? Y0 - (Math.log10(Math.max(1,v))/Math.log10(ymax))*(Y0-Y1) : Y0 - (v/ymax)*(Y0-Y1);
+  const xOf = t => X0 + (t/tmax)*(X1-X0);
+  ctx.font = '600 12px Quicksand, sans-serif'; ctx.fillStyle = th.muted; ctx.strokeStyle = th.line; ctx.lineWidth = 1;
+  // y grid
+  const yt = log ? [1,10,100,1000,1e4,1e5,1e6] : niceTicks(ymax);
+  ctx.textAlign='right'; ctx.textBaseline='middle';
+  for(const v of yt){ const y = yOf(v); if(y<Y1-2) continue; ctx.beginPath(); ctx.moveTo(X0, y); ctx.lineTo(X1, y); ctx.stroke(); ctx.fillText(fmtShort(v), X0-8, y); }
+  // x ticks (hours)
+  ctx.textAlign='center'; ctx.textBaseline='top';
+  const stepH = tmax <= 720 ? 60 : tmax <= 1800 ? 120 : 240;
+  for(let t=0;t<=tmax;t+=stepH){ const x = xOf(t); ctx.beginPath(); ctx.moveTo(x, Y0); ctx.lineTo(x, Y0+4); ctx.stroke(); ctx.fillText(t/60 + ' h', x, Y0+8); }
+  // food limit
+  if(yOf(K) > Y1){ ctx.save(); ctx.setLineDash([5,5]); ctx.strokeStyle='#B5502B'; ctx.beginPath(); ctx.moveTo(X0, yOf(K)); ctx.lineTo(X1, yOf(K)); ctx.stroke(); ctx.restore(); ctx.fillStyle='#B5502B'; ctx.textBaseline='bottom'; ctx.fillText('food for 1,000,000', X0+6, yOf(K)-3); }
+  // axes
+  ctx.strokeStyle = th.muted; ctx.beginPath(); ctx.moveTo(X0, Y1); ctx.lineTo(X0, Y0); ctx.lineTo(X1, Y0); ctx.stroke();
+  // lines
+  for(const d of L.dishes){
+    ctx.save(); ctx.strokeStyle = d.col; ctx.lineWidth = 2.6; ctx.lineJoin='round'; ctx.beginPath();
+    const series = d.hist.concat([[L.tmin, d.N]]);
+    series.forEach(([t,v],i)=>{ const x=xOf(t), y=yOf(v); if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y); });
+    ctx.stroke();
+    // area
+    ctx.lineTo(xOf(L.tmin), Y0); ctx.lineTo(X0, Y0); ctx.closePath(); ctx.fillStyle = hexA(d.col, 0.08); ctx.fill();
+    // endpoint
+    const ex = xOf(L.tmin), ey = yOf(d.N);
+    ctx.fillStyle = d.col; ctx.beginPath(); ctx.arc(ex, ey, 4.5, 0, TAU); ctx.fill();
+    ctx.fillStyle = th.ink; ctx.textAlign='left'; ctx.textBaseline='middle'; ctx.font='700 12.5px Quicksand, sans-serif';
+    const close = Math.abs(yOf(L.dishes[0].N)-yOf(L.dishes[1].N)) < 16;
+    const off = close ? (d.id==='a' ? -9 : 9) : 0;
+    ctx.fillText(`${d.id.toUpperCase()}  ${fmtN(d.N)}`, ex+9, ey+off);
+    ctx.restore();
+  }
+  ctx.fillStyle = th.muted; ctx.font='600 12px Quicksand, sans-serif'; ctx.textAlign='left'; ctx.textBaseline='top'; ctx.fillText(log ? 'bacteria (each step ×10)' : 'bacteria', X0+6, Y1-2);
+}
+function niceTicks(max){ const raw = max/5, p = Math.pow(10, Math.floor(Math.log10(raw))); const m = raw/p; const step = (m<1.5?1:m<3.5?2:m<7.5?5:10)*p; const out=[]; for(let v=0; v<=max; v+=step) out.push(v); return out; }
+function fmtShort(v){ if(v>=1e6) return (v/1e6).toFixed(v%1e6?1:0)+' M'; if(v>=1e3) return (v/1e3).toFixed(v%1e3?1:0)+' k'; return String(Math.round(v)); }
+function updateLabUI(){
+  const hh = Math.floor(L.tmin/60)%24, mm = Math.floor(L.tmin%60), day = Math.floor(L.tmin/1440)+1;
+  $('#clock').innerHTML = `${Math.floor(L.tmin/60)} h ${String(mm).padStart(2,'0')} min<small>day ${day}, ${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}</small>`;
+  for(const d of L.dishes){
+    $('#n'+d.id).textContent = fmtN(d.N);
+    $('#d'+d.id).textContent = fmtDur(doublingMin(d.T));
+    const [txt, warn] = status(d); const b = $('#s'+d.id); b.textContent = txt; b.classList.toggle('warn', warn);
+    $('#t'+d.id+'-out').innerHTML = d.T + ' &deg;C';
+  }
+}
+let lastL = 0;
+function loopLab(ts){
+  requestAnimationFrame(loopLab);
+  if(!$('#scene-lab').classList.contains('on')) { lastL = ts; return; }
+  const dt = Math.min(0.05, (ts-lastL)/1000||0); lastL = ts;
+  if(L.running){
+    let simMin = dt*L.speed;
+    // sub-steps keep the model accurate at high time-lapse speeds
+    const n = Math.max(1, Math.ceil(simMin/2));
+    for(let i=0;i<n;i++) stepLab(simMin/n);
+    for(const d of L.dishes) growPoints(d);
+  }
+  for(const d of L.dishes) drawDish(d);
+  drawChart(); updateLabUI();
+}
+$('#l-play').addEventListener('click', e => { L.running = !L.running; e.currentTarget.textContent = L.running ? 'Pause' : 'Continue'; e.currentTarget.setAttribute('aria-pressed', L.running); });
+$('#l-reset').addEventListener('click', resetLab);
+segment('speed-lab', v => L.speed = parseFloat(v));
+segment('scale-seg', v => L.scale = v);
+for(const d of L.dishes){ $('#t'+d.id).addEventListener('input', e => { d.T = parseInt(e.target.value,10); }); }
+
+/* ---------- sizing ---------- */
+function fitAll(){
+  if($('#scene-micro').classList.contains('on')){ const s = fitCanvas(cvM, 0.8); MW = s.w; MH = s.h; }
+  if($('#scene-lab').classList.contains('on')){
+    for(const d of L.dishes){ const before = dishSize(d); const s = fitCanvas(d.cv, 0.66); const k = s.w/before.w; if(k && isFinite(k) && k!==1){ for(const p of d.pts){ p.x*=k; p.y*=k; } } }
+    fitCanvas(cvC, window.innerWidth < 600 ? 0.6 : 0.34);
+  }
+}
+// initial sizing for both scenes (hidden canvases get sized when shown)
+window.addEventListener('resize', () => { const c = center(); fitAll(); });
+fitAll(); resetMicro();
+// size lab canvases once with the lab visible off-screen trick: temporarily show
+(function preSize(){ const s = $('#scene-lab'); s.style.cssText='display:flex;position:absolute;visibility:hidden;left:0;right:0'; for(const d of L.dishes) fitCanvas(d.cv, 0.66); fitCanvas(cvC, window.innerWidth < 600 ? 0.6 : 0.34); s.style.cssText=''; })();
+resetLab();
+requestAnimationFrame(loopMicro); requestAnimationFrame(loopLab);
+})();
+</script>
+
+</body></html>

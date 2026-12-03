@@ -1,0 +1,688 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Air Lab</title>
+<link rel="stylesheet" href="../../assets/fonts/instrument-sans.css"><link rel="stylesheet" href="../../assets/fonts/instrument-serif.css"><link rel="stylesheet" href="../../assets/fonts/ibm-plex-mono.css">
+<style>
+
+/* Layout: the graphite lab bench of the Atoms Lab. Left: the name of what you see and whether it is an element or a compound. Right: one stage where atoms move, meet and join. One quiet rail of controls at the bottom. */
+:root{
+  --bg:#0C0C0D;
+  --line:rgba(236,233,227,.10);
+  --text:#EEEBE5;
+  --muted:#9D988F;
+  --ivory:#E7E0D0;
+  --heat:#F08A5D;
+  --lilac:#BCA9EA;
+  --gold:#D9B26B;
+  --sans:"Instrument Sans","Helvetica Neue",Helvetica,Arial,sans-serif;
+  --serif:"Instrument Serif",Georgia,"Times New Roman",serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:dark;
+}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+.app{box-sizing:border-box;height:100%;display:grid;grid-template-rows:auto minmax(0,1fr);gap:12px;padding-inline:28px;padding-block:16px 14px;
+  background:radial-gradient(120% 90% at 62% 40%,#1B1A1A 0%,var(--bg) 62%)}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;min-width:0;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand img{width:30px;height:30px;border-radius:50%}
+.brand b{font-weight:600;font-size:13px;letter-spacing:.06em;color:var(--ivory)}
+.brand span{color:var(--muted);font-size:13px}
+.seg{display:inline-flex;border:1px solid rgba(236,233,227,.22);border-radius:99px;padding:3px;gap:2px}
+.seg button{border:0;padding:7px 16px}
+.seg button[aria-selected="true"]{background:var(--ivory);color:#151517}
+.head-r{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.seg button[aria-selected="true"] i{color:#3E2F66}
+
+.scene{display:grid;grid-template-columns:minmax(240px,310px) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:14px 28px;min-height:0}
+aside{display:flex;flex-direction:column;gap:18px;min-width:0;align-self:center}
+.eyebrow{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.eyebrow i{font-family:var(--serif);font-style:italic;letter-spacing:0;text-transform:none;color:var(--lilac);font-size:14px}
+.big{margin:4px 0 0;font-family:var(--serif);font-weight:400;font-size:clamp(42px,5vw,70px);line-height:.98;letter-spacing:-.01em;text-wrap:balance}
+.big.swap{animation:swap .55s cubic-bezier(.2,.7,.2,1)}
+@keyframes swap{from{opacity:0;transform:translateY(10px);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
+.de{font-family:var(--serif);font-style:italic;color:var(--lilac);font-size:22px;line-height:1.1;margin-top:4px}
+.made{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;font-size:15px;color:#CFCAC1}
+.made span{display:inline-flex;align-items:center;gap:7px}
+.dot{width:13px;height:13px;border-radius:50%;flex:none;box-shadow:inset -2px -3px 4px rgba(0,0,0,.35),inset 2px 2px 3px rgba(255,255,255,.35)}
+.verdict{display:inline-flex;align-items:baseline;gap:8px;align-self:flex-start;border-radius:99px;padding:6px 14px;font-size:14px;border:1px solid rgba(236,233,227,.25)}
+.verdict b{font-weight:600}
+.verdict i{font-family:var(--serif);font-style:italic;color:var(--lilac);font-size:16px}
+.verdict.el{border-color:rgba(217,178,107,.6);color:#F3DDB0}
+.verdict.cp{border-color:rgba(240,138,93,.6);color:#FFD2BE}
+.verdict.no{color:var(--muted)}
+.p{margin:0;font-size:15px;line-height:1.45;color:#CFCAC1;max-width:32ch}
+.small{font-size:13px;color:var(--muted);line-height:1.45}
+.list{display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--line);padding-top:12px}
+.list div{display:flex;justify-content:space-between;gap:12px;font-size:14px;color:#CFCAC1}
+.list div b{font-family:var(--mono);font-weight:500;color:var(--gold);font-variant-numeric:tabular-nums}
+.steps{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none}
+.steps li{display:flex;gap:10px;align-items:baseline;font-size:14.5px;line-height:1.4;color:var(--muted);transition:color .3s}
+.steps li b{font-family:var(--mono);font-weight:500;font-size:12px;width:16px;flex:none}
+.steps li.on{color:var(--text)}
+.steps li.on b{color:var(--gold)}
+.steps li.done{color:#B9B3A8}
+.props{display:flex;flex-direction:column;gap:7px}
+.props div{display:flex;gap:9px;align-items:center;font-size:14.5px;color:#CFCAC1;transition:opacity .4s}
+.props div.dim{opacity:.35}
+.props .arrow{font-family:var(--serif);color:var(--gold);font-size:20px;line-height:1;margin-left:2px}
+.count{display:grid;grid-template-columns:1fr auto auto;gap:4px 14px;font-size:14px;color:#CFCAC1;border-top:1px solid var(--line);padding-top:12px;align-items:center}
+.count .h{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.count b{font-family:var(--mono);font-weight:500;color:var(--gold);text-align:right;font-variant-numeric:tabular-nums}
+.ok{font-size:14px;color:#F3DDB0;min-height:1.4em}
+
+main{position:relative;min-width:0;min-height:0;border-radius:18px;overflow:hidden;background:#070707;box-shadow:0 0 0 1px var(--line),0 24px 60px rgba(0,0,0,.35)}
+main canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.tag{position:absolute;left:14px;top:12px;font-size:12.5px;color:rgba(238,235,229,.82);background:rgba(12,12,13,.62);border:1px solid rgba(236,233,227,.16);
+  padding:5px 11px;border-radius:99px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.tip{position:absolute;right:14px;bottom:12px;font-size:12.5px;color:rgba(238,235,229,.7);max-width:52%;text-align:right;line-height:1.35}
+
+footer{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px;justify-content:center;border-top:1px solid var(--line);padding-top:12px}
+.group{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.glabel{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-right:4px}
+button{font:inherit;font-size:13.5px;color:var(--text);background:transparent;border:1px solid rgba(236,233,227,.24);
+  border-radius:99px;padding:8px 15px;cursor:pointer;display:inline-flex;align-items:center;gap:7px;transition:background .2s,border-color .2s,color .2s,opacity .2s}
+button:hover{border-color:var(--ivory);background:rgba(236,233,227,.06)}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+button[aria-pressed="true"]{background:var(--ivory);border-color:var(--ivory);color:#151517}
+button[aria-pressed="true"] i{color:#3E2F66}
+button:disabled{opacity:.38;cursor:not-allowed}
+button i{font-family:var(--serif);font-style:italic;color:var(--lilac);font-size:15px}
+button.go{background:var(--gold);border-color:var(--gold);color:#1A1612;font-weight:600}
+button.go:hover{background:#E6C485}
+
+.energy{display:flex;gap:10px;align-items:flex-start;font-size:14.5px;line-height:1.4;color:#FFD2BE;transition:opacity .5s}
+.energy.dim{opacity:0}
+.energy .glow{width:12px;height:12px;border-radius:50%;flex:none;margin-top:4px;background:radial-gradient(circle,#FFF3D6 0%,#F2C66E 45%,#F08A5D 100%);box-shadow:0 0 10px 3px rgba(240,138,93,.55)}
+.energy i{font-family:var(--serif);font-style:italic;color:var(--lilac);font-size:16px}
+.thermo{position:absolute;right:14px;top:12px;display:flex;flex-direction:column;align-items:center;gap:0;pointer-events:none;padding:8px 10px 9px;border-radius:14px;background:rgba(12,12,13,.62);border:1px solid rgba(236,233,227,.12);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.thermo .tube{position:relative;width:10px;height:clamp(90px,24vh,150px);border-radius:6px 6px 0 0;border:1px solid rgba(236,233,227,.28);border-bottom:0;background:rgba(236,233,227,.04);overflow:hidden}
+.thermo .fill{position:absolute;left:2px;right:2px;bottom:0;border-radius:3px 3px 0 0;background:linear-gradient(to top,#F08A5D,#F2C66E);transition:height .25s linear}
+.thermo .bulb{width:20px;height:20px;border-radius:50%;margin-top:-2px;border:1px solid rgba(236,233,227,.28);background:radial-gradient(circle at 38% 35%,#FFD9B8,#F08A5D 55%,#B5491F)}
+.thermo .tl{margin-top:6px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);text-align:center;line-height:1.3}
+.thermo .tl i{display:block;font-family:var(--serif);font-style:italic;letter-spacing:0;text-transform:none;color:var(--lilac);font-size:13px}
+.thermo .hot{font-size:10.5px;color:rgba(238,235,229,.55);margin-bottom:4px;letter-spacing:.08em;text-transform:uppercase}
+.toast{position:absolute;left:14px;bottom:12px;display:flex;gap:9px;align-items:center;font-size:13px;color:#FFE3D2;background:rgba(12,12,13,.7);border:1px solid rgba(240,138,93,.45);
+  padding:6px 13px;border-radius:99px;opacity:0;transform:translateY(6px);transition:opacity .35s,transform .35s;pointer-events:none;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.toast.on{opacity:1;transform:none}
+.toast i{font-family:var(--serif);font-style:italic;color:var(--lilac);font-size:15px}
+.toast .glow{width:10px;height:10px;border-radius:50%;background:radial-gradient(circle,#FFF3D6 0%,#F2C66E 45%,#F08A5D 100%);box-shadow:0 0 8px 2px rgba(240,138,93,.55)}
+@media (max-width:860px),(max-height:560px){
+  html,body{height:auto}
+  .app{height:auto;padding-inline:16px}
+  .scene{grid-template-columns:minmax(0,1fr)}
+  main{height:clamp(340px,96vw,600px);order:1}
+  aside{order:2;align-self:start}
+  footer{order:3}
+}
+@media (prefers-reduced-motion:reduce){.big.swap{animation:none}}
+
+/* ---- Air Lab additions: one box of air on a dark stage, a quiet count table on the left ---- */
+.verdict.mx{border-color:rgba(188,169,234,.6);color:#E3D9FF}
+.tbl{display:grid;grid-template-columns:1fr auto auto;gap:6px 16px;font-size:14px;color:#CFCAC1;border-top:1px solid var(--line);padding-top:12px;align-items:center}
+.tbl.two{grid-template-columns:1fr auto}
+.tbl .h{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.tbl .h.r{text-align:right}
+.tbl b{font-family:var(--mono);font-weight:500;color:var(--gold);text-align:right;font-variant-numeric:tabular-nums;transition:color .4s}
+.tbl b.chg{color:#FFB79A}
+.tbl span.n{display:inline-flex;align-items:center;gap:8px}
+.tbl i{font-family:var(--serif);font-style:italic;color:var(--lilac);font-size:15px}
+.seg2{display:inline-flex;border:1px solid rgba(236,233,227,.22);border-radius:99px;padding:3px;gap:2px;flex-wrap:wrap}
+.seg2 button{border:0;padding:7px 13px}
+.seg2 button[aria-pressed="true"]{background:var(--ivory);color:#151517}
+.seg2 button[aria-pressed="true"] i{color:#3E2F66}
+.go i{color:#3E2F66}
+.recipe{font-size:14px;line-height:1.45;color:#F3DDB0;border-left:2px solid var(--gold);padding-left:12px;max-width:34ch}
+</style>
+
+<div class="app">
+  <header>
+    <div class="brand"><img alt="" src="data:image/png;base64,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"><b>BOUNDLESS | ONLINESCHOOL</b><span>Science · Class 7/8 · Lesson 10 · Mixtures</span></div>
+    <div class="head-r"><div class="seg" role="tablist" aria-label="Simulation">
+      <button id="tBox" role="tab" type="button" aria-selected="true">A box of air <i>Eine Box voller Luft</i></button>
+      <button id="tBreath" role="tab" type="button" aria-selected="false">Breathe in, breathe out <i>Einatmen, ausatmen</i></button>
+    </div></div>
+  </header>
+
+  <!-- ===================================================== A BOX OF AIR -->
+  <section class="scene" id="sBox">
+    <aside>
+      <div>
+        <div class="eyebrow" id="aEye">100 particles of air <i>(100 Luftteilchen)</i></div>
+        <div class="big" id="aName">Air</div>
+        <div class="de" id="aDe">Luft</div>
+      </div>
+      <div class="verdict mx" id="aVerdict"><b>Mixture</b> different particles, not joined <i>Gemisch</i></div>
+      <p class="p" id="aNote">Air is not one substance. It is a mixture of gases. Tap a particle to see what it is.</p>
+      <div class="tbl" id="aTbl"></div>
+    </aside>
+    <main id="aMain">
+      <canvas id="cvA" aria-label="A box with 100 moving air particles"></canvas>
+      <div class="tag" id="aTag">Tap a particle</div>
+    </main>
+    <footer>
+      <div class="group">
+        <button type="button" class="go" id="aSort">Sort the particles</button>
+        <button type="button" id="aMix" disabled>Mix them again <i>mischen</i></button>
+      </div>
+      <div class="seg2" role="group" aria-label="Show">
+        <button type="button" data-show="all" aria-pressed="true">All <i>alle</i></button>
+        <button type="button" data-show="N2" aria-pressed="false">Nitrogen <i>Stickstoff</i></button>
+        <button type="button" data-show="O2" aria-pressed="false">Oxygen <i>Sauerstoff</i></button>
+        <button type="button" data-show="Ar" aria-pressed="false">Argon <i>Argon</i></button>
+      </div>
+    </footer>
+  </section>
+
+  <!-- ===================================================== BREATHING -->
+  <section class="scene" id="sBreath" hidden>
+    <aside>
+      <div>
+        <div class="eyebrow">One tiny air sac in your lungs <i>(ein Lungenbläschen)</i></div>
+        <div class="big" id="bName">Breathing</div>
+        <div class="de" id="bDe">Atmen</div>
+      </div>
+      <ol class="steps" id="bSteps">
+        <li><b>1</b>Breathe in: fresh air flows into the air sac.</li>
+        <li><b>2</b>Oxygen goes through the thin wall into the blood.</li>
+        <li><b>3</b>Carbon dioxide comes out of the blood. Water vapour comes from the wet wall.</li>
+        <li><b>4</b>Breathe out: the air flows out again.</li>
+      </ol>
+      <div class="tbl" id="bTbl"></div>
+      <p class="recipe" id="bRecipe" hidden>Air in and air out are both mixtures, but with different amounts. A mixture can change. A compound always has the same recipe: water is always 2 hydrogen + 1 oxygen.</p>
+    </aside>
+    <main id="bMain">
+      <canvas id="cvB" aria-label="A tiny air sac in the lungs with a blood vessel around it"></canvas>
+      <div class="tag" id="bTag">The air sac is empty. Breathe in!</div>
+    </main>
+    <footer>
+      <div class="group">
+        <button type="button" class="go" id="bGo">Breathe in <i>einatmen</i></button>
+        <button type="button" id="bAgain">Start again</button>
+      </div>
+    </footer>
+  </section>
+</div>
+
+<script>
+'use strict';
+const EL = {
+  H:  {name:'hydrogen', de:'Wasserstoff', r:.50, val:1, c:['#E9EFF0','#FFFFFF','#8C9AA0'], ink:'#2D3436'},
+  O:  {name:'oxygen',   de:'Sauerstoff',  r:.78, val:2, c:['#E8734A','#FFD6C4','#8F3315'], ink:'#FFFFFF'},
+  C:  {name:'carbon',   de:'Kohlenstoff', r:.80, val:4, c:['#4D585D','#B4BEC2','#1C2427'], ink:'#FFFFFF'},
+  He: {name:'helium',   de:'Helium',      r:.62, val:0, c:['#2AA8B5','#B5F0F5','#0B5E68'], ink:'#FFFFFF'},
+  Ar: {name:'argon',    de:'Argon',       r:.80, val:0, c:['#C3CBCF','#FFFFFF','#6E7A80'], ink:'#2D3436'},
+  N:  {name:'nitrogen', de:'Stickstoff',  r:.74, val:3, c:['#4C86E0','#CFE0FF','#1D4A8C'], ink:'#FFFFFF'},
+  Na: {name:'sodium',   de:'Natrium',     r:.70, val:1, c:['#9B8FD0','#E4DEFB','#4D4385'], ink:'#FFFFFF'},
+  Cl: {name:'chlorine', de:'Chlor',       r:.96, val:1, c:['#6DBA5C','#D2F0C8','#2E6B22'], ink:'#FFFFFF'}
+};
+const BL = (a, b) => {                      // bond length in world units
+  const k = [a, b].sort().join('');
+  return {HH:1.25, HO:1.45, OO:1.75, CO:1.8, CH:1.55, ClCl:1.95, CC:1.6, NN:1.5, HN:1.45, ClH:1.75, CN:1.6, NO:1.6}[k] || (EL[a].r + EL[b].r) * 1.5;
+};
+const MAXO = {NN:3, OO:2, CO:2};                 // double and triple bonds
+const maxOrder = (a, b) => MAXO[[a, b].sort().join('')] || 1;
+/* two looks: "ball and stick" shows the bonds; "realistic" shows atoms at their real sizes, overlapping like in a real particle */
+const RR = {Ar:1.25, He:1.1, H:.95, C:1.5, N:1.4, O:1.35, Na:.75, Cl:1.25};
+let MODEL = 'stick';
+const rad = el => MODEL === 'real' ? RR[el] : EL[el].r;
+const NAMES = {
+  'H2':   {en:'Hydrogen', de:'Wasserstoff', kind:'el', note:'Two hydrogen atoms, joined. Only one type of atom, so hydrogen is an element.'},
+  'O2':   {en:'Oxygen', de:'Sauerstoff', kind:'el', note:'Two oxygen atoms, joined by a double bond. Only one type of atom: an element.'},
+  'H2O':  {en:'Water', de:'Wasser', kind:'cp', note:'One oxygen atom holds two hydrogen atoms. The particle is bent, like a boomerang.'},
+  'CO2':  {en:'Carbon dioxide', de:'Kohlenstoffdioxid', kind:'cp', note:'One carbon atom in the middle, an oxygen atom on each side. We breathe it out.'},
+  'CH4':  {en:'Methane', de:'Methan', kind:'cp', note:'One carbon atom holds four hydrogen atoms. Methane is the gas in a gas cooker.'},
+  'H2O2': {en:'Hydrogen peroxide', de:'Wasserstoffperoxid', kind:'cp', note:'Like water, but with one more oxygen atom. It is used to bleach hair.'},
+  'Cl2':  {en:'Chlorine', de:'Chlor', kind:'el', note:'Two chlorine atoms, joined. Only one type of atom: an element.'},
+  'N2':   {en:'Nitrogen', de:'Stickstoff', kind:'el', note:'Two nitrogen atoms, joined by a triple bond. Most of the air is nitrogen.'},
+  'H3N':  {en:'Ammonia', de:'Ammoniak', kind:'cp', note:'One nitrogen atom holds three hydrogen atoms. Ammonia smells very strong, like some cleaning products.'},
+  'HCl':  {en:'Hydrogen chloride', de:'Chlorwasserstoff', kind:'cp', note:'One hydrogen atom and one chlorine atom. In water it makes an acid, like the acid in your stomach.'}
+};
+const ORDER = ['C', 'H', 'Ar', 'He', 'N', 'O', 'Na', 'Cl'];
+function formulaKey(cnt){ return ORDER.filter(e => cnt[e]).map(e => e + (cnt[e] > 1 ? cnt[e] : '')).join(''); }
+
+/* ---------- world ---------- */
+class World {
+  constructor(w, h){ this.w = w; this.h = h; this.atoms = []; this.fx = []; this.temp = 1; this.grav = 0; this.wall = null; this.stick = 0; this.time = 0; }
+  add(el, x, y, kick = 1){ const a = {id: World.nid = (World.nid || 0) + 1, el, x, y, px: x - (Math.random() - .5) * .04 * kick, py: y - (Math.random() - .5) * .04 * kick,
+    bonds: [], glow: 0, site: null, fixed: false, drag: false, mol: 0, born: this.time}; this.atoms.push(a); return a; }
+  free(a){ return EL[a.el].val - a.bonds.reduce((s, b) => s + b.o, 0); }
+  bonded(a, b){ return a.bonds.some(x => x.to === b); }
+  bond(a, b, o = 1){ a.bonds.push({to: b, o}); b.bonds.push({to: a, o}); a.glow = b.glow = 1; this.spark((a.x + b.x) / 2, (a.y + b.y) / 2, 10, '#F3DDB0'); }
+  unbondAll(){ for (const a of this.atoms){ if (a.bonds.length) this.spark(a.x, a.y, 3, '#F08A5D'); a.bonds = []; } }
+  /* energy that is released when atoms join: a warm wave (heat) and fast rays (light) */
+  energy(x, y, col = '#F08A5D', k = 1){
+    this.fx.push({wave: true, x, y, life: 1, col, k});
+    const n = Math.round(5 + 5 * k), t0 = Math.random() * 6.283;
+    for (let i = 0; i < n; i++){ const t = t0 + i / n * 6.283 + (Math.random() - .5) * .3, s = .16 + Math.random() * .1; this.fx.push({ray: true, x, y, vx: Math.cos(t) * s, vy: Math.sin(t) * s, life: 1}); }
+  }
+  spark(x, y, n, col){ for (let i = 0; i < n; i++){ const t = Math.random() * 6.283, s = .03 + Math.random() * .07; this.fx.push({x, y, vx: Math.cos(t) * s, vy: Math.sin(t) * s, life: 1, col}); } }
+  comps(){ // connected particles
+    let id = 0; for (const a of this.atoms) a.mol = -1;
+    const out = [];
+    for (const a of this.atoms){ if (a.mol >= 0) continue; const list = []; const st = [a]; a.mol = id;
+      while (st.length){ const q = st.pop(); list.push(q); for (const b of q.bonds) if (b.to.mol < 0){ b.to.mol = id; st.push(b.to); } }
+      out.push(list); id++; }
+    return out;
+  }
+  step(dt){
+    this.time += dt;
+    const A = this.atoms, n = A.length, T = this.temp;
+    // integrate (Verlet with damping and random kicks: atoms always jiggle and drift)
+    for (const a of A){
+      if (a.drag){ a.px = a.x; a.py = a.y; continue; }
+      if (a.fixed){ const vx = (a.x - a.px), vy = (a.y - a.py); a.px = a.x; a.py = a.y;
+        a.x += vx * .6 + (a.site[0] - a.x) * .25 + (Math.random() - .5) * .006 * Math.max(1, T * 3); a.y += vy * .6 + (a.site[1] - a.y) * .25 + (Math.random() - .5) * .006 * Math.max(1, T * 3); continue; }
+      const damp = this.liquid ? .90 : .992;
+      let vx = (a.x - a.px) * damp, vy = (a.y - a.py) * damp;
+      const kick = .0042 * T / Math.sqrt(a.bonds.length + 1);
+      a.nx = (a.nx || 0) * .985 + (Math.random() - .5) * kick * .09; a.ny = (a.ny || 0) * .985 + (Math.random() - .5) * kick * .09;   // smooth, drifting motion
+      vx += a.nx + (Math.random() - .5) * kick * .25; vy += a.ny + (Math.random() - .5) * kick * .25;
+      vy -= this.grav * dt * dt; if (this.liquid) vx += (this.w / 2 - a.x) * .00002;
+      if (a.pull){ const dx = a.pull.x - a.x, dy = a.pull.y - a.y, d = Math.hypot(dx, dy) + 1e-6; const k = Math.min(.009, .003 * d); vx += dx / d * k; vy += dy / d * k; }
+      if (a.site){ vx += (a.site[0] - a.x) * .004; vy += (a.site[1] - a.y) * .004; vx *= .95; vy *= .95; }
+      const v = Math.hypot(vx, vy), vm = .09 * Math.sqrt(T); if (v > vm){ vx *= vm / v; vy *= vm / v; }
+      a.px = a.x; a.py = a.y; a.x += vx; a.y += vy;
+    }
+    // constraints
+    for (let it = 0; it < 4; it++){
+      for (const a of A) for (const b of a.bonds){ const c = b.to; if (c.id < a.id) continue;
+        this.dist(a, c, BL(a.el, c.el) * (b.o === 2 ? .96 : 1), .5); }
+      for (const a of A){ let nb = a.bonds.map(b => b.to); const m = nb.length; if (m < 2) continue;
+        // partners sorted around the atom, so neighbours keep equal gaps (a cross for 4, a star for 3)
+        nb = nb.slice().sort((p, q) => Math.atan2(p.y - a.y, p.x - a.x) - Math.atan2(q.y - a.y, q.x - a.x));
+        const pairs = [];
+        if (m === 2) pairs.push([0, 1, a.el === 'O' ? 104.5 : 180]);
+        else { for (let i = 0; i < m; i++) pairs.push([i, (i + 1) % m, 360 / m]); if (m === 4){ pairs.push([0, 2, 180]); pairs.push([1, 3, 180]); } }
+        for (const [i, j, ang] of pairs){
+          const L1 = BL(a.el, nb[i].el), L2 = BL(a.el, nb[j].el);
+          const target = Math.sqrt(L1 * L1 + L2 * L2 - 2 * L1 * L2 * Math.cos(ang * Math.PI / 180));
+          this.dist(nb[i], nb[j], target, .5); } }
+      // atoms must not overlap (except bonded ones), and stay in the box
+      for (let i = 0; i < n; i++){ const a = A[i];
+        for (let j = i + 1; j < n; j++){ const b = A[j];
+          const dx = b.x - a.x, dy = b.y - a.y; const md = (MODEL === 'real' ? (RR[a.el] + RR[b.el]) * .86 : (EL[a.el].r + EL[b.el].r) * 1.12) * (this.liquid && a.mol !== b.mol ? .94 : 1);
+          if (dx > md || dx < -md || dy > md || dy < -md) continue;
+          if (this.bonded(a, b)) continue;
+          if (this.ignore && ((this.ignore[0] === a && this.ignore[1] === b) || (this.ignore[0] === b && this.ignore[1] === a))) continue;
+          const d = Math.hypot(dx, dy) || 1e-6; if (d < md && !(a.bonds.some(x => this.bonded(x.to, b)))) this.push(a, b, dx, dy, d, md); }
+        const r = rad(a.el); if (a.drag) continue;
+        if (a.x < r){ a.x = r; a.px = a.x + (a.x - a.px) * .3; } if (a.x > this.w - r){ a.x = this.w - r; a.px = a.x + (a.x - a.px) * .3; }
+        if (a.y < r){ a.y = r; a.py = a.y + (a.y - a.py) * .3; } if (a.y > this.h - r){ a.y = this.h - r; a.py = a.y + (a.y - a.py) * .3; }
+        if (this.wall !== null && !a.fixed){ const side = a.side; if (side === 0 && a.x > this.wall - r){ a.x = this.wall - r; a.px = a.x; } if (side === 1 && a.x < this.wall + r){ a.x = this.wall + r; a.px = a.x; } }
+      }
+    }
+    // water likes water: weak pull between nearby particles after it forms
+    if (this.liquid){
+      for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++){ const a = A[i], b = A[j]; if (a.mol === b.mol) continue;
+        const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy); if (d > 3.2 || d < .01) continue;
+        const k = .0016 * (d - 2.0) / d; a.x += dx * k; a.y += dy * k; b.x -= dx * k; b.y -= dy * k; }
+    }
+    for (const a of A) a.glow = Math.max(0, a.glow - dt * .9);
+    for (const f of this.fx){ if (f.ring){ f.life -= dt * .9; continue; } if (f.wave){ f.life -= dt * 1.1; continue; } if (f.ray){ f.x += f.vx; f.y += f.vy; f.life -= dt * 2.4; continue; } f.x += f.vx; f.y += f.vy; f.vx *= .93; f.vy *= .93; f.life -= dt * 1.6; }
+    this.fx = this.fx.filter(f => f.life > 0);
+  }
+  dist(a, b, L, k){ const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1e-6, e = (d - L) / d * k;
+    const wa = a.drag || a.fixed ? 0 : 1, wb = b.drag || b.fixed ? 0 : 1, s = wa + wb; if (!s) return;
+    a.x += dx * e * wa / s * 2 * .5; a.y += dy * e * wa / s * 2 * .5; b.x -= dx * e * wb / s * 2 * .5; b.y -= dy * e * wb / s * 2 * .5; }
+  push(a, b, dx, dy, d, md){ const e = (md - d) / d * .5; const wa = a.drag || a.fixed ? 0 : 1, wb = b.drag || b.fixed ? 0 : 1, s = wa + wb; if (!s) return;
+    a.x -= dx * e * wa / s * 2 * .5; a.y -= dy * e * wa / s * 2 * .5; b.x += dx * e * wb / s * 2 * .5; b.y += dy * e * wb / s * 2 * .5; }
+}
+
+/* ---------- drawing ---------- */
+const spriteCache = new Map();
+function sphereSprite(r, c){
+  const key = r.toFixed(1) + c[0]; if (spriteCache.has(key)) return spriteCache.get(key);
+  const s = Math.ceil(r * 2 + 6), cv = document.createElement('canvas'); cv.width = cv.height = s; const x = cv.getContext('2d');
+  const g = x.createRadialGradient(s/2 - r*.35, s/2 - r*.38, r*.06, s/2, s/2, r*1.02);
+  g.addColorStop(0, c[1]); g.addColorStop(.45, c[0]); g.addColorStop(1, c[2]);
+  x.fillStyle = g; x.beginPath(); x.arc(s/2, s/2, r, 0, 7); x.fill();
+  x.save(); x.beginPath(); x.arc(s/2, s/2, r, 0, 7); x.clip();
+  const rim = x.createRadialGradient(s/2 + r*.5, s/2 + r*.55, r*.1, s/2 + r*.5, s/2 + r*.55, r*.9);
+  rim.addColorStop(0, 'rgba(255,255,255,.22)'); rim.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = rim; x.fillRect(0, 0, s, s); x.restore();
+  x.fillStyle = 'rgba(255,255,255,.55)'; x.beginPath(); x.ellipse(s/2 - r*.34, s/2 - r*.4, r*.27, r*.16, -.6, 0, 7); x.fill();
+  x.fillStyle = 'rgba(255,255,255,.8)'; x.beginPath(); x.arc(s/2 - r*.42, s/2 - r*.44, r*.06, 0, 7); x.fill();
+  if (spriteCache.size > 300) spriteCache.clear(); spriteCache.set(key, cv); return cv;
+}
+const shadowCache = new Map();
+function shadowSprite(r){
+  const key = r.toFixed(1); if (shadowCache.has(key)) return shadowCache.get(key);
+  const s = Math.ceil(r * 3.2), cv = document.createElement('canvas'); cv.width = cv.height = s; const x = cv.getContext('2d');
+  const g = x.createRadialGradient(s/2, s/2, r * .2, s/2, s/2, r * 1.5); g.addColorStop(0, 'rgba(0,0,0,.55)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+  x.fillStyle = g; x.fillRect(0, 0, s, s); if (shadowCache.size > 100) shadowCache.clear(); shadowCache.set(key, cv); return cv;
+}
+class View {
+  constructor(cv, world){ this.cv = cv; this.ctx = cv.getContext('2d'); this.w = world; this.s = 30; this.ox = 0; this.oy = 0; this.labels = true; this.names = true; }
+  size(){ const r = this.cv.getBoundingClientRect(), d = Math.min(window.devicePixelRatio || 1, 2);
+    this.cv.width = Math.max(2, Math.round(r.width * d)); this.cv.height = Math.max(2, Math.round(r.height * d)); this.d = d;
+    this.s = Math.min(this.cv.width / this.w.w, this.cv.height / this.w.h); this.ox = (this.cv.width - this.w.w * this.s) / 2; this.oy = (this.cv.height - this.w.h * this.s) / 2; }
+  X(x){ return this.ox + x * this.s; } Y(y){ return this.oy + (this.w.h - y) * this.s; }
+  toWorld(px, py){ return [(px * this.d - this.ox) / this.s, this.w.h - (py * this.d - this.oy) / this.s]; }
+  draw(extra){
+    const c = this.ctx, W = this.cv.width, H = this.cv.height, s = this.s, w = this.w;
+    c.clearRect(0, 0, W, H);
+    const g = c.createRadialGradient(W * .5, H * .42, 10, W * .5, H * .5, Math.max(W, H) * .75);
+    g.addColorStop(0, '#1C1B1C'); g.addColorStop(1, '#080808'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+    if (extra && extra.under) extra.under(c, this);
+    // bonds: bright sticks under the atoms (hidden inside the atoms in the realistic look)
+    if (MODEL === 'stick') for (const a of w.atoms) for (const b of a.bonds){ const o = b.to; if (o.id < a.id) continue;
+      const x1 = this.X(a.x), y1 = this.Y(a.y), x2 = this.X(o.x), y2 = this.Y(o.y);
+      const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L;
+      const glow = Math.max(a.glow, o.glow), off = b.o === 2 ? s * .13 : b.o === 3 ? s * .17 : 0, wid = s * (b.o === 1 ? .2 : b.o === 2 ? .14 : .1);
+      for (const k of (b.o === 2 ? [-1, 1] : b.o === 3 ? [-1, 0, 1] : [0])){
+        c.globalAlpha = (a.dim ? .14 : 1);
+        const ax = x1 + nx * off * k, ay = y1 + ny * off * k, bx = x2 + nx * off * k, by = y2 + ny * off * k;
+        if (glow > 0){ c.save(); c.globalAlpha = glow; c.strokeStyle = 'rgba(242,198,110,.85)'; c.shadowColor = '#F2C66E'; c.shadowBlur = s * .9; c.lineCap = 'round'; c.lineWidth = wid * 1.6; c.beginPath(); c.moveTo(ax, ay); c.lineTo(bx, by); c.stroke(); c.restore(); }
+        c.strokeStyle = 'rgba(20,18,16,.85)'; c.lineWidth = wid * 1.35; c.lineCap = 'round'; c.beginPath(); c.moveTo(ax, ay); c.lineTo(bx, by); c.stroke();
+        const lg = c.createLinearGradient(ax + nx * wid / 2, ay + ny * wid / 2, ax - nx * wid / 2, ay - ny * wid / 2);
+        lg.addColorStop(0, '#FFFFFF'); lg.addColorStop(.35, glow > .05 ? '#F7E2B5' : '#E4DED2'); lg.addColorStop(1, '#6E685F');
+        c.strokeStyle = lg; c.lineWidth = wid; c.beginPath(); c.moveTo(ax, ay); c.lineTo(bx, by); c.stroke();
+      }
+    }
+    c.globalAlpha = 1;
+    // soft shadows first, so every atom seems to float a little above the floor
+    for (const a of w.atoms){ const r = rad(a.el) * s, sh = shadowSprite(r); c.globalAlpha = a.dim ? .06 : .55; c.drawImage(sh, this.X(a.x) + r * .18 - sh.width / 2, this.Y(a.y) + r * .32 - sh.height / 2); }
+    c.globalAlpha = 1;
+    // atoms
+    const order = w.atoms.slice().sort((p, q) => rad(q.el) - rad(p.el));
+    for (const a of order){
+      const r = rad(a.el) * s, spr = sphereSprite(r, EL[a.el].c), x = this.X(a.x), y = this.Y(a.y);
+      if (a.glow > 0){ c.save(); c.globalAlpha = a.glow * .5; const gg = c.createRadialGradient(x, y, r * .6, x, y, r * 2.2); gg.addColorStop(0, 'rgba(242,198,110,.9)'); gg.addColorStop(1, 'rgba(242,198,110,0)'); c.fillStyle = gg; c.fillRect(x - r * 2.2, y - r * 2.2, r * 4.4, r * 4.4); c.restore(); }
+      c.globalAlpha = a.dim ? .16 : 1; c.drawImage(spr, x - spr.width / 2, y - spr.height / 2);
+      if (this.labels && r > 9){ c.fillStyle = EL[a.el].ink; c.font = `600 ${Math.round(Math.min(r * .78, s * .62))}px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(a.el, x, y + r * .04); }
+      c.globalAlpha = 1;
+    }
+    // sparks
+    for (const f of w.fx){
+      if (f.wave){ const u = 1 - f.life, R = s * (.6 + u * 3.4 * (.7 + .3 * f.k)), x = this.X(f.x), y = this.Y(f.y);
+        const g = c.createRadialGradient(x, y, R * .55, x, y, R); g.addColorStop(0, 'rgba(240,138,93,0)'); g.addColorStop(.75, f.col); g.addColorStop(1, 'rgba(240,138,93,0)');
+        c.globalAlpha = Math.max(0, f.life) * .38 * (.5 + .5 * f.k); c.fillStyle = g; c.beginPath(); c.arc(x, y, R, 0, 7); c.fill();
+        const h = c.createRadialGradient(x, y, 0, x, y, s * 1.4); h.addColorStop(0, 'rgba(255,243,214,.9)'); h.addColorStop(1, 'rgba(255,243,214,0)');
+        c.globalAlpha = Math.max(0, f.life - .55) * 1.6 * f.k; c.fillStyle = h; c.fillRect(x - s * 1.4, y - s * 1.4, s * 2.8, s * 2.8); continue; }
+      if (f.ray){ const x = this.X(f.x), y = this.Y(f.y), tx = this.X(f.x - f.vx * 4), ty = this.Y(f.y - f.vy * 4);
+        const g = c.createLinearGradient(tx, ty, x, y); g.addColorStop(0, 'rgba(255,243,214,0)'); g.addColorStop(1, 'rgba(255,243,214,1)');
+        c.globalAlpha = Math.max(0, f.life); c.strokeStyle = g; c.lineWidth = Math.max(1.5, s * .06); c.lineCap = 'round'; c.beginPath(); c.moveTo(tx, ty); c.lineTo(x, y); c.stroke(); continue; }
+      if (f.ring){ const u = 1 - f.life; c.globalAlpha = Math.max(0, f.life) * .8; c.strokeStyle = '#F2C66E'; c.lineWidth = s * .06 * f.life + 1;
+        c.beginPath(); c.arc(this.X(f.x), this.Y(f.y), s * (1.2 + u * 2.6), 0, 7); c.stroke(); continue; }
+      c.globalAlpha = Math.max(0, f.life); c.fillStyle = f.col; c.beginPath(); c.arc(this.X(f.x), this.Y(f.y), s * .07 * (.5 + f.life), 0, 7); c.fill(); }
+    c.globalAlpha = 1;
+    if (extra && extra.over) extra.over(c, this);
+  }
+}
+const FONT = '"Instrument Sans","Helvetica Neue",Helvetica,Arial,sans-serif';
+
+
+const REDUCED = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const INFO = {
+  N2:  {en: 'Nitrogen', de: 'Stickstoff', kind: 'el', note: 'Two nitrogen atoms, joined. Only one type of atom, so nitrogen is an element. Most of the air is nitrogen.'},
+  O2:  {en: 'Oxygen', de: 'Sauerstoff', kind: 'el', note: 'Two oxygen atoms, joined. Only one type of atom: an element. We need it to live.'},
+  Ar:  {en: 'Argon', de: 'Argon', kind: 'el', note: 'One argon atom on its own. It does not join with other atoms. An element.'},
+  CO2: {en: 'Carbon dioxide', de: 'Kohlenstoffdioxid', kind: 'cp', note: 'One carbon atom joined to two oxygen atoms. Two types of atom, joined: a compound.'},
+  H2O: {en: 'Water vapour', de: 'Wasserdampf', kind: 'cp', note: 'Water as a gas. One oxygen atom joined to two hydrogen atoms: a compound.'}
+};
+const DOT = {N2: '#4C86E0', O2: '#E8734A', Ar: '#C3CBCF', CO2: '#4D585D', H2O: '#E9EFF0'};
+/* one particle of a gas, made of atoms that are held together by bonds */
+function mk(w, kind, x, y, ang){
+  const t = ang === undefined ? Math.random() * 6.283 : ang, rot = (dx, dy) => [x + dx * Math.cos(t) - dy * Math.sin(t), y + dx * Math.sin(t) + dy * Math.cos(t)];
+  const out = [], A = (el, dx = 0, dy = 0) => { const [px, py] = rot(dx, dy); const a = w.add(el, px, py, 3); a.kind = kind; out.push(a); return a; };
+  const two = (el, o) => { const L = BL(el, el); const a = A(el, -L / 2), b = A(el, L / 2); w.bond(a, b, o); };
+  if (kind === 'Ar') A('Ar');
+  else if (kind === 'O2') two('O', 2); else if (kind === 'N2') two('N', 3);
+  else if (kind === 'H2O'){ const o = A('O'), a = A('H', 1.15, .85), b = A('H', -1.15, .85); w.bond(o, a, 1); w.bond(o, b, 1); }
+  else if (kind === 'CO2'){ const c = A('C'), a = A('O', 1.8, 0), b = A('O', -1.8, 0); w.bond(c, a, 2); w.bond(c, b, 2); }
+  for (const a of out) a.glow = 0; w.fx = [];
+  return out;
+}
+function fill(w, parts, y0 = 1.5){
+  const pts = [];
+  for (const [kind, n] of parts) for (let k = 0; k < n; k++){ let x, y, t = 0;
+    do { x = 2 + Math.random() * (w.w - 4); y = y0 + Math.random() * (w.h - y0 - 2); t++; } while (t < 600 && pts.some(p => Math.hypot(p[0] - x, p[1] - y) < 3.1));
+    pts.push([x, y]); mk(w, kind, x, y); }
+}
+const kick = w => { for (const a of w.atoms){ a.px = a.x - (Math.random() - .5) * .3; a.py = a.y - (Math.random() - .5) * .3; } };
+function molecules(w){ const m = new Map(); for (const a of w.atoms){ if (!m.has(a.mid)) m.set(a.mid, []); m.get(a.mid).push(a); } return [...m.values()]; }
+function tagMols(w){ let id = 0; const seen = new Set(); for (const a of w.atoms){ if (seen.has(a)) continue; const st = [a]; seen.add(a);
+  while (st.length){ const q = st.pop(); q.mid = id; for (const b of q.bonds) if (!seen.has(b.to)){ seen.add(b.to); st.push(b.to); } } id++; } }
+
+/* =====================================================================================
+   A BOX OF AIR: 78 nitrogen, 21 oxygen, 1 argon. Sort them into blocks, or mix again.
+   ===================================================================================== */
+const AIR = [['N2', 78], ['O2', 21], ['Ar', 1]];
+const A_ = {world: new World(54, 33), view: null, phase: 'gas', t: 0, show: 'all', pick: null};
+function aSetup(){ const w = A_.world; w.atoms = []; w.fx = []; w.temp = 2.6; fill(w, AIR); tagMols(w); kick(w); A_.phase = 'gas'; A_.pick = null; aInfo(); }
+/* where each particle goes when we sort: nitrogen in a big block, oxygen in a smaller block, argon alone */
+function aTargets(){
+  const w = A_.world, mols = molecules(w), out = [];
+  const N = mols.filter(m => m[0].kind === 'N2'), O = mols.filter(m => m[0].kind === 'O2'), R = mols.filter(m => m[0].kind === 'Ar');
+  N.forEach((m, i) => out.push([m, 4.5 + (i % 20) * 1.72, 29.5 - Math.floor(i / 20) * 3.25, Math.PI / 2]));
+  O.forEach((m, i) => out.push([m, 4.5 + (i % 11) * 1.9, 13 - Math.floor(i / 11) * 3.6, Math.PI / 2]));
+  R.forEach(m => out.push([m, 38.5, 11.2, 0]));
+  return out;
+}
+function aSort(){
+  if (A_.phase !== 'gas') return; A_.phase = 'sorting'; A_.t = 0; A_.pick = null;
+  A_.plan = aTargets().map(([m, x, y, ang], k) => ({m, delay: k * .012, from: m.map(a => [a.x, a.y]), to: (() => {
+    if (m.length === 1) return [[x, y]];
+    const L = BL(m[0].el, m[1].el) * (m[0].el === 'O' ? .96 : 1); return [[x + Math.cos(ang) * L / 2, y + Math.sin(ang) * L / 2], [x - Math.cos(ang) * L / 2, y - Math.sin(ang) * L / 2]]; })()}));
+  document.getElementById('aSort').disabled = true; document.getElementById('aTag').textContent = 'Sorting the particles ...';
+}
+function aMix(){ if (A_.phase !== 'sorted') return; for (const a of A_.world.atoms) a.drag = false; kick(A_.world); A_.phase = 'gas';
+  document.getElementById('aSort').disabled = false; document.getElementById('aMix').disabled = true; document.getElementById('aTag').textContent = 'Mixed again. Tap a particle'; aInfo(); }
+function aInfo(){
+  const nm = document.getElementById('aName'), set = (en, de) => { if (nm.textContent !== en){ nm.textContent = en; nm.classList.remove('swap'); void nm.offsetWidth; nm.classList.add('swap'); } document.getElementById('aDe').textContent = de; };
+  const v = document.getElementById('aVerdict'), note = document.getElementById('aNote');
+  if (A_.pick){ const I = INFO[A_.pick[0].kind]; set(I.en, I.de); v.className = 'verdict ' + I.kind;
+    v.innerHTML = I.kind === 'el' ? '<b>Element</b> one type of atom <i>Element</i>' : '<b>Compound</b> atoms joined <i>Verbindung</i>';
+    note.textContent = I.note + ' Tap the box again to see all the air.';
+    document.getElementById('aEye').innerHTML = 'One particle of air <i>(ein Luftteilchen)</i>'; }
+  else { set('Air', 'Luft'); v.className = 'verdict mx'; v.innerHTML = '<b>Mixture</b> different particles, not joined <i>Gemisch</i>';
+    note.textContent = A_.phase === 'sorted' ? 'Sorted: 78 nitrogen, 21 oxygen and 1 argon. In real air they are never sorted. They are always mixed together.'
+      : 'Air is not one substance. It is a mixture of gases. The particles fly around, but they do not join. Tap a particle to see what it is.';
+    document.getElementById('aEye').innerHTML = '100 particles of air <i>(100 Luftteilchen)</i>'; }
+  document.getElementById('aTbl').innerHTML = '<span class="h">In 100 particles</span><span class="h r">of air</span><span></span>' +
+    [['N2', 'nitrogen', '78'], ['O2', 'oxygen', '21'], ['Ar', 'argon', '1'], ['CO2', 'carbon dioxide', 'less than 1']]
+      .map(([k, n, c]) => `<span class="n"><span class="dot" style="background:${DOT[k]}"></span>${n} <i>${INFO[k].de}</i></span><b>${c}</b><span></span>`).join('');
+}
+function aTick(dt){
+  const w = A_.world;
+  if (A_.phase === 'sorting'){ A_.t += dt; let left = 0;
+    for (const p of A_.plan){ const u = Math.max(0, Math.min(1, (A_.t - p.delay) / 1.1)); if (u < 1) left++;
+      const e = u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2, lift = Math.sin(Math.PI * e) * 1.2;
+      p.m.forEach((a, i) => { a.drag = true; a.x = p.from[i][0] + (p.to[i][0] - p.from[i][0]) * e; a.y = p.from[i][1] + (p.to[i][1] - p.from[i][1]) * e + lift; a.px = a.x; a.py = a.y; }); }
+    if (!left){ A_.phase = 'sorted'; document.getElementById('aMix').disabled = false; document.getElementById('aTag').textContent = 'Sorted. Real air is never sorted like this'; aInfo(); } }
+  if (A_.phase === 'sorted') for (const a of w.atoms){ a.x += (Math.random() - .5) * .012; a.y += (Math.random() - .5) * .012; }
+  for (const a of w.atoms) a.dim = (A_.show !== 'all' && a.kind !== A_.show) || (A_.pick && !A_.pick.includes(a));
+  w.comps(); for (let i = 0; i < 3; i++) w.step(dt / 3);
+  A_.view.draw({over: aOver});
+}
+function aOver(c, v){
+  if (A_.pick){ const m = A_.pick; let mx = 0, my = 0; for (const a of m){ mx += a.x; my += a.y; } mx /= m.length; my /= m.length;
+    let R = 0; for (const a of m) R = Math.max(R, Math.hypot(a.x - mx, a.y - my) + rad(a.el)); R += .5;
+    const t = performance.now() / 1000; c.save(); c.strokeStyle = '#D9B26B'; c.lineWidth = Math.max(2, v.s * .08); c.globalAlpha = .75 + .25 * Math.sin(t * 4);
+    c.beginPath(); c.arc(v.X(mx), v.Y(my), R * v.s, 0, 7); c.stroke(); c.restore(); }
+  if (A_.phase === 'sorted'){ // the counts, written next to each block
+    const lab = (x, y, n, en, de, col) => { c.save(); c.textAlign = 'left'; c.fillStyle = col; c.font = `400 ${Math.round(v.s * 3.2)}px "Instrument Serif",Georgia,serif`; c.fillText(n, v.X(x), v.Y(y));
+      c.fillStyle = '#EEEBE5'; c.font = `500 ${Math.round(v.s * .78)}px ${FONT}`; c.fillText(en, v.X(x), v.Y(y - 1.3));
+      c.fillStyle = '#BCA9EA'; c.font = `italic ${Math.round(v.s * .9)}px "Instrument Serif",Georgia,serif`; c.fillText(de, v.X(x), v.Y(y - 2.4)); c.restore(); };
+    lab(39.6, 26, '78', 'nitrogen', 'Stickstoff', '#8FB6F2'); lab(25.6, 11.6, '21', 'oxygen', 'Sauerstoff', '#F4A07F'); lab(40.4, 11.6, '1', 'argon', 'Argon', '#D8DEE1'); }
+}
+function aInit(){
+  A_.view = new View(document.getElementById('cvA'), A_.world);
+  const cv = A_.view.cv;
+  cv.addEventListener('pointerdown', e => { const r = cv.getBoundingClientRect(), [x, y] = A_.view.toWorld(e.clientX - r.left, e.clientY - r.top);
+    let best = null, bd = 1.6; for (const a of A_.world.atoms){ const d = Math.hypot(a.x - x, a.y - y); if (d < bd){ bd = d; best = a; } }
+    A_.pick = best ? A_.world.atoms.filter(q => q.mid === best.mid) : null;
+    document.getElementById('aTag').textContent = best ? 'Tap the box again to see all the air' : (A_.phase === 'sorted' ? 'Sorted. Real air is never sorted like this' : 'Tap a particle');
+    aInfo(); });
+  document.getElementById('aSort').onclick = aSort; document.getElementById('aMix').onclick = aMix;
+  document.querySelectorAll('[data-show]').forEach(b => b.onclick = () => { A_.show = b.dataset.show;
+    document.querySelectorAll('[data-show]').forEach(q => q.setAttribute('aria-pressed', String(q === b))); });
+  new ResizeObserver(() => A_.view.size()).observe(document.getElementById('aMain'));
+  aSetup();
+}
+
+/* =====================================================================================
+   BREATHE IN, BREATHE OUT: one tiny air sac (alveolus) with an airway at the top and a
+   blood vessel around its lower half. Fresh air flows in, 5 oxygen particles go through
+   the thin wall into the blood and are carried away, 4 carbon dioxide come out of the
+   blood, 5 water vapour come from the wet wall, then the air flows out again.
+   The table counts every particle that goes in and every particle that comes out.
+   ===================================================================================== */
+const BR = {world: new World(62, 38), view: null, phase: 'empty', t: 0, inC: {}, outC: {}, spawnQ: [], riders: [], pulses: []};
+const SAC = {cx: 31, cy: 17, rx: 26.5, ry: 12.6, cw: 3.6};      // air sac and the half width of the airway
+const CAP = 2.1;                                                  // blood vessel: this far outside the wall
+const KINDS = [['N2', 'nitrogen'], ['O2', 'oxygen'], ['Ar', 'argon'], ['CO2', 'carbon dioxide'], ['H2O', 'water vapour']];
+const capPt = th => [SAC.cx + (SAC.rx + CAP) * Math.cos(th), SAC.cy + (SAC.ry + CAP) * Math.sin(th)];
+const TH0 = Math.PI + .28, TH1 = 2 * Math.PI - .28;              // the vessel runs under the sac, from left to right
+function bSetup(){
+  const w = BR.world; w.atoms = []; w.fx = []; w.temp = 2.2; BR.phase = 'empty'; BR.t = 0; BR.riders = []; BR.pulses = [];
+  BR.inC = {}; BR.outC = {}; BR.spawnQ = [];
+  setName('Breathing', 'Atmen'); setSteps(-1); bTable(); document.getElementById('bRecipe').hidden = true;
+  bButton('Breathe in', 'einatmen', false); document.getElementById('bTag').textContent = 'The air sac is empty. Breathe in!';
+}
+function bButton(en, de, dis){ const b = document.getElementById('bGo'); b.innerHTML = `${en} <i>${de}</i>`; b.disabled = dis; }
+function setName(en, de){ const nm = document.getElementById('bName'); if (nm.textContent !== en){ nm.textContent = en; nm.classList.remove('swap'); void nm.offsetWidth; nm.classList.add('swap'); } document.getElementById('bDe').textContent = de; }
+function setSteps(i){ document.querySelectorAll('#bSteps li').forEach((li, k) => { li.classList.toggle('on', k === i); li.classList.toggle('done', k < i); }); }
+function bTable(){
+  document.getElementById('bTbl').innerHTML = '<span class="h">Particles</span><span class="h r">in</span><span class="h r">out</span>' +
+    KINDS.map(([k, n]) => { const a = BR.inC[k] || 0, b = BR.outC[k] || 0, done = BR.phase === 'done';
+      return `<span class="n"><span class="dot" style="background:${DOT[k]}"></span>${n}</span><b>${a}</b><b class="${done && a !== b ? 'chg' : ''}">${b}</b>`; }).join('');
+}
+function bGo(){
+  if (BR.phase === 'empty'){ BR.phase = 'in'; BR.t = 0; setSteps(0); setName('Breathe in', 'einatmen'); bButton('Breathe in', 'einatmen', true);
+    document.getElementById('bTag').textContent = 'Fresh air flows in through the airway';
+    const q = []; for (const [k, n] of AIR) for (let i = 0; i < n; i++) q.push(k); q.sort(() => Math.random() - .5); BR.spawnQ = q; }
+  else if (BR.phase === 'ready'){ BR.phase = 'out'; BR.t = 0; setSteps(3); setName('Breathe out', 'ausatmen'); bButton('Breathe out', 'ausatmen', true);
+    document.getElementById('bTag').textContent = 'The air flows out through the airway';
+    for (const a of BR.world.atoms) a.leave = true; }
+}
+const molOf = (w, a) => w.atoms.filter(q => q.mid === a.mid);
+function push(a, tx, ty, k){ const dx = tx - a.x, dy = ty - a.y, d = Math.hypot(dx, dy) || 1; a.px -= dx / d * k; a.py -= dy / d * k; }
+/* keep particles inside the air sac and the airway */
+function contain(a){
+  if (a.drag) return;
+  const r = rad(a.el), S = SAC, inAir = Math.abs(a.x - S.cx) < S.cw - r && a.y > S.cy;
+  if (inAir) return;
+  const ex = (a.x - S.cx) / (S.rx - r), ey = (a.y - S.cy) / (S.ry - r), q = ex * ex + ey * ey;
+  if (q > 1){ const f = 1 / Math.sqrt(q), vx = a.x - a.px, vy = a.y - a.py; a.x = S.cx + (a.x - S.cx) * f; a.y = S.cy + (a.y - S.cy) * f; a.px = a.x + vx * .5; a.py = a.y + vy * .5; }
+}
+function bTick(dt){
+  const w = BR.world; BR.t += dt;
+  // 1 breathe in: particles enter at the top of the airway, one after another
+  if (BR.phase === 'in'){
+    const due = Math.min(100, Math.floor(BR.t * 42)); let made = 100 - BR.spawnQ.length;
+    while (made < due && BR.spawnQ.length){ const k = BR.spawnQ.pop(); const m = mk(w, k, SAC.cx + (Math.random() - .5) * 3, 36.6, Math.PI / 2 + (Math.random() - .5));
+      for (const a of m){ a.enter = true; a.px = a.x; a.py = a.y + .25; } BR.inC[k] = (BR.inC[k] || 0) + 1; made++; tagMols(w); }
+    if (!BR.spawnQ.length && BR.t > 4.2){ BR.phase = 'take'; BR.t = 0; setSteps(1); setName('Into the blood', 'ins Blut');
+      document.getElementById('bTag').textContent = 'Oxygen goes through the thin wall into the blood';
+      const ox = []; const seen = new Set();
+      for (const a of w.atoms.filter(a => a.kind === 'O2').sort((p, q) => p.y - q.y)){ if (seen.has(a.mid)) continue; seen.add(a.mid); ox.push(molOf(w, a)); if (ox.length === 5) break; }
+      BR.ox = ox.map((m, i) => ({m, start: i * .45, done: false})); } }
+  for (const a of w.atoms) if (a.enter){ push(a, SAC.cx, SAC.cy - 2, .012); if (a.y < SAC.cy + SAC.ry - 3) a.enter = false; }
+  // 2 oxygen: to the bottom wall, through it, then the blood carries it away
+  if (BR.phase === 'take'){
+    for (const o of BR.ox){ if (o.done || BR.t < o.start) continue; const m = o.m, mx = (m[0].x + m[1].x) / 2, my = (m[0].y + m[1].y) / 2;
+      for (const a of m) a.glow = Math.max(a.glow, .7);
+      const th = 2 * Math.PI - Math.acos(Math.max(-.95, Math.min(.95, (mx - SAC.cx) / SAC.rx))), [wx, wy] = [SAC.cx + SAC.rx * Math.cos(th), SAC.cy + SAC.ry * Math.sin(th)];
+      if (Math.hypot(mx - wx, my - wy) > 1.8 && BR.t < o.start + 3.5) for (const a of m) push(a, wx, wy, .02);
+      else { o.done = true; for (const a of m) a.drag = true; BR.riders.push({m, off: m.map(a => [a.x - mx, a.y - my]), th: Math.max(TH0, th), u: 0, from: [mx, my], kind: 'O2'});
+        BR.pulses.push({th, life: 1, col: '255,110,96'}); } }
+    if (BR.ox.every(o => o.done) && BR.t > 3){ BR.phase = 'give'; BR.t = 0; setSteps(2); setName('Out of the blood', 'aus dem Blut');
+      document.getElementById('bTag').textContent = 'Carbon dioxide comes out of the blood, water vapour from the wet wall';
+      BR.gives = [['CO2', .2], ['H2O', .5], ['CO2', .9], ['H2O', 1.2], ['CO2', 1.6], ['H2O', 1.9], ['CO2', 2.3], ['H2O', 2.6], ['H2O', 3.0]].map(([k, t]) => ({k, t, done: false})); } }
+  // 3 carbon dioxide rises out of the blood vessel; water vapour comes off the wet upper wall
+  if (BR.phase === 'give'){
+    for (const g of BR.gives){ if (g.done || BR.t < g.t) continue; g.done = true;
+      if (g.k === 'CO2'){ const th = TH0 + .4 + Math.random() * (TH1 - TH0 - .8), [x, y] = capPt(th);
+        const m = mk(w, 'CO2', x, y, 0); tagMols(w); for (const a of m){ a.drag = true; a.glow = 1; }
+        BR.riders.push({m, off: m.map(a => [a.x - x, a.y - y]), from: [x, y], to: [SAC.cx + (SAC.rx - 2.4) * Math.cos(th), SAC.cy + (SAC.ry - 2.4) * Math.sin(th)], u: 0, kind: 'CO2'});
+        BR.pulses.push({th, life: 1, col: '242,198,110'}); }
+      else { const th = (Math.random() < .5 ? .35 + Math.random() * .9 : Math.PI - .35 - Math.random() * .9);
+        const x = SAC.cx + (SAC.rx - 1.6) * Math.cos(th), y = SAC.cy + (SAC.ry - 1.6) * Math.sin(th), m = mk(w, 'H2O', x, y); tagMols(w);
+        for (const a of m){ a.glow = 1; a.px = a.x + Math.cos(th) * .12; a.py = a.y + Math.sin(th) * .12; } BR.pulses.push({wall: th, life: 1}); } }
+    if (BR.gives.every(g => g.done) && !BR.riders.some(r => r.kind === 'CO2') && BR.t > 4){ BR.phase = 'ready'; setSteps(3);
+      setName('Ready to breathe out', 'bereit zum Ausatmen'); bButton('Breathe out', 'ausatmen', false);
+      document.getElementById('bTag').textContent = 'Now breathe out!'; } }
+  // moving particles into or out of the blood
+  for (const r of BR.riders){
+    if (r.kind === 'O2'){ r.u += dt;
+      if (r.u < .7){ const e = r.u / .7, [cx, cy] = capPt(r.th); r.m.forEach((a, i) => { a.x = r.from[0] + (cx - r.from[0]) * e + r.off[i][0]; a.y = r.from[1] + (cy - r.from[1]) * e + r.off[i][1]; }); }
+      else { r.th += dt * .42; const [cx, cy] = r.th < TH1 ? capPt(r.th) : [capPt(TH1)[0] + (r.th - TH1) * 14, capPt(TH1)[1]];
+        r.m.forEach((a, i) => { a.x = cx + r.off[i][0] * .8; a.y = cy + r.off[i][1] * .8; a.glow = .8; }); if (cx > w.w + 2) r.gone = true; } }
+    else { r.u += dt / 1.1; const e = Math.min(1, r.u), ee = e < .5 ? 2 * e * e : 1 - Math.pow(-2 * e + 2, 2) / 2;
+      r.m.forEach((a, i) => { a.x = r.from[0] + (r.to[0] - r.from[0]) * ee + r.off[i][0]; a.y = r.from[1] + (r.to[1] - r.from[1]) * ee + r.off[i][1]; a.px = a.x; a.py = a.y; });
+      if (e >= 1){ r.m.forEach(a => { a.drag = false; a.py = a.y - .12; }); r.gone = true; r.keep = true; } } }
+  for (const r of BR.riders) if (r.gone && !r.keep) w.atoms = w.atoms.filter(a => !r.m.includes(a));
+  BR.riders = BR.riders.filter(r => !r.gone);
+  // 4 breathe out: everything flows up the airway and leaves; the table counts it
+  if (BR.phase === 'out'){
+    const k = BR.t > 6 ? .03 : .014;
+    for (const a of w.atoms){ if (!a.leave) continue;
+      if (Math.abs(a.x - SAC.cx) < SAC.cw - .6) push(a, SAC.cx, 45, k * 1.2); else push(a, SAC.cx, SAC.cy + SAC.ry - 3, k); }
+    const gone = new Set(); for (const a of w.atoms) if (a.y > w.h - 1.7 || BR.t > 11) gone.add(a.mid);
+    for (const id of gone){ const m = w.atoms.filter(a => a.mid === id); const kind = m[0].kind; BR.outC[kind] = (BR.outC[kind] || 0) + 1; w.atoms = w.atoms.filter(a => a.mid !== id); }
+    if (!w.atoms.length){ BR.phase = 'done'; setName('Air in, air out', 'Luft rein, Luft raus'); setSteps(4); document.getElementById('bRecipe').hidden = false;
+      document.getElementById('bTag').textContent = 'Compare the amounts: still a mixture, but it changed'; bButton('Breathe in', 'einatmen', true); bTable(); } }
+  for (const p of BR.pulses) p.life -= dt * .9; BR.pulses = BR.pulses.filter(p => p.life > 0);
+  w.comps(); for (let i = 0; i < 3; i++){ w.step(dt / 3); for (const a of w.atoms) contain(a); }
+  bInfoT -= dt; if (bInfoT <= 0){ bInfoT = .2; bTable(); }
+  BR.view.draw({under: bUnder});
+}
+let bInfoT = 0;
+function bUnder(c, v){
+  const S = SAC, t = performance.now() / 1000, s = v.s;
+  // blood vessel under the sac: a dark red tube with cells flowing from left to right
+  c.save(); c.lineCap = 'round';
+  const tube = () => { c.beginPath(); const [sx, sy] = capPt(TH0); c.moveTo(v.X(-2), v.Y(sy)); c.lineTo(v.X(sx), v.Y(sy));
+    for (let k = 0; k <= 60; k++){ const th = TH0 + (TH1 - TH0) * k / 60, [x, y] = capPt(th); c.lineTo(v.X(x), v.Y(y)); }
+    const [ex, ey] = capPt(TH1); c.lineTo(v.X(v.w.w + 2), v.Y(ey)); };
+  tube(); c.strokeStyle = 'rgba(120,20,26,.9)'; c.lineWidth = s * 2.3; c.stroke();
+  tube(); c.strokeStyle = 'rgba(190,48,50,.55)'; c.lineWidth = s * 1.6; c.stroke();
+  for (let k = 0; k < 20; k++){ const th = TH0 + (((k / 20) + t * .05) % 1) * (TH1 - TH0), [x, y] = capPt(th);
+    c.fillStyle = 'rgba(236,98,88,.85)'; c.beginPath(); c.ellipse(v.X(x), v.Y(y), s * .42, s * .26, -Math.atan2(Math.cos(th) * (S.ry + CAP), -Math.sin(th) * (S.rx + CAP)), 0, 7); c.fill(); }
+  for (const p of BR.pulses){ if (p.wall !== undefined) continue; const [x, y] = capPt(p.th), r = s * (1 + (1 - p.life) * 3);
+    const g = c.createRadialGradient(v.X(x), v.Y(y), 0, v.X(x), v.Y(y), r); g.addColorStop(0, `rgba(${p.col},${.75 * p.life})`); g.addColorStop(1, `rgba(${p.col},0)`); c.fillStyle = g; c.fillRect(v.X(x) - r, v.Y(y) - r, 2 * r, 2 * r); }
+  c.restore();
+  // the air sac: a thin, wet wall, and the airway on top
+  c.save(); const path = () => { c.beginPath(); const a0 = Math.asin(S.cw / S.rx);
+    c.moveTo(v.X(S.cx + S.cw), v.Y(v.w.h)); c.lineTo(v.X(S.cx + S.cw), v.Y(S.cy + S.ry * Math.cos(a0)));
+    for (let k = 0; k <= 80; k++){ const th = Math.PI / 2 - a0 - (2 * Math.PI - 2 * a0) * k / 80; c.lineTo(v.X(S.cx + S.rx * Math.cos(th)), v.Y(S.cy + S.ry * Math.sin(th))); }
+    c.lineTo(v.X(S.cx - S.cw), v.Y(v.w.h)); };
+  path(); c.fillStyle = 'rgba(255,190,180,.045)'; c.fill();
+  path(); c.strokeStyle = 'rgba(244,170,160,.22)'; c.lineWidth = s * .9; c.lineJoin = 'round'; c.stroke();
+  path(); c.strokeStyle = 'rgba(255,205,196,.75)'; c.lineWidth = Math.max(1.5, s * .16); c.stroke();
+  for (const p of BR.pulses){ if (p.wall === undefined) continue; const x = S.cx + S.rx * Math.cos(p.wall), y = S.cy + S.ry * Math.sin(p.wall), r = s * (1 + (1 - p.life) * 2.5);
+    const g = c.createRadialGradient(v.X(x), v.Y(y), 0, v.X(x), v.Y(y), r); g.addColorStop(0, `rgba(190,225,255,${.6 * p.life})`); g.addColorStop(1, 'rgba(190,225,255,0)'); c.fillStyle = g; c.fillRect(v.X(x) - r, v.Y(y) - r, 2 * r, 2 * r); }
+  // labels
+  const lab = (x, y, en, de, al = 'left') => { c.textAlign = al; c.textBaseline = 'middle'; c.fillStyle = 'rgba(238,235,229,.8)'; c.font = `500 ${Math.round(s * .78)}px ${FONT}`; c.fillText(en, v.X(x), v.Y(y));
+    c.fillStyle = '#BCA9EA'; c.font = `italic ${Math.round(s * .88)}px "Instrument Serif",Georgia,serif`; c.fillText(de, v.X(x), v.Y(y - 1)); };
+  lab(S.cx + S.cw + 1.2, v.w.h - 2.2, 'airway', 'Luftröhre'); lab(S.cx - S.rx + 1.2, S.cy + S.ry - .8, 'air sac', 'Lungenbläschen');
+  const [bx, by] = capPt(TH0); lab(1, by + 1.4, 'blood', 'Blut');
+  lab(v.w.w - 1.2, S.cy + S.ry + 3.2, 'thin, wet wall', 'dünne, feuchte Wand', 'right');
+  c.restore();
+}
+function bInit(){
+  BR.view = new View(document.getElementById('cvB'), BR.world);
+  document.getElementById('bGo').onclick = bGo; document.getElementById('bAgain').onclick = bSetup;
+  new ResizeObserver(() => BR.view.size()).observe(document.getElementById('bMain'));
+  bSetup();
+}
+
+/* =====================================================================================
+   tabs and loop
+   ===================================================================================== */
+let tab = 'box';
+function setTab(t){ tab = t; document.getElementById('sBox').hidden = t !== 'box'; document.getElementById('sBreath').hidden = t !== 'breath';
+  document.getElementById('tBox').setAttribute('aria-selected', String(t === 'box')); document.getElementById('tBreath').setAttribute('aria-selected', String(t === 'breath'));
+  (t === 'box' ? A_.view : BR.view).size(); try { localStorage.setItem('airlab-tab', t); } catch (e) {} }
+document.getElementById('tBox').onclick = () => setTab('box');
+document.getElementById('tBreath').onclick = () => setTab('breath');
+aInit(); bInit();
+try { if (localStorage.getItem('airlab-tab') === 'breath') setTab('breath'); } catch (e) {}
+A_.view.size(); BR.view.size();
+let last = performance.now();
+function loop(now){ const dt = Math.min(.05, (now - last) / 1000); last = now; if (tab === 'box') aTick(dt); else bTick(dt); requestAnimationFrame(loop); }
+requestAnimationFrame(loop);
+</script>
+
+</body></html>
