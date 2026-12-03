@@ -7,6 +7,9 @@ Dieses Repo ist eine statische Website (GitHub Pages, kein Build-Schritt).
 - Jede neue Seite bekommt einen Eintrag in `seiten.json` (Felder: fach, gruppe, pfad, titel, text, datum im Format JJJJ-MM-TT; die vier neuesten erscheinen oben unter „Neu dazugekommen“).
   Gruppen in Physik: Mechanik, Energie, Elektrizität, Wärme, Optik, Akustik,
   Atom- und Kernphysik, Astronomie, MSA-Prüfung. In Mathe: Klasse 4 … Klasse 10, Für alle Klassen.
+- Spiele, Escape Rooms, Quizshows, Einstiege und Adventskalender bekommen zusätzlich das Feld `art`
+  (Werte: Escape Rooms, Quizshows, Spiele für die Klasse, Einstiege, Adventskalender). Dann erscheinen
+  sie im Bereich „Spiele“ im Raster nach Art und Klasse.
 - Vorschaubild: Screenshot der Seite als `assets/vorschau/<fach>--<ordner>.webp` (800×500, WebP).
   Ohne Bild bleibt die Fläche in der Übersicht leer.
 - `bos-science/` ist das englische Science Lab mit eigenem Katalog (`bos-science/catalogue.js`,

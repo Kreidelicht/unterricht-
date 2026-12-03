@@ -53,6 +53,10 @@ h1{font:400 clamp(58px,8.8vw,128px)/.9 var(--serif);letter-spacing:-.02em;margin
 .schubladen a b{font:400 23px/1 var(--serif);color:var(--teal)}
 .schubladen a:hover{background:var(--tinte);color:var(--papier)}
 .schubladen a:hover b{color:#8FD3CC}
+.schubladen a.dunkel{background:var(--tinte);color:var(--papier)}
+.schubladen a.dunkel b{color:#8FD3CC}
+.schubladen a.dunkel:hover{background:var(--teal);border-color:var(--teal)}
+.schubladen a.dunkel:hover b{color:#fff}
 .pendel{position:relative;height:min(68vh,600px);min-height:380px;margin:0}
 .pendel canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 .pendel figcaption{position:absolute;right:0;bottom:0;max-width:19em;text-align:right;font-size:14px;line-height:1.45;color:var(--grau)}
@@ -113,6 +117,44 @@ footer{border-top:1px solid var(--raster)}
 .fuss{max-width:var(--breite);margin:0 auto;padding:26px var(--rand) calc(34px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 30px;color:var(--grau);font-size:14px}
 .fuss b{font:400 20px/1 var(--serif);color:var(--tinte)}
 
+
+/* Spiele und Rätsel: Raster nach Art und Klasse */
+.spielfeld{margin:0 calc(50% - 50vw);background:var(--tinte);color:var(--papier);padding:56px 0 64px}
+.sf-innen{max-width:var(--breite);margin:0 auto;padding:0 var(--rand)}
+.sf-kopf{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,26em);gap:20px 40px;align-items:end;margin-bottom:38px}
+.sf-kopf h2{font:400 clamp(46px,6vw,84px)/.92 var(--serif);margin:0;letter-spacing:-.02em}
+.sf-kopf p{margin:0;color:#A9C4C1;font-size:17px}
+.raster{display:grid;grid-template-columns:190px repeat(var(--spalten),minmax(0,1fr));border-bottom:1px solid rgba(247,250,249,.14)}
+.sf-zeile,.sf-spalten,.stapel{display:contents}
+.sf-ecke,.sf-spalte,.sf-art,.zelle{border-top:1px solid rgba(247,250,249,.14);padding:22px 20px 26px}
+.sf-spalte,.zelle{border-left:1px solid rgba(247,250,249,.14)}
+.sf-spalten>*{border-top:0;padding-top:0;padding-bottom:16px}
+.sf-spalte b{display:block;font:400 64px/.85 var(--serif);color:#8FD3CC;letter-spacing:-.03em}
+.sf-spalte span{font-size:14px;color:#A9C4C1}
+.sf-art{padding-left:0}
+.sf-art h3{font:400 30px/1 var(--serif);margin:0}
+.sf-art p{margin:10px 0 0;color:#A9C4C1;font-size:15px;line-height:1.45}
+.zelle{display:flex;flex-direction:column;gap:22px}
+.zelle.leer-zelle::after{content:"";display:block;width:22px;height:1px;background:rgba(247,250,249,.25);margin-top:14px}
+.spiel{text-decoration:none;display:block}
+.spiel .bild{border-color:rgba(247,250,249,.12);background:#1C4240;border-radius:8px}
+.spiel h4{font:400 21px/1.1 var(--serif);margin:10px 0 0;color:var(--papier);text-decoration:underline;text-decoration-color:transparent;text-decoration-thickness:2px;text-underline-offset:4px;transition:text-decoration-color .15s}
+.spiel:hover h4{text-decoration-color:var(--orange)}
+.spiel:hover .bild img.da{transform:scale(1.04)}
+.spiel .k{display:none;font-size:13px;color:#8FD3CC;font-weight:600;margin-top:3px}
+.sf-fuss{margin-top:26px;color:#A9C4C1;font-size:15px}
+@media (max-width:900px){
+  .sf-kopf{grid-template-columns:1fr}
+  .raster{display:block;border:0}
+  .sf-spalten{display:none}
+  .sf-zeile{display:block;padding:26px 0 30px;border-top:1px solid rgba(247,250,249,.14)}
+  .sf-art{border:0;padding:0 0 18px}
+  .zelle{border:0;padding:0;display:contents}
+  .zelle.leer-zelle{display:none}
+  .sf-zeile .stapel{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:22px 16px}
+  .spiel .k{display:block}
+}
+
 @media (max-width:1000px){ .neu .reihe{grid-template-columns:repeat(2,minmax(0,1fr))} }
 @media (max-width:900px){
   .buehne-innen{grid-template-columns:1fr;min-height:0;padding-bottom:20px}
@@ -144,6 +186,7 @@ footer{border-top:1px solid var(--raster)}
       <nav class="schubladen" aria-label="Fächer">
         <a href="#physik">Physik <b id="nPhysik"></b></a>
         <a href="#mathe">Mathematik <b id="nMathe"></b></a>
+        <a href="#spiele" class="dunkel">Spiele und Rätsel <b id="nSpiele"></b></a>
         <a href="#science">Science Lab <b id="nScience"></b></a>
       </nav>
     </div>
@@ -159,6 +202,7 @@ footer{border-top:1px solid var(--raster)}
     <div class="reiter" role="tablist" aria-label="Fach wählen">
       <button role="tab" data-fach="physik" aria-selected="true">Physik</button>
       <button role="tab" data-fach="mathe" aria-selected="false">Mathematik</button>
+      <button role="tab" data-fach="spiele" aria-selected="false">Spiele</button>
       <button role="tab" data-fach="science" aria-selected="false">Science Lab</button>
     </div>
     <label class="suche">
@@ -297,12 +341,38 @@ footer{border-top:1px solid var(--raster)}
       '<span class="zahl">'+liste.length+(liste.length===1?' Seite':' Seiten')+'</span></div><div class="reihe">'+
       liste.map(function(p,i){return stueck(p,(mitBild&&i===0&&liste.length>4)?'gross':'');}).join('')+'</div></section>';
   }
+
+  var ARTEN=[['Escape Rooms','Räume knacken, Codes finden, gegen die Uhr.'],['Quizshows','Teams, Joker und Punktestand.'],
+    ['Spiele für die Klasse','Kurze Runden, bei denen alle mitrechnen.'],['Einstiege','Für die ersten fünf Minuten der Stunde.'],['Adventskalender','Jeden Tag ein Türchen bis Weihnachten.']];
+  function spielfeld(){
+    var spiele=daten.filter(function(p){return p.art;});
+    var spalten=[]; spiele.forEach(function(p){ if(spalten.indexOf(p.gruppe)<0) spalten.push(p.gruppe); });
+    spalten.sort(function(a,b){ var na=/\d+/.exec(a), nb=/\d+/.exec(b); return (na?+na[0]:99)-(nb?+nb[0]:99); });
+    var h='<section class="spielfeld"><div class="sf-innen"><div class="sf-kopf"><h2>Spiele und Rätsel</h2><p>'+spiele.length+' Seiten für Mathe, sortiert nach Art und Klasse. Die meisten laufen auf einem Bildschirm, den du im Unterricht teilst.</p></div>';
+    h+='<div class="raster" style="--spalten:'+spalten.length+'"><div class="sf-spalten"><div class="sf-ecke"></div>'+spalten.map(function(s){
+      var m=/Klasse (\d+)/.exec(s); return '<div class="sf-spalte"><b>'+(m?m[1]:'4–10')+'</b><span>'+(m?'Klasse':'Alle Klassen')+'</span></div>'; }).join('')+'</div>';
+    ARTEN.forEach(function(a){
+      var zeile=spiele.filter(function(p){return p.art===a[0];}); if(!zeile.length) return;
+      h+='<div class="sf-zeile"><div class="sf-art"><h3>'+esc(a[0])+'</h3><p>'+esc(a[1])+'</p></div><div class="stapel">';
+      spalten.forEach(function(s){
+        var drin=zeile.filter(function(p){return p.gruppe===s;});
+        h+='<div class="zelle'+(drin.length?'':' leer-zelle')+'">'+drin.map(function(p){
+          return '<a class="spiel" href="'+esc(p.pfad)+'"><div class="bild"><img src="'+esc(p.bild)+'" alt="" loading="lazy" decoding="async" width="800" height="500" onload="this.classList.add(\'da\')"></div><h4>'+esc(p.titel)+'</h4><span class="k">'+esc(s)+'</span></a>';
+        }).join('')+'</div>';
+      });
+      h+='</div></div>';
+    });
+    h+='</div><p class="sf-fuss">Alle Spiele stehen auch unter Mathematik bei ihrer Klassenstufe.</p></div></section>';
+    return h;
+  }
   function zeigen(){
     var such=norm(q.value.trim()), html='';
     if(such){
       var rows=daten.filter(function(p){return norm(p.titel+' '+p.text+' '+p.gruppe+' '+p.fachname).indexOf(such)>=0;});
       html = rows.length ? kapitel('Gefunden','Alle Seiten zu „'+q.value.trim()+'“.',rows,true,false)
         : '<p class="leer">Keine Seite passt zu „'+esc(q.value.trim())+'“. Versuch ein Thema wie Kraft, Bruch oder Licht.</p>';
+    } else if(fach==='spiele'){
+      html=spielfeld();
     } else {
       var eigene=daten.filter(function(p){return p.fach===fach;}), g=[], m={};
       eigene.forEach(function(p){if(!m[p.gruppe]){m[p.gruppe]=[];g.push(p.gruppe);}m[p.gruppe].push(p);});
@@ -324,7 +394,7 @@ footer{border-top:1px solid var(--raster)}
   document.querySelectorAll('.reiter button').forEach(function(b){b.addEventListener('click',function(){waehle(b.dataset.fach);});});
   document.querySelectorAll('.schubladen a').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();waehle(a.getAttribute('href').slice(1));});});
   q.addEventListener('input',zeigen);
-  var h=(location.hash||'').slice(1); if(h==='mathe'||h==='physik'||h==='science') fach=h;
+  var h=(location.hash||'').slice(1); if(['mathe','physik','science','spiele'].indexOf(h)>=0) fach=h;
 
   fetch('seiten.json',{cache:'no-cache'}).then(function(r){return r.json();}).then(function(d){
     d.forEach(function(p){p.bild='assets/vorschau/'+p.pfad.replace(/\/$/,'').replace('/','--')+'.webp';p.fachname=p.fach==='mathe'?'Mathematik':'Physik';});
@@ -339,6 +409,7 @@ footer{border-top:1px solid var(--raster)}
     document.getElementById('nPhysik').textContent=nP;
     document.getElementById('nMathe').textContent=d.length-nP;
     document.getElementById('nScience').textContent=sci.length;
+    document.getElementById('nSpiele').textContent=d.filter(function(p){return p.art;}).length;
     var neueste=daten.map(function(p){return String(p.datum||'').slice(0,10);}).sort().pop();
     var j=neueste?neueste.slice(0,4):'';
     document.getElementById('stand').textContent=daten.length+' Seiten, zuletzt ergänzt am '+tag(neueste)+' '+j+'. Science Lab auf Englisch, nach Cambridge Lower Secondary Science.';

@@ -525,7 +525,8 @@
   "pfad": "mathe/seilbahn/",
   "titel": "Die Seilbahn",
   "text": "Dividieren mit Rest.",
-  "datum": "2026-11-17"
+  "datum": "2026-11-17",
+  "art": "Einstiege"
  },
  {
   "fach": "mathe",
@@ -533,7 +534,8 @@
   "pfad": "mathe/eier-packstrasse/",
   "titel": "Die Eier-Packstraße",
   "text": "Große Zahlen teilen.",
-  "datum": "2026-11-19"
+  "datum": "2026-11-19",
+  "art": "Einstiege"
  },
  {
   "fach": "mathe",
@@ -541,7 +543,8 @@
   "pfad": "mathe/ziffern-gluecksrad/",
   "titel": "Das Ziffern-Glücksrad",
   "text": "Drehen, Ziffern setzen, Sterne sammeln.",
-  "datum": "2026-10-14"
+  "datum": "2026-10-14",
+  "art": "Spiele für die Klasse"
  },
  {
   "fach": "mathe",
@@ -549,7 +552,8 @@
   "pfad": "mathe/herbst-quizshow/",
   "titel": "Die Herbst-Quizshow",
   "text": "Ratewand, Joker und Schätzfinale.",
-  "datum": "2026-10-14"
+  "datum": "2026-10-14",
+  "art": "Quizshows"
  },
  {
   "fach": "mathe",
@@ -557,7 +561,8 @@
   "pfad": "mathe/ferien-tresor/",
   "titel": "Der Ferien-Tresor",
   "text": "Schlösser knacken mit Rechenaufgaben.",
-  "datum": "2026-10-14"
+  "datum": "2026-10-14",
+  "art": "Escape Rooms"
  },
  {
   "fach": "mathe",
@@ -565,7 +570,8 @@
   "pfad": "mathe/geburtstags-party/",
   "titel": "Die Geburtstags-Party",
   "text": "Fünf Spiele, zehn Kerzen, eine Torte.",
-  "datum": "2026-11-19"
+  "datum": "2026-11-19",
+  "art": "Spiele für die Klasse"
  },
  {
   "fach": "mathe",
@@ -581,7 +587,8 @@
   "pfad": "mathe/dreisatz-rush/",
   "titel": "Dreisatz-Rush",
   "text": "Erst der Preis für 1, dann die Bestellung, gegen die Uhr.",
-  "datum": "2026-10-13"
+  "datum": "2026-10-13",
+  "art": "Spiele für die Klasse"
  },
  {
   "fach": "mathe",
@@ -613,7 +620,8 @@
   "pfad": "mathe/rabatt-gluecksrad/",
   "titel": "Das Rabatt-Glücksrad",
   "text": "Alter Preis minus Rabatt gleich neuer Preis.",
-  "datum": "2026-11-24"
+  "datum": "2026-11-24",
+  "art": "Spiele für die Klasse"
  },
  {
   "fach": "mathe",
@@ -621,7 +629,8 @@
   "pfad": "mathe/rueckwaerts-kasse/",
   "titel": "Die Rückwärts-Kasse",
   "text": "Vom neuen Preis zurück zum Grundwert.",
-  "datum": "2026-11-30"
+  "datum": "2026-11-30",
+  "art": "Spiele für die Klasse"
  },
  {
   "fach": "mathe",
@@ -629,7 +638,8 @@
   "pfad": "mathe/ein-prozent-kasse/",
   "titel": "Die 1-Prozent-Kasse",
   "text": "Prozentrechnung über 1 Prozent.",
-  "datum": "2026-11-26"
+  "datum": "2026-11-26",
+  "art": "Spiele für die Klasse"
  },
  {
   "fach": "mathe",
@@ -637,7 +647,8 @@
   "pfad": "mathe/samstag-in-anteilen/",
   "titel": "Ein Samstag in Anteilen",
   "text": "Warm-up zu Brüchen und Anteilen.",
-  "datum": "2026-11-19"
+  "datum": "2026-11-19",
+  "art": "Einstiege"
  },
  {
   "fach": "mathe",
@@ -669,7 +680,8 @@
   "pfad": "mathe/winkel-schaetzduell/",
   "titel": "Winkel-Schätzduell",
   "text": "Teams schätzen Winkel, der Winkelmesser entscheidet.",
-  "datum": "2026-10-14"
+  "datum": "2026-10-14",
+  "art": "Spiele für die Klasse"
  },
  {
   "fach": "mathe",
@@ -677,7 +689,8 @@
   "pfad": "mathe/gossis-herbst-quiz/",
   "titel": "Gossis Herbst-Quiz",
   "text": "25 Fragen im Jeopardy-Stil mit Teams und Finale.",
-  "datum": "2026-10-14"
+  "datum": "2026-10-14",
+  "art": "Quizshows"
  },
  {
   "fach": "mathe",
@@ -685,7 +698,8 @@
   "pfad": "mathe/villa-herbstwind/",
   "titel": "Die Villa Herbstwind",
   "text": "Escape Room: Winkel, Kreis und Dreisatz.",
-  "datum": "2026-10-14"
+  "datum": "2026-10-14",
+  "art": "Escape Rooms"
  },
  {
   "fach": "mathe",
@@ -693,7 +707,8 @@
   "pfad": "mathe/operation-herbstferien/",
   "titel": "Operation Herbstferien",
   "text": "Escape Room im nächtlichen Museum.",
-  "datum": "2026-10-14"
+  "datum": "2026-10-14",
+  "art": "Escape Rooms"
  },
  {
   "fach": "mathe",
@@ -701,7 +716,8 @@
   "pfad": "mathe/fluchtpunkt/",
   "titel": "Fluchtpunkt",
   "text": "Escape Room mit Sauerstoff-Countdown.",
-  "datum": "2026-11-12"
+  "datum": "2026-11-12",
+  "art": "Escape Rooms"
  },
  {
   "fach": "mathe",
@@ -709,7 +725,8 @@
   "pfad": "mathe/winterkirmes/",
   "titel": "Die Winterkirmes",
   "text": "Adventskalender mit Rechenaufgaben auf der Kirmes.",
-  "datum": "2026-12-01"
+  "datum": "2026-12-01",
+  "art": "Adventskalender"
  },
  {
   "fach": "mathe",
@@ -757,7 +774,8 @@
   "pfad": "mathe/ferienkoffer/",
   "titel": "Der Ferienkoffer",
   "text": "Escape Room: Volumen, Pythagoras, Kreis und Zylinder.",
-  "datum": "2026-10-15"
+  "datum": "2026-10-15",
+  "art": "Escape Rooms"
  },
  {
   "fach": "mathe",
@@ -765,7 +783,8 @@
   "pfad": "mathe/zielzahl/",
   "titel": "Zielzahl",
   "text": "Mit sechs Zahlen möglichst nah an die Zielzahl rechnen.",
-  "datum": "2026-11-19"
+  "datum": "2026-11-19",
+  "art": "Spiele für die Klasse"
  },
  {
   "fach": "mathe",
@@ -773,7 +792,8 @@
   "pfad": "mathe/adventsberg/",
   "titel": "Der Adventsberg",
   "text": "Adventskalender mit Codes und Ruhmeshalle.",
-  "datum": "2026-12-01"
+  "datum": "2026-12-01",
+  "art": "Adventskalender"
  },
  {
   "fach": "mathe",
@@ -781,6 +801,7 @@
   "pfad": "mathe/trau-deinen-augen-nicht/",
   "titel": "Trau deinen Augen nicht",
   "text": "Optische Täuschungen als Einstieg mit Abstimmung.",
-  "datum": "2026-11-19"
+  "datum": "2026-11-19",
+  "art": "Einstiege"
  }
 ]
