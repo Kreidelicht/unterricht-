@@ -540,6 +540,14 @@
  {
   "fach": "mathe",
   "gruppe": "Klasse 4",
+  "pfad": "mathe/schoko-werkstatt/",
+  "titel": "Die Schoko-Werkstatt",
+  "text": "Schriftlich dividieren Schritt für Schritt: teilen, mal, minus, runterholen.",
+  "datum": "2026-12-03"
+ },
+ {
+  "fach": "mathe",
+  "gruppe": "Klasse 4",
   "pfad": "mathe/ziffern-gluecksrad/",
   "titel": "Das Ziffern-Glücksrad",
   "text": "Drehen, Ziffern setzen, Sterne sammeln.",
