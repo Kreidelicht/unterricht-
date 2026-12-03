@@ -652,6 +652,15 @@
  {
   "fach": "mathe",
   "gruppe": "Klasse 7",
+  "pfad": "mathe/startfreigabe/",
+  "titel": "Startfreigabe",
+  "text": "Grundwert berechnen: über 1 % zum vollen Tank, damit die Rakete starten darf.",
+  "datum": "2026-12-03",
+  "art": "Spiele für die Klasse"
+ },
+ {
+  "fach": "mathe",
+  "gruppe": "Klasse 7",
   "pfad": "mathe/samstag-in-anteilen/",
   "titel": "Ein Samstag in Anteilen",
   "text": "Warm-up zu Brüchen und Anteilen.",
