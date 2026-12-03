@@ -4,7 +4,7 @@ Dieses Repo ist eine statische Website (GitHub Pages, kein Build-Schritt).
 
 - Jede Seite liegt in `physik/<ordner>/` oder `mathe/<ordner>/` und heißt `index.html`.
 - Ordnernamen: klein, Bindestriche, keine Umlaute (ä→ae, ö→oe, ü→ue, ß→ss).
-- Jede neue Seite bekommt einen Eintrag in `seiten.json` (Felder: fach, gruppe, pfad, titel, text).
+- Jede neue Seite bekommt einen Eintrag in `seiten.json` (Felder: fach, gruppe, pfad, titel, text, datum im Format JJJJ-MM-TT; die vier neuesten erscheinen oben unter „Neu dazugekommen“).
   Gruppen in Physik: Mechanik, Energie, Elektrizität, Wärme, Optik, Akustik,
   Atom- und Kernphysik, Astronomie, MSA-Prüfung. In Mathe: Klasse 4 … Klasse 10, Für alle Klassen.
 - Vorschaubild: Screenshot der Seite als `assets/vorschau/<fach>--<ordner>.webp` (800×500, WebP).

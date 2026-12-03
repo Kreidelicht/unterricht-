@@ -4,685 +4,783 @@
   "gruppe": "Mechanik",
   "pfad": "physik/gleichfoermige-bewegung/",
   "titel": "Gleichförmige Bewegung",
-  "text": "Wagen auf der Fahrbahn mit Lichtschranken und s-t-Diagramm."
+  "text": "Wagen auf der Fahrbahn mit Lichtschranken und s-t-Diagramm.",
+  "datum": "2026-10-12"
  },
  {
   "fach": "physik",
   "gruppe": "Mechanik",
   "pfad": "physik/beschleunigte-bewegung/",
   "titel": "Beschleunigte Bewegung",
-  "text": "Wagen, von Massestücken gezogen: v-t- und s-t-Diagramm, F = m·a."
+  "text": "Wagen, von Massestücken gezogen: v-t- und s-t-Diagramm, F = m·a.",
+  "datum": "2026-10-12"
  },
  {
   "fach": "physik",
   "gruppe": "Mechanik",
   "pfad": "physik/freier-fall/",
   "titel": "Freier Fall",
-  "text": "Fallversuch mit Messwerten und Diagramm."
+  "text": "Fallversuch mit Messwerten und Diagramm.",
+  "datum": "2026-10-12"
  },
  {
   "fach": "physik",
   "gruppe": "Mechanik",
   "pfad": "physik/beschleunigungs-labor/",
   "titel": "Beschleunigungs-Labor",
-  "text": "Anfahren, Bremsen, freier Fall und Anhalteweg mit Stroboskop."
+  "text": "Anfahren, Bremsen, freier Fall und Anhalteweg mit Stroboskop.",
+  "datum": "2026-09-13"
  },
  {
   "fach": "physik",
   "gruppe": "Mechanik",
   "pfad": "physik/anhalteweg/",
   "titel": "Anhalteweg",
-  "text": "Reaktions- und Bremsweg in der Stadt: trocken, nass, mit Handy."
+  "text": "Reaktions- und Bremsweg in der Stadt: trocken, nass, mit Handy.",
+  "datum": "2026-10-12"
  },
  {
   "fach": "physik",
   "gruppe": "Mechanik",
   "pfad": "physik/anhalteweg-labor/",
   "titel": "Anhalteweg-Labor",
-  "text": "Reaktionsweg, Bremsweg und Bremskraft in zwei Niveaus."
+  "text": "Reaktionsweg, Bremsweg und Bremskraft in zwei Niveaus.",
+  "datum": "2026-09-21"
  },
  {
   "fach": "physik",
   "gruppe": "Mechanik",
   "pfad": "physik/mechanik-stationen/",
   "titel": "Mechanik in acht Stationen",
-  "text": "Kinematik und Dynamik: Geschwindigkeit bis Aufprall."
+  "text": "Kinematik und Dynamik: Geschwindigkeit bis Aufprall.",
+  "datum": "2026-09-21"
  },
  {
   "fach": "physik",
   "gruppe": "Mechanik",
   "pfad": "physik/kraefte-als-pfeile/",
   "titel": "Kräfte als Pfeile",
-  "text": "Kräfte zeichnen, addieren und zerlegen."
+  "text": "Kräfte zeichnen, addieren und zerlegen.",
+  "datum": "2026-10-12"
  },
  {
   "fach": "physik",
   "gruppe": "Mechanik",
   "pfad": "physik/kraefte-labor/",
   "titel": "Kräfte-Labor",
-  "text": "Schieben mit Reibung, Tauziehen, Gewichtskraft auf Mond und Mars."
+  "text": "Schieben mit Reibung, Tauziehen, Gewichtskraft auf Mond und Mars.",
+  "datum": "2026-09-18"
  },
  {
   "fach": "physik",
   "gruppe": "Mechanik",
   "pfad": "physik/wechselwirkung/",
   "titel": "Wechselwirkungs-Labor",
-  "text": "Kraft und Gegenkraft: zwei Wagen mit Feder und Kraftsensoren."
+  "text": "Kraft und Gegenkraft: zwei Wagen mit Feder und Kraftsensoren.",
+  "datum": "2026-10-02"
  },
  {
   "fach": "physik",
   "gruppe": "Mechanik",
   "pfad": "physik/masse-und-gewichtskraft/",
   "titel": "Masse und Gewichtskraft",
-  "text": "Masse wiegen, Gewichtskraft messen, Ortsfaktor vergleichen."
+  "text": "Masse wiegen, Gewichtskraft messen, Ortsfaktor vergleichen.",
+  "datum": "2026-10-12"
  },
  {
   "fach": "physik",
   "gruppe": "Mechanik",
   "pfad": "physik/kraftmesser-labor/",
   "titel": "Kraftmesser-Labor",
-  "text": "Federkraftmesser mit Wägestücken, Erde, Mond und Jupiter."
+  "text": "Federkraftmesser mit Wägestücken, Erde, Mond und Jupiter.",
+  "datum": "2026-09-25"
  },
  {
   "fach": "physik",
   "gruppe": "Mechanik",
   "pfad": "physik/hookesches-gesetz/",
   "titel": "Hookesches Gesetz",
-  "text": "Schraubenfeder am Stativ, Messreihe und F-s-Diagramm."
+  "text": "Schraubenfeder am Stativ, Messreihe und F-s-Diagramm.",
+  "datum": "2026-10-12"
  },
  {
   "fach": "physik",
   "gruppe": "Mechanik",
   "pfad": "physik/reibung/",
   "titel": "Reibung am Kraftmesser",
-  "text": "Haften, Losreißen, Gleiten, Rollen mit Live-Diagramm."
+  "text": "Haften, Losreißen, Gleiten, Rollen mit Live-Diagramm.",
+  "datum": "2026-10-02"
  },
  {
   "fach": "physik",
   "gruppe": "Mechanik",
   "pfad": "physik/schiefe-ebene/",
   "titel": "Schiefe Ebene",
-  "text": "Brett anheben, Kräfte zerlegen, Rutschwinkel messen."
+  "text": "Brett anheben, Kräfte zerlegen, Rutschwinkel messen.",
+  "datum": "2026-10-05"
  },
  {
   "fach": "physik",
   "gruppe": "Mechanik",
   "pfad": "physik/hebel/",
   "titel": "Der Hebel",
-  "text": "Hebelgesetz am Balken ausprobieren."
+  "text": "Hebelgesetz am Balken ausprobieren.",
+  "datum": "2026-10-09"
  },
  {
   "fach": "physik",
   "gruppe": "Mechanik",
   "pfad": "physik/flaschenzug/",
   "titel": "Der Flaschenzug",
-  "text": "Lose und feste Rollen, Kraft und Seillänge."
+  "text": "Lose und feste Rollen, Kraft und Seillänge.",
+  "datum": "2026-10-11"
  },
  {
   "fach": "physik",
   "gruppe": "Mechanik",
   "pfad": "physik/mechanische-arbeit/",
   "titel": "Mechanische Arbeit",
-  "text": "Kiste ziehen und heben: Rampe, Flaschenzug, Arbeit oder nicht?"
+  "text": "Kiste ziehen und heben: Rampe, Flaschenzug, Arbeit oder nicht?",
+  "datum": "2026-10-15"
  },
  {
   "fach": "physik",
   "gruppe": "Mechanik",
   "pfad": "physik/hubarbeit-und-leistung/",
   "titel": "Hubarbeit und Leistung",
-  "text": "W = m·g·h und P = W/t am Kran."
+  "text": "W = m·g·h und P = W/t am Kran.",
+  "datum": "2026-10-12"
  },
  {
   "fach": "physik",
   "gruppe": "Mechanik",
   "pfad": "physik/dichte/",
   "titel": "Dichte",
-  "text": "Masse und Volumen verschiedener Stoffe vergleichen."
+  "text": "Masse und Volumen verschiedener Stoffe vergleichen.",
+  "datum": "2026-10-12"
  },
  {
   "fach": "physik",
   "gruppe": "Mechanik",
   "pfad": "physik/auftrieb/",
   "titel": "Auftrieb",
-  "text": "Körper am Kraftmesser im Überlaufgefäß."
+  "text": "Körper am Kraftmesser im Überlaufgefäß.",
+  "datum": "2026-10-15"
  },
  {
   "fach": "physik",
   "gruppe": "Mechanik",
   "pfad": "physik/fadenpendel/",
   "titel": "Fadenpendel",
-  "text": "Schwingungsdauer messen: Länge, Masse, Auslenkung."
+  "text": "Schwingungsdauer messen: Länge, Masse, Auslenkung.",
+  "datum": "2026-10-18"
  },
  {
   "fach": "physik",
   "gruppe": "Mechanik",
   "pfad": "physik/pendellabor/",
   "titel": "Pendellabor",
-  "text": "Pendel zu Hause messen, Werte gemeinsam auswerten."
+  "text": "Pendel zu Hause messen, Werte gemeinsam auswerten.",
+  "datum": "2026-10-24"
  },
  {
   "fach": "physik",
   "gruppe": "Energie",
   "pfad": "physik/energiebahn/",
   "titel": "Energiebahn",
-  "text": "3D-Achterbahn mit Energiesäulen, Reibung und drei Kameras."
+  "text": "3D-Achterbahn mit Energiesäulen, Reibung und drei Kameras.",
+  "datum": "2026-10-12"
  },
  {
   "fach": "physik",
   "gruppe": "Energie",
   "pfad": "physik/energie-labor/",
   "titel": "Energie-Labor",
-  "text": "Energieumwandlung an Pendel, Halfpipe und Federkatapult."
+  "text": "Energieumwandlung an Pendel, Halfpipe und Federkatapult.",
+  "datum": "2026-10-12"
  },
  {
   "fach": "physik",
   "gruppe": "Energie",
   "pfad": "physik/bungee-bruecke/",
   "titel": "Bungee-Brücke",
-  "text": "Lage-, Spann- und Bewegungsenergie beim Bungee-Sprung."
+  "text": "Lage-, Spann- und Bewegungsenergie beim Bungee-Sprung.",
+  "datum": "2026-10-09"
  },
  {
   "fach": "physik",
   "gruppe": "Energie",
   "pfad": "physik/wirkungsgrad/",
   "titel": "Wirkungsgrad",
-  "text": "Motor hebt Massestücke: zugeführte Energie, Nutzen, Wärme."
+  "text": "Motor hebt Massestücke: zugeführte Energie, Nutzen, Wärme.",
+  "datum": "2026-10-12"
  },
  {
   "fach": "physik",
   "gruppe": "Energie",
   "pfad": "physik/solarzelle/",
   "titel": "Solarzelle",
-  "text": "Leistung und Einfallswinkel, Tagesertrag einer Dachanlage."
+  "text": "Leistung und Einfallswinkel, Tagesertrag einer Dachanlage.",
+  "datum": "2026-10-18"
  },
  {
   "fach": "physik",
   "gruppe": "Elektrizität",
   "pfad": "physik/stromkreis-reihe-parallel/",
   "titel": "Stromkreis: Reihe und parallel",
-  "text": "Steckbrett mit Netzgerät, zwei Multimetern und Schaltplan."
+  "text": "Steckbrett mit Netzgerät, zwei Multimetern und Schaltplan.",
+  "datum": "2026-10-12"
  },
  {
   "fach": "physik",
   "gruppe": "Elektrizität",
   "pfad": "physik/ohmsches-gesetz/",
   "titel": "Ohmsches Gesetz",
-  "text": "Spannung, Stromstärke und Widerstand messen."
+  "text": "Spannung, Stromstärke und Widerstand messen.",
+  "datum": "2026-10-12"
  },
  {
   "fach": "physik",
   "gruppe": "Elektrizität",
   "pfad": "physik/wirkungen-des-stroms/",
   "titel": "Wirkungen des Stroms",
-  "text": "Wärme-, Licht-, magnetische und chemische Wirkung."
+  "text": "Wärme-, Licht-, magnetische und chemische Wirkung.",
+  "datum": "2026-10-12"
  },
  {
   "fach": "physik",
   "gruppe": "Elektrizität",
   "pfad": "physik/leiter-oder-isolator/",
   "titel": "Prüfstrecke: Leiter oder Isolator?",
-  "text": "Gegenstände in den Stromkreis legen und testen."
+  "text": "Gegenstände in den Stromkreis legen und testen.",
+  "datum": "2026-11-23"
  },
  {
   "fach": "physik",
   "gruppe": "Elektrizität",
   "pfad": "physik/strom-im-haushalt/",
   "titel": "Strom im Haushalt",
-  "text": "Geräte, Leistung und Stromkosten."
+  "text": "Geräte, Leistung und Stromkosten.",
+  "datum": "2026-10-12"
  },
  {
   "fach": "physik",
   "gruppe": "Elektrizität",
   "pfad": "physik/elektromotor/",
   "titel": "Elektromotor",
-  "text": "Leiterschaukel im Hufeisenmagneten und Motor mit Kommutator."
+  "text": "Leiterschaukel im Hufeisenmagneten und Motor mit Kommutator.",
+  "datum": "2026-10-18"
  },
  {
   "fach": "physik",
   "gruppe": "Elektrizität",
   "pfad": "physik/induktion-und-generator/",
   "titel": "Induktion und Generator",
-  "text": "Magnet und Spule mit Messgerät, Generator mit Wechselspannung."
+  "text": "Magnet und Spule mit Messgerät, Generator mit Wechselspannung.",
+  "datum": "2026-10-15"
  },
  {
   "fach": "physik",
   "gruppe": "Elektrizität",
   "pfad": "physik/transformator/",
   "titel": "Transformator",
-  "text": "Spannung und Stromstärke über Windungszahlen übersetzen."
+  "text": "Spannung und Stromstärke über Windungszahlen übersetzen.",
+  "datum": "2026-10-15"
  },
  {
   "fach": "physik",
   "gruppe": "Wärme",
   "pfad": "physik/aggregatzustaende/",
   "titel": "Aggregatzustände",
-  "text": "Eis erhitzen: Schmelz- und Siedekurve mit Teilchenmodell."
+  "text": "Eis erhitzen: Schmelz- und Siedekurve mit Teilchenmodell.",
+  "datum": "2026-10-15"
  },
  {
   "fach": "physik",
   "gruppe": "Wärme",
   "pfad": "physik/waermeausdehnung/",
   "titel": "Wärmeausdehnung",
-  "text": "Metallrohr mit Zeiger und Bimetallschalter."
+  "text": "Metallrohr mit Zeiger und Bimetallschalter.",
+  "datum": "2026-10-18"
  },
  {
   "fach": "physik",
   "gruppe": "Wärme",
   "pfad": "physik/waerme-wasser-und-oel/",
   "titel": "Wärme: Wasser und Öl",
-  "text": "Spezifische Wärmekapazität, Q = m·c·ΔT."
+  "text": "Spezifische Wärmekapazität, Q = m·c·ΔT.",
+  "datum": "2026-10-12"
  },
  {
   "fach": "physik",
   "gruppe": "Wärme",
   "pfad": "physik/waermedaemmung/",
   "titel": "Wärmedämmung",
-  "text": "Drei Dosen, Abkühlkurven und Wärmebildkamera."
+  "text": "Drei Dosen, Abkühlkurven und Wärmebildkamera.",
+  "datum": "2026-10-12"
  },
  {
   "fach": "physik",
   "gruppe": "Wärme",
   "pfad": "physik/treibhauseffekt/",
   "titel": "Treibhauseffekt 3D",
-  "text": "Sonnenlicht, Wärmestrahlung und Treibhausgase an der Erde."
+  "text": "Sonnenlicht, Wärmestrahlung und Treibhausgase an der Erde.",
+  "datum": "2026-11-23"
  },
  {
   "fach": "physik",
   "gruppe": "Optik",
   "pfad": "physik/reflexion-am-spiegel/",
   "titel": "Reflexion am Spiegel",
-  "text": "Reflexionsgesetz, Spiegelbild und Winkel."
+  "text": "Reflexionsgesetz, Spiegelbild und Winkel.",
+  "datum": "2026-10-12"
  },
  {
   "fach": "physik",
   "gruppe": "Optik",
   "pfad": "physik/brechung-des-lichts/",
   "titel": "Brechung des Lichts",
-  "text": "Brechung, Totalreflexion, scheinbarer Ort, Strohhalm."
+  "text": "Brechung, Totalreflexion, scheinbarer Ort, Strohhalm.",
+  "datum": "2026-09-28"
  },
  {
   "fach": "physik",
   "gruppe": "Optik",
   "pfad": "physik/brechung-und-totalreflexion/",
   "titel": "Brechung und Totalreflexion",
-  "text": "Halbzylinder, Grenzwinkel und Lichtleiter."
+  "text": "Halbzylinder, Grenzwinkel und Lichtleiter.",
+  "datum": "2026-10-12"
  },
  {
   "fach": "physik",
   "gruppe": "Optik",
   "pfad": "physik/sammellinse/",
   "titel": "Sammellinse",
-  "text": "Bildentstehung an der Sammellinse."
+  "text": "Bildentstehung an der Sammellinse.",
+  "datum": "2026-10-12"
  },
  {
   "fach": "physik",
   "gruppe": "Optik",
   "pfad": "physik/linsen-und-auge/",
   "titel": "Linsen und das Auge",
-  "text": "Wie das Auge ein Bild erzeugt, Kurz- und Weitsichtigkeit."
+  "text": "Wie das Auge ein Bild erzeugt, Kurz- und Weitsichtigkeit.",
+  "datum": "2026-10-05"
  },
  {
   "fach": "physik",
   "gruppe": "Optik",
   "pfad": "physik/farblabor/",
   "titel": "Farblabor",
-  "text": "Prisma, Regenbogen, Körperfarben und Farbmischung."
+  "text": "Prisma, Regenbogen, Körperfarben und Farbmischung.",
+  "datum": "2026-10-05"
  },
  {
   "fach": "physik",
   "gruppe": "Optik",
   "pfad": "physik/spektrum-des-lichts/",
   "titel": "Spektrum des Lichts",
-  "text": "Weißes Licht zerlegen, Spektren vergleichen."
+  "text": "Weißes Licht zerlegen, Spektren vergleichen.",
+  "datum": "2026-10-12"
  },
  {
   "fach": "physik",
   "gruppe": "Optik",
   "pfad": "physik/finsternis-labor/",
   "titel": "Finsternis-Labor",
-  "text": "Kern- und Halbschatten, Sonnen- und Mondfinsternis."
+  "text": "Kern- und Halbschatten, Sonnen- und Mondfinsternis.",
+  "datum": "2026-10-05"
  },
  {
   "fach": "physik",
   "gruppe": "Akustik",
   "pfad": "physik/schall/",
   "titel": "Schall",
-  "text": "Tongenerator, Lautsprecher, Oszilloskop, Schallgeschwindigkeit."
+  "text": "Tongenerator, Lautsprecher, Oszilloskop, Schallgeschwindigkeit.",
+  "datum": "2026-10-18"
  },
  {
   "fach": "physik",
   "gruppe": "Atom- und Kernphysik",
   "pfad": "physik/radioaktivitaet/",
   "titel": "Radioaktivität",
-  "text": "Strahlung, Zählrohr und Abschirmung."
+  "text": "Strahlung, Zählrohr und Abschirmung.",
+  "datum": "2026-10-12"
  },
  {
   "fach": "physik",
   "gruppe": "Atom- und Kernphysik",
   "pfad": "physik/alpha-beta-gamma/",
   "titel": "Alpha-, Beta- und Gammazerfall",
-  "text": "Was im Kern beim Zerfall passiert."
+  "text": "Was im Kern beim Zerfall passiert.",
+  "datum": "2026-11-20"
  },
  {
   "fach": "physik",
   "gruppe": "Atom- und Kernphysik",
   "pfad": "physik/drei-strahlungsarten/",
   "titel": "Drei Strahlungsarten",
-  "text": "Reichweite und Abschirmung von α, β und γ."
+  "text": "Reichweite und Abschirmung von α, β und γ.",
+  "datum": "2026-11-26"
  },
  {
   "fach": "physik",
   "gruppe": "Atom- und Kernphysik",
   "pfad": "physik/halbwertszeit/",
   "titel": "Halbwertszeit",
-  "text": "Zerfall über die Zeit und Halbwertszeit ablesen."
+  "text": "Zerfall über die Zeit und Halbwertszeit ablesen.",
+  "datum": "2026-11-30"
  },
  {
   "fach": "physik",
   "gruppe": "Atom- und Kernphysik",
   "pfad": "physik/radioaktive-uhren/",
   "titel": "Radioaktive Uhren",
-  "text": "Altersbestimmung mit radioaktiven Stoffen."
+  "text": "Altersbestimmung mit radioaktiven Stoffen.",
+  "datum": "2026-11-30"
  },
  {
   "fach": "physik",
   "gruppe": "Atom- und Kernphysik",
   "pfad": "physik/kernspaltung/",
   "titel": "Kernspaltung",
-  "text": "Spaltung, Kettenreaktion und Kernkraftwerk."
+  "text": "Spaltung, Kettenreaktion und Kernkraftwerk.",
+  "datum": "2026-10-12"
  },
  {
   "fach": "physik",
   "gruppe": "Astronomie",
   "pfad": "physik/gravitationslabor/",
   "titel": "Gravitationslabor",
-  "text": "Planeten, Monde und Gravitation in 3D."
+  "text": "Planeten, Monde und Gravitation in 3D.",
+  "datum": "2026-11-10"
  },
  {
   "fach": "physik",
   "gruppe": "Astronomie",
   "pfad": "physik/schwarzes-loch/",
   "titel": "Schwarzes-Loch-Labor",
-  "text": "Was in der Nähe eines Schwarzen Lochs passiert."
+  "text": "Was in der Nähe eines Schwarzen Lochs passiert.",
+  "datum": "2026-10-11"
  },
  {
   "fach": "physik",
   "gruppe": "Astronomie",
   "pfad": "physik/gravastern/",
   "titel": "Gravastern-Labor",
-  "text": "Ein hypothetischer Gegenentwurf zum Schwarzen Loch."
+  "text": "Ein hypothetischer Gegenentwurf zum Schwarzen Loch.",
+  "datum": "2026-10-11"
  },
  {
   "fach": "physik",
   "gruppe": "MSA-Prüfung",
   "pfad": "physik/pruefungslabor/",
   "titel": "Prüfungslabor Physik",
-  "text": "Erklärungen, Formelsammlung, Simulationen und Probeprüfungen."
+  "text": "Erklärungen, Formelsammlung, Simulationen und Probeprüfungen.",
+  "datum": "2026-11-29"
  },
  {
   "fach": "physik",
   "gruppe": "MSA-Prüfung",
   "pfad": "physik/muendliche-pruefung/",
   "titel": "Mündliche MSA-Prüfung Physik",
-  "text": "Aufgabe ziehen, vorbereiten, Vortrag und Prüfungsgespräch üben."
+  "text": "Aufgabe ziehen, vorbereiten, Vortrag und Prüfungsgespräch üben.",
+  "datum": "2026-10-20"
  },
  {
   "fach": "mathe",
   "gruppe": "Klasse 4",
   "pfad": "mathe/additions-buehne/",
   "titel": "Additions-Bühne",
-  "text": "Schriftliches Addieren mit Übertrag, Schritt für Schritt."
+  "text": "Schriftliches Addieren mit Übertrag, Schritt für Schritt.",
+  "datum": "2026-09-10"
  },
  {
   "fach": "mathe",
   "gruppe": "Klasse 4",
   "pfad": "mathe/subtraktions-buehne/",
   "titel": "Subtraktions-Bühne",
-  "text": "Schriftliches Subtrahieren mit Tauschen und Probe."
+  "text": "Schriftliches Subtrahieren mit Tauschen und Probe.",
+  "datum": "2026-09-15"
  },
  {
   "fach": "mathe",
   "gruppe": "Klasse 4",
   "pfad": "mathe/einmaleins-buehne/",
   "titel": "Einmaleins-Bühne",
-  "text": "Punktfelder, Rechentricks und Blitzrunde."
+  "text": "Punktfelder, Rechentricks und Blitzrunde.",
+  "datum": "2026-09-21"
  },
  {
   "fach": "mathe",
   "gruppe": "Klasse 4",
   "pfad": "mathe/plus-oder-minus/",
   "titel": "Plus oder Minus?",
-  "text": "Fischmarkt-Geschichten lesen und die passende Rechnung wählen."
+  "text": "Fischmarkt-Geschichten lesen und die passende Rechnung wählen.",
+  "datum": "2026-09-16"
  },
  {
   "fach": "mathe",
   "gruppe": "Klasse 4",
   "pfad": "mathe/seilbahn/",
   "titel": "Die Seilbahn",
-  "text": "Dividieren mit Rest."
+  "text": "Dividieren mit Rest.",
+  "datum": "2026-11-17"
  },
  {
   "fach": "mathe",
   "gruppe": "Klasse 4",
   "pfad": "mathe/eier-packstrasse/",
   "titel": "Die Eier-Packstraße",
-  "text": "Große Zahlen teilen."
+  "text": "Große Zahlen teilen.",
+  "datum": "2026-11-19"
  },
  {
   "fach": "mathe",
   "gruppe": "Klasse 4",
   "pfad": "mathe/ziffern-gluecksrad/",
   "titel": "Das Ziffern-Glücksrad",
-  "text": "Drehen, Ziffern setzen, Sterne sammeln."
+  "text": "Drehen, Ziffern setzen, Sterne sammeln.",
+  "datum": "2026-10-14"
  },
  {
   "fach": "mathe",
   "gruppe": "Klasse 4",
   "pfad": "mathe/herbst-quizshow/",
   "titel": "Die Herbst-Quizshow",
-  "text": "Ratewand, Joker und Schätzfinale."
+  "text": "Ratewand, Joker und Schätzfinale.",
+  "datum": "2026-10-14"
  },
  {
   "fach": "mathe",
   "gruppe": "Klasse 4",
   "pfad": "mathe/ferien-tresor/",
   "titel": "Der Ferien-Tresor",
-  "text": "Schlösser knacken mit Rechenaufgaben."
+  "text": "Schlösser knacken mit Rechenaufgaben.",
+  "datum": "2026-10-14"
  },
  {
   "fach": "mathe",
   "gruppe": "Klasse 4",
   "pfad": "mathe/geburtstags-party/",
   "titel": "Die Geburtstags-Party",
-  "text": "Fünf Spiele, zehn Kerzen, eine Torte."
+  "text": "Fünf Spiele, zehn Kerzen, eine Torte.",
+  "datum": "2026-11-19"
  },
  {
   "fach": "mathe",
   "gruppe": "Klasse 6",
   "pfad": "mathe/volumen-labor/",
   "titel": "Volumen-Labor",
-  "text": "Quader Schicht für Schicht aufbauen, 1 Liter = 1000 cm³."
+  "text": "Quader Schicht für Schicht aufbauen, 1 Liter = 1000 cm³.",
+  "datum": "2026-10-08"
  },
  {
   "fach": "mathe",
   "gruppe": "Klasse 7",
   "pfad": "mathe/dreisatz-rush/",
   "titel": "Dreisatz-Rush",
-  "text": "Erst der Preis für 1, dann die Bestellung, gegen die Uhr."
+  "text": "Erst der Preis für 1, dann die Bestellung, gegen die Uhr.",
+  "datum": "2026-10-13"
  },
  {
   "fach": "mathe",
   "gruppe": "Klasse 7",
   "pfad": "mathe/eiscafe/",
   "titel": "Das Eiscafé",
-  "text": "Dreisatz an der Eistheke mit wachsender Tabelle."
+  "text": "Dreisatz an der Eistheke mit wachsender Tabelle.",
+  "datum": "2026-10-12"
  },
  {
   "fach": "mathe",
   "gruppe": "Klasse 7",
   "pfad": "mathe/baeckertheke/",
   "titel": "Die Bäckertheke",
-  "text": "Proportionale Zuordnungen: Tabelle und Graph."
+  "text": "Proportionale Zuordnungen: Tabelle und Graph.",
+  "datum": "2026-10-08"
  },
  {
   "fach": "mathe",
   "gruppe": "Klasse 7",
   "pfad": "mathe/verdopplungs-test/",
   "titel": "Der Verdopplungs-Test",
-  "text": "Ist die Zuordnung proportional?"
+  "text": "Ist die Zuordnung proportional?",
+  "datum": "2026-11-10"
  },
  {
   "fach": "mathe",
   "gruppe": "Klasse 7",
   "pfad": "mathe/rabatt-gluecksrad/",
   "titel": "Das Rabatt-Glücksrad",
-  "text": "Alter Preis minus Rabatt gleich neuer Preis."
+  "text": "Alter Preis minus Rabatt gleich neuer Preis.",
+  "datum": "2026-11-24"
  },
  {
   "fach": "mathe",
   "gruppe": "Klasse 7",
   "pfad": "mathe/rueckwaerts-kasse/",
   "titel": "Die Rückwärts-Kasse",
-  "text": "Vom neuen Preis zurück zum Grundwert."
+  "text": "Vom neuen Preis zurück zum Grundwert.",
+  "datum": "2026-11-30"
  },
  {
   "fach": "mathe",
   "gruppe": "Klasse 7",
   "pfad": "mathe/ein-prozent-kasse/",
   "titel": "Die 1-Prozent-Kasse",
-  "text": "Prozentrechnung über 1 Prozent."
+  "text": "Prozentrechnung über 1 Prozent.",
+  "datum": "2026-11-26"
  },
  {
   "fach": "mathe",
   "gruppe": "Klasse 7",
   "pfad": "mathe/samstag-in-anteilen/",
   "titel": "Ein Samstag in Anteilen",
-  "text": "Warm-up zu Brüchen und Anteilen."
+  "text": "Warm-up zu Brüchen und Anteilen.",
+  "datum": "2026-11-19"
  },
  {
   "fach": "mathe",
   "gruppe": "Klasse 7",
   "pfad": "mathe/wie-heisst-das-dreieck/",
   "titel": "Wie heißt das Dreieck?",
-  "text": "Ecken ziehen, Dreiecksart nach Seiten und Winkeln erkennen."
+  "text": "Ecken ziehen, Dreiecksart nach Seiten und Winkeln erkennen.",
+  "datum": "2026-10-06"
  },
  {
   "fach": "mathe",
   "gruppe": "Klasse 7",
   "pfad": "mathe/ecken-experiment/",
   "titel": "Das Ecken-Experiment",
-  "text": "Winkelsumme im Dreieck: Ecken abreißen, 180° legen."
+  "text": "Winkelsumme im Dreieck: Ecken abreißen, 180° legen.",
+  "datum": "2026-09-29"
  },
  {
   "fach": "mathe",
   "gruppe": "Klasse 7",
   "pfad": "mathe/viereck-experiment/",
   "titel": "Das Viereck-Experiment",
-  "text": "Winkelsumme im Viereck: 360°."
+  "text": "Winkelsumme im Viereck: 360°.",
+  "datum": "2026-10-01"
  },
  {
   "fach": "mathe",
   "gruppe": "Klasse 7",
   "pfad": "mathe/winkel-schaetzduell/",
   "titel": "Winkel-Schätzduell",
-  "text": "Teams schätzen Winkel, der Winkelmesser entscheidet."
+  "text": "Teams schätzen Winkel, der Winkelmesser entscheidet.",
+  "datum": "2026-10-14"
  },
  {
   "fach": "mathe",
   "gruppe": "Klasse 7",
   "pfad": "mathe/gossis-herbst-quiz/",
   "titel": "Gossis Herbst-Quiz",
-  "text": "25 Fragen im Jeopardy-Stil mit Teams und Finale."
+  "text": "25 Fragen im Jeopardy-Stil mit Teams und Finale.",
+  "datum": "2026-10-14"
  },
  {
   "fach": "mathe",
   "gruppe": "Klasse 7",
   "pfad": "mathe/villa-herbstwind/",
   "titel": "Die Villa Herbstwind",
-  "text": "Escape Room: Winkel, Kreis und Dreisatz."
+  "text": "Escape Room: Winkel, Kreis und Dreisatz.",
+  "datum": "2026-10-14"
  },
  {
   "fach": "mathe",
   "gruppe": "Klasse 7",
   "pfad": "mathe/operation-herbstferien/",
   "titel": "Operation Herbstferien",
-  "text": "Escape Room im nächtlichen Museum."
+  "text": "Escape Room im nächtlichen Museum.",
+  "datum": "2026-10-14"
  },
  {
   "fach": "mathe",
   "gruppe": "Klasse 7",
   "pfad": "mathe/fluchtpunkt/",
   "titel": "Fluchtpunkt",
-  "text": "Escape Room mit Sauerstoff-Countdown."
+  "text": "Escape Room mit Sauerstoff-Countdown.",
+  "datum": "2026-11-12"
  },
  {
   "fach": "mathe",
   "gruppe": "Klasse 7",
   "pfad": "mathe/winterkirmes/",
   "titel": "Die Winterkirmes",
-  "text": "Adventskalender mit Rechenaufgaben auf der Kirmes."
+  "text": "Adventskalender mit Rechenaufgaben auf der Kirmes.",
+  "datum": "2026-12-01"
  },
  {
   "fach": "mathe",
   "gruppe": "Klasse 9",
   "pfad": "mathe/abc-formel/",
   "titel": "Die abc-Formel",
-  "text": "Parabel mit mitlaufendem Rechenweg."
+  "text": "Parabel mit mitlaufendem Rechenweg.",
+  "datum": "2026-09-30"
  },
  {
   "fach": "mathe",
   "gruppe": "Klasse 9",
   "pfad": "mathe/zylinder-labor/",
   "titel": "Zylinder-Labor",
-  "text": "Füllen, schneiden, Netz und Umfüll-Experiment."
+  "text": "Füllen, schneiden, Netz und Umfüll-Experiment.",
+  "datum": "2026-10-06"
  },
  {
   "fach": "mathe",
   "gruppe": "Klasse 9",
   "pfad": "mathe/zylinder-volumenlabor/",
   "titel": "Zylinder: Volumenlabor",
-  "text": "Volumen in vier Schritten, 3D."
+  "text": "Volumen in vier Schritten, 3D.",
+  "datum": "2026-10-13"
  },
  {
   "fach": "mathe",
   "gruppe": "Klasse 9",
   "pfad": "mathe/kreisausschnitt-labor/",
   "titel": "Kreisausschnitt-Labor",
-  "text": "Pizza, Minutenzeiger und Kreisdiagramm."
+  "text": "Pizza, Minutenzeiger und Kreisdiagramm.",
+  "datum": "2026-10-01"
  },
  {
   "fach": "mathe",
   "gruppe": "Klasse 9",
   "pfad": "mathe/ring-labor/",
   "titel": "Ring-Labor",
-  "text": "Kreisring berechnen, aufschneiden, Knobelaufgabe."
+  "text": "Kreisring berechnen, aufschneiden, Knobelaufgabe.",
+  "datum": "2026-09-29"
  },
  {
   "fach": "mathe",
   "gruppe": "Klasse 9",
   "pfad": "mathe/ferienkoffer/",
   "titel": "Der Ferienkoffer",
-  "text": "Escape Room: Volumen, Pythagoras, Kreis und Zylinder."
+  "text": "Escape Room: Volumen, Pythagoras, Kreis und Zylinder.",
+  "datum": "2026-10-15"
  },
  {
   "fach": "mathe",
   "gruppe": "Für alle Klassen",
   "pfad": "mathe/zielzahl/",
   "titel": "Zielzahl",
-  "text": "Mit sechs Zahlen möglichst nah an die Zielzahl rechnen."
+  "text": "Mit sechs Zahlen möglichst nah an die Zielzahl rechnen.",
+  "datum": "2026-11-19"
  },
  {
   "fach": "mathe",
   "gruppe": "Für alle Klassen",
   "pfad": "mathe/adventsberg/",
   "titel": "Der Adventsberg",
-  "text": "Adventskalender mit Codes und Ruhmeshalle."
+  "text": "Adventskalender mit Codes und Ruhmeshalle.",
+  "datum": "2026-12-01"
  },
  {
   "fach": "mathe",
   "gruppe": "Für alle Klassen",
   "pfad": "mathe/trau-deinen-augen-nicht/",
   "titel": "Trau deinen Augen nicht",
-  "text": "Optische Täuschungen als Einstieg mit Abstimmung."
+  "text": "Optische Täuschungen als Einstieg mit Abstimmung.",
+  "datum": "2026-11-19"
  }
 ]
