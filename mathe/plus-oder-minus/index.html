@@ -1,0 +1,271 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Plus oder Minus?</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap">
+<style>
+:root{
+  --ground:#F3FAFA; --stage:#FFFFFF; --stage-edge:#CFE6E6;
+  --ink:#2D3436; --ink-soft:#5F7373; --ink-faint:#A9BEBE;
+  --teal:#008B8B; --teal-deep:#0B4747; --teal-mint:#5FBFBF; --teal-wash:#E0F5F5;
+  --orange:#E8734A; --orange-wash:#FFF0EB; --gold:#EDB021;
+  --cell:#FFFFFF; --cell-line:#BFD4D4; --cell-focus:#FFF0EB;
+  --bubble:#FFFFFF; --shadow:0 10px 30px rgba(11,71,71,.10);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --ground:#0B2F2F; --stage:#10403F; --stage-edge:#1E5655;
+    --ink:#EAF6F6; --ink-soft:#9FC4C4; --ink-faint:#4F7B7B;
+    --teal:#2FB5B5; --teal-deep:#5FBFBF; --teal-mint:#5FBFBF; --teal-wash:#144B4A;
+    --orange:#F08A64; --orange-wash:#4A2E24; --gold:#EDB021;
+    --cell:#0F3A39; --cell-line:#2E6B6A; --cell-focus:#4A2E24;
+    --bubble:#144B4A; --shadow:0 10px 30px rgba(0,0,0,.35);
+  }
+}
+:root[data-theme="dark"]{
+  --ground:#0B2F2F; --stage:#10403F; --stage-edge:#1E5655;
+  --ink:#EAF6F6; --ink-soft:#9FC4C4; --ink-faint:#4F7B7B;
+  --teal:#2FB5B5; --teal-deep:#5FBFBF; --teal-mint:#5FBFBF; --teal-wash:#144B4A;
+  --orange:#F08A64; --orange-wash:#4A2E24; --gold:#EDB021;
+  --cell:#0F3A39; --cell-line:#2E6B6A; --cell-focus:#4A2E24;
+  --bubble:#144B4A; --shadow:0 10px 30px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--ink);font-family:Quicksand,"Avenir Next",Avenir,"Segoe UI",sans-serif;font-weight:600;min-height:100vh;padding:0 16px 24px}
+.top{max-width:1120px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;padding:14px 4px 10px;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;color:var(--teal);font-weight:700;letter-spacing:.06em;font-size:13px;text-transform:uppercase}
+.brand .dot{width:26px;height:26px;border-radius:50%;background:var(--orange);display:grid;place-items:center}
+.brand .dot svg{width:16px;height:16px}
+h1{font-size:clamp(20px,3vw,28px);margin:0;font-weight:700;color:var(--teal-deep);text-wrap:balance}
+.klasse{font-size:12px;color:var(--orange);background:var(--orange-wash);padding:5px 10px;border-radius:999px;font-weight:700;letter-spacing:.04em}
+
+.stage{max-width:1120px;margin:0 auto;background:var(--stage);border:1px solid var(--stage-edge);border-radius:24px;box-shadow:var(--shadow);padding:clamp(16px,3vw,36px);display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.9fr);gap:clamp(16px,3vw,40px);align-items:center}
+@media (max-width:820px){.stage{grid-template-columns:1fr}}
+
+/* Sprechblase */
+.side{display:flex;flex-direction:column;gap:18px}
+.bubble{position:relative;background:var(--bubble);border:2px solid var(--teal);border-radius:20px;padding:20px 22px;min-height:150px;display:flex;flex-direction:column;justify-content:center;gap:8px}
+.bubble:before{content:"";position:absolute;left:-14px;top:38px;width:22px;height:22px;background:var(--bubble);border-left:2px solid var(--teal);border-bottom:2px solid var(--teal);transform:rotate(45deg)}
+@media (max-width:820px){.bubble:before{left:38px;top:-13px;transform:rotate(135deg)}}
+.bubble .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--teal);font-weight:700}
+.bubble .say{font-size:clamp(20px,2.6vw,28px);line-height:1.3;font-weight:700;color:var(--ink)}
+.bubble .say em{font-style:normal;color:var(--orange)}
+.bubble .say b{color:var(--teal)}
+.bubble .sum{font-size:clamp(26px,3.6vw,40px);color:var(--teal-deep);font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.bubble .sum em{font-style:normal;color:var(--orange)}
+.gossi{display:flex;align-items:center;gap:10px;color:var(--ink-soft);font-size:13px;font-weight:700}
+.gossi svg{width:34px;height:34px}
+
+.dots{display:flex;gap:6px;flex-wrap:wrap}
+.dots i{width:10px;height:10px;border-radius:50%;background:var(--cell-line);display:block;transition:background .3s,transform .3s}
+.dots i.done{background:var(--teal)}
+.dots i.now{background:var(--orange);transform:scale(1.35)}
+
+.ctrl{display:flex;gap:10px;flex-wrap:wrap}
+button{font:inherit;font-weight:700;border:0;border-radius:14px;padding:12px 18px;cursor:pointer;transition:transform .12s,background .2s,box-shadow .2s;color:var(--ink)}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button:active{transform:scale(.97)}
+.primary{background:var(--teal);color:#fff;font-size:17px;padding:14px 26px;box-shadow:0 6px 16px rgba(0,139,139,.28)}
+.primary:hover{background:var(--teal-deep)}
+.ghost{background:var(--teal-wash);color:var(--teal-deep)}
+.ghost:hover{background:var(--cell-line)}
+.toggle{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--ink-soft);cursor:pointer;user-select:none}
+.toggle input{appearance:none;width:42px;height:24px;border-radius:999px;background:var(--cell-line);position:relative;transition:background .2s;margin:0;cursor:pointer}
+.toggle input:after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:left .2s}
+.toggle input:checked{background:var(--orange)}
+.toggle input:checked:after{left:21px}
+.toggle input:focus-visible{outline:3px solid var(--gold)}
+
+.keys{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.keys button{padding:10px 0;font-size:20px;background:var(--orange-wash);color:var(--orange)}
+.keys button.right{background:var(--teal);color:#fff}
+.keys button.wrong{background:var(--cell-line);color:var(--ink-faint)}
+
+/* Aufgabenwahl */
+.picker{max-width:1120px;margin:16px auto 0;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.picker .lbl{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);font-weight:700;margin-right:4px}
+.chip{background:var(--stage);border:1px solid var(--stage-edge);color:var(--teal-deep);padding:9px 14px;border-radius:999px;font-size:14px}
+.chip.on{background:var(--teal-deep);color:#fff;border-color:var(--teal-deep)}
+.own{display:flex;gap:6px;align-items:center;margin-left:auto;flex-wrap:wrap}
+.own input{font:inherit;font-weight:700;width:96px;padding:9px 10px;border-radius:12px;border:1px solid var(--stage-edge);background:var(--stage);color:var(--ink);font-variant-numeric:tabular-nums}
+.own input:focus{outline:3px solid var(--gold);border-color:transparent}
+.own span{color:var(--orange);font-size:18px}
+.hint{max-width:1120px;margin:10px auto 0;font-size:13px;color:var(--ink-soft);font-weight:500}
+@media (prefers-reduced-motion:reduce){.flyer{transition:none}.cell.pop{animation:none}}
+.stage{grid-template-columns:minmax(0,1.3fr) minmax(280px,.9fr);align-items:start}
+.card{position:relative;background:var(--teal-wash);border-radius:20px;padding:0;overflow:hidden;border:1px solid var(--stage-edge)}
+.scene{display:block;width:100%;height:auto}
+.story{padding:18px 22px 20px;font-size:clamp(17px,2.1vw,22px);line-height:1.45;font-weight:600;color:var(--ink);min-height:96px}
+.story b{color:var(--teal)}
+.story .q{display:block;margin-top:8px;color:var(--teal-deep);font-weight:700}
+.num{position:absolute;top:12px;left:14px;background:var(--stage);color:var(--teal-deep);font-size:12px;letter-spacing:.1em;text-transform:uppercase;padding:5px 10px;border-radius:999px;font-weight:700}
+.choice{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.choice button{font-size:clamp(20px,2.6vw,28px);padding:18px 10px;border-radius:18px;color:#fff;display:flex;align-items:center;justify-content:center;gap:12px}
+.choice .plus{background:var(--teal)} .choice .minus{background:var(--orange)}
+.choice button .sym{font-size:1.4em;line-height:1}
+.choice button:disabled{opacity:.45;cursor:default}
+.choice button.pick{outline:4px solid var(--gold);outline-offset:3px}
+.side{gap:16px}
+.bubble .say .ok{color:var(--teal)} .bubble .say .no{color:var(--orange)}
+.calc{background:var(--stage);border:1px dashed var(--cell-line);border-radius:14px;padding:12px 16px;font-size:clamp(18px,2.4vw,26px);font-variant-numeric:tabular-nums;color:var(--teal-deep);font-weight:700;display:none}
+.calc.show{display:block}
+.calc small{display:block;font-size:13px;color:var(--ink-soft);font-weight:600;margin-top:4px;letter-spacing:.04em}
+.score{display:flex;align-items:center;justify-content:space-between;font-size:14px;color:var(--ink-soft)}
+.score b{color:var(--teal-deep);font-size:18px}
+.legend{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:13px;color:var(--ink-soft)}
+.legend span{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:10px;background:var(--stage);border:1px solid var(--stage-edge)}
+.legend i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.legend .p i{background:var(--teal)} .legend .m i{background:var(--orange)}
+.final{display:none;text-align:center;padding:8px 0}
+.final.show{display:block}
+.final .big{font-size:40px;font-weight:700;color:var(--teal-deep)}
+@media (max-width:820px){.stage{grid-template-columns:1fr}}
+</style>
+
+<header class="top">
+  <div class="brand"><span class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="10" r="2.2"/><circle cx="15" cy="10" r="2.2"/><path d="M12 13.5l-1.5 2h3z" fill="#fff" stroke="none"/><path d="M5 8c0-3 3-5 7-5s7 2 7 5v6c0 4-3 6-7 6s-7-2-7-6z"/></svg></span>Grenzenlos | Onlineschule</div>
+  <h1>Plus oder Minus? · Sachaufgaben auf dem Fischmarkt</h1>
+  <span class="klasse">Klasse 4 – Mathematik</span>
+</header>
+
+<main class="stage">
+  <section>
+    <div class="card">
+      <span class="num" id="num">Geschichte 1 von 12</span>
+      <svg class="scene" id="scene" viewBox="0 0 600 190" aria-hidden="true">
+        <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EAF6F6"/><stop offset="1" stop-color="#D5EEEE"/></linearGradient></defs>
+        <rect width="600" height="190" fill="url(#sky)"/>
+        <circle cx="540" cy="40" r="22" fill="#EDB021"/>
+        <path d="M60 46q6-8 12 0M72 46q6-8 12 0M400 30q6-8 12 0M412 30q6-8 12 0" stroke="#7d9797" stroke-width="2" fill="none"/>
+        <rect y="112" width="600" height="20" fill="#B9E3E3"/>
+        <path id="waves" d="M0 122q10-6 20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0" stroke="#008B8B" stroke-width="1.5" fill="none"/>
+        <g id="boat" transform="translate(70 96)"><path d="M0 14h70l-9 12H9z" fill="#008B8B" stroke="#0B4747"/><rect x="24" y="2" width="22" height="12" fill="#fff" stroke="#0B4747"/><rect x="34" y="-14" width="3" height="16" fill="#E8734A"/></g>
+        <rect y="132" width="600" height="58" fill="#F6E7C8"/>
+        <g id="stall" transform="translate(330 60)">
+          <rect x="0" y="66" width="170" height="52" fill="#C98A4B" stroke="#8E5A2B"/>
+          <rect x="4" y="18" width="6" height="50" fill="#8E5A2B"/><rect x="160" y="18" width="6" height="50" fill="#8E5A2B"/>
+          <g id="awn"></g>
+          <g id="crates"></g>
+          <rect x="45" y="36" width="80" height="18" rx="4" fill="#fff" stroke="#008B8B"/>
+          <text id="sign" x="85" y="49" text-anchor="middle" font-family="Quicksand,Avenir,sans-serif" font-weight="700" font-size="11" fill="#0B4747">Aal-Anna</text>
+        </g>
+        <g transform="translate(60 128)"><circle r="26" fill="#E8734A"/><rect x="-12" y="-15" width="24" height="30" rx="9" fill="#fff"/><circle cx="-5" cy="-3" r="4.2" fill="#0B4747"/><circle cx="5" cy="-3" r="4.2" fill="#0B4747"/><circle cx="-3.8" cy="-4.4" r="1.3" fill="#fff"/><circle cx="6.2" cy="-4.4" r="1.3" fill="#fff"/><path d="M0 3l-3 5h6z" fill="#E8734A"/><path d="M-11 -15l4 5M11 -15l-4 5" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></g>
+        <g id="crate2" transform="translate(120 132)"></g>
+      </svg>
+      <div class="story" id="story"></div>
+    </div>
+    <div class="choice">
+      <button class="plus" id="bPlus"><span class="sym">+</span> Plus</button>
+      <button class="minus" id="bMinus"><span class="sym">–</span> Minus</button>
+    </div>
+  </section>
+
+  <aside class="side">
+    <div class="bubble" aria-live="polite">
+      <div class="eyebrow" id="eyebrow">Gossi fragt</div>
+      <div class="say" id="say">Lies die Geschichte. Kommt etwas <b>zusammen</b> – oder geht etwas <em>weg</em>, wird verglichen, fehlt noch etwas?</div>
+    </div>
+    <div class="calc" id="calc"></div>
+    <div class="score"><span>Richtig: <b id="right">0</b></span><span id="streak"></span><span>Karte <b id="pos">1</b> / 12</span></div>
+    <div class="dots" id="dots"></div>
+    <div class="ctrl">
+      <button class="primary" id="next" disabled>Nächste Geschichte →</button>
+      <button class="ghost" id="restart">Neu mischen</button>
+    </div>
+    <div class="legend">
+      <span class="p"><i></i>zusammen · dazu</span><span class="m"><i></i>weg · übrig</span>
+      <span class="m"><i></i>Unterschied · mehr/weniger</span><span class="m"><i></i>fehlt noch bis zum Ziel</span>
+    </div>
+    <div class="final" id="final"></div>
+  </aside>
+</main>
+<p class="hint">Tipp für die Runde: Erst die Klasse entscheiden lassen (Handzeichen oder Chat), dann klicken. Nach dem Klick zeigt Gossi, welche Art von Geschichte es war – und die passende Rechnung.</p>
+
+<script>
+(function(){
+  const ITEMS=[
+    {t:'Aal-Anna verkauft am Samstag <b>1 480</b> Brötchen und am Sonntag <b>2 350</b>.',q:'Wie viele verkauft sie am Wochenende?',op:'+',kind:'zusammen',c:'1 480 + 2 350 = 3 830'},
+    {t:'Krabben-Karl hat <b>2 000</b> Brötchen vorbereitet. <b>1 760</b> sind schon verkauft.',q:'Wie viele sind noch da?',op:'-',kind:'weg',c:'2 000 – 1 760 = 240'},
+    {t:'Anna hat <b>2 350</b> Brötchen verkauft, Karl <b>1 760</b>.',q:'Wie viele mehr hat Anna verkauft?',op:'-',kind:'vergleich',c:'2 350 – 1 760 = 590'},
+    {t:'Karl möchte heute <b>5 000</b> Brötchen verkaufen. <b>3 685</b> hat er schon geschafft.',q:'Wie viele fehlen noch?',op:'-',kind:'dazu',c:'5 000 – 3 685 = 1 315'},
+    {t:'Ein Kutter bringt <b>4 850</b> kg Fisch, ein zweiter <b>3 975</b> kg.',q:'Wie viel Fisch kommt im Hafen an?',op:'+',kind:'zusammen',c:'4 850 + 3 975 = 8 825'},
+    {t:'Um 6 Uhr sind <b>12 400</b> Besucher da, um 8 Uhr sind es <b>31 900</b>.',q:'Wie viele sind dazugekommen?',op:'-',kind:'vergleich',c:'31 900 – 12 400 = 19 500'},
+    {t:'Matjes-Mo hat <b>3 115</b> Brötchen. Er verkauft <b>2 040</b> davon.',q:'Wie viele bleiben übrig?',op:'-',kind:'weg',c:'3 115 – 2 040 = 1 075'},
+    {t:'Karl hat <b>500</b> Brötchen mehr als Anna. Anna hat <b>980</b>.',q:'Wie viele hat Karl?',op:'+',kind:'mehr-plus',c:'980 + 500 = 1 480'},
+    {t:'Die Räucherei bekommt <b>3 775</b> kg Fisch. Später kommen noch <b>1 250</b> kg dazu.',q:'Wie viel Fisch hat die Räucherei jetzt?',op:'+',kind:'zusammen',c:'3 775 + 1 250 = 5 025'},
+    {t:'Auf dem Markt waren <b>63 400</b> Besucher. <b>27 850</b> kamen mit der Bahn.',q:'Wie viele kamen nicht mit der Bahn?',op:'-',kind:'weg',c:'63 400 – 27 850 = 35 550'},
+    {t:'Karl hat <b>1 925</b> Brötchen verkauft, Anna <b>1 480</b>.',q:'Wie viel weniger hat Anna verkauft?',op:'-',kind:'vergleich',c:'1 925 – 1 480 = 445'},
+    {t:'Der Kutter „Möwe“ hat <b>12 600</b> kg geladen. Es passen <b>15 000</b> kg hinein.',q:'Wie viel kann noch dazu?',op:'-',kind:'dazu',c:'15 000 – 12 600 = 2 400'},
+  ];
+  const KIND={
+    zusammen:['Zusammen','Zwei Teile kommen <b>zusammen</b> – das Ganze ist gesucht. Plus!'],
+    weg:['Weg','Vom Ganzen geht etwas <em>weg</em> – gesucht ist der Rest. Minus!'],
+    vergleich:['Unterschied','Zwei Zahlen werden <em>verglichen</em>. „Wie viel mehr / weniger?“ heißt: große minus kleine Zahl.'],
+    dazu:['Dazu bis zum Ziel','Es <em>fehlt noch etwas</em> bis zum Ziel – der fehlende Teil ist gesucht. Minus!'],
+    'mehr-plus':['Trickwort „mehr“','Hier steht „mehr“, aber gesucht ist die <b>größere Zahl</b>, nicht der Unterschied. Also Plus!'],
+  };
+  const SIGNS=['Aal-Anna','Krabben-Karl','Matjes-Mo','Fischbrötchen'];
+  const $=id=>document.getElementById(id);
+  let order=[],pos=0,right=0,streak=0,answered=false;
+
+  function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+  function buildScene(){
+    const awn=$('awn');let s='';const cols=['#D2552B','#fff'];
+    for(let i=0;i<8;i++){const x=-6+i*22.75;s+=`<rect x="${x}" y="8" width="22.75" height="14" fill="${cols[i%2]}" stroke="#D2552B" stroke-width=".8"/><path d="M${x} 22l11.4 7 11.4-7z" fill="${cols[i%2]}" stroke="#D2552B" stroke-width=".8"/>`;}
+    awn.innerHTML=s;
+    let cr='';for(let i=0;i<3;i++){const x=10+i*52;cr+=crate(x,68,46,26)+fishAt(x+12,62)+fishAt(x+34,62,true);}
+    $('crates').innerHTML=cr;
+    $('crate2').innerHTML=crate(0,14,60,34)+fishAt(15,6)+fishAt(45,6,true)+fishAt(30,-2);
+  }
+  function crate(x,y,w,h){return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="#C98A4B" stroke="#8E5A2B"/><line x1="${x+3}" y1="${y+h/3}" x2="${x+w-3}" y2="${y+h/3}" stroke="#8E5A2B" stroke-width=".8"/><line x1="${x+3}" y1="${y+2*h/3}" x2="${x+w-3}" y2="${y+2*h/3}" stroke="#8E5A2B" stroke-width=".8"/>`;}
+  function fishAt(x,y,flip){return `<g transform="translate(${x} ${y}) ${flip?'scale(-1 1)':''}"><ellipse rx="9" ry="4" fill="#3F8FB5" stroke="#2A6A88" stroke-width=".7"/><path d="M-7 0l-6 5v-10z" fill="#3F8FB5" stroke="#2A6A88" stroke-width=".7"/><circle cx="5" cy="-1" r="1.2" fill="#fff"/><circle cx="5.3" cy="-1" r=".6" fill="#0B4747"/></g>`;}
+
+  function show(){
+    const it=ITEMS[order[pos]];answered=false;
+    $('num').textContent='Geschichte '+(pos+1)+' von '+ITEMS.length;
+    $('pos').textContent=pos+1;
+    $('story').innerHTML=it.t+'<span class="q">'+it.q+'</span>';
+    $('sign').textContent=SIGNS[order[pos]%SIGNS.length];
+    $('eyebrow').textContent='Gossi fragt';
+    $('say').innerHTML='Kommt etwas <b>zusammen</b> – oder geht etwas <em>weg</em>, wird verglichen, fehlt noch etwas?';
+    $('calc').className='calc';
+    ['bPlus','bMinus'].forEach(id=>{const b=$(id);b.disabled=false;b.classList.remove('pick');});
+    $('next').disabled=true;
+    [...$('dots').children].forEach((d,i)=>{d.classList.toggle('now',i===pos);});
+  }
+  function answer(op){
+    if(answered)return;answered=true;
+    const it=ITEMS[order[pos]];const ok=op===it.op;
+    $(op==='+'?'bPlus':'bMinus').classList.add('pick');
+    $('bPlus').disabled=$('bMinus').disabled=true;
+    const [name,expl]=KIND[it.kind];
+    if(ok){right++;streak++;$('eyebrow').textContent='Richtig · '+name;$('say').innerHTML='<span class="ok">Genau!</span> '+expl;}
+    else{streak=0;$('eyebrow').textContent='Noch mal hinschauen · '+name;$('say').innerHTML='<span class="no">Nicht ganz.</span> '+expl;}
+    $('right').textContent=right;$('streak').textContent=streak>=3?'🔥 '+streak+' in Folge':'';
+    $('calc').innerHTML=it.c+'<small>'+(it.op==='+'?'Plusaufgabe':'Minusaufgabe')+' · '+name+'</small>';
+    $('calc').className='calc show';
+    const d=$('dots').children[pos];d.classList.remove('now');d.classList.add(ok?'done':'miss');
+    $('next').disabled=false;
+    if(pos===ITEMS.length-1)$('next').textContent='Ergebnis zeigen';
+  }
+  function next(){
+    if(pos<ITEMS.length-1){pos++;show();return;}
+    const f=$('final');f.className='final show';
+    f.innerHTML='<div class="big">'+right+' / '+ITEMS.length+'</div>'+(right===ITEMS.length?'Alle richtig – Gossi ist beeindruckt!':right>=9?'Stark! Die Frage entscheidet – das habt ihr verstanden.':'Gut geübt. Schaut euch die Unterschied-Geschichten noch einmal an.');
+    $('eyebrow').textContent='Fertig';$('say').innerHTML='Merksatz: <b>Die Frage entscheidet</b> über Plus oder Minus – nicht ein einzelnes Wort.';
+    $('next').disabled=true;
+  }
+  function restart(){
+    order=shuffle([...ITEMS.keys()]);pos=0;right=0;streak=0;
+    $('right').textContent=0;$('streak').textContent='';$('final').className='final';$('next').textContent='Nächste Geschichte →';
+    $('dots').innerHTML='';ITEMS.forEach(()=>$('dots').appendChild(document.createElement('i')));
+    show();
+  }
+  const st=document.createElement('style');st.textContent='.dots i.miss{background:var(--orange)}';document.head.appendChild(st);
+  $('bPlus').onclick=()=>answer('+');$('bMinus').onclick=()=>answer('-');
+  $('next').onclick=next;$('restart').onclick=restart;
+  document.addEventListener('keydown',e=>{if(e.key==='+'||e.key==='p')answer('+');if(e.key==='-'||e.key==='m')answer('-');if(e.key===' '||e.key==='ArrowRight'){e.preventDefault();if(!$('next').disabled)next();}});
+  buildScene();restart();
+})();
+</script>
+
+<script>/* Zurueck-Knopf, nur wenn als Web-App vom Home-Bildschirm geoeffnet */(function(){try{var s=navigator.standalone||window.matchMedia('(display-mode: standalone)').matches;if(!s)return;var a=document.createElement('a');a.href='../../';a.setAttribute('aria-label','Zur Übersicht');a.textContent='‹ Übersicht';a.style.cssText='position:fixed;left:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:2147483647;padding:9px 15px;border-radius:999px;background:rgba(0,139,139,.94);color:#fff;font:600 14px/1 -apple-system,system-ui,sans-serif;text-decoration:none;box-shadow:0 2px 10px rgba(0,0,0,.25)';function add(){if(document.body&&!a.isConnected)document.body.appendChild(a)}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',add);else add();}catch(e){}})();</script>
+</body></html>

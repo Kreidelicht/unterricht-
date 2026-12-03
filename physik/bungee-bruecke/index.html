@@ -1,0 +1,548 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Bungee-Brücke</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: Die Szene füllt das Fenster. Links oben nur das Tempo, rechts die Energiesäule, unten eine schmale Leiste */
+:root{
+  --paper:#FBF6EC; --ink:#2B2622; --ink-soft:#6E655C;
+  --lage:#1F7A74; --bew:#D9663A; --spann:#6A58A6; --heat:#A79C90;
+  --ui:'Quicksand','Avenir Next','Segoe UI',system-ui,sans-serif;
+  color-scheme: light;
+}
+html,body{height:100%;margin:0}
+body{background:#D9E3E1;color:var(--ink);font-family:var(--ui);overflow:hidden;-webkit-user-select:none;user-select:none}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.glass{background:rgba(251,246,236,.8);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 10px 30px -16px rgba(43,38,34,.5)}
+
+#hud{position:fixed;left:max(16px,2.4vw);top:calc(env(safe-area-inset-top,0px) + max(16px,2.4vh));pointer-events:none;display:grid;gap:.4em;padding:.85em 1.2em 1em;border-radius:20px;font-variant-numeric:tabular-nums}
+#phase{font-size:clamp(11px,1.35vh,14px);letter-spacing:.2em;text-transform:uppercase;font-weight:700;color:var(--ink-soft)}
+.speed{display:flex;align-items:baseline;gap:.3em;line-height:.95}
+.speed b{font-size:clamp(44px,9vh,92px);font-weight:700;letter-spacing:-.02em}
+.speed i{font-style:normal;font-size:clamp(17px,2.7vh,27px);font-weight:600}
+.speed em{font-style:normal;font-size:clamp(15px,2.2vh,22px);color:var(--ink-soft);font-weight:600;margin-left:.35em}
+.row{display:flex;gap:1.3em;font-size:clamp(15px,2.2vh,22px);font-weight:700}
+.row small{font-size:.7em;font-weight:600;color:var(--ink-soft);margin-right:.3em}
+#hS{color:var(--spann)}
+
+#energy{position:fixed;right:max(16px,2.4vw);top:50%;transform:translateY(-55%);display:flex;align-items:stretch;gap:12px;pointer-events:none}
+#labels{position:relative;width:clamp(110px,12vw,150px)}
+.lab{position:absolute;right:0;transform:translateY(-50%);padding:.35em .7em;border-radius:12px;text-align:right;white-space:nowrap}
+.lab b{display:block;font-size:clamp(14px,1.9vh,18px)}
+.lab span{font-size:clamp(12px,1.55vh,15px);font-weight:600;color:var(--ink-soft);font-variant-numeric:tabular-nums}
+#tube{position:relative;width:clamp(44px,4.6vw,60px);height:min(58vh,520px);border-radius:999px;padding:5px;box-sizing:border-box;background:rgba(251,246,236,.55);box-shadow:inset 0 0 0 2px rgba(43,38,34,.55),0 10px 30px -16px rgba(43,38,34,.5);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+#fill{position:absolute;inset:5px;border-radius:999px;overflow:hidden;display:flex;flex-direction:column-reverse}
+#fill i{display:block;width:100%;flex:none}
+#cap{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(100% + 10px);font-size:clamp(11px,1.35vh,14px);letter-spacing:.2em;text-transform:uppercase;font-weight:700;color:var(--ink-soft);white-space:nowrap}
+#tot{position:absolute;left:50%;transform:translateX(-50%);top:calc(100% + 10px);font-size:clamp(13px,1.7vh,16px);font-weight:700;white-space:nowrap;padding:.3em .7em;border-radius:10px}
+
+#msg{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + max(16px,2.4vh));transform:translateX(-50%);padding:.7em 1.1em;border-radius:14px;font-weight:700;font-size:clamp(14px,2vh,19px);color:var(--bew);pointer-events:none}
+
+#bar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + max(14px,2vh));display:flex;align-items:center;gap:clamp(6px,1vw,14px);padding:.5em .6em;border-radius:18px;font-size:clamp(13px,1.7vh,16px);font-weight:700;flex-wrap:wrap;justify-content:center;width:max-content;max-width:calc(100vw - 32px);box-sizing:border-box}
+button{font:inherit;color:var(--ink);background:transparent;border:0;cursor:pointer;border-radius:12px;padding:.6em .85em;display:inline-flex;align-items:center;gap:.45em}
+button:focus-visible,input:focus-visible{outline:2px solid var(--lage);outline-offset:2px}
+button.play{background:var(--ink);color:var(--paper);padding:.6em 1.2em}
+button:hover{background:rgba(43,38,34,.07)} button.play:hover{background:#3d3630}
+svg.ic{width:1.05em;height:1.05em;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.tg{color:var(--ink-soft)}
+.tg .dot{width:.62em;height:.62em;border-radius:50%;border:2px solid currentColor;box-sizing:border-box}
+.tg[aria-pressed="true"]{color:var(--ink)} .tg[aria-pressed="true"] .dot{background:currentColor}
+.sep{width:1px;align-self:stretch;background:rgba(43,38,34,.14);margin:.2em 0}
+label.sl{display:inline-flex;align-items:center;gap:.6em;color:var(--ink-soft);padding:0 .3em}
+label.sl output{color:var(--ink);min-width:3.6em;font-variant-numeric:tabular-nums}
+input[type=range]{-webkit-appearance:none;appearance:none;width:clamp(90px,9vw,140px);height:4px;border-radius:4px;background:linear-gradient(90deg,var(--ink) var(--p,50%),rgba(43,38,34,.15) var(--p,50%));margin:0}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.2)}
+input[type=range]::-moz-range-thumb{width:17px;height:17px;border-radius:50%;background:#fff;border:3px solid var(--ink)}
+[hidden]{display:none!important}
+#err{position:fixed;inset:0;display:none;align-items:center;justify-content:center;font-size:18px;padding:24px;text-align:center}
+@media (max-width:760px){ .sep{display:none} #labels{width:96px} }
+</style>
+
+<canvas id="gl" aria-label="Bungee-Sprung von einer Brücke über einer Schlucht"></canvas>
+<div id="hud" class="glass">
+  <div id="phase">Bereit</div>
+  <div class="speed"><b id="vNum">0,0</b><i>m/s</i><em id="vKmh">0 km/h</em></div>
+  <div class="row"><span><small>Höhe</small><span id="hNum">60,0 m</span></span><span id="hS" hidden><small>Dehnung</small><span id="sNum">0,0 m</span></span></div>
+</div>
+<div id="energy">
+  <div id="labels">
+    <div class="lab glass" id="lL"><b style="color:var(--lage)">Lage</b><span></span></div>
+    <div class="lab glass" id="lS"><b style="color:var(--spann)">Spann</b><span></span></div>
+    <div class="lab glass" id="lB"><b style="color:var(--bew)">Bewegung</b><span></span></div>
+    <div class="lab glass" id="lW"><b style="color:#7d7268">Wärme</b><span></span></div>
+  </div>
+  <div id="tube"><div id="cap">Energie</div>
+    <div id="fill"><i id="fL" style="background:var(--lage)"></i><i id="fS" style="background:var(--spann)"></i><i id="fB" style="background:var(--bew)"></i><i id="fW" style="background:var(--heat)"></i></div>
+    <div id="tot" class="glass">42,0 kJ</div>
+  </div>
+</div>
+<div id="msg" class="glass" hidden>Platsch! Das Seil ist zu lang für diese Masse.</div>
+<div id="bar" class="glass" role="toolbar" aria-label="Steuerung">
+  <button class="play" id="play"><svg class="ic" viewBox="0 0 24 24" id="playIc" style="fill:currentColor;stroke:none"><path d="M7 4.5v15l12.5-7.5z"/></svg><span id="playTx">Springen</span></button>
+  <button id="reset"><svg class="ic" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5"/></svg>Zurück</button>
+  <button class="tg" id="slow" aria-pressed="false"><span class="dot"></span>Zeitlupe</button>
+  <span class="sep"></span>
+  <label class="sl" for="sm">Masse <input type="range" id="sm" min="50" max="110" step="5" value="70"><output id="smOut">70 kg</output></label>
+  <label class="sl" for="sl">Seillänge <input type="range" id="sl" min="10" max="30" step="1" value="20"><output id="slOut">20 m</output></label>
+</div>
+<div id="err">Diese Simulation braucht WebGL. Bitte in Safari oder Chrome öffnen.</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(() => {
+'use strict';
+if (!window.THREE){ document.getElementById('err').style.display='flex'; return; }
+const T = THREE;
+const $ = id => document.getElementById(id);
+const de = (x, d=1) => x.toFixed(d).replace('.', ',');
+const G = 10, H0 = 59.05, D = 100;              // H0 = Oberkante Brücke; Schwerpunkt startet bei 60 m
+const ZJ = 4.6;                                  // Ebene (z), in der der Springer fällt
+const EDGE = 1.6;                                // Absprungkante der Plattform (x)
+const ANCHOR = new T.Vector3(EDGE + 0.04, H0 - 0.16, ZJ);
+function smooth(a,b,x){ const t=Math.max(0,Math.min(1,(x-a)/(b-a))); return t*t*(3-2*t); }
+
+// ================================================================ Rauschen (Gelände)
+function hash(x,y){ let h = (Math.imul(x|0,374761393) + Math.imul(y|0,668265263))|0; h = Math.imul(h ^ (h>>>13), 1274126177); return ((h ^ (h>>>16))>>>0)/4294967296; }
+function vnoise(x,y){ const xi=Math.floor(x), yi=Math.floor(y), xf=x-xi, yf=y-yi; const u=xf*xf*(3-2*xf), v=yf*yf*(3-2*yf);
+  const a=hash(xi,yi), b=hash(xi+1,yi), c=hash(xi,yi+1), d=hash(xi+1,yi+1); return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v; }
+function fbm(x,y,o=4){ let s=0, a=0.5, f=1, n=0; for (let i=0;i<o;i++){ s+=a*vnoise(x*f+i*17.3,y*f-i*9.1); n+=a; a*=0.5; f*=2.03; } return s/n; }
+function mulberry(a){ return () => { a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+
+// ================================================================ Renderer, Szene
+const canvas = $('gl');
+let renderer;
+try { renderer = new T.WebGLRenderer({canvas, antialias:true, powerPreference:'high-performance'}); }
+catch(e){ $('err').style.display='flex'; return; }
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1, 2));
+renderer.outputEncoding = T.LinearEncoding;
+renderer.toneMapping = T.NoToneMapping;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = T.PCFSoftShadowMap;
+
+const scene = new T.Scene();
+const HORIZON = new T.Color('#E9DEC8');
+scene.fog = new T.Fog(HORIZON, 220, 700);
+const camera = new T.PerspectiveCamera(28, 1, 0.3, 2500);
+
+function skyMesh(){
+  return new T.Mesh(new T.SphereGeometry(1800, 32, 16), new T.ShaderMaterial({ side:T.BackSide, depthWrite:false, fog:false,
+    uniforms:{ top:{value:new T.Color('#86AFC2')}, mid:{value:new T.Color('#CFDFDD')}, hor:{value:HORIZON.clone()}, sunDir:{value:new T.Vector3(-0.5,0.38,-0.78).normalize()} },
+    vertexShader:`varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
+    fragmentShader:`uniform vec3 top; uniform vec3 mid; uniform vec3 hor; uniform vec3 sunDir; varying vec3 vP;
+      void main(){ float y = vP.y; vec3 c = mix(hor, mid, smoothstep(0.0, 0.2, y)); c = mix(c, top, smoothstep(0.2, 0.8, y));
+        float d = max(dot(normalize(vP), sunDir), 0.0); c += vec3(1.0,0.86,0.6)*pow(d, 240.0)*1.3 + vec3(1.0,0.85,0.6)*pow(d,8.0)*0.2;
+        if (y < 0.0) c = mix(hor, vec3(0.55,0.62,0.6), smoothstep(0.0,-0.4,y)); gl_FragColor = vec4(c,1.0); }` }));
+}
+scene.add(skyMesh());
+// Umgebungskarte nur für das Wasser (Spiegelung des Himmels)
+let envTex = null;
+try { const pm = new T.PMREMGenerator(renderer); const es = new T.Scene(); es.add(skyMesh()); envTex = pm.fromScene(es, 0.02).texture; } catch(e){}
+
+scene.add(new T.HemisphereLight('#EEF3F2', '#8A7660', 0.6));
+const sun = new T.DirectionalLight('#FFF0D8', 0.85);
+sun.position.set(-60, 120, 70); sun.target.position.set(10, 20, -10);
+sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, {left:-110, right:110, top:90, bottom:-90, near:10, far:360});
+sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.05;
+scene.add(sun, sun.target);
+
+// ---------------------------------------------------------------- Schlucht (Höhenfeld)
+const cx = z => z > -30 ? 8 : 8 + 24*Math.sin((z+30)/120);
+const hw = z => 37 + (z < -10 ? Math.min(26, (-z-10)*0.05) : 0) + (z > 18 ? Math.pow(z-18, 1.35)*0.45 : 0);
+function terrainH(x, z){
+  const d = Math.abs(x - cx(z)) - hw(z);
+  const n = fbm(x*0.045, z*0.045, 4);
+  const wall = smooth(-7, 5, d + (n-0.5)*9);
+  let h = -1.6 + wall*(H0 + 2.1);
+  h += (vnoise(x*0.9, z*0.25) - 0.5) * 1.6 * Math.sin(Math.PI*wall);   // Felsrippen
+    if (d > 5) h += Math.min(1, (d-5)/40) * fbm(x*0.01+3, z*0.01, 3) * 22;
+  if (wall < 0.05) h += (fbm(x*0.2, z*0.2, 2)-0.5)*0.8;
+  // Widerlager der Brücke einebnen
+  if (Math.abs(z+2) < 11 && d > -1) h = Math.max(h, H0 - 0.4);
+  return h;
+}
+{
+  const xs=[], zs=[];
+  for (let x=-170; x<=190; x += (Math.abs(x-8) > 26 && Math.abs(x-8) < 52) ? 0.9 : 2.2) xs.push(x);
+  for (let z=-620; z<=170; z += z > -80 ? 1.6 : 3.2) zs.push(z);
+  const nx = xs.length, nz = zs.length;
+  const pos = new Float32Array(nx*nz*3), col = new Float32Array(nx*nz*3);
+  for (let j=0;j<nz;j++) for (let i=0;i<nx;i++){ const k=(j*nx+i)*3; pos[k]=xs[i]; pos[k+1]=terrainH(xs[i], zs[j]); pos[k+2]=zs[j]; }
+  const idx = [];
+  for (let j=0;j<nz-1;j++) for (let i=0;i<nx-1;i++){ const a=j*nx+i, b=a+1, c=a+nx, d=c+1; idx.push(a,c,b, b,c,d); }
+  const geo = new T.BufferGeometry();
+  geo.setAttribute('position', new T.BufferAttribute(pos,3)); geo.setIndex(idx); geo.computeVertexNormals();
+  const nrm = geo.attributes.normal;
+  const rockA = new T.Color('#BC9470'), rockB = new T.Color('#A27B5E'), rockC = new T.Color('#CDAE88'), rockD = new T.Color('#8E6F58');
+  const wet = new T.Color('#6F6253'), grass = new T.Color('#8E9C63'), grass2 = new T.Color('#A6A56D'), bed = new T.Color('#5F5B4E'), c = new T.Color();
+  const bands = [rockA, rockC, rockB, rockA, rockD, rockC];
+  for (let v=0; v<nx*nz; v++){
+    const x=pos[v*3], y=pos[v*3+1], z=pos[v*3+2], ny=nrm.getY(v);
+    const b = (y*0.28 + fbm(x*0.03, z*0.03, 2)*2.4);
+    const bi = ((Math.floor(b) % bands.length) + bands.length) % bands.length;
+    c.copy(bands[bi]).lerp(bands[(bi+1)%bands.length], b - Math.floor(b) > 0.8 ? (b-Math.floor(b)-0.8)*5 : 0);
+    c.multiplyScalar(0.9 + vnoise(x*0.7, y*0.9)*0.2);
+    if (y < 3.5) c.lerp(wet, smooth(3.5, 0.2, y));
+    if (y < -0.4) c.copy(bed);
+    if (ny > 0.72 && y > 8){ c.copy(grass).lerp(grass2, fbm(x*0.08, z*0.08, 2)); c.multiplyScalar(0.92 + vnoise(x*0.5,z*0.5)*0.16); }
+    else if (ny > 0.55 && y > 8) c.lerp(grass, 0.45);
+    col[v*3]=c.r; col[v*3+1]=c.g; col[v*3+2]=c.b;
+  }
+  geo.setAttribute('color', new T.BufferAttribute(col,3));
+  const terr = new T.Mesh(geo, new T.MeshStandardMaterial({vertexColors:true, roughness:0.95, metalness:0}));
+  terr.receiveShadow = true; terr.castShadow = true; scene.add(terr);
+
+  // Bäume am Schluchtrand
+  const n = 340, rnd = mulberry(11);
+  const cone = new T.InstancedMesh(new T.ConeGeometry(1, 1, 7), new T.MeshStandardMaterial({roughness:0.9, flatShading:true}), n);
+  const crown = new T.InstancedMesh(new T.IcosahedronGeometry(1, 1), new T.MeshStandardMaterial({roughness:0.9, flatShading:true}), n);
+  const trunk = new T.InstancedMesh(new T.CylinderGeometry(0.14,0.2,1,6), new T.MeshStandardMaterial({color:'#6E5A47', roughness:1}), n);
+  cone.castShadow = crown.castShadow = trunk.castShadow = true;
+  const m = new T.Matrix4(), q = new T.Quaternion(), sc = new T.Vector3(), p = new T.Vector3(), cc = new T.Color();
+  let ni=0, nc=0, nk=0, tries=0;
+  while (ni<n && tries<20000){ tries++;
+    const x = -170 + rnd()*360, z = -600 + Math.pow(rnd(),0.8)*640;
+    const d = Math.abs(x - cx(z)) - hw(z); if (d < 8 + rnd()*6) continue;
+    if (Math.abs(z+2) < 14 && Math.abs(x-8) < 80) continue;
+    const y = terrainH(x,z); const hgt = 5 + rnd()*8, w = hgt*(0.28+rnd()*0.1);
+    p.set(x, y + hgt*0.3, z); sc.set(0.55, hgt*0.6, 0.55); m.compose(p,q,sc); trunk.setMatrixAt(ni, m); ni++;
+    if (rnd() < 0.7){ p.set(x, y + hgt*0.66, z); sc.set(w, hgt*1.0, w); m.compose(p,q,sc); cone.setMatrixAt(nc, m); cone.setColorAt(nc, cc.set(['#5B7859','#6A8560','#4F6B53','#73875F'][nc%4])); nc++; }
+    else { p.set(x, y + hgt*0.62, z); sc.set(w*1.3, hgt*0.42, w*1.3); m.compose(p,q,sc); crown.setMatrixAt(nk, m); crown.setColorAt(nk, cc.set(['#7E9A6B','#8DA676','#9AAE7E','#A3A86E'][nk%4])); nk++; }
+  }
+  trunk.count = ni; cone.count = nc; crown.count = nk;
+  scene.add(trunk, cone, crown);
+}
+
+// ---------------------------------------------------------------- Fluss
+const waterNormal = (() => {
+  const S=256, c=document.createElement('canvas'); c.width=c.height=S; const g=c.getContext('2d'); const img=g.createImageData(S,S);
+  const rw = mulberry(41), waves = [];
+  for (let i=0;i<28;i++){ let kx=Math.round((rw()-0.5)*16), ky=Math.round((rw()-0.5)*16); if (!kx && !ky) kx=1; const kl=Math.hypot(kx,ky); waves.push([kx,ky,rw()*6.283, 1/Math.pow(kl,1.2)]); }
+  const H = new Float32Array(S*S);
+  for (let y=0;y<S;y++) for (let x=0;x<S;x++){ let h=0; for (const [kx,ky,ph,a] of waves) h += a*Math.sin((kx*x+ky*y)/S*6.283+ph); H[y*S+x]=h; }
+  for (let y=0;y<S;y++) for (let x=0;x<S;x++){
+    const dx = H[y*S+((x+1)%S)] - H[y*S+((x-1+S)%S)], dy = H[((y+1)%S)*S+x] - H[((y-1+S)%S)*S+x];
+    const nx=-dx*2.2, ny=-dy*2.2, nz=1, l=Math.hypot(nx,ny,nz), k=(y*S+x)*4;
+    img.data[k]=(nx/l*0.5+0.5)*255; img.data[k+1]=(ny/l*0.5+0.5)*255; img.data[k+2]=(nz/l*0.5+0.5)*255; img.data[k+3]=255; }
+  g.putImageData(img,0,0); const t=new T.CanvasTexture(c); t.wrapS=t.wrapT=T.RepeatWrapping; t.repeat.set(34,80); t.anisotropy=8; return t;
+})();
+const water = new T.Mesh(new T.PlaneGeometry(420, 900), new T.MeshStandardMaterial({color:'#4F8E8A', roughness:0.14, metalness:0.35, normalMap:waterNormal, normalScale:new T.Vector2(0.35,0.35), envMap:envTex, envMapIntensity:0.9, transparent:true, opacity:0.94}));
+water.rotation.x = -Math.PI/2; water.position.set(10, 0, -260); water.receiveShadow = true; scene.add(water);
+
+// ---------------------------------------------------------------- Felsbrocken im Fluss
+{ const rnd = mulberry(23), n = 140;
+  const geo = new T.DodecahedronGeometry(1, 1); const pa = geo.attributes.position;
+  for (let i=0;i<pa.count;i++){ const x=pa.getX(i), y=pa.getY(i), z=pa.getZ(i); const k = 0.82 + vnoise(x*2.1+5, y*2.3+z*1.7)*0.36; pa.setXYZ(i, x*k, y*k*0.7, z*k); }
+  geo.computeVertexNormals();
+  const rocks = new T.InstancedMesh(geo, new T.MeshStandardMaterial({roughness:0.9, flatShading:true}), n);
+  const m = new T.Matrix4(), q = new T.Quaternion(), e = new T.Euler(), sc = new T.Vector3(), p = new T.Vector3(), cc = new T.Color(); let k=0;
+  for (let t=0; t<3000 && k<n; t++){
+    const z = -520 + rnd()*600, side = rnd()<0.5?-1:1, edge = cx(z) + side*(hw(z) - 6 - Math.pow(rnd(),2)*16);
+    if (Math.abs(edge) < 5 && Math.abs(z-ZJ) < 12) continue;
+    const r = 0.6 + Math.pow(rnd(),2.5)*3.8; p.set(edge, -0.4 + r*0.25, z); e.set(rnd()*0.4, rnd()*6.3, rnd()*0.4); q.setFromEuler(e); sc.set(r*(0.9+rnd()*0.5), r, r*(0.9+rnd()*0.5));
+    m.compose(p,q,sc); rocks.setMatrixAt(k, m); rocks.setColorAt(k, cc.set(['#8F7A66','#7A6A5B','#A08A72','#6E6156'][k%4])); k++; }
+  rocks.count = k; rocks.castShadow = rocks.receiveShadow = true; scene.add(rocks); }
+
+// ---------------------------------------------------------------- Brücke
+const UNIT_CYL = new T.CylinderGeometry(1,1,1,8,1); UNIT_CYL.translate(0,0.5,0);
+function strutMatrix(a, b, r, m){
+  const d = new T.Vector3().subVectors(b,a), len = d.length();
+  const q = new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0), d.normalize());
+  return m.compose(a, q, new T.Vector3(r, len, r));
+}
+const steel = new T.MeshStandardMaterial({color:'#56646C', metalness:0.55, roughness:0.42});
+const steelDark = new T.MeshStandardMaterial({color:'#3B4449', metalness:0.6, roughness:0.45});
+const concrete = new T.MeshStandardMaterial({color:'#D8D2C6', roughness:0.85});
+const darkM = new T.MeshStandardMaterial({color:'#2B2622', roughness:0.6});
+{
+  const X0=-70, X1=88, ZF=3.0, ZB=-7.0;
+  const deck = new T.Mesh(new T.BoxGeometry(X1-X0, 0.9, ZF-ZB), concrete); deck.position.set((X0+X1)/2, H0-0.45, (ZF+ZB)/2); deck.castShadow=deck.receiveShadow=true; scene.add(deck);
+  const asphalt = new T.Mesh(new T.BoxGeometry(X1-X0, 0.06, ZF-ZB-1.6), new T.MeshStandardMaterial({color:'#5B5853', roughness:0.95})); asphalt.position.set((X0+X1)/2, H0+0.03, (ZF+ZB)/2); asphalt.receiveShadow=true; scene.add(asphalt);
+  // Fachwerkträger vorne und hinten
+  const struts = [];
+  const top = H0-0.9, bot = H0-6.2;
+  for (const z of [ZF-0.4, ZB+0.4]){
+    struts.push([new T.Vector3(X0,top,z), new T.Vector3(X1,top,z), 0.32]);
+    struts.push([new T.Vector3(X0,bot,z), new T.Vector3(X1,bot,z), 0.36]);
+    for (let x=X0; x<X1; x+=6){
+      struts.push([new T.Vector3(x,bot,z), new T.Vector3(x,top,z), 0.16]);
+      const up = ((x-X0)/6)%2===0;
+      struts.push([new T.Vector3(x, up?bot:top, z), new T.Vector3(x+6, up?top:bot, z), 0.17]);
+    }
+  }
+  for (let x=X0; x<X1; x+=6){ struts.push([new T.Vector3(x,bot,ZF-0.4), new T.Vector3(x,bot,ZB+0.4), 0.13]); struts.push([new T.Vector3(x,bot,ZF-0.4), new T.Vector3(x+6,bot,ZB+0.4), 0.09]); }
+  const mm = new T.Matrix4();
+  const tr = new T.InstancedMesh(UNIT_CYL, steel, struts.length);
+  struts.forEach((s,i)=> tr.setMatrixAt(i, strutMatrix(s[0], s[1], s[2], mm)));
+  tr.castShadow = true; tr.receiveShadow = true; scene.add(tr);
+  // Geländer
+  const posts = [];
+  for (const z of [ZF-0.25, ZB+0.25]) for (let x=X0; x<=X1; x+=2) if (!(z>0 && Math.abs(x)<2.2)) posts.push([new T.Vector3(x,H0,z), new T.Vector3(x,H0+1.1,z), 0.035]);
+  const pm2 = new T.InstancedMesh(UNIT_CYL, steelDark, posts.length); posts.forEach((s,i)=>pm2.setMatrixAt(i, strutMatrix(s[0],s[1],s[2],mm))); pm2.castShadow=true; scene.add(pm2);
+  for (const z of [ZF-0.25, ZB+0.25]) for (const yy of [H0+1.1, H0+0.55]){
+    if (z>0){ for (const [a,b] of [[X0,-2.2],[2.2,X1]]){ const r=new T.Mesh(new T.BoxGeometry(b-a,0.06,0.06), steelDark); r.position.set((a+b)/2,yy,z); scene.add(r); } }
+    else { const r=new T.Mesh(new T.BoxGeometry(X1-X0,0.06,0.06), steelDark); r.position.set((X0+X1)/2,yy,z); scene.add(r); }
+  }
+  // Laternen
+  for (let x=X0+8; x<X1; x+=24){ const pole=new T.Mesh(new T.CylinderGeometry(0.07,0.09,5,8), steelDark); pole.position.set(x,H0+2.5,ZB+0.35); pole.castShadow=true; scene.add(pole);
+    const arm=new T.Mesh(new T.BoxGeometry(0.08,0.08,1.4), steelDark); arm.position.set(x,H0+4.95,ZB+1.0); scene.add(arm);
+    const lamp=new T.Mesh(new T.BoxGeometry(0.4,0.14,0.6), new T.MeshStandardMaterial({color:'#F4EBD2', emissive:'#F4E3B0', emissiveIntensity:0.3})); lamp.position.set(x,H0+4.85,ZB+1.6); scene.add(lamp); }
+  // Absprung-Plattform: ragt nach vorn, rechts offen
+  const PZ0 = ZF, PZ1 = ZJ + 1.3, PX0 = -1.6;
+  const plat = new T.Mesh(new T.BoxGeometry(EDGE-PX0, 0.26, PZ1-PZ0), new T.MeshStandardMaterial({color:'#8C969B', metalness:0.5, roughness:0.5}));
+  plat.position.set((EDGE+PX0)/2, H0-0.13, (PZ0+PZ1)/2); plat.castShadow=plat.receiveShadow=true; scene.add(plat);
+  const lip = new T.Mesh(new T.BoxGeometry(0.08, 0.3, PZ1-PZ0), steelDark); lip.position.set(EDGE-0.04, H0-0.15, (PZ0+PZ1)/2); scene.add(lip);
+  const pst = [];
+  for (let z=PZ0+0.1; z<=PZ1; z+=0.8) pst.push([new T.Vector3(PX0+0.05,H0,z), new T.Vector3(PX0+0.05,H0+1.1,z), 0.035]);
+  for (let x=PX0+0.05; x<=0.8; x+=0.8) pst.push([new T.Vector3(x,H0,PZ1-0.05), new T.Vector3(x,H0+1.1,PZ1-0.05), 0.035]);
+  pst.push([new T.Vector3(PX0+0.05,H0+1.1,PZ0), new T.Vector3(PX0+0.05,H0+1.1,PZ1-0.05), 0.03]);
+  pst.push([new T.Vector3(PX0+0.05,H0+1.1,PZ1-0.05), new T.Vector3(0.8,H0+1.1,PZ1-0.05), 0.03]);
+  for (const x of [PX0+0.2, EDGE-0.2]){ pst.push([new T.Vector3(x,H0-0.26,PZ1-0.1), new T.Vector3(x,H0-3.4,ZF-0.4), 0.08]); }
+  const pp = new T.InstancedMesh(UNIT_CYL, steelDark, pst.length); pst.forEach((s,i)=>pp.setMatrixAt(i, strutMatrix(s[0],s[1],s[2],mm))); pp.castShadow=true; scene.add(pp);
+  const bracket = new T.Mesh(new T.BoxGeometry(0.14, 0.2, 0.2), steelDark); bracket.position.set(EDGE+0.03, H0-0.16, ZJ); scene.add(bracket);
+  const eye = new T.Mesh(new T.TorusGeometry(0.06,0.018,8,16), steelDark); eye.position.copy(ANCHOR); eye.rotation.y = Math.PI/2; scene.add(eye);
+  // Brückenpfeiler auf beiden Seiten in den Fels
+  for (const x of [-46, 62]){ const pier=new T.Mesh(new T.BoxGeometry(3.2, 40, 9), concrete); pier.position.set(x, H0-6.2-20, -2); pier.castShadow=pier.receiveShadow=true; scene.add(pier); }
+}
+
+// ---------------------------------------------------------------- Wolken, Spritzer
+function softTexture(size, stops){
+  const c=document.createElement('canvas'); c.width=c.height=size; const g=c.getContext('2d');
+  const gr=g.createRadialGradient(size/2,size/2,0,size/2,size/2,size/2); stops.forEach(s=>gr.addColorStop(s[0],s[1]));
+  g.fillStyle=gr; g.fillRect(0,0,size,size); return new T.CanvasTexture(c);
+}
+const clouds = [];
+{ const tex = softTexture(256, [[0,'rgba(255,255,255,0.95)'],[0.45,'rgba(255,255,255,0.55)'],[1,'rgba(255,255,255,0)']]); const rnd = mulberry(5);
+  for (let i=0;i<10;i++){ const g = new T.Group();
+    for (let k=0;k<5;k++){ const sp = new T.Sprite(new T.SpriteMaterial({map:tex, depthWrite:false, fog:false, opacity:0.85})); const w = 50+rnd()*60; sp.scale.set(w, w*0.4, 1); sp.position.set((k-2)*w*0.32, rnd()*6, rnd()*2); g.add(sp); }
+    g.position.set(-300 + rnd()*650, 150 + rnd()*110, -700 - rnd()*250); g.userData.v = 1.2 + rnd()*1.4; scene.add(g); clouds.push(g); } }
+const splash = (() => {
+  const N=500, pos=new Float32Array(N*3), vel=new Float32Array(N*3), life=new Float32Array(N);
+  const geo=new T.BufferGeometry(); geo.setAttribute('position', new T.BufferAttribute(pos,3));
+  const pts=new T.Points(geo, new T.PointsMaterial({size:0.55, map:softTexture(64,[[0,'rgba(255,255,255,1)'],[0.5,'rgba(230,240,240,0.6)'],[1,'rgba(230,240,240,0)']]), transparent:true, depthWrite:false}));
+  pts.frustumCulled=false; scene.add(pts); for (let i=0;i<N;i++) pos[i*3+1]=-999;
+  return { burst(){ for (let i=0;i<N;i++){ const a=Math.random()*Math.PI*2, r=Math.random()*1.2, sp=2+Math.random()*7;
+      pos[i*3]=st.x+Math.cos(a)*r; pos[i*3+1]=0.1; pos[i*3+2]=ZJ+Math.sin(a)*r; vel[i*3]=Math.cos(a)*sp*0.45; vel[i*3+1]=3+Math.random()*9; vel[i*3+2]=Math.sin(a)*sp*0.45; life[i]=2.5; } },
+    update(dt){ for (let i=0;i<N;i++) if (life[i]>0){ life[i]-=dt; vel[i*3+1]-=G*dt; pos[i*3]+=vel[i*3]*dt; pos[i*3+1]+=vel[i*3+1]*dt; pos[i*3+2]+=vel[i*3+2]*dt; if (pos[i*3+1]<0||life[i]<=0){ life[i]=0; pos[i*3+1]=-999; } } geo.attributes.position.needsUpdate=true; },
+    reset(){ for (let i=0;i<N;i++){ life[i]=0; pos[i*3+1]=-999; } geo.attributes.position.needsUpdate=true; } };
+})();
+
+
+
+// ================================================================ Zustand + Physik (senkrecht, ohne Reibung)
+const P = { m:70, L:20 };
+// st.y = Höhe des Körperschwerpunkts (Hüfte) über dem Wasser. Das Seil hängt an den Füßen.
+const HIP = 0.95, FOOT = 0.82, HEADUP = 0.75;       // Abstände von der Hüfte
+const HSTART = H0 + HIP;                            // = 60 m
+const st = { y:HSTART, v:0, t:0, x:EDGE-0.12, running:false, started:false, theta:0, splash:false, k:1, lastSign:0 };
+const Etot = () => P.m*G*HSTART;
+const feetY = (y, th) => y - FOOT*Math.cos(th);
+const stretch = (y, th=st.theta) => Math.max(0, ANCHOR.y - feetY(y, th) - P.L);
+const headY = () => st.y + HEADUP*Math.cos(st.theta);
+function energies(){
+  const lage = P.m*G*st.y, bew = 0.5*P.m*st.v*st.v, s = stretch(st.y), spann = 0.5*D*s*s, E = Etot();
+  return { lage:Math.max(0,lage), bew, spann, heat:Math.max(0, E - lage - bew - spann), s, E };
+}
+function acc(y, v){
+  let F = -P.m*G;
+  const s = stretch(y); if (s > 0) F += D*s;
+  const head = y + HEADUP*Math.cos(st.theta);
+  if (head < 0){ const dep = Math.min(1.7, -head); F += 420*dep - 300*v; }   // Wasser bremst
+  return F/P.m;
+}
+function step(dt){
+  st.t += dt;
+  // Absprung: Kopf kippt nach vorn über die Kante, nach ca. 1,3 s hängt der Springer kopfüber
+  st.theta = Math.PI * smooth(0.05, 1.35, st.t);
+  st.x = EDGE - 0.12 + 1.25*smooth(0, 0.7, st.t);
+  const a0 = acc(st.y, st.v);
+  const yN = st.y + st.v*dt + 0.5*a0*dt*dt;
+  const a1 = acc(yN, st.v + a0*dt);
+  st.v += 0.5*(a0+a1)*dt; st.y = yN;
+  if (headY() < 0 && !st.splash){ st.splash = true; splash.burst(); $('msg').hidden = false; }
+}
+
+// ================================================================ Springer
+const jumper = new T.Group(); scene.add(jumper);      // Ursprung = Hüfte (Drehpunkt)
+const body = new T.Group(); body.position.y = -HIP; jumper.add(body);
+const arms = [];
+{
+  const skin = new T.MeshStandardMaterial({color:'#E1BB98', roughness:0.65});
+  const shirt = new T.MeshStandardMaterial({color:'#2F5C86', roughness:0.75});
+  const shorts = new T.MeshStandardMaterial({color:'#2E3135', roughness:0.85});
+  const shoe = new T.MeshStandardMaterial({color:'#F1ECE3', roughness:0.55});
+  const strapM = new T.MeshStandardMaterial({color:'#E3B53E', roughness:0.5});
+  const add = (geo, mat, x, y, z, rx=0, rz=0) => { const m=new T.Mesh(geo, mat); m.position.set(x,y,z); m.rotation.set(rx,0,rz); m.castShadow=true; body.add(m); return m; };
+  const limb = (r0, r1, len) => new T.CylinderGeometry(r1, r0, len, 14);
+  for (const z of [-0.075, 0.075]){
+    add(new T.BoxGeometry(0.27, 0.085, 0.1), shoe, 0.06, 0.04, z);
+    add(limb(0.048, 0.06, 0.44), skin, 0, 0.3, z);                 // Unterschenkel
+    add(new T.SphereGeometry(0.06, 14, 10), skin, 0, 0.52, z);      // Knie
+    add(limb(0.065, 0.08, 0.42), shorts, 0, 0.72, z);              // Oberschenkel
+  }
+  add(new T.CylinderGeometry(0.115, 0.115, 0.11, 18), strapM, 0, 0.13, 0);   // Fußgurt
+  // Rumpf als Drehkörper
+  const prof = [[0,0],[0.15,0.0],[0.17,0.12],[0.165,0.28],[0.19,0.44],[0.2,0.52],[0.13,0.58],[0,0.6]].map(p => new T.Vector2(p[0], p[1]));
+  const torso = new T.Mesh(new T.LatheGeometry(prof, 24), shirt); torso.scale.set(0.68, 1, 1); torso.position.y = 0.9; torso.castShadow = true; body.add(torso);
+  const hips = new T.Mesh(new T.SphereGeometry(0.16, 18, 12), shorts); hips.scale.set(0.75, 0.6, 1); hips.position.y = 0.93; body.add(hips);
+  add(new T.CylinderGeometry(0.045, 0.05, 0.08, 10), skin, 0, 1.52, 0);
+  const head = add(new T.SphereGeometry(0.105, 22, 16), skin, 0.01, 1.6, 0); head.scale.set(0.95, 1.1, 0.9);
+  const hair = add(new T.SphereGeometry(0.112, 22, 16, 0, Math.PI*2, 0, Math.PI*0.5), new T.MeshStandardMaterial({color:'#3A2C24', roughness:0.9}), -0.005, 1.615, 0);
+  hair.rotation.z = 0.35;
+  for (const sd of [-1, 1]){
+    const sh = new T.Group(); sh.position.set(0, 1.42, sd*0.19); body.add(sh);
+    const up = new T.Mesh(limb(0.045, 0.055, 0.3), shirt); up.position.y = -0.15; up.castShadow = true; sh.add(up);
+    const el = new T.Group(); el.position.y = -0.3; sh.add(el);
+    const lo = new T.Mesh(limb(0.035, 0.042, 0.27), skin); lo.position.y = -0.135; lo.castShadow = true; el.add(lo);
+    const hand = new T.Mesh(new T.SphereGeometry(0.042, 10, 8), skin); hand.scale.set(0.8,1.2,0.6); hand.position.y = -0.3; el.add(hand);
+    sh.userData = { sd, el }; arms.push(sh);
+  }
+}
+function poseJumper(){
+  jumper.position.set(st.x, st.y, ZJ);
+  jumper.rotation.z = -st.theta;                         // kippt nach vorn (+x), Kopf nach unten
+  const t = performance.now()/1000;
+  const dive = smooth(0.0, 0.5, st.t), hang = smooth(1.2, 2.0, st.t);
+  for (const a of arms){
+    const sd = a.userData.sd;
+    // Stand: Arme locker; Sprung: weit ausgebreitet; kopfüber: Arme Richtung Wasser (über den Kopf)
+    const spread = st.started ? (0.25 + 1.25*dive + 1.1*hang + 0.06*Math.sin(t*7 + sd)*hang) : 0.18;
+    a.rotation.x = -sd*spread;
+    a.rotation.z = st.started ? 0.35*dive*(1-hang) : 0.05;
+    a.userData.el.rotation.x = st.started ? -sd*0.25*(1-hang) : 0;
+  }
+}
+
+// ================================================================ Seil
+const ropeMat = new T.MeshStandardMaterial({color:'#E8DCC2', roughness:0.6});
+const clip = new T.Mesh(new T.TorusGeometry(0.035, 0.012, 8, 14), new T.MeshStandardMaterial({color:'#9AA2A6', metalness:0.6, roughness:0.35}));
+scene.add(clip);
+let ropeMesh = null;
+function ropeEnd(){ return new T.Vector3(st.x - FOOT*Math.sin(st.theta), st.y - FOOT*Math.cos(st.theta), ZJ); }
+function ropePoints(A, E){
+  const L = P.L, dist = A.distanceTo(E);
+  const pts = [];
+  const seg = (p, q, n) => { for (let i=1;i<=n;i++) pts.push(p.clone().lerp(q, i/n)); };
+  if (dist >= L - 0.02){ pts.push(A.clone()); seg(A, E, 24); return { pts, taut:true }; }
+  // locker: Seil hängt in einer Schlaufe. Fester Strang vom Anker nach unten, Bogen, freier Strang hoch zum Springer
+  const dA = A.y - E.y;
+  const f = (L + dA)/2;                               // Tiefe des Knicks unter dem Anker
+  const w = Math.min(0.32, (L - dist)*0.4 + 0.02);    // Abstand der beiden Stränge
+  const xa = A.x, xb = A.x + w;
+  const yb = A.y - f;                                 // tiefster Punkt der Schlaufe
+  const c = new T.Vector3((xa+xb)/2, yb + w/2, ZJ);
+  const p1 = new T.Vector3(xa, yb + w/2, ZJ), p2 = new T.Vector3(xb, yb + w/2, ZJ);
+  pts.push(A.clone()); seg(A, p1, 20);
+  for (let i=1;i<=10;i++){ const a = Math.PI + i/10*Math.PI; pts.push(new T.Vector3(c.x + Math.cos(a)*w/2, c.y + Math.sin(a)*w/2, ZJ)); }
+  seg(p2, E, 20);
+  return { pts, taut:false };
+}
+function updateRope(){
+  const E = ropeEnd(), { pts } = ropePoints(ANCHOR, E);
+  const s = stretch(st.y), r = 0.032/Math.sqrt(1 + s/P.L);
+  if (ropeMesh){ scene.remove(ropeMesh); ropeMesh.geometry.dispose(); }
+  const curve = new T.CatmullRomCurve3(pts, false, 'centripetal');
+  ropeMesh = new T.Mesh(new T.TubeGeometry(curve, 160, r, 8, false), ropeMat);
+  ropeMesh.castShadow = true; scene.add(ropeMesh);
+  clip.position.copy(E); clip.rotation.set(0, 0, -st.theta);
+}
+
+// ================================================================ Kamera (seitlich, folgt dem Springer)
+let W=1, H=1;
+const cam = { y: H0 - 3, x: 4 };
+const DBG = { dist:0 };
+function camTarget(){
+  const fov = 30, tn = Math.tan(fov*Math.PI/360), aspect = W/H;
+  const dist = DBG.dist || (aspect >= 1 ? 28 : 28/Math.max(0.62, aspect)*0.75);
+  const visW = 2*dist*tn*aspect;
+  // Springer bei etwa 40 % der Breite, rechts Platz für die Energiesäule
+  const x = st.x + visW*0.12;
+  const visH = 2*dist*tn;
+  let y = st.started ? st.y : H0 - visH*0.12;
+  y = Math.max(visH/2 - 2.0, Math.min(H0 - visH*0.12, y));
+  return { x, y, dist };
+}
+function layout(){
+  W = window.innerWidth; H = window.innerHeight;
+  renderer.setSize(W, H, false);
+  camera.aspect = W/H; camera.fov = 30; camera.updateProjectionMatrix();
+}
+
+// ================================================================ Anzeige
+const pc = (v, E) => Math.round(v/E*100);
+function updateHud(e){
+  const vA = Math.abs(st.v);
+  $('vNum').textContent = de(vA); $('vKmh').textContent = `${Math.round(vA*3.6)} km/h`;
+  $('hNum').textContent = `${de(Math.max(0, st.y))} m`;
+  $('hS').hidden = e.s <= 0.05; $('sNum').textContent = `${de(e.s)} m`;
+  let ph = 'Bereit';
+  if (st.splash) ph = 'Im Wasser';
+  else if (st.started){ if (e.s > 0.05) ph = st.v < 0 ? 'Seil wird gedehnt' : 'Seil zieht nach oben'; else ph = st.v <= 0 ? 'Freier Fall' : 'Steigt'; }
+  $('phase').textContent = ph;
+  // Säule
+  const E = e.E, parts = [['L', e.lage], ['S', e.spann], ['B', e.bew], ['W', e.heat]];
+  const tubeH = $('fill').clientHeight; let acc0 = 0;
+  for (const [k, v] of parts){
+    const f = Math.max(0, v/E);
+    $('f'+k).style.height = (f*100)+'%';
+    const lab = $('l'+k), show = f > 0.025;
+    lab.style.opacity = show ? 1 : 0;
+    lab.style.top = (5 + tubeH*(1 - acc0 - f/2)) + 'px';
+    lab.querySelector('span').textContent = `${pc(v,E)} % · ${de(v/1000)} kJ`;
+    acc0 += f;
+  }
+  // Beschriftungen nicht überlappen lassen (von unten nach oben)
+  const shown = ['lL','lS','lB','lW'].map(id => $(id)).filter(l => l.style.opacity === '1');
+  for (let i=1;i<shown.length;i++){ const a=parseFloat(shown[i-1].style.top), b=parseFloat(shown[i].style.top); if (a - b < 50) shown[i].style.top = (a - 50) + 'px'; }
+  $('tot').textContent = `${de(E/1000)} kJ`;
+}
+
+// ================================================================ Schleife
+let lastT = performance.now(), accT = 0;
+function frame(now){
+  const dtr = Math.min(0.05, (now-lastT)/1000); lastT = now;
+  if (st.running){ accT += dtr*st.k; const h = 1/1000; let n=0; while (accT >= h && n < 200){ step(h); accT -= h; n++; } }
+  poseJumper(); updateRope();
+  splash.update(dtr*st.k);
+  waterNormal.offset.y -= dtr*0.012; waterNormal.offset.x += dtr*0.002;
+  clouds.forEach(c => { c.position.x += c.userData.v*dtr; if (c.position.x > 420) c.position.x = -340; });
+  const tg = camTarget(), kk = Math.min(1, dtr*4.5);
+  cam.x += (tg.x - cam.x)*kk; cam.y += (tg.y - cam.y)*kk;
+  camera.position.set(cam.x, cam.y + 1.2, ZJ + tg.dist); camera.lookAt(cam.x, cam.y, ZJ);
+  scene.fog.near = 160; scene.fog.far = 700;
+  renderer.render(scene, camera);
+  updateHud(energies());
+  requestAnimationFrame(frame);
+}
+
+// ================================================================ Bedienung
+function resetState(){
+  Object.assign(st, { y:HSTART, v:0, t:0, x:EDGE-0.12, running:false, started:false, theta:0, splash:false, lastSign:0 });
+  splash.reset(); $('msg').hidden = true; setPlay();
+}
+function setPlay(){
+  $('playTx').textContent = st.running ? 'Pause' : (st.started ? 'Weiter' : 'Springen');
+  $('playIc').innerHTML = st.running ? '<path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/>' : '<path d="M7 4.5v15l12.5-7.5z"/>';
+}
+$('play').onclick = () => { st.running = !st.running; if (st.running) st.started = true; setPlay(); };
+$('reset').onclick = () => resetState();
+$('slow').onclick = () => { const on = $('slow').getAttribute('aria-pressed') !== 'true'; $('slow').setAttribute('aria-pressed', on); st.k = on ? 0.35 : 1; };
+function slider(id, key, unit){
+  const el = $(id), out = $(id+'Out');
+  const upd = () => { P[key] = +el.value; out.textContent = `${el.value} ${unit}`; el.style.setProperty('--p', ((el.value-el.min)/(el.max-el.min)*100)+'%'); };
+  el.addEventListener('input', () => { upd(); resetState(); }); upd();
+}
+slider('sm', 'm', 'kg'); slider('sl', 'L', 'm');
+window.addEventListener('keydown', e => { if (e.code==='Space' && e.target.tagName!=='INPUT'){ e.preventDefault(); $('play').click(); } });
+window.addEventListener('resize', layout);
+
+window.__bungee = { st, P, energies, step, DBG, snap(){ const t=camTarget(); cam.x=t.x; cam.y=t.y; } };
+resetState();
+const go = () => { layout(); const t=camTarget(); cam.x=t.x; cam.y=t.y; requestAnimationFrame(t0 => { lastT=t0; frame(t0); }); };
+(document.fonts && document.fonts.load ? Promise.race([document.fonts.load('700 16px Quicksand'), new Promise(r=>setTimeout(r,1500))]) : Promise.resolve()).then(go);
+})();
+</script>
+
+<script>/* Zurueck-Knopf, nur wenn als Web-App vom Home-Bildschirm geoeffnet */(function(){try{var s=navigator.standalone||window.matchMedia('(display-mode: standalone)').matches;if(!s)return;var a=document.createElement('a');a.href='../../';a.setAttribute('aria-label','Zur Übersicht');a.textContent='‹ Übersicht';a.style.cssText='position:fixed;left:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:2147483647;padding:9px 15px;border-radius:999px;background:rgba(0,139,139,.94);color:#fff;font:600 14px/1 -apple-system,system-ui,sans-serif;text-decoration:none;box-shadow:0 2px 10px rgba(0,0,0,.25)';function add(){if(document.body&&!a.isConnected)document.body.appendChild(a)}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',add);else add();}catch(e){}})();</script>
+</body></html>

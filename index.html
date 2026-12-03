@@ -1,1 +1,120 @@
-<h1>Unterricht</h1>
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mathe &amp; Physik – Simulationen und Spiele</title>
+<meta name="description" content="Interaktive Simulationen, Spiele und Erklärseiten für Mathe und Physik, Klasse 4 bis 10.">
+<meta name="theme-color" content="#008B8B">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Mathe &amp; Physik">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<link rel="icon" href="assets/icon-32.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --teal:#008B8B; --teal-d:#006F6F; --teal-l:#E0F5F5;
+  --orange:#E8734A; --ink:#2D3436; --mute:#636E72; --line:#E3EBEB; --bg:#FAFCFC;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Quicksand,system-ui,-apple-system,sans-serif;font-weight:500;line-height:1.45}
+a{color:inherit}
+.wrap{max-width:880px;margin:0 auto;padding:0 22px}
+
+header.wrap{padding-top:calc(40px + env(safe-area-inset-top));padding-bottom:22px}
+.kicker{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--teal);font-weight:700}
+h1{font-size:clamp(30px,5vw,44px);line-height:1.1;margin:8px 0 0;font-weight:700;letter-spacing:-.01em}
+h1 span{color:var(--orange)}
+
+.bar{position:sticky;top:0;z-index:5;background:rgba(250,252,252,.94);backdrop-filter:saturate(1.4) blur(10px);-webkit-backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;gap:14px;align-items:center;padding-top:12px;padding-bottom:12px;flex-wrap:wrap}
+.tabs{display:flex;gap:4px;background:var(--teal-l);padding:4px;border-radius:12px}
+.tabs button,.tabs a{appearance:none;border:0;background:none;font:inherit;font-weight:700;font-size:15px;color:var(--teal-d);padding:9px 16px;border-radius:9px;cursor:pointer;text-decoration:none;white-space:nowrap}
+.tabs button[aria-selected="true"]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,60,60,.12)}
+.tabs a::after{content:" ↗";font-weight:600}
+.search{flex:1;min-width:180px;position:relative}
+.search input{width:100%;font:inherit;font-size:16px;padding:10px 14px 10px 38px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);outline:none}
+.search input:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(0,139,139,.15)}
+.search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);opacity:.5}
+
+main{padding:10px 0 60px}
+section{margin-top:30px}
+h2{display:flex;align-items:baseline;gap:10px;font-size:14px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin:0 0 6px;font-weight:700}
+h2 small{font-size:12px;letter-spacing:0;color:#9AA5A8;font-weight:600}
+ul{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+li a{display:grid;grid-template-columns:1fr auto;align-items:center;gap:16px;padding:14px 4px;border-bottom:1px solid var(--line);text-decoration:none;-webkit-tap-highlight-color:transparent}
+li a:hover,li a:focus-visible{background:linear-gradient(90deg,var(--teal-l),transparent 85%);outline:none}
+.t{font-size:18px;font-weight:700;color:var(--ink)}
+.d{font-size:15px;color:var(--mute);margin-top:2px}
+.go{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:var(--teal);border:1.5px solid var(--teal-l);transition:.15s}
+li a:hover .go{background:var(--teal);color:#fff;border-color:var(--teal)}
+.leer{color:var(--mute);padding:30px 0;display:none}
+footer.wrap{color:#9AA5A8;font-size:13px;padding-bottom:40px}
+@media (max-width:560px){.t{font-size:17px}.d{font-size:14px}.bar .wrap{gap:10px}}
+</style>
+</head>
+<body>
+<header class="wrap">
+  <div class="kicker">Mathe &amp; Physik · Klasse 4–10</div>
+  <h1>Simulationen, Spiele<br>und Erklärungen<span>.</span></h1>
+</header>
+
+<div class="bar">
+  <div class="wrap">
+    <div class="tabs" role="tablist">
+      <button role="tab" data-fach="physik" aria-selected="true">Physik</button>
+      <button role="tab" data-fach="mathe" aria-selected="false">Mathe</button>
+      <a href="https://celebrated-sopapillas-d75062.netlify.app/" title="BOS Science Lab (Englisch)">Science</a>
+    </div>
+    <label class="search">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="Suchen, z. B. Dreisatz oder Linse" autocomplete="off" aria-label="Suchen">
+    </label>
+  </div>
+</div>
+
+<main class="wrap" id="liste"></main>
+<p class="wrap leer" id="leer">Nichts gefunden.</p>
+<footer class="wrap" id="fuss"></footer>
+
+<script>
+(function(){
+  var daten=[], fach='physik';
+  var liste=document.getElementById('liste'), q=document.getElementById('q'), leer=document.getElementById('leer');
+  try{ var h=location.hash.slice(1); if(h==='mathe'||h==='physik') fach=h; }catch(e){}
+  function norm(s){return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/ß/g,'ss');}
+  function pfeil(){return '<span class="go" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span>';}
+  function esc(s){return s.replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  function zeigen(){
+    var such=norm(q.value.trim());
+    var rows=daten.filter(function(p){ return such ? norm(p.titel+' '+p.text+' '+p.gruppe).indexOf(such)>=0 : p.fach===fach; });
+    var gruppen=[], map={};
+    rows.forEach(function(p){ var g=(such?(p.fach==='mathe'?'Mathe · ':'Physik · '):'')+p.gruppe; if(!map[g]){map[g]=[];gruppen.push(g);} map[g].push(p); });
+    liste.innerHTML=gruppen.map(function(g){
+      return '<section><h2>'+esc(g)+' <small>'+map[g].length+'</small></h2><ul>'+map[g].map(function(p){
+        return '<li><a href="'+p.pfad+'"><div><div class="t">'+esc(p.titel)+'</div><div class="d">'+esc(p.text)+'</div></div>'+pfeil()+'</a></li>';
+      }).join('')+'</ul></section>';
+    }).join('');
+    leer.style.display=rows.length?'none':'block';
+    document.querySelectorAll('.tabs button').forEach(function(b){ b.setAttribute('aria-selected', String(!such && b.dataset.fach===fach)); });
+  }
+  document.querySelectorAll('.tabs button').forEach(function(b){
+    b.addEventListener('click',function(){ fach=b.dataset.fach; q.value=''; try{history.replaceState(null,'','#'+fach);}catch(e){} zeigen(); window.scrollTo({top:0}); });
+  });
+  q.addEventListener('input',zeigen);
+  fetch('seiten.json',{cache:'no-cache'}).then(function(r){return r.json();}).then(function(d){
+    daten=d;
+    var nP=d.filter(function(p){return p.fach==='physik';}).length, nM=d.length-nP;
+    document.getElementById('fuss').textContent=nP+' Seiten Physik · '+nM+' Seiten Mathe';
+    zeigen();
+  }).catch(function(){ liste.innerHTML='<p class="leer" style="display:block">Die Liste konnte nicht geladen werden. Bitte Seite neu laden.</p>'; });
+})();
+</script>
+</body>
+</html>

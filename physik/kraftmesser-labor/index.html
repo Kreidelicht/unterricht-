@@ -1,0 +1,385 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Kraftmesser-Labor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<script>
+window.MathJax = { tex: {}, svg: { fontCache: 'local' }, startup: { typeset: false } };
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js"></script>
+<style>
+:root {
+  --paper: #EEEBE4; --paper-2: #F7F5F0; --ink: #1F2427; --ink-2: #4C5458; --muted: #8A9094;
+  --line: #D6D1C6; --teal: #0E7C7B; --teal-soft: rgba(14,124,123,.12); --signal: #D9603A; --signal-soft: rgba(217,96,58,.12);
+  --steel-1: #E6E9EA; --steel-2: #9AA3A6; --glass: rgba(255,255,255,.55); --table: #D9D3C6;
+  --btn: #FFFFFF; --btn-on: #1F2427; --btn-on-ink: #FFFFFF;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #182221; --paper-2: #1F2B2A; --ink: #E7EEEC; --ink-2: #B7C2C0; --muted: #7F8C8A;
+    --line: #34423F; --teal: #4FB8B0; --teal-soft: rgba(79,184,176,.16); --signal: #F08A62; --signal-soft: rgba(240,138,98,.16);
+    --steel-1: #C9CFD1; --steel-2: #6E777A; --glass: rgba(255,255,255,.10); --table: #2A3634;
+    --btn: #22302E; --btn-on: #E7EEEC; --btn-on-ink: #182221;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #182221; --paper-2: #1F2B2A; --ink: #E7EEEC; --ink-2: #B7C2C0; --muted: #7F8C8A;
+  --line: #34423F; --teal: #4FB8B0; --teal-soft: rgba(79,184,176,.16); --signal: #F08A62; --signal-soft: rgba(240,138,98,.16);
+  --steel-1: #C9CFD1; --steel-2: #6E777A; --glass: rgba(255,255,255,.10); --table: #2A3634;
+  --btn: #22302E; --btn-on: #E7EEEC; --btn-on-ink: #182221;
+  color-scheme: dark;
+}
+html, body { height: 100%; }
+body { background: var(--paper); color: var(--ink); font-family: 'Quicksand', 'Nunito', system-ui, sans-serif; }
+.wrap { max-width: 1320px; margin: 0 auto; padding-inline: 20px; padding-block: 18px 28px; display: flex; flex-direction: column; gap: 14px; }
+header { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.eyebrow { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: var(--teal); }
+h1 { font-size: clamp(26px, 3.4vw, 40px); font-weight: 700; letter-spacing: -.01em; margin: 4px 0 0; text-wrap: balance; }
+.sub { color: var(--ink-2); font-size: 16px; font-weight: 500; margin: 2px 0 0; }
+.stage { position: relative; width: 100%; aspect-ratio: 16 / 9; max-width: 100%; }
+canvas { width: 100%; height: 100%; display: block; touch-action: none; cursor: default; }
+.warn { position: absolute; right: 3%; top: 1.5%; max-width: 46%; background: var(--paper-2); color: var(--signal);
+  border: 1.5px solid var(--signal); padding: 8px 14px; font-weight: 700; font-size: clamp(12px, 1.4vw, 16px); display: flex; gap: 12px; align-items: center; border-radius: 4px; }
+.warn button { font: inherit; font-size: .9em; white-space: nowrap; }
+.warn[hidden] { display: none; }
+.formula { min-height: 64px; display: flex; flex-wrap: wrap; gap: 8px 40px; align-items: center; padding: 8px 4px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); color: var(--ink); font-size: clamp(15px, 1.6vw, 20px); }
+.formula .lab { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); margin-right: 10px; }
+.formula mjx-container { color: var(--ink); }
+.controls { display: flex; flex-wrap: wrap; gap: 14px 26px; align-items: center; }
+.group { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.group > span { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+.seg { display: inline-flex; border: 1.5px solid var(--ink); border-radius: 999px; overflow: hidden; }
+.seg button, .btn { font-family: 'Quicksand', system-ui, sans-serif; font-weight: 700; font-size: 15px; background: var(--btn); color: var(--ink); border: 0; padding: 8px 14px; cursor: pointer; }
+.seg button + button { border-left: 1.5px solid var(--ink); }
+.seg button[aria-pressed="true"] { background: var(--btn-on); color: var(--btn-on-ink); }
+.btn { border: 1.5px solid var(--ink); border-radius: 999px; }
+.btn.primary { background: var(--teal); border-color: var(--teal); color: #fff; }
+.btn:disabled { opacity: .4; cursor: default; }
+.toggle { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-size: 15px; cursor: pointer; }
+.toggle input { width: 18px; height: 18px; accent-color: var(--teal); }
+button:focus-visible, input:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
+.hint { color: var(--muted); font-size: 14px; font-weight: 500; }
+@media (max-width: 640px) { .seg button, .btn { padding: 7px 10px; font-size: 14px; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <div>
+      <div class="eyebrow">Physik · MSA · Kräfte messen</div>
+      <h1>Kraftmesser-Labor</h1>
+      <p class="sub">Ziehe Wägestücke an den Haken oder tippe sie an. Tippe ein hängendes Stück an, um es abzunehmen.</p>
+    </div>
+  </header>
+
+  <div class="stage" id="stage">
+    <canvas id="cv" aria-label="Federkraftmesser an einem Stativ mit Wägestücken und einem Kraft-Weg-Diagramm"></canvas>
+    <div class="warn" id="warn" hidden>Feder überdehnt – der Kraftmesser zeigt jetzt falsch an. <button class="btn" id="newSpring">Neue Feder</button></div>
+  </div>
+
+  <div class="formula" id="formula"><span class="lab">Rechnung</span><span id="f1"></span><span id="f2"></span></div>
+
+  <div class="controls">
+    <div class="group"><span>Kraftmesser</span>
+      <div class="seg" id="segSpring">
+        <button id="sp1" aria-pressed="false" data-r="1">bis 1 N</button>
+        <button id="sp5" aria-pressed="true" data-r="5">bis 5 N</button>
+        <button id="sp10" aria-pressed="false" data-r="10">bis 10 N</button>
+      </div>
+    </div>
+    <div class="group"><span>Ort</span>
+      <div class="seg" id="segPlace">
+        <button id="plE" aria-pressed="true" data-g="9.81">Erde</button>
+        <button id="plM" aria-pressed="false" data-g="1.62">Mond</button>
+        <button id="plJ" aria-pressed="false" data-g="24.79">Jupiter</button>
+      </div>
+    </div>
+    <label class="toggle"><input type="checkbox" id="showVals" checked> Werte zeigen</label>
+    <label class="toggle"><input type="checkbox" id="showLine"> Gerade zeigen</label>
+    <div class="group">
+      <button class="btn primary" id="record">Messwert eintragen</button>
+      <button class="btn" id="clearPts">Messreihe löschen</button>
+      <button class="btn" id="unhang">Alles abnehmen</button>
+    </div>
+  </div>
+  <p class="hint">Tipp für den Unterricht: „Werte zeigen“ ausschalten, schätzen lassen, dann wieder einschalten. Das graue Stück mit „?“ hat eine unbekannte Masse – bestimme sie aus der Kraft.</p>
+</div>
+
+<script>
+(() => {
+  const W = 1600, H = 900;
+  const cv = document.getElementById('cv'), g = cv.getContext('2d');
+  let dpr = 1, scale = 1;
+  function resize() {
+    const r = cv.getBoundingClientRect();
+    dpr = window.devicePixelRatio || 1;
+    cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
+    scale = cv.width / W;
+  }
+  new ResizeObserver(resize).observe(cv); resize();
+
+  // ---------- Farben aus den Tokens ----------
+  let T = {};
+  function readTokens() {
+    const s = getComputedStyle(document.documentElement);
+    ['paper', 'paper-2', 'ink', 'ink-2', 'muted', 'line', 'teal', 'teal-soft', 'signal', 'signal-soft', 'steel-1', 'steel-2', 'glass', 'table']
+      .forEach(k => T[k] = s.getPropertyValue('--' + k).trim());
+  }
+  readTokens();
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', readTokens);
+  new MutationObserver(readTokens).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+  // ---------- Zustand ----------
+  const PXCM = 28;                         // Bildpunkte pro Zentimeter Dehnung
+  const KINDS = {
+    50: { m: .05, w: 40, h: 34, lab: '50 g' }, 100: { m: .1, w: 48, h: 42, lab: '100 g' },
+    200: { m: .2, w: 60, h: 50, lab: '200 g' }, 500: { m: .5, w: 80, h: 60, lab: '500 g' },
+    q: { m: 0, w: 64, h: 54, lab: '?' }
+  };
+  const S = {
+    R: 5, g: 9.81, x: 0, v: 0, plastic: 0, broken: false,
+    stack: [], pts: [], showVals: true, showLine: false, drag: null
+  };
+  const D = () => S.R * 10;                // N/m: Vollausschlag bei 10 cm
+  const mass = () => S.stack.reduce((a, k) => a + k.m, 0);
+  function newMystery() { return 0.12 + Math.round(Math.random() * 28) * 0.01; }
+  let mystery = newMystery();
+
+  // Geometrie
+  const STX = 250, BASEY = 860, ARMY = 60, KMX = 560;
+  const TUBE_TOP = 100, TUBE_H = 360, ZERO_Y = 140, TUBE_W = 74;
+  const trayY = 800, trayX0 = 1020;
+  const XMAX = (TUBE_TOP + TUBE_H - 10 - ZERO_Y) / PXCM / 100;   // max. Dehnung bis Anschlag
+  const tray = [['50', 50], ['100', 100], ['200', 200], ['500', 500], ['q', 'q']].map(([id, k], i) => ({ id, k, x: trayX0 + i * 118 }));
+
+  // ---------- Physik ----------
+  function step(dt) {
+    const m = mass() + .04, Dk = D();
+    const c = 2 * .09 * Math.sqrt(Dk * m);
+    const F = mass() * S.g;
+    const a = (F - Dk * (S.x - S.plastic) - c * S.v) / m;
+    S.v += a * dt; S.x += S.v * dt;
+    if (S.x < -0.002) { S.x = -0.002; S.v = 0; }
+    if (S.x > XMAX) { S.x = XMAX; if (S.v > 0) S.v = 0; }   // Anschlag am Rohrende
+    // Überdehnung: mehr als 130 % des Messbereichs
+    const load = Dk * (S.x - S.plastic);
+    if (F > 1.3 * S.R && !S.broken) { S.broken = true; }
+    if (S.broken && F > 1.3 * S.R) S.plastic = Math.min(0.025, S.plastic + dt * 0.02);   // bleibende Verformung
+    document.getElementById('warn').hidden = !S.broken;
+  }
+  const extCm = () => S.x * 100;
+  const reading = () => D() * S.x;          // was die Skala anzeigt
+
+  // ---------- Zeichnen ----------
+  function L(x1, y1, x2, y2, c, w) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); }
+  function rr(x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+  function text(s, x, y, size, col, al = 'left', font = 'Quicksand', wt = 700) { g.font = `${wt} ${size}px ${font}, system-ui, sans-serif`; g.fillStyle = col; g.textAlign = al; g.textBaseline = 'alphabetic'; g.fillText(s, x, y); }
+  function steelGrad(x, w) { const gr = g.createLinearGradient(x, 0, x + w, 0); gr.addColorStop(0, T['steel-2']); gr.addColorStop(.4, T['steel-1']); gr.addColorStop(1, T['steel-2']); return gr; }
+  function fmt(v, d = 2) { return v.toFixed(d).replace('.', ','); }
+
+  function stand() {
+    g.fillStyle = T.table; g.fillRect(0, BASEY + 18, W, H - BASEY - 18);
+    L(0, BASEY + 18, W, BASEY + 18, T.line, 2);
+    g.fillStyle = steelGrad(STX - 150, 300); rr(STX - 150, BASEY - 6, 300, 24, 6); g.fill(); g.strokeStyle = T.ink; g.lineWidth = 1.6; g.stroke();
+    g.fillStyle = steelGrad(STX - 9, 18); g.fillRect(STX - 9, ARMY - 20, 18, BASEY - ARMY + 14); g.strokeRect(STX - 9, ARMY - 20, 18, BASEY - ARMY + 14);
+    g.fillStyle = steelGrad(STX, KMX - STX); g.fillRect(STX, ARMY - 8, KMX - STX + 30, 16); g.strokeRect(STX, ARMY - 8, KMX - STX + 30, 16);
+    g.fillStyle = T['ink-2']; rr(STX - 24, ARMY - 18, 48, 36, 5); g.fill();
+    L(KMX, ARMY + 8, KMX, TUBE_TOP - 34, T.ink, 3);
+  }
+
+  function helix(x, y1, y2, n, r) {
+    const Lh = y2 - y1, p = Lh / n;
+    for (let i = 0; i < n; i++) { const y = y1 + i * p; g.beginPath(); g.moveTo(x + r, y + p * .5); g.bezierCurveTo(x + r, y + p * .5 - 6, x - r, y + p - 6, x - r, y + p); g.strokeStyle = T['steel-2']; g.lineWidth = 2.2; g.stroke(); }
+    for (let i = 0; i < n; i++) { const y = y1 + i * p; g.beginPath(); g.moveTo(x - r, y); g.bezierCurveTo(x - r, y + 6, x + r, y + p * .5 + 6, x + r, y + p * .5); g.strokeStyle = S.broken ? T.signal : T.ink; g.lineWidth = 2.8; g.stroke(); }
+  }
+
+  function meter() {
+    const x = KMX, ext = extCm() * PXCM, mk = ZERO_Y + ext;
+    // Aufhängering
+    g.beginPath(); g.arc(x, TUBE_TOP - 22, 14, 0, Math.PI * 2); g.strokeStyle = T.ink; g.lineWidth = 3; g.stroke();
+    // Röhre
+    const gr = g.createLinearGradient(x - TUBE_W / 2, 0, x + TUBE_W / 2, 0);
+    gr.addColorStop(0, T.glass); gr.addColorStop(.3, 'rgba(255,255,255,.75)'); gr.addColorStop(.55, T.glass); gr.addColorStop(1, 'rgba(200,210,208,.35)');
+    g.fillStyle = gr; rr(x - TUBE_W / 2, TUBE_TOP, TUBE_W, TUBE_H, 16); g.fill(); g.strokeStyle = T.ink; g.lineWidth = 2.2; g.stroke();
+    // Skala
+    const R = S.R, maj = R === 1 ? .2 : R === 5 ? 1 : 2, min = maj / 2;
+    for (let f = 0; f <= R + 1e-9; f += min) {
+      const y = ZERO_Y + (f / R) * 10 * PXCM, isMaj = Math.abs(f / maj - Math.round(f / maj)) < 1e-6;
+      L(x + TUBE_W / 2 - (isMaj ? 22 : 12), y, x + TUBE_W / 2, y, T.ink, isMaj ? 2.2 : 1.2);
+      if (isMaj) text(fmt(f, R === 1 ? 1 : 0) + ' N', x + TUBE_W / 2 + 12, y + 7, 20, T['ink-2'], 'left', 'IBM Plex Mono', 500);
+    }
+    // Feder + Marke
+    helix(x - 4, TUBE_TOP + 8, mk, 12, 20);
+    g.fillStyle = T.signal; g.fillRect(x - TUBE_W / 2 + 6, mk - 4, TUBE_W - 12, 8);
+    // Zugstange + Haken
+    const rodB = mk + 170;
+    L(x, mk, x, rodB, T.ink, 4);
+    g.beginPath(); g.arc(x - 12, rodB + 2, 12, 0, Math.PI); g.strokeStyle = T.ink; g.lineWidth = 3.2; g.stroke();
+    // Anzeige
+    if (S.showVals) {
+      const val = reading();
+      const s = fmt(Math.max(0, val), S.R === 1 ? 2 : S.R === 5 ? 2 : 1) + ' N';
+      g.font = '700 26px Quicksand'; const tw = g.measureText(s).width + 28;
+      g.fillStyle = T['paper-2']; rr(x - TUBE_W / 2 - 30 - tw, mk - 20, tw, 40, 20); g.fill(); g.strokeStyle = T.signal; g.lineWidth = 2; g.stroke();
+      L(x - TUBE_W / 2 - 30, mk, x - TUBE_W / 2 + 4, mk, T.signal, 2);
+      text(s, x - TUBE_W / 2 - 30 - tw / 2, mk + 9, 26, T.signal, 'center');
+      // Dehnung
+      if (ext > 8) {
+        const bx = x + TUBE_W / 2 + 92;
+        L(bx, ZERO_Y, bx, mk, T.teal, 2); L(bx - 8, ZERO_Y, bx + 8, ZERO_Y, T.teal, 2); L(bx - 8, mk, bx + 8, mk, T.teal, 2);
+        text('s = ' + fmt(extCm(), 1) + ' cm', bx + 14, (ZERO_Y + mk) / 2 + 8, 22, T.teal, 'left', 'IBM Plex Mono', 500);
+      }
+    }
+    return rodB + 14;
+  }
+
+  function weight(k, x, ytop, ghost) {
+    const K = KINDS[k];
+    g.save(); if (ghost) g.globalAlpha = .85;
+    g.strokeStyle = T.ink; g.lineWidth = 2.4;
+    g.beginPath(); g.arc(x, ytop + 8, 8, Math.PI, 0); g.stroke(); L(x, ytop + 8, x, ytop + 16, T.ink, 3);
+    const y0 = ytop + 16;
+    if (k === 'q') {
+      const gr = g.createLinearGradient(x - K.w / 2, 0, x + K.w / 2, 0); gr.addColorStop(0, '#7E878A'); gr.addColorStop(.45, '#B9C0C2'); gr.addColorStop(1, '#6B7477');
+      g.fillStyle = gr; rr(x - K.w / 2, y0, K.w, K.h, 6); g.fill(); g.stroke();
+      text('?', x, y0 + K.h / 2 + 11, 30, '#1F2427', 'center');
+    } else {
+      const gr = g.createLinearGradient(x - K.w / 2, 0, x + K.w / 2, 0);
+      gr.addColorStop(0, '#8C6A38'); gr.addColorStop(.35, '#E2C78E'); gr.addColorStop(.6, '#B8924F'); gr.addColorStop(1, '#7D5E30');
+      g.fillStyle = gr; g.fillRect(x - K.w / 2, y0, K.w, K.h);
+      g.beginPath(); g.ellipse(x, y0, K.w / 2, 6, 0, 0, Math.PI * 2); g.fillStyle = '#EAD7A8'; g.fill(); g.stroke();
+      g.beginPath(); g.moveTo(x - K.w / 2, y0); g.lineTo(x - K.w / 2, y0 + K.h); g.ellipse(x, y0 + K.h, K.w / 2, 6, 0, Math.PI, 0, true); g.lineTo(x + K.w / 2, y0); g.stroke();
+      text(K.lab, x, y0 + K.h / 2 + 7, 15, '#3A2E1C', 'center', 'IBM Plex Mono', 500);
+    }
+    g.beginPath(); g.arc(x, y0 + K.h + 12, 6, 0, Math.PI * 2); g.strokeStyle = T.ink; g.lineWidth = 2.2; g.stroke();
+    g.restore();
+    return y0 + K.h + 18;
+  }
+
+  let hitStack = [];
+  function stackDraw(hookY) {
+    hitStack = [];
+    let y = hookY - 14;
+    S.stack.forEach((it, i) => { const y2 = weight(it.k, KMX, y); hitStack.push({ i, y1: y, y2 }); y = y2 - 6; });
+    return y;
+  }
+
+  function trayDraw() {
+    text('Wägestücke', trayX0 - 20, trayY - 120, 15, T.muted, 'left', 'IBM Plex Mono', 500);
+    g.fillStyle = T['paper-2']; rr(trayX0 - 50, trayY + 2, 610, 14, 4); g.fill(); g.strokeStyle = T.line; g.lineWidth = 1.5; g.stroke();
+    tray.forEach(t => { const K = KINDS[t.k]; weight(t.k, t.x, trayY - K.h - 36); });
+  }
+
+  function diagram() {
+    const x0 = 1030, y0 = 560, w = 480, h = 380;
+    text('Messreihe', x0 - 30, 110, 15, T.muted, 'left', 'IBM Plex Mono', 500);
+    text('F–s-Diagramm', x0 - 30, 140, 24, T.ink, 'left');
+    g.strokeStyle = T.line; g.lineWidth = 1;
+    for (let i = 0; i <= 10; i++) L(x0 + i * w / 10, y0, x0 + i * w / 10, y0 - h, T.line, 1);
+    for (let j = 0; j <= 5; j++) L(x0, y0 - j * h / 5, x0 + w, y0 - j * h / 5, T.line, 1);
+    L(x0, y0, x0 + w + 14, y0, T.ink, 2); L(x0, y0, x0, y0 - h - 14, T.ink, 2);
+    for (let i = 0; i <= 10; i += 2) text(String(i), x0 + i * w / 10, y0 + 24, 16, T['ink-2'], 'center', 'IBM Plex Mono', 400);
+    for (let j = 0; j <= 5; j++) text(fmt(S.R * j / 5, S.R === 1 ? 1 : 0), x0 - 10, y0 - j * h / 5 + 6, 16, T['ink-2'], 'right', 'IBM Plex Mono', 400);
+    text('s in cm', x0 + w + 10, y0 + 46, 16, T.ink, 'right', 'IBM Plex Mono', 500);
+    text('F in N', x0 - 6, y0 - h - 24, 16, T.ink, 'left', 'IBM Plex Mono', 500);
+    const X = s => x0 + s / 10 * w, Y = f => y0 - f / S.R * h;
+    if (S.showLine && S.pts.length) {
+      g.save(); g.beginPath(); g.rect(x0, y0 - h, w, h); g.clip();
+      L(X(0), Y(0), X(10), Y(S.R), T.teal, 2.5); g.restore();
+    }
+    // live Punkt
+    const s = extCm(), f = reading();
+    if (S.showVals && s > .05 && s < 10.5) { g.beginPath(); g.arc(X(Math.min(s, 10)), Y(Math.min(f, S.R)), 7, 0, Math.PI * 2); g.strokeStyle = T.signal; g.lineWidth = 2; g.stroke(); }
+    S.pts.forEach(p => { if (p.s <= 10.2) { g.beginPath(); g.arc(X(p.s), Y(p.f), 7, 0, Math.PI * 2); g.fillStyle = T.signal; g.fill(); } });
+    if (!S.pts.length) text('Noch keine Messwerte – hänge etwas an und trage ein.', x0 + w / 2, y0 - h / 2, 17, T.muted, 'center', 'Quicksand', 600);
+  }
+
+  function draw() {
+    g.setTransform(scale, 0, 0, scale, 0, 0);
+    g.fillStyle = T.paper; g.fillRect(0, 0, W, H);
+    const vg = g.createRadialGradient(W * .4, H * .4, 200, W * .5, H * .5, W * .8);
+    vg.addColorStop(0, 'rgba(255,255,255,0)'); vg.addColorStop(1, 'rgba(0,0,0,.08)'); g.fillStyle = vg; g.fillRect(0, 0, W, H);
+    stand();
+    const hookY = meter();
+    stackDraw(hookY);
+    diagram();
+    trayDraw();
+    if (S.drag) weight(S.drag.k, S.drag.x, S.drag.y - 30, true);
+  }
+
+  // ---------- Formeln ----------
+  let lastKey = '';
+  function tex(el, s) { try { el.innerHTML = ''; el.appendChild(MathJax.tex2svg(s, { display: false })); } catch (e) { el.textContent = s; } }
+  function formulas() {
+    const m = mass(), F = m * S.g, hasQ = S.stack.some(i => i.k === 'q');
+    const key = [m.toFixed(3), S.g, S.R, S.showVals, hasQ].join('|');
+    if (key === lastKey || !window.MathJax || !MathJax.tex2svg) return; lastKey = key;
+    const n = v => fmt(v, 2).replace(',', '{,}');
+    const f1 = document.getElementById('f1'), f2 = document.getElementById('f2');
+    if (!S.showVals || m === 0) { tex(f1, 'F_G = m \\cdot g'); tex(f2, 's = \\dfrac{F}{D}'); return; }
+    const mTxt = hasQ ? '\\;?\\;' : n(m) + '\\,\\mathrm{kg}';
+    const gTxt = n(S.g) + '\\,\\tfrac{\\mathrm{N}}{\\mathrm{kg}}';
+    tex(f1, hasQ ? `F_G = m \\cdot g = ${mTxt} \\cdot ${gTxt}` : `F_G = m \\cdot g = ${mTxt} \\cdot ${gTxt} \\approx ${n(F)}\\,\\mathrm{N}`);
+    tex(f2, `D = ${n(S.R / 10).replace('{,}00','')}\\,\\tfrac{\\mathrm{N}}{\\mathrm{cm}} \\quad s = \\dfrac{F}{D}`);
+  }
+
+  // ---------- Bedienung ----------
+  function toCanvas(e) { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * W, y: (e.clientY - r.top) / r.height * H }; }
+  function hitTray(p) { return tray.find(t => { const K = KINDS[t.k]; return Math.abs(p.x - t.x) < K.w / 2 + 12 && p.y > trayY - K.h - 40 && p.y < trayY + 10; }); }
+  function addWeight(k) {
+    if (S.stack.length >= 5) return;
+    const m = k === 'q' ? mystery : KINDS[k].m;
+    S.stack.push({ k, m }); S.v -= .15;
+  }
+  cv.addEventListener('pointerdown', e => {
+    const p = toCanvas(e); const t = hitTray(p);
+    if (t) { S.drag = { k: t.k, x: p.x, y: p.y, sx: p.x, sy: p.y }; cv.setPointerCapture(e.pointerId); return; }
+    const h = hitStack.find(s => Math.abs(p.x - KMX) < 60 && p.y > s.y1 && p.y < s.y2);
+    if (h) { S.stack.splice(h.i); if (!S.stack.some(i => i.k === 'q')) {} }
+  });
+  cv.addEventListener('pointermove', e => {
+    const p = toCanvas(e);
+    if (S.drag) { S.drag.x = p.x; S.drag.y = p.y; }
+    cv.style.cursor = (hitTray(p) || hitStack.some(s => Math.abs(p.x - KMX) < 60 && p.y > s.y1 && p.y < s.y2)) ? 'pointer' : (S.drag ? 'grabbing' : 'default');
+  });
+  cv.addEventListener('pointerup', e => {
+    if (!S.drag) return;
+    const moved = Math.hypot(S.drag.x - S.drag.sx, S.drag.y - S.drag.sy) > 12;
+    const nearHook = Math.abs(S.drag.x - KMX) < 180;
+    if (!moved || nearHook) addWeight(S.drag.k);
+    S.drag = null;
+  });
+  function seg(id, fn) {
+    const el = document.getElementById(id);
+    el.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { el.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); fn(b); }));
+  }
+  seg('segSpring', b => { S.R = +b.dataset.r; S.pts = []; S.plastic = 0; S.broken = false; lastKey = ''; });
+  seg('segPlace', b => { S.g = +b.dataset.g; lastKey = ''; });
+  document.getElementById('showVals').addEventListener('change', e => { S.showVals = e.target.checked; lastKey = ''; });
+  document.getElementById('showLine').addEventListener('change', e => { S.showLine = e.target.checked; });
+  document.getElementById('record').addEventListener('click', () => {
+    const s = extCm(), f = reading(); if (s < .05) return;
+    S.pts.push({ s, f }); if (S.pts.length > 12) S.pts.shift();
+  });
+  document.getElementById('clearPts').addEventListener('click', () => { S.pts = []; });
+  document.getElementById('unhang').addEventListener('click', () => { S.stack = []; mystery = newMystery(); lastKey = ''; });
+  document.getElementById('newSpring').addEventListener('click', () => { S.plastic = 0; S.broken = false; S.stack = []; S.x = 0; S.v = 0; });
+
+  // Startzustand: 200 g am Kraftmesser, zwei Messwerte eingetragen
+  S.stack.push({ k: 200, m: .2 });
+  S.x = .2 * 9.81 / D();
+  S.pts = [{ s: .1 * 9.81 / D() * 100, f: .981 }, { s: .2 * 9.81 / D() * 100, f: 1.962 }];
+
+  let last = performance.now();
+  function loop(now) {
+    const dt = Math.min(.05, (now - last) / 1000); last = now;
+    const n = 8; for (let i = 0; i < n; i++) step(dt / n);
+    draw(); formulas();
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+})();
+</script>
+
+<script>/* Zurueck-Knopf, nur wenn als Web-App vom Home-Bildschirm geoeffnet */(function(){try{var s=navigator.standalone||window.matchMedia('(display-mode: standalone)').matches;if(!s)return;var a=document.createElement('a');a.href='../../';a.setAttribute('aria-label','Zur Übersicht');a.textContent='‹ Übersicht';a.style.cssText='position:fixed;left:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:2147483647;padding:9px 15px;border-radius:999px;background:rgba(0,139,139,.94);color:#fff;font:600 14px/1 -apple-system,system-ui,sans-serif;text-decoration:none;box-shadow:0 2px 10px rgba(0,0,0,.25)';function add(){if(document.body&&!a.isConnected)document.body.appendChild(a)}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',add);else add();}catch(e){}})();</script>
+</body></html>

@@ -1,0 +1,261 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Winkel-Schätzduell</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Quicksand:wght@500;600;700&display=swap">
+<style>
+/* Layout: one big object on stage, the estimates of each team on a slim rail to the right, the protractor settles the argument. */
+:root{
+  --stage:#0b2124;
+  --panel:#123236;
+  --cream:#f4f0e3;
+  --mute:#8fb3af;
+  --gold:#edb021;
+  --mint:#80c2b6;
+  --coral:#ff8458;
+  --ok:#5fd09a;
+  --line:rgba(128,194,182,.2);
+  --f-show:"Unbounded", "Arial Black", system-ui, sans-serif;
+  --f-body:"Quicksand", "Trebuchet MS", system-ui, sans-serif;
+  color-scheme:dark;
+}
+html,body{height:100%}
+[hidden]{display:none!important}
+body{margin:0;background:radial-gradient(90% 70% at 40% 0%, #143c41 0%, var(--stage) 70%);background-color:var(--stage);background-attachment:fixed;color:var(--cream);font-family:var(--f-body);font-weight:600;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));overflow-x:hidden}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.screen{height:100%;max-width:1600px;margin:0 auto;box-sizing:border-box;padding-block:16px}
+.btn{border:0;border-radius:999px;padding:12px 24px;font-weight:700;font-size:17px;background:rgba(244,240,227,.1)}
+.btn:hover{background:rgba(244,240,227,.18)}
+.btn.gold{background:var(--gold);color:#2b2108;box-shadow:0 5px 0 #8f6a10}
+.btn.gold:active{transform:translateY(2px);box-shadow:0 3px 0 #8f6a10}
+.btn.small{padding:7px 14px;font-size:13px}
+.btn.ghost{background:transparent;border:1.5px solid var(--line)}
+.btn[aria-pressed="true"]{border-color:var(--mint);color:var(--mint)}
+
+#setup{display:grid;align-content:center;gap:26px;justify-items:start;max-width:1100px}
+.eyebrow{margin:0;font-size:13px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--mint)}
+.title{margin:0;font-family:var(--f-show);font-weight:800;font-size:clamp(44px,7.5vw,112px);line-height:.92;letter-spacing:-.02em}
+.title span{color:var(--gold)}
+.lead{margin:0;font-size:clamp(17px,1.6vw,21px);color:#cfe1dd;max-width:58ch;line-height:1.5}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.row .l{font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);min-width:110px}
+.chip{border:1.5px solid var(--line);background:rgba(255,255,255,.03);border-radius:999px;padding:8px 16px;font-weight:700;font-size:15px}
+.chip[aria-pressed="true"]{border-color:var(--gold);color:var(--gold);background:rgba(237,176,33,.12)}
+.teamin{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.04);border-radius:999px;padding:6px 8px 6px 12px}
+.teamin i{width:16px;height:16px;border-radius:50%;flex:none}
+.teamin input{border:0;background:transparent;font-weight:700;font-size:17px;width:160px;padding:6px 4px}
+.rules{display:flex;gap:28px;flex-wrap:wrap;color:#cfe1dd;font-size:16px}
+.rules b{font-family:var(--f-show);color:var(--gold);font-size:22px;display:block}
+
+#game{display:grid;grid-template-rows:auto minmax(0,1fr);gap:14px}
+.top{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.top .nm{font-family:var(--f-show);font-weight:800;font-size:22px}
+.top .nm span{color:var(--gold)}
+.round{font-size:14px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--mint)}
+.top .sp{flex:1}
+.main{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,340px);gap:18px;min-height:0}
+.stage{position:relative;border-radius:22px;overflow:hidden;background:#0e292d;min-height:0}
+.stage svg{display:block;width:100%;height:100%}
+.objname{position:absolute;left:22px;top:16px;font-family:var(--f-show);font-weight:700;font-size:clamp(20px,2vw,30px);text-shadow:0 2px 12px rgba(0,0,0,.6);pointer-events:none}
+.objname small{display:block;font-family:var(--f-body);font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-bottom:4px}
+.big{position:absolute;right:22px;top:12px;font-family:var(--f-show);font-weight:800;font-size:clamp(48px,6vw,96px);color:var(--gold);text-shadow:0 0 30px rgba(237,176,33,.5);pointer-events:none;font-variant-numeric:tabular-nums}
+.rail{display:flex;flex-direction:column;gap:12px;min-height:0;overflow:auto}
+.est{background:rgba(0,0,0,.22);border-radius:18px;padding:12px 16px;display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;transition:box-shadow .3s}
+.est .tn{display:flex;align-items:center;gap:8px;font-weight:700;font-size:16px}
+.est .tn i{width:12px;height:12px;border-radius:50%}
+.est .sc{font-family:var(--f-show);font-weight:800;font-size:22px;font-variant-numeric:tabular-nums;text-align:right}
+.est .sc small{font-family:var(--f-body);font-size:11px;color:var(--mute);font-weight:700;letter-spacing:.1em;text-transform:uppercase;display:block}
+.est .inp{display:flex;align-items:center;gap:6px;grid-column:1/-1}
+.est input{width:100%;min-width:0;border:1.5px solid var(--line);background:rgba(255,255,255,.04);border-radius:12px;padding:6px 10px;font-family:var(--f-show);font-weight:800;font-size:30px;text-align:center;-moz-appearance:textfield}
+.est input::-webkit-outer-spin-button,.est input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.est .deg{font-family:var(--f-show);font-size:26px;color:var(--mute)}
+.est .res{grid-column:1/-1;font-size:15px;font-weight:700;min-height:20px;color:var(--mute)}
+.est.win{box-shadow:0 0 0 2px var(--ok), 0 0 26px rgba(95,208,154,.25)}
+.est.win .res{color:var(--ok)}
+.est.bull{box-shadow:0 0 0 3px var(--gold), 0 0 34px rgba(237,176,33,.4)}
+.est.bull .res{color:var(--gold)}
+.acts{display:grid;gap:8px;margin-top:auto}
+.acts .btn{width:100%}
+#end{display:grid;align-content:center;justify-items:center;gap:20px;text-align:center}
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:clamp(10px,2vw,26px);min-height:260px}
+.pod{display:grid;justify-items:center;gap:8px;width:clamp(110px,14vw,180px)}
+.pod .n{font-weight:700;font-size:clamp(15px,1.4vw,20px)}
+.pod .p{font-family:var(--f-show);font-weight:800;font-size:clamp(22px,2.4vw,34px)}
+.pod .b{width:100%;border-radius:14px 14px 0 0;display:grid;place-items:start center;padding-top:10px;font-family:var(--f-show);font-weight:800;font-size:40px;color:rgba(11,33,36,.55)}
+.fade{transition:opacity .5s}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+@media (max-width:860px){html,body{height:auto}.screen{height:auto}.main{grid-template-columns:1fr}.stage svg{height:auto;aspect-ratio:800/520}.big{font-size:44px}}
+</style>
+
+<section class="screen" id="setup">
+  <p class="eyebrow">Mathe 7 · Aufwärmen</p>
+  <h1 class="title">Winkel-<br><span>Schätzduell</span></h1>
+  <p class="lead">Auf der Bühne erscheint ein Gegenstand aus dem Alltag: ein Laptop, eine Schere, eine Leiter. Jedes Team schätzt den markierten Winkel. Dann misst der Winkelmesser nach, und das Team, das am nächsten dran ist, holt den Punkt.</p>
+  <div class="rules"><div><b>1 Punkt</b>am nächsten dran</div><div><b>2 Punkte</b>Volltreffer: höchstens 3° daneben</div></div>
+  <div class="row" role="group" aria-label="Anzahl Teams"><span class="l">Teams</span><button class="chip" data-n="2" aria-pressed="false">2</button><button class="chip" data-n="3" aria-pressed="true">3</button><button class="chip" data-n="4" aria-pressed="false">4</button></div>
+  <div class="row"><span class="l">Namen</span><div class="row" id="teamIns"></div></div>
+  <div class="row" role="group" aria-label="Runden"><span class="l">Runden</span><button class="chip" data-r="6" aria-pressed="false">6</button><button class="chip" data-r="8" aria-pressed="true">8</button><button class="chip" data-r="10" aria-pressed="false">10</button></div>
+  <button class="btn gold" id="go" style="font-size:20px;padding:15px 34px">Los geht's</button>
+</section>
+
+<section class="screen" id="game" hidden>
+  <div class="top"><div class="nm">Winkel-<span>Schätzduell</span></div><span class="round" id="roundLbl"></span><span class="sp"></span>
+    <button class="btn small ghost" id="helpBtn" aria-pressed="false">90°-Hilfe</button><button class="btn small ghost" id="soundBtn">Ton an</button><button class="btn small ghost" id="quit">Beenden</button></div>
+  <div class="main">
+    <div class="stage" id="stage"><div id="svgBox"></div><div class="objname" id="objName"></div><div class="big" id="big"></div></div>
+    <div class="rail"><div id="ests" style="display:grid;gap:12px"></div>
+      <div class="acts"><button class="btn gold" id="act">Nachmessen</button><button class="btn ghost small" id="skip">Anderer Gegenstand</button></div></div>
+  </div>
+</section>
+
+<section class="screen" id="end" hidden></section>
+
+<script>
+(()=>{
+const $=s=>document.querySelector(s);
+const r1=n=>Math.round(n*10)/10, rad=d=>d*Math.PI/180;
+const TEAMCOL=['#ff8458','#80c2b6','#edb021','#b7a3e0'],DEF=['Team Kürbis','Team Kastanie','Team Ahorn','Team Eichel'];
+const FB='Quicksand, Trebuchet MS, sans-serif',FS='Unbounded, Arial Black, sans-serif';
+const dirP=(V,deg,len)=>[r1(V[0]+len*Math.cos(rad(deg))),r1(V[1]+len*Math.sin(rad(deg)))]; // svg angle: 0 = right, positive = clockwise
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const svgOpen=`<svg viewBox="0 0 800 520" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" role="img">`;
+
+/* Jeder Gegenstand liefert: Zeichnung, Scheitel V, zwei Strahlrichtungen (svg-Grad), Radius für den Winkelmesser */
+const OBJ={
+ laptop:{name:'Der Laptop',hint:'Wie weit ist der Bildschirm aufgeklappt?',make(){const th=rnd(96,138);const V=[250,372];
+   const a2=-th,u=[Math.cos(rad(a2)),Math.sin(rad(a2))],n=[-u[1],u[0]];const L=300,t=13;
+   const S0=V,S1=[V[0]+L*u[0],V[1]+L*u[1]],S2=[S1[0]-t*n[0],S1[1]-t*n[1]],S3=[V[0]-t*n[0],V[1]-t*n[1]];
+   const sc=p=>p.map(r1).join(' ');
+   const draw=`<defs><linearGradient id="lt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a5232"/><stop offset="1" stop-color="#3e2716"/></linearGradient><linearGradient id="al" x1="0" x2="1"><stop offset="0" stop-color="#d9dde2"/><stop offset="1" stop-color="#8d939a"/></linearGradient><radialGradient id="lglow" cx="${r1((V[0]+S1[0])/2)}" cy="${r1((V[1]+S1[1])/2)}" r="260" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#9fd8ff" stop-opacity=".22"/><stop offset="1" stop-color="#9fd8ff" stop-opacity="0"/></radialGradient></defs>
+    <rect width="800" height="520" fill="#13343a"/><rect width="800" height="520" fill="url(#lglow)"/><rect y="380" width="800" height="140" fill="url(#lt)"/><rect y="380" width="800" height="6" fill="#9a6e43"/>
+    <ellipse cx="450" cy="386" rx="230" ry="7" fill="#000" opacity=".35"/>
+    <path d="M${sc(S0)} L${sc(S1)} L${sc(S2)} L${sc(S3)}Z" fill="url(#al)" stroke="#5d636a" stroke-width="1.5"/>
+    <path d="M${sc([V[0]+12*u[0]+2*n[0],V[1]+12*u[1]+2*n[1]])} L${sc([S1[0]-10*u[0]+2*n[0],S1[1]-10*u[1]+2*n[1]])}" stroke="#1a2a3a" stroke-width="4" stroke-linecap="round"/>
+    <rect x="${V[0]}" y="364" width="390" height="16" rx="5" fill="url(#al)" stroke="#5d636a" stroke-width="1.5"/><rect x="${V[0]+250}" y="374" width="60" height="4" rx="2" fill="#5d636a" opacity=".6"/>
+    <circle cx="${V[0]}" cy="${V[1]}" r="9" fill="#5d636a"/>
+    <g transform="translate(560 316)"><path d="M0 48 h44 v-34 a4 4 0 0 0 -4 -4 h-36 a4 4 0 0 0 -4 4z" fill="#f4f0e3"/><path d="M44 20 q18 0 18 14 t-18 14" fill="none" stroke="#f4f0e3" stroke-width="5"/><ellipse cx="22" cy="12" rx="18" ry="4" fill="#5a3418"/></g>`;
+   return{draw,V,a1:0,a2,angle:th,R:150}}},
+ schere:{name:'Die Schere',hint:'Wie weit ist die Schere geöffnet?',make(){const th=rnd(18,74);const V=[380,262];const up=-th/2,dn=th/2;
+   const blade=(d,col)=>{const u=[Math.cos(rad(d)),Math.sin(rad(d))],n=[-u[1],u[0]];const tip=[V[0]+330*u[0],V[1]+330*u[1]];const w=14;
+     return`<path d="M${r1(V[0]-30*u[0]+w*n[0])} ${r1(V[1]-30*u[1]+w*n[1])} L${r1(tip[0])} ${r1(tip[1])} L${r1(V[0]-30*u[0]-w*.4*n[0])} ${r1(V[1]-30*u[1]-w*.4*n[1])}Z" fill="${col}" stroke="#6b7178" stroke-width="1.5"/>`};
+   const handle=(d,col)=>{const u=[Math.cos(rad(d)),Math.sin(rad(d))];const c=[V[0]+118*u[0],V[1]+118*u[1]];
+     return`<line x1="${V[0]}" y1="${V[1]}" x2="${r1(c[0])}" y2="${r1(c[1])}" stroke="${col}" stroke-width="18" stroke-linecap="round"/><ellipse cx="${r1(c[0])}" cy="${r1(c[1])}" rx="44" ry="30" transform="rotate(${r1(d)} ${r1(c[0])} ${r1(c[1])})" fill="none" stroke="${col}" stroke-width="16"/>`};
+   const draw=`<defs><linearGradient id="st" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eef1f4"/><stop offset="1" stop-color="#9aa1a8"/></linearGradient></defs>
+    <rect width="800" height="520" fill="#f2ead7"/>${[...Array(26)].map((_,i)=>`<line x1="${i*32}" y1="0" x2="${i*32}" y2="520" stroke="#cfdfe0" stroke-width="1"/>`).join('')}${[...Array(17)].map((_,i)=>`<line x1="0" y1="${i*32}" x2="800" y2="${i*32}" stroke="#cfdfe0" stroke-width="1"/>`).join('')}
+    <path d="M520 80 L700 60 L720 200 L540 230Z" fill="#ff8458" opacity=".85"/><path d="M560 120 l120 -14" stroke="#fff" stroke-opacity=".5" stroke-width="3"/>
+    ${handle(180+up,'#e8604a')}${handle(180+dn,'#2f8a7c')}${blade(up,'url(#st)')}${blade(dn,'url(#st)')}<circle cx="${V[0]}" cy="${V[1]}" r="10" fill="#6b7178"/><circle cx="${V[0]}" cy="${V[1]}" r="4" fill="#d9dde2"/>`;
+   return{draw,V,a1:up,a2:dn,angle:th,R:170,light:true}}},
+ uhr:{name:'Die Uhr',hint:'Wie groß ist der Winkel zwischen den Zeigern?',make(){let h=[1,2,4,5,7,8,10,11][rnd(0,7)];const ang=Math.min(h,12-h)*30;const V=[400,260];
+   let t='';for(let i=0;i<60;i++){const big=i%5===0;const a=i*6-90;const p0=dirP(V,a,big?178:190),p1=dirP(V,a,200);t+=`<line x1="${p0[0]}" y1="${p0[1]}" x2="${p1[0]}" y2="${p1[1]}" stroke="#3a2a1e" stroke-width="${big?5:2}"/>`}
+   for(let k=1;k<=12;k++){const p=dirP(V,k*30-90,148);t+=`<text x="${p[0]}" y="${p[1]+12}" text-anchor="middle" font-family="${FB}" font-weight="700" font-size="34" fill="#3a2a1e">${k}</text>`}
+   const hp=dirP(V,h*30-90,110),mp=dirP(V,-90,170);
+   const draw=`<rect width="800" height="520" fill="#2b4a6b"/><rect width="800" height="520" fill="#1d3550" opacity=".5"/><circle cx="${V[0]+6}" cy="${V[1]+10}" r="226" fill="#000" opacity=".3"/><circle cx="${V[0]}" cy="${V[1]}" r="224" fill="#c49a42"/><circle cx="${V[0]}" cy="${V[1]}" r="208" fill="#f6eedb"/>${t}
+    <line x1="${V[0]}" y1="${V[1]}" x2="${mp[0]}" y2="${mp[1]}" stroke="#1e1712" stroke-width="10" stroke-linecap="round"/><line x1="${V[0]}" y1="${V[1]}" x2="${hp[0]}" y2="${hp[1]}" stroke="#1e1712" stroke-width="16" stroke-linecap="round"/><circle cx="${V[0]}" cy="${V[1]}" r="13" fill="#c49a42"/>`;
+   let a2=h*30-90;if(h>6)a2-=360;return{draw,V,a1:-90,a2,angle:ang,R:120,light:true,titleDark:false,label:`${h} Uhr`}}},
+ pizza:{name:'Das Pizzastück',hint:'Wie spitz ist das Stück?',make(){const th=rnd(24,82);const V=[400,470];const a1=-90-th/2,a2=-90+th/2,L=380;
+   const p1=dirP(V,a1,L),p2=dirP(V,a2,L),c1=dirP(V,a1,L-28),c2=dirP(V,a2,L-28);let tp='';
+   for(let i=0;i<14;i++){const d=-90+(Math.random()-.5)*th*.8,l=80+Math.random()*250;const p=dirP(V,d,l);tp+=`<circle cx="${p[0]}" cy="${p[1]}" r="${r1(8+Math.random()*10*(l/330))}" fill="${i%3?'#f2c55c':'#a8322a'}" opacity=".9"/>`}
+   const draw=`<rect width="800" height="520" fill="#6b4628"/>${[...Array(8)].map((_,i)=>`<line x1="0" y1="${i*70}" x2="800" y2="${i*70}" stroke="#4d321b" stroke-width="2"/>`).join('')}
+    <path d="M${V[0]+6} ${V[1]+8} L${p1[0]+6} ${p1[1]+8} A${L} ${L} 0 0 1 ${p2[0]+6} ${p2[1]+8}Z" fill="#000" opacity=".3"/>
+    <path d="M${V[0]} ${V[1]} L${p1[0]} ${p1[1]} A${L} ${L} 0 0 1 ${p2[0]} ${p2[1]}Z" fill="#d99a4e"/><path d="M${V[0]} ${V[1]} L${c1[0]} ${c1[1]} A${L-28} ${L-28} 0 0 1 ${c2[0]} ${c2[1]}Z" fill="#b9361f"/>
+    <clipPath id="pc"><path d="M${V[0]} ${V[1]} L${c1[0]} ${c1[1]} A${L-28} ${L-28} 0 0 1 ${c2[0]} ${c2[1]}Z"/></clipPath><g clip-path="url(#pc)">${tp}</g>`;
+   return{draw,V,a1,a2,angle:th,R:170}}},
+ tuer:{name:'Die Tür (von oben)',hint:'Wie weit steht die Tür offen?',make(){const th=rnd(22,118);const V=[250,380],L=270;const p=dirP(V,-th,L);const u=[Math.cos(rad(-th)),Math.sin(rad(-th))],n=[-u[1],u[0]];
+   const leaf=`M${V[0]} ${V[1]} L${p[0]} ${p[1]} L${r1(p[0]+12*n[0])} ${r1(p[1]+12*n[1])} L${r1(V[0]+12*n[0])} ${r1(V[1]+12*n[1])}Z`;
+   const draw=`<rect width="800" height="520" fill="#e9e1cf"/>${[...Array(14)].map((_,i)=>`<line x1="${i*60}" y1="0" x2="${i*60}" y2="372" stroke="#d7cdb6"/>`).join('')}<rect y="388" width="800" height="132" fill="#cbbfa5"/>
+    <rect x="0" y="372" width="236" height="20" fill="#3d3c3b"/><rect x="${V[0]+L+14}" y="372" width="${800-V[0]-L-14}" height="20" fill="#3d3c3b"/>
+    <path d="M${V[0]+L} ${V[1]} A${L} ${L} 0 0 0 ${p[0]} ${p[1]}" fill="none" stroke="#636e72" stroke-width="2" stroke-dasharray="8 7"/>
+    <path d="${leaf}" fill="#8a5a33" stroke="#4a2e1a" stroke-width="2"/><circle cx="${V[0]}" cy="${V[1]}" r="8" fill="#3d3c3b"/>
+    <rect x="560" y="90" width="170" height="110" rx="8" fill="#b9c9c4"/><rect x="574" y="104" width="142" height="40" rx="6" fill="#d6e2de"/>
+    <text x="400" y="470" text-anchor="middle" font-family="${FB}" font-weight="700" font-size="18" fill="#7a6f5a">Flur</text><text x="660" y="250" text-anchor="middle" font-family="${FB}" font-weight="700" font-size="18" fill="#7a6f5a">Zimmer</text>`;
+   return{draw,V,a1:0,a2:-th,angle:th,R:170,light:true}}},
+ leiter:{name:'Die Leiter',hint:'Wie steil steht die Leiter?',make(){const th=rnd(55,80);const L=420,W=670,Y=460;const V=[r1(W-L*Math.cos(rad(th))),Y];const top=dirP(V,-th,L);
+   const u=[Math.cos(rad(-th)),Math.sin(rad(-th))],n=[-u[1],u[0]];const off=22;let rungs='';for(let i=1;i<12;i++){const c=[V[0]+i*L/12*u[0],V[1]+i*L/12*u[1]];rungs+=`<line x1="${r1(c[0]+off*n[0])}" y1="${r1(c[1]+off*n[1])}" x2="${r1(c[0]-off*n[0])}" y2="${r1(c[1]-off*n[1])}" stroke="#c9a24a" stroke-width="6"/>`}
+   const rail=s=>`<line x1="${r1(V[0]+s*off*n[0])}" y1="${r1(V[1]+s*off*n[1])}" x2="${r1(top[0]+s*off*n[0])}" y2="${r1(top[1]+s*off*n[1])}" stroke="#a87a2a" stroke-width="10" stroke-linecap="round"/>`;
+   let bricks='';for(let y=0;y<Y;y+=28)for(let x=W;x<800;x+=56)bricks+=`<rect x="${x+((y/28)%2?-28:0)+2}" y="${y+2}" width="52" height="24" rx="2" fill="#a0523c"/>`;
+   const draw=`<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fb6d6"/><stop offset="1" stop-color="#d7ecf3"/></linearGradient></defs><rect width="800" height="520" fill="url(#sky)"/>
+    <ellipse cx="160" cy="110" rx="70" ry="22" fill="#fff" opacity=".8"/><ellipse cx="210" cy="96" rx="50" ry="20" fill="#fff" opacity=".8"/>
+    <rect x="${W}" y="0" width="${800-W}" height="${Y}" fill="#7e3a2a"/><g>${bricks}</g><rect y="${Y}" width="800" height="${520-Y}" fill="#5f8a3e"/><rect y="${Y}" width="800" height="6" fill="#4b7030"/>
+    ${rail(1)}${rail(-1)}${rungs}`;
+   return{draw,V,a1:0,a2:-th,angle:th,R:140,light:true}}}
+};
+const KEYS=Object.keys(OBJ);
+
+/* Winkelmesser in Weltkoordinaten */
+function protractor(o,shown){
+  let d=o.a2-o.a1;while(d>180)d-=360;while(d<-180)d+=360;const s=d>=0?1:-1;const V=o.V,R=o.R;
+  const pt=(a,r)=>dirP(V,o.a1+s*a,r);
+  const e0=pt(0,R+18),e1=pt(180,R+18);
+  let body=`<path d="M${e0[0]} ${e0[1]} A${R+18} ${R+18} 0 0 ${s>0?1:0} ${e1[0]} ${e1[1]}Z" fill="#80c2b6" fill-opacity=".2" stroke="#80c2b6" stroke-width="2.5"/>`;
+  for(let a=0;a<=180;a+=5){const big=a%10===0;const p0=pt(a,R+18),p1=pt(a,R+(big?2:9));body+=`<line x1="${p0[0]}" y1="${p0[1]}" x2="${p1[0]}" y2="${p1[1]}" stroke="#0b2124" stroke-width="${big?2:1.2}"/>`;
+    if(a%30===0){const q=pt(a,R-14);body+=`<text x="${q[0]}" y="${r1(q[1]+5)}" text-anchor="middle" font-family="${FB}" font-weight="700" font-size="14" fill="#0b2124" stroke="#e9f4f2" stroke-width="3" paint-order="stroke">${a}</text>`}}
+  return`<g id="prot" class="fade" style="opacity:${shown?1:0}">${body}<circle cx="${V[0]}" cy="${V[1]}" r="5" fill="#0b2124"/></g><path id="sweep" d="" fill="#edb021" fill-opacity=".28" stroke="#edb021" stroke-width="5" stroke-linejoin="round"/>`;
+}
+function sweepPath(o,a){let d=o.a2-o.a1;while(d>180)d-=360;while(d<-180)d+=360;const s=d>=0?1:-1,r=o.R*.62;const p0=dirP(o.V,o.a1,r),p1=dirP(o.V,o.a1+s*a,r);
+  return a<=0?'':`M${o.V[0]} ${o.V[1]} L${p0[0]} ${p0[1]} A${r} ${r} 0 0 ${s>0?1:0} ${p1[0]} ${p1[1]}Z`}
+function rays(o){const c=o.light?'#0b2124':'#f4f0e3';const p1=dirP(o.V,o.a1,o.R*1.15),p2=dirP(o.V,o.a2,o.R*1.15);let d=o.a2-o.a1;while(d>180)d-=360;while(d<-180)d+=360;const s=d>=0?1:-1,r=o.R*.45,q0=dirP(o.V,o.a1,r),q1=dirP(o.V,o.a2,r);
+  return`<g id="mark"><line x1="${o.V[0]}" y1="${o.V[1]}" x2="${p1[0]}" y2="${p1[1]}" stroke="${c}" stroke-width="3" stroke-dasharray="10 7" opacity=".7"/><line x1="${o.V[0]}" y1="${o.V[1]}" x2="${p2[0]}" y2="${p2[1]}" stroke="${c}" stroke-width="3" stroke-dasharray="10 7" opacity=".7"/>
+   <path d="M${q0[0]} ${q0[1]} A${r} ${r} 0 0 ${s>0?1:0} ${q1[0]} ${q1[1]}" fill="none" stroke="#ff8458" stroke-width="6" stroke-linecap="round"/></g>`}
+function help90(o){const p=dirP(o.V,o.a1,o.R*1.1),q=dirP(o.V,o.a1+(((o.a2-o.a1+540)%360)-180>=0?90:-90),o.R*1.1);const sq1=dirP(o.V,o.a1,22),sq3=dirP(o.V,o.a1+(((o.a2-o.a1+540)%360)-180>=0?90:-90),22);const sq2=[r1(sq1[0]+sq3[0]-o.V[0]),r1(sq1[1]+sq3[1]-o.V[1])];
+  return`<g id="h90" style="display:${G.help?'inline':'none'}"><line x1="${o.V[0]}" y1="${o.V[1]}" x2="${q[0]}" y2="${q[1]}" stroke="#2f8a7c" stroke-width="3" stroke-dasharray="3 6"/><path d="M${sq1[0]} ${sq1[1]} L${sq2[0]} ${sq2[1]} L${sq3[0]} ${sq3[1]}" fill="none" stroke="#2f8a7c" stroke-width="3"/><text x="${q[0]}" y="${q[1]-10}" text-anchor="middle" font-family="${FB}" font-weight="700" font-size="18" fill="#2f8a7c" stroke="#fff" stroke-width="4" paint-order="stroke">90°</text></g>`}
+
+/* Sound */
+let AC=null,soundOn=true;
+function tone(f,d=.12,type='sine',v=.08,when=0){if(!soundOn)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime+when;const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
+
+/* Spiel */
+let nT=3,nR=8;const G={teams:[],round:0,obj:null,key:null,phase:'guess',help:false,last:[]};
+function teamInputs(){const b=$('#teamIns');const old=[...b.querySelectorAll('input')].map(i=>i.value);b.innerHTML='';for(let i=0;i<nT;i++)b.insertAdjacentHTML('beforeend',`<label class="teamin"><i style="background:${TEAMCOL[i]}"></i><input id="tn${i}" maxlength="18" value="${(old[i]||DEF[i]).replace(/"/g,'&quot;')}" aria-label="Name Team ${i+1}"></label>`)}
+document.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{nT=+b.dataset.n;document.querySelectorAll('[data-n]').forEach(x=>x.setAttribute('aria-pressed',x===b));teamInputs()});
+document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{nR=+b.dataset.r;document.querySelectorAll('[data-r]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+teamInputs();
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+$('#go').onclick=()=>{G.teams=[...Array(nT)].map((_,i)=>({name:$('#tn'+i).value.trim()||DEF[i],col:TEAMCOL[i],pts:0}));G.round=0;G.last=[];$('#setup').hidden=true;$('#end').hidden=true;$('#game').hidden=false;next()};
+function pickKey(){const pool=KEYS.filter(k=>!G.last.includes(k));const k=pool[rnd(0,pool.length-1)];G.last.push(k);if(G.last.length>3)G.last.shift();return k}
+function next(){G.round++;G.key=pickKey();G.obj=OBJ[G.key].make();G.phase='guess';draw();renderEsts();$('#act').textContent='Nachmessen';$('#skip').hidden=false;tone(523,.15,'triangle',.06);tone(784,.2,'triangle',.06,.1);setTimeout(()=>{const f=document.querySelector('.est input');f&&f.focus()},50)}
+function draw(){const o=G.obj;$('#svgBox').innerHTML=svgOpen+o.draw+rays(o)+help90(o)+protractor(o,false)+'</svg>';
+  $('#objName').innerHTML=`<small>${OBJ[G.key].hint}</small>${OBJ[G.key].name}${o.label?` · ${o.label}`:''}`;const dk=o.titleDark??o.light;$('#objName').style.color=dk?'#0b2124':'';$('#objName').style.textShadow=dk?'0 1px 0 rgba(255,255,255,.6)':'';
+  $('#big').textContent='';$('#roundLbl').textContent=`Runde ${G.round} von ${nR}`}
+function renderEsts(res){
+  $('#ests').innerHTML=G.teams.map((t,i)=>{const r=res&&res[i];return`<div class="est${r&&r.bull?' bull':(r&&r.win?' win':'')}"><div class="tn"><i style="background:${t.col}"></i>${esc(t.name)}</div><div class="sc">${t.pts}<small>Punkte</small></div>
+   <div class="inp"><input id="e${i}" type="number" inputmode="numeric" min="0" max="360" placeholder="?" aria-label="Schätzung ${esc(t.name)}" ${G.phase!=='guess'?'disabled':''} value="${t.guess??''}"><span class="deg">°</span></div>
+   <div class="res">${r?r.txt:''}</div></div>`}).join('');
+  G.teams.forEach((t,i)=>{const inp=$('#e'+i);inp.oninput=()=>{t.guess=inp.value===''?null:+inp.value};inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();const nx=$('#e'+(i+1));nx?nx.focus():$('#act').focus()}}});
+}
+function measure(){
+  const o=G.obj;G.phase='measure';$('#skip').hidden=true;G.teams.forEach((t,i)=>{const v=$('#e'+i).value;t.guess=v===''?null:+v});renderEsts();
+  const prot=document.getElementById('prot');prot.style.opacity=1;tone(330,.2,'triangle',.05);
+  const sw=document.getElementById('sweep');const dur=1600,t0=performance.now();const red=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const step=now=>{const f=red?1:Math.min(1,(now-t0-500)/dur);const e=f<0?0:1-Math.pow(1-f,3);const a=o.angle*e;sw.setAttribute('d',sweepPath(o,a));$('#big').textContent=f<0?'':Math.round(a)+'°';
+    if(f<1)requestAnimationFrame(step);else score()};requestAnimationFrame(step);
+}
+function score(){
+  const o=G.obj;const diffs=G.teams.map(t=>t.guess==null?null:Math.abs(t.guess-o.angle));const valid=diffs.filter(d=>d!=null);const best=valid.length?Math.min(...valid):null;
+  const res=G.teams.map((t,i)=>{const d=diffs[i];if(d==null)return{txt:'keine Schätzung'};const bull=d<=3,win=d===best;const pts=bull?2:(win?1:0);t.pts+=pts;
+    return{bull,win,txt:(d===0?'genau getroffen!':`${d}° daneben`)+(pts?` · +${pts} ${pts>1?'Punkte':'Punkt'}`:'')}});
+  G.phase='done';renderEsts(res);G.teams.forEach(t=>t.guess=null);
+  if(res.some(r=>r.bull))[523,659,784,1046].forEach((f,i)=>tone(f,.3,'triangle',.08,i*.08));else tone(659,.3,'triangle',.07);
+  $('#act').textContent=G.round>=nR?'Zur Siegerehrung':'Nächste Runde';$('#act').focus();
+}
+$('#act').onclick=()=>{if(G.phase==='guess')measure();else if(G.phase==='done'){if(G.round>=nR)end();else next()}};
+$('#skip').onclick=()=>{G.round--;next()};
+$('#helpBtn').onclick=e=>{G.help=!G.help;e.currentTarget.setAttribute('aria-pressed',G.help);const h=document.getElementById('h90');if(h)h.style.display=G.help?'inline':'none'};
+$('#soundBtn').onclick=e=>{soundOn=!soundOn;e.currentTarget.textContent=soundOn?'Ton an':'Ton aus'};
+$('#quit').onclick=end;
+function end(){
+  const order=[...G.teams].sort((a,b)=>b.pts-a.pts);const max=Math.max(1,...order.map(t=>t.pts));const seq=order.length>=3?[order[1],order[0],order[2],...order.slice(3)]:order;const tie=order.length>1&&order[0].pts===order[1].pts;
+  $('#end').innerHTML=`<p class="eyebrow">Ergebnis Schätzduell</p><h2 class="title" style="font-size:clamp(40px,6vw,92px)">${tie?'Unentschieden!':`<span>${esc(order[0].name)}</span><br>hat das beste Augenmaß`}</h2>
+   <div class="podium">${seq.map(t=>`<div class="pod"><div class="n">${esc(t.name)}</div><div class="p" style="color:${t.col}">${t.pts}</div><div class="b" style="background:${t.col};height:${Math.round(60+170*t.pts/max)}px">${1+order.filter(o=>o.pts>t.pts).length}</div></div>`).join('')}</div>
+   <div class="row" style="justify-content:center"><button class="btn ghost" id="more">Weiterspielen</button><button class="btn gold" id="restart">Neues Spiel</button></div>`;
+  $('#game').hidden=true;$('#end').hidden=false;[392,523,659,784].forEach((f,i)=>tone(f,.4,'triangle',.08,i*.12));
+  $('#more').onclick=()=>{nR+=4;$('#end').hidden=true;$('#game').hidden=false;next()};
+  $('#restart').onclick=()=>{$('#end').hidden=true;$('#setup').hidden=false};
+}
+})();
+</script>
+
+<script>/* Zurueck-Knopf, nur wenn als Web-App vom Home-Bildschirm geoeffnet */(function(){try{var s=navigator.standalone||window.matchMedia('(display-mode: standalone)').matches;if(!s)return;var a=document.createElement('a');a.href='../../';a.setAttribute('aria-label','Zur Übersicht');a.textContent='‹ Übersicht';a.style.cssText='position:fixed;left:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:2147483647;padding:9px 15px;border-radius:999px;background:rgba(0,139,139,.94);color:#fff;font:600 14px/1 -apple-system,system-ui,sans-serif;text-decoration:none;box-shadow:0 2px 10px rgba(0,0,0,.25)';function add(){if(document.body&&!a.isConnected)document.body.appendChild(a)}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',add);else add();}catch(e){}})();</script>
+</body></html>

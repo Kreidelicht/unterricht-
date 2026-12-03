@@ -1,0 +1,885 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Mündliche MSA-Prüfung Physik</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Mono:wght@500&family=Quicksand:wght@500;600;700&display=swap">
+<style>
+/* Layout: eine ruhige Bühne, oben die Ablaufleiste, in der Mitte das Aufgabenblatt als Papier, daneben Uhr und Notizen */
+:root{
+  --bg:#eef3f2; --surface:#ffffff; --ink:#22302f; --mute:#5b6b69; --line:#d3dedc;
+  --teal:#008b8b; --teal-ink:#006f6f; --teal-soft:#dcf0ef; --orange:#e8734a; --orange-soft:#fdece5; --green:#27ae60; --green-soft:#e2f4e9; --warn:#c0392b;
+  --paper:#fffefa; --paper-ink:#1f2a29; --paper-mute:#5b6766; --paper-line:#cfd8d6; --paper-teal:#007f7f; --paper-orange:#d9653d; --paper-tint:#e6f3f2; --paper-earth:#f3e6dc;
+  --f-display:"Quicksand","Nunito","Segoe UI",system-ui,sans-serif;
+  --f-body:"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,monospace;
+  --r:14px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#121a1a; --surface:#1a2424; --ink:#e3ecea; --mute:#9cb0ad; --line:#2c3a39;
+  --teal:#2fb5b1; --teal-ink:#5fd0cc; --teal-soft:#173231; --orange:#f08a63; --orange-soft:#3a251e; --green:#4cc782; --green-soft:#183324; --warn:#ff7b6b;
+  --paper:#ebeeec; --paper-ink:#1f2a29; --paper-mute:#55615f; --paper-line:#c3ccca; --paper-teal:#007676; --paper-orange:#c95a33; --paper-tint:#d8e8e6; --paper-earth:#e8dbd0;
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#121a1a; --surface:#1a2424; --ink:#e3ecea; --mute:#9cb0ad; --line:#2c3a39;
+  --teal:#2fb5b1; --teal-ink:#5fd0cc; --teal-soft:#173231; --orange:#f08a63; --orange-soft:#3a251e; --green:#4cc782; --green-soft:#183324; --warn:#ff7b6b;
+  --paper:#ebeeec; --paper-ink:#1f2a29; --paper-mute:#55615f; --paper-line:#c3ccca; --paper-teal:#007676; --paper-orange:#c95a33; --paper-tint:#d8e8e6; --paper-earth:#e8dbd0;
+  color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 var(--f-body);-webkit-text-size-adjust:100%}
+.wrap{max-width:1120px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 56px}
+h1,h2,h3{font-family:var(--f-display);font-weight:700;line-height:1.2;text-wrap:balance;margin:0}
+h1{font-size:clamp(28px,5vw,42px);letter-spacing:-.01em}
+h2{font-size:clamp(21px,3vw,26px)}
+h3{font-size:18px}
+p{margin:0}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--orange);outline-offset:2px;border-radius:6px}
+.mute{color:var(--mute)}
+.eyebrow{font:700 12.5px/1 var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--teal-ink)}
+.stack{display:flex;flex-direction:column;gap:14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 20px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);font:600 16px/1.2 var(--f-display);cursor:pointer;transition:background .15s,border-color .15s,transform .1s}
+.btn:hover{border-color:var(--teal)}
+.btn:active{transform:translateY(1px)}
+.btn.prim{background:var(--teal);border-color:var(--teal);color:#fff}
+.btn.prim:hover{background:var(--teal-ink);border-color:var(--teal-ink)}
+:root[data-theme="dark"] .btn.prim{color:#0d1b1b}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .btn.prim{color:#0d1b1b}}
+.btn.gross{min-height:58px;padding:14px 28px;font-size:18px}
+.btn.leise{border-color:transparent;background:transparent;color:var(--mute)}
+.btn.leise:hover{color:var(--ink);border-color:var(--line)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.chip{min-height:44px;padding:8px 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);font:600 15px/1.2 var(--f-display);cursor:pointer}
+.chip[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft);color:var(--teal-ink)}
+
+/* Kopf */
+.kopf{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.marke{display:flex;align-items:center;gap:10px;font:700 15px/1.2 var(--f-display);color:var(--mute)}
+.marke svg{flex:none}
+.rail{display:flex;gap:4px;list-style:none;margin:0 0 22px;padding:0;overflow-x:auto}
+.rail li{flex:1 1 0;min-width:84px;padding-top:10px;border-top:4px solid var(--line);font:600 13.5px/1.2 var(--f-display);color:var(--mute)}
+.rail li.done{border-color:var(--teal);color:var(--ink)}
+.rail li.jetzt{border-color:var(--orange);color:var(--ink)}
+
+/* Start */
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:36px;align-items:start;margin-bottom:34px}
+.hero .lede{font-size:18.5px;max-width:34em;margin-top:12px}
+.tag-belegt,.tag-annahme{display:inline-block;font:700 11.5px/1 var(--f-display);letter-spacing:.06em;text-transform:uppercase;padding:4px 8px;border-radius:6px;vertical-align:2px;margin-left:6px;white-space:nowrap}
+.tag-belegt{background:var(--teal-soft);color:var(--teal-ink)}
+.tag-annahme{background:var(--orange-soft);color:var(--orange)}
+.tag-annahme{color:var(--ink)}
+.tag-annahme::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--orange);margin-right:5px;vertical-align:1px}
+.tag-belegt::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--teal);margin-right:5px;vertical-align:1px}
+.tag-belegt{color:var(--ink)}
+.tag{white-space:nowrap}
+.ablauf{list-style:none;margin:0;padding:0;position:relative}
+.ablauf li{position:relative;padding:0 0 18px 34px}
+.ablauf li::before{content:"";position:absolute;left:9px;top:8px;bottom:-8px;width:2px;background:var(--line)}
+.ablauf li:last-child::before{display:none}
+.ablauf li::after{content:"";position:absolute;left:3px;top:6px;width:14px;height:14px;border-radius:50%;background:var(--surface);border:3px solid var(--teal)}
+.ablauf .zeit{font:500 13px/1 var(--f-mono);color:var(--mute);display:block;margin-bottom:3px}
+.ablauf b{font-family:var(--f-display);font-size:17px}
+.ablauf p{font-size:15.5px;color:var(--mute);margin-top:2px}
+.ablauf-wrap{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:22px 22px 6px}
+.ablauf-wrap h3{margin-bottom:14px}
+
+.bereich{display:grid;grid-template-columns:220px minmax(0,1fr);gap:28px;padding:26px 0;border-top:1px solid var(--line)}
+.bereich > .kopfzeile h2{font-size:21px}
+.bereich > .kopfzeile p{margin-top:6px;font-size:15px}
+.wahl{display:flex;flex-direction:column;gap:10px}
+.wahl-zeile{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:var(--r);background:var(--surface);border:1px solid var(--line)}
+.wahl-zeile .nr{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:700 16px var(--f-display);background:var(--teal-soft);color:var(--teal-ink)}
+.wahl-zeile.leer .nr{background:transparent;border:2px dashed var(--line);color:var(--mute)}
+.einst{display:flex;flex-direction:column;gap:18px}
+.einst-gruppe{display:flex;flex-direction:column;gap:8px}
+.einst-gruppe .lbl{font:600 15px var(--f-display)}
+.schalter{display:flex;align-items:center;gap:12px;cursor:pointer;font-size:16px}
+.schalter input{appearance:none;-webkit-appearance:none;width:50px;height:30px;border-radius:999px;background:var(--line);position:relative;cursor:pointer;flex:none;transition:background .15s}
+.schalter input::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .15s}
+.schalter input:checked{background:var(--teal)}
+.schalter input:checked::after{transform:translateX(20px)}
+.cta{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-top:6px}
+.aufg-liste{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 28px}
+.aufg-thema{padding:10px 0;border-bottom:1px solid var(--line)}
+.aufg-thema h3{font-size:15.5px;color:var(--mute);margin-bottom:6px}
+.aufg-link{display:block;width:100%;text-align:left;background:none;border:0;padding:6px 0;cursor:pointer;font:600 16.5px/1.35 var(--f-display);color:var(--ink)}
+.aufg-link:hover{color:var(--teal-ink)}
+.aufg-link .pfeil{color:var(--teal);margin-right:6px}
+.verlauf{width:100%;border-collapse:collapse;font-size:15.5px;font-variant-numeric:tabular-nums}
+.verlauf td{padding:8px 10px 8px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.verlauf td:last-child{text-align:right;white-space:nowrap}
+.fakten{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.fakten div{font-size:15.5px}
+.fakten b{display:block;font:700 16px var(--f-display);margin-bottom:4px}
+.quellen{font-size:14px;color:var(--mute);margin-top:14px}
+.quellen a{color:var(--teal-ink)}
+
+/* Themenwahl */
+.themen{display:flex;flex-direction:column;gap:12px;margin-top:20px}
+.thema{border:1.5px solid var(--line);border-radius:var(--r);background:var(--surface);overflow:hidden}
+.thema.gewaehlt{border-color:var(--teal);box-shadow:0 0 0 3px var(--teal-soft)}
+.thema-kopf{display:flex;gap:14px;align-items:flex-start;padding:16px 18px}
+.thema-kopf .nr{flex:none;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;font:700 17px var(--f-display);background:var(--bg);color:var(--mute)}
+.thema.gewaehlt .thema-kopf .nr{background:var(--teal);color:#fff}
+.thema-kopf .txt{flex:1;min-width:0}
+.thema-kopf h3{font-size:19px}
+.thema-kopf .kurz{color:var(--mute);font-size:15.5px;margin-top:3px}
+.thema-meta{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:8px;font-size:14px;color:var(--mute)}
+.rechnen{display:inline-flex;gap:3px;vertical-align:-1px;margin-left:4px}
+.rechnen i{width:10px;height:10px;border-radius:2px;background:var(--line)}
+.rechnen i.an{background:var(--orange)}
+.thema-body{padding:0 18px 18px 68px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px;font-size:15.5px}
+.thema-body ul{margin:6px 0 0;padding-left:18px}
+.thema-body li{margin-bottom:3px}
+.thema-body .lbl{font:700 13px var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.thema-aktion{flex:none}
+.tipp{background:var(--orange-soft);border-radius:var(--r);padding:16px 18px;font-size:16px;margin-top:20px}
+.tipp b{font-family:var(--f-display)}
+
+/* Ziehen */
+.ziehen{text-align:center;padding:24px 0}
+.ziehen p{max-width:32em;margin:10px auto 0}
+.stapel{display:flex;justify-content:center;gap:18px;margin:34px 0 10px;flex-wrap:wrap}
+.umschlag{width:150px;aspect-ratio:3/4;max-width:100%;border-radius:10px;border:1.5px solid var(--paper-line);background:var(--paper);cursor:pointer;position:relative;box-shadow:0 10px 24px -14px rgba(0,40,40,.45);transition:transform .2s}
+.umschlag:hover{transform:translateY(-6px) rotate(-1deg)}
+.umschlag::before{content:"";position:absolute;inset:14px;border:1px dashed var(--paper-line);border-radius:6px}
+.umschlag span{position:absolute;inset:auto 0 50% 0;transform:translateY(50%);font:700 15px var(--f-display);color:var(--paper-mute);letter-spacing:.08em;text-transform:uppercase}
+.umschlag:nth-child(1){transform:rotate(-3deg)}
+.umschlag:nth-child(3){transform:rotate(3deg)}
+
+/* Prüfungsansicht */
+.pruef{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:24px;align-items:start}
+.seite{position:sticky;top:calc(env(safe-area-inset-top,0px) + 12px);display:flex;flex-direction:column;gap:14px}
+.uhr{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px}
+.uhr .lbl{font:600 14px var(--f-display);color:var(--mute)}
+.uhr .zahl{font:500 46px/1.05 var(--f-mono);font-variant-numeric:tabular-nums;letter-spacing:-.02em;margin-top:4px}
+.uhr .zahl.knapp{color:var(--orange)}
+.balken{height:6px;border-radius:999px;background:var(--line);margin-top:12px;overflow:hidden}
+.balken i{display:block;height:100%;background:var(--teal);width:0;transition:width .4s linear}
+.balken.ueber i{background:var(--orange)}
+.notiz{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
+.notiz label{font:600 14px var(--f-display);color:var(--mute);display:block;margin-bottom:8px}
+.notiz textarea{width:100%;min-height:190px;resize:vertical;border:0;outline:0;background:repeating-linear-gradient(transparent 0 27px,var(--line) 27px 28px);line-height:28px;font:16px/28px var(--f-body);color:var(--ink);padding:0}
+.notiz-fest{white-space:pre-wrap;font-size:15.5px;line-height:1.5;max-height:260px;overflow:auto}
+.hinweis-box{font-size:14.5px;color:var(--mute);padding:0 4px}
+.meldung{background:var(--orange-soft);border-radius:var(--r);padding:14px 16px;font:600 16px/1.4 var(--f-display)}
+
+/* Aufgabenblatt */
+.blatt{background:var(--paper);color:var(--paper-ink);border-radius:6px;box-shadow:0 1px 0 var(--paper-line),0 18px 40px -26px rgba(0,30,30,.55);padding:28px clamp(18px,4vw,40px) 30px;min-width:0}
+.blatt-kopf{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font:600 12.5px/1.3 var(--f-display);letter-spacing:.05em;text-transform:uppercase;color:var(--paper-mute);padding-bottom:12px;border-bottom:2px solid var(--paper-ink)}
+.blatt h2{margin:18px 0 10px;font-size:clamp(22px,3vw,28px);color:var(--paper-ink)}
+.blatt .sit{max-width:40em}
+.fig{margin:20px 0;padding:0}
+.fig figcaption{font:700 14px var(--f-display);margin-bottom:8px;color:var(--paper-ink)}
+.fig figcaption span{font-weight:500;color:var(--paper-mute)}
+.fig .bild{overflow-x:auto}
+.fig svg{display:block;width:100%;max-width:560px;height:auto}
+.fig svg text{fill:var(--paper-ink);font:13px var(--f-body)}
+.fig svg .klein{font-size:11.5px;fill:var(--paper-mute)}
+.fig svg .fett{font-weight:700}
+.fig .gr{stroke:var(--paper-line);stroke-width:1;fill:none}
+.fig .ax{stroke:var(--paper-ink);stroke-width:1.6;fill:none}
+.fig .w{stroke:var(--paper-ink);stroke-width:2;fill:none}
+.fig .k{stroke:var(--paper-teal);stroke-width:2.8;fill:none;stroke-linejoin:round}
+.fig .ko{stroke:var(--paper-orange);stroke-width:3;fill:none}
+.fig .kt{stroke:var(--paper-teal);stroke-width:2.4;fill:none}
+.fig .gestr{stroke:var(--paper-mute);stroke-width:1.3;stroke-dasharray:5 4;fill:none}
+.fig .lp{fill:var(--paper)}
+.fig .pt{fill:var(--paper-teal)}
+.fig .po{fill:var(--paper-orange)}
+.fig .band{fill:var(--paper-tint)}
+.fig .erde{fill:var(--paper-earth)}
+.fig .mk circle{fill:var(--paper-ink)}
+.fig .mk text{fill:var(--paper);font:700 12px var(--f-display)}
+.tab{border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:15.5px;min-width:100%}
+.tab th,.tab td{border:1px solid var(--paper-line);padding:7px 11px;text-align:center}
+.tab th{background:var(--paper-tint);font:700 14.5px var(--f-display)}
+.tab td:first-child,.tab th:first-child{text-align:left}
+.tab.links td{text-align:left}
+.legende{list-style:none;padding:0;margin:10px 0 0;font-size:14.5px;display:grid;gap:3px}
+.legende b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--paper-ink);color:var(--paper);font:700 12px var(--f-display);margin-right:6px}
+.fig .zusatz{font-size:14.5px;color:var(--paper-mute);margin-top:8px}
+.teile{list-style:none;counter-reset:t;margin:22px 0 0;padding:0;display:flex;flex-direction:column;gap:14px}
+.teile li{counter-increment:t;position:relative;padding-left:34px;max-width:42em}
+.teile li::before{content:counter(t,lower-alpha) ")";position:absolute;left:0;top:0;font:700 17px var(--f-display);color:var(--paper-teal)}
+.afb{display:inline-block;font:600 11.5px/1 var(--f-mono);border:1px solid var(--paper-line);color:var(--paper-mute);border-radius:4px;padding:3px 5px;margin-left:6px;vertical-align:2px;white-space:nowrap}
+.blatt-fuss{margin-top:22px;padding-top:12px;border-top:1px solid var(--paper-line);font-size:14.5px;color:var(--paper-mute)}
+.nk{display:inline-flex;flex-direction:column;font-size:.68em;line-height:1.02;vertical-align:-.42em;text-align:right;margin-right:1px}
+
+/* Vortrag / Gespräch */
+.schritt-kopf{margin-bottom:18px}
+.schritt-kopf p{margin-top:8px;max-width:40em}
+.punkt{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px}
+.punkt + .punkt{margin-top:12px}
+.punkt .frage{font-size:18px;line-height:1.45}
+.punkt .frage b{font-family:var(--f-display)}
+.erw{margin-top:14px;padding:14px 16px;border-radius:10px;background:var(--teal-soft)}
+.erw .lbl{font:700 13px var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--teal-ink)}
+.erw ul{margin:6px 0 0;padding-left:20px}
+.erw li{margin-bottom:4px}
+.bewert{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center}
+.bewert .lbl{font:600 14.5px var(--f-display);color:var(--mute);margin-right:4px}
+.bw{min-height:44px;padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);font:600 15px var(--f-display);cursor:pointer}
+.bw[aria-pressed="true"][data-w="2"]{background:var(--green-soft);border-color:var(--green)}
+.bw[aria-pressed="true"][data-w="1"]{background:var(--orange-soft);border-color:var(--orange)}
+.bw[aria-pressed="true"][data-w="0"]{background:var(--bg);border-color:var(--mute)}
+.ausschuss{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:18px}
+.platz{padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);transition:border-color .25s,background .25s}
+.platz b{display:block;font:700 15.5px var(--f-display)}
+.platz span{font-size:13.5px;color:var(--mute)}
+.platz.spricht{border-color:var(--teal);background:var(--teal-soft)}
+.platz.spricht b::after{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--teal);margin-left:8px;vertical-align:2px;animation:puls 1.4s ease-in-out infinite}
+@keyframes puls{50%{opacity:.25}}
+.rede{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:22px 24px}
+.rede .wer{font:700 14px var(--f-display);color:var(--teal-ink);margin-bottom:8px}
+.rede .einleitung{color:var(--mute);font-size:16px;margin-bottom:6px}
+.rede .frage{font:600 clamp(20px,2.6vw,25px)/1.38 var(--f-display)}
+.rede .afb{border-color:var(--line);color:var(--mute)}
+.fortschritt{font:500 14px var(--f-mono);color:var(--mute);font-variant-numeric:tabular-nums}
+.ende-kopf{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:end;margin-bottom:26px}
+.urteil{font:700 clamp(30px,5vw,44px)/1.1 var(--f-display)}
+.urteil-skala{display:flex;gap:4px;margin-top:14px}
+.urteil-skala i{flex:1;height:10px;border-radius:3px;background:var(--line)}
+.urteil-skala i.an{background:var(--teal)}
+.afb-zeilen{display:flex;flex-direction:column;gap:10px}
+.afb-zeile{display:grid;grid-template-columns:120px minmax(0,1fr) 54px;gap:12px;align-items:center;font-size:15px}
+.afb-zeile .balken{margin:0;height:10px}
+.afb-zeile .wert{text-align:right;font:500 14px var(--f-mono);font-variant-numeric:tabular-nums}
+.ergebnis{list-style:none;padding:0;margin:0;border-top:1px solid var(--line)}
+.ergebnis li{padding:12px 0;border-bottom:1px solid var(--line)}
+.ergebnis summary{cursor:pointer;display:flex;gap:12px;align-items:flex-start;list-style:none}
+.ergebnis summary::-webkit-details-marker{display:none}
+.marke-w{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:700 14px var(--f-display);margin-top:1px}
+.marke-w.w2{background:var(--green-soft);color:var(--green)}
+.marke-w.w1{background:var(--orange-soft);color:var(--orange)}
+.marke-w.w0{background:var(--bg);color:var(--mute);border:1.5px solid var(--line)}
+.ergebnis .erw{margin-left:38px}
+.klein-hinweis{font-size:14px;color:var(--mute)}
+
+@media (max-width:900px){
+  .hero{grid-template-columns:1fr;gap:24px}
+  .pruef{grid-template-columns:1fr}
+  .seite{position:static}
+  .seite.oben{order:-1}
+  .seite .notiz textarea{min-height:120px}
+  .bereich{grid-template-columns:1fr;gap:14px}
+  .fakten{grid-template-columns:1fr}
+  .thema-body{grid-template-columns:1fr;padding-left:18px}
+  .ende-kopf{grid-template-columns:1fr}
+}
+@media (max-width:620px){
+  body{font-size:16.5px}
+  .aufg-liste{grid-template-columns:1fr}
+  .ausschuss{grid-template-columns:1fr 1fr 1fr;gap:6px}
+  .platz{padding:9px 10px}
+  .platz span{display:none}
+  .uhr .zahl{font-size:38px}
+  .rail li{min-width:70px;font-size:12px}
+  .thema-kopf{flex-wrap:wrap}
+  .thema-aktion{width:100%}
+  .thema-aktion .btn{width:100%}
+  .afb-zeile{grid-template-columns:96px minmax(0,1fr) 48px}
+  .rede{padding:18px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<div class="wrap" id="app"></div>
+
+<script>
+/* ---------- Hilfen ---------- */
+const $ = (s, el = document) => el.querySelector(s);
+const NK = (a, z, s) => `<span class="nk"><b>${a}</b><b>${z}</b></span>${s}`;
+const mischen = a => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+const zahl = (n, d = 0) => n.toFixed(d).replace(".", ",");
+const SPEICHER = "msa-physik-muendlich-v1";
+function laden() { try { return JSON.parse(localStorage.getItem(SPEICHER)) || {}; } catch (e) { return {}; } }
+function sichern() { try { localStorage.setItem(SPEICHER, JSON.stringify({ themen: S.themen, vorb: S.vorb, vorlesen: S.vorlesen, laeufe: S.laeufe })); } catch (e) {} }
+
+/* ---------- Zeichnungen ---------- */
+function achsen(o) {
+  const W = 480, H = o.h || 300, L = 58, R = 18, T = 16, B = 46;
+  const X = x => L + (x - o.x0) / (o.x1 - o.x0) * (W - L - R);
+  const Y = y => H - B - (y - o.y0) / (o.y1 - o.y0) * (H - T - B);
+  let g = "";
+  for (let x = o.x0; x <= o.x1 + 1e-9; x += o.dx) g += `<line class="gr" x1="${X(x)}" y1="${Y(o.y0)}" x2="${X(x)}" y2="${Y(o.y1)}"/><text x="${X(x)}" y="${Y(o.y0) + 18}" text-anchor="middle">${String(x).replace(".", ",")}</text>`;
+  for (let y = o.y0; y <= o.y1 + 1e-9; y += o.dy) g += `<line class="gr" x1="${X(o.x0)}" y1="${Y(y)}" x2="${X(o.x1)}" y2="${Y(y)}"/><text x="${X(o.x0) - 8}" y="${Y(y) + 4}" text-anchor="end">${o.yfmt ? o.yfmt(y) : y}</text>`;
+  g += `<path class="ax" d="M${X(o.x0)} ${Y(o.y1) - 6}V${Y(o.y0)}H${X(o.x1) + 8}"/>`;
+  g += `<text x="${X(o.x1)}" y="${H - 6}" text-anchor="end" class="fett">${o.xl}</text>`;
+  g += `<text x="${L - 50}" y="${T + 2}" text-anchor="start" class="fett" dominant-baseline="hanging">${o.yl}</text>`;
+  return { X, Y, W, H, g };
+}
+const tausend = y => y >= 10000 ? String(y).replace(/\B(?=(\d{3})+(?!\d))/g, " ") : String(y);
+
+function svgRadfahrt() {
+  const a = achsen({ x0: 0, x1: 9, dx: 1, y0: 0, y1: 3000, dy: 600, xl: "t in min", yl: "s in m", yfmt: tausend });
+  const { X, Y } = a;
+  const p = [[0, 0], [4, 1200], [5, 1200], [9, 3000]].map(([x, y]) => `${X(x)},${Y(y)}`).join(" ");
+  const lbl = (x, y, t) => `<text x="${X(x)}" y="${Y(y)}" text-anchor="middle" class="fett" style="font-size:15px">${t}</text>`;
+  return `<svg viewBox="0 0 ${a.W} ${a.H}" role="img" aria-label="t-s-Diagramm der Radfahrt: Von 0 bis 4 Minuten steigt die Strecke gleichmäßig auf 1200 Meter, von 4 bis 5 Minuten bleibt sie bei 1200 Meter, von 5 bis 9 Minuten steigt sie gleichmäßig auf 3000 Meter.">${a.g}<polyline class="k" points="${p}"/>${[[0,0],[4,1200],[5,1200],[9,3000]].map(([x,y])=>`<circle class="pt" cx="${X(x)}" cy="${Y(y)}" r="3.5"/>`).join("")}${lbl(1.6, 900, "A")}${lbl(4.5, 1400, "B")}${lbl(6.6, 2300, "C")}</svg>`;
+}
+
+function svgZerfall() {
+  const a = achsen({ x0: 0, x1: 40, dx: 8, y0: 0, y1: 800, dy: 200, xl: "t in Tagen", yl: "A in MBq" });
+  const { X, Y } = a;
+  let d = ""; for (let t = 0; t <= 40.01; t += 0.5) d += (t ? "L" : "M") + X(t).toFixed(1) + " " + Y(800 * Math.pow(0.5, t / 8)).toFixed(1);
+  const pts = [0, 8, 16, 24, 32, 40].map(t => `<circle class="pt" cx="${X(t)}" cy="${Y(800 * Math.pow(.5, t / 8))}" r="3.5"/>`).join("");
+  return `<svg viewBox="0 0 ${a.W} ${a.H}" role="img" aria-label="Zerfallsdiagramm von Iod-131: Die Aktivität sinkt von 800 Megabecquerel am Anfang auf 400 nach 8 Tagen, 200 nach 16 Tagen und so weiter.">${a.g}<path class="gestr" d="M${X(0)} ${Y(400)}H${X(8)}V${Y(0)}"/><path class="k" d="${d}"/>${pts}</svg>`;
+}
+
+function svgSchaltung() {
+  const lampe = (x, y, lab, seite) => `<circle cx="${x}" cy="${y}" r="13" class="lp"/><circle cx="${x}" cy="${y}" r="13" class="w"/><path class="w" d="M${x - 9.2} ${y - 9.2}L${x + 9.2} ${y + 9.2}M${x + 9.2} ${y - 9.2}L${x - 9.2} ${y + 9.2}"/>` + (seite ? `<text x="${x + 20}" y="${y + 5}">${lab}</text>` : `<text x="${x}" y="${y - 21}" text-anchor="middle">${lab}</text>`);
+  const quelle = x => `<rect x="${x - 20}" y="97" width="40" height="16" class="lp"/><path class="w" d="M${x - 17} 99H${x + 17}"/><path class="w" style="stroke-width:5" d="M${x - 8} 111H${x + 8}"/><text x="${x + 26}" y="100" class="klein">+</text><text x="${x + 26}" y="121" class="klein">−</text><text x="${x + 38}" y="111">12 V</text>`;
+  const knoten = (x, y) => `<circle cx="${x}" cy="${y}" r="3.6" fill="currentColor" style="fill:var(--paper-ink)"/>`;
+  return `<svg viewBox="0 0 480 220" role="img" aria-label="Zwei Schaltpläne. Schaltung 1: Quelle mit 12 Volt und zwei Lampen L1 und L2 hintereinander in einem einzigen Stromkreis. Schaltung 2: Quelle mit 12 Volt, die beiden Lampen liegen in zwei getrennten Zweigen nebeneinander.">
+  <path class="w" d="M40 40H220V170H40Z"/>${quelle(40)}${lampe(105, 40, "L1")}${lampe(170, 40, "L2")}
+  <path class="w" d="M280 40H440V170H280Z M370 40V170"/>${quelle(280)}${lampe(370, 105, "L1", 1)}${lampe(440, 105, "L2", 1).replace(`x="460"`, `x="458"`)}${knoten(370, 40)}${knoten(370, 170)}
+  <text x="130" y="204" text-anchor="middle" class="fett">Schaltung 1</text><text x="360" y="204" text-anchor="middle" class="fett">Schaltung 2</text></svg>`;
+}
+
+function svgSpule() {
+  let wind = ""; for (let i = 0; i < 11; i++) wind += `<ellipse class="w" cx="${214 + i * 12}" cy="80" rx="7" ry="32"/>`;
+  return `<svg viewBox="0 0 480 230" role="img" aria-label="Versuchsaufbau: Ein Stabmagnet liegt links vor einer Spule, der Nordpol zeigt zur Spule. Ein Doppelpfeil zeigt, dass der Magnet hinein- und herausbewegt wird. Die Spule ist über zwei Kabel mit einem Spannungsmessgerät verbunden, dessen Nullpunkt in der Mitte liegt.">
+  <rect x="50" y="66" width="60" height="28" class="pt"/><rect x="110" y="66" width="60" height="28" class="po"/>
+  <rect x="50" y="66" width="120" height="28" class="w"/>
+  <text x="80" y="85" text-anchor="middle" class="fett" style="fill:var(--paper)">S</text><text x="140" y="85" text-anchor="middle" class="fett" style="fill:var(--paper)">N</text>
+  <path class="ax" d="M70 44H150 M76 38L68 44L76 50 M144 38L152 44L144 50"/><text x="110" y="30" text-anchor="middle" class="klein">hinein / heraus</text>
+  ${wind}<text x="274" y="30" text-anchor="middle">Spule</text>
+  <path class="w" d="M214 112V186H256 M334 112V186H292"/>
+  <circle cx="274" cy="186" r="26" class="lp"/><circle cx="274" cy="186" r="26" class="w"/>
+  <path class="gr" style="stroke:var(--paper-mute)" d="M256 178A20 20 0 0 1 292 178"/>
+  <path class="ax" d="M274 200L274 170"/><text x="274" y="166" text-anchor="middle" class="klein">0</text>
+  <text x="274" y="226" text-anchor="middle" class="klein">Spannungsmessgerät</text></svg>`;
+}
+
+function svgHalfpipe() {
+  return `<svg viewBox="0 0 480 240" role="img" aria-label="Querschnitt einer Halfpipe. Links oben am Rand steht die Skaterin am Start, 3,2 Meter über dem tiefsten Punkt. Rechts ist die gleiche Höhe mit einem Fragezeichen markiert.">
+  <path class="ax" style="stroke-width:3.2" d="M8 60H48V80Q48 200 168 200H312Q432 200 432 80V60H472"/>
+  <path class="gestr" d="M48 60H432"/>
+  <path class="ax" d="M30 64V196 M24 72L30 62L36 72 M24 188L30 198L36 188"/>
+  <text x="12" y="130" class="fett" text-anchor="middle" transform="rotate(-90 12 130)">3,2 m</text>
+  <circle cx="48" cy="52" r="8" class="po"/><text x="62" y="46">Start, v = 0</text>
+  <text x="440" y="46" text-anchor="end">gleiche Höhe?</text>
+  <text x="240" y="222" text-anchor="middle">tiefster Punkt</text><circle cx="240" cy="200" r="4" class="pt"/></svg>`;
+}
+
+function welle(x, y1, y2) { const n = Math.abs(y2 - y1), s = y2 > y1 ? 1 : -1; let d = `M${x} ${y1}`; for (let t = 0; t <= n; t += 4) d += `L${(x + 5 * Math.sin(t / 16 * 2 * Math.PI)).toFixed(1)} ${y1 + s * t}`; return d; }
+function svgBilanz() {
+  const mk = (x, y, n) => `<g class="mk"><circle cx="${x}" cy="${y}" r="10"/><text x="${x}" y="${y + 4}" text-anchor="middle">${n}</text></g>`;
+  return `<svg viewBox="0 0 480 270" role="img" aria-label="Vereinfachte Energiebilanz: Sonnenstrahlung trifft auf die Erde. Ein Teil wird ins All reflektiert, der Rest von Atmosphäre und Boden absorbiert. Die Erdoberfläche gibt Wärmestrahlung ab, ein Teil gelangt ins All, ein Teil wird von Treibhausgasen in der Atmosphäre absorbiert und als Gegenstrahlung zum Boden zurückgestrahlt.">
+  <defs><marker id="po" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" style="fill:var(--paper-orange)"/></marker>
+  <marker id="pt" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" style="fill:var(--paper-teal)"/></marker></defs>
+  <text x="270" y="22" text-anchor="middle" class="klein">Weltall</text>
+  <rect x="0" y="70" width="480" height="80" class="band"/><text x="268" y="92" text-anchor="middle" class="klein">Atmosphäre mit Treibhausgasen</text>
+  <rect x="0" y="226" width="480" height="44" class="erde"/><text x="268" y="254" text-anchor="middle" class="klein">Erdoberfläche</text>
+  <path class="ko" marker-end="url(#po)" d="M40 18L126 218"/>
+  <path class="ko" style="stroke-dasharray:7 5" marker-end="url(#po)" d="M146 220L222 24"/>
+  <path class="kt" marker-end="url(#pt)" d="${welle(360, 224, 22)}"/>
+  <path class="kt" marker-end="url(#pt)" d="${welle(402, 224, 124)}"/>
+  <path class="kt" marker-end="url(#pt)" d="${welle(444, 124, 220)}"/>
+  ${mk(26, 56, 1)}${mk(226, 62, 2)}${mk(110, 206, 3)}${mk(380, 44, 4)}${mk(424, 196, 5)}</svg>`;
+}
+
+/* ---------- Themen (nach Regelungsheft MSA Externe 2026/27, gekürzt) ---------- */
+const THEMEN = [
+  { id: "bew", name: "Bewegung", kurz: "Bewegungen beschreiben, in Diagrammen darstellen und berechnen", rechnen: 3,
+    teil: ["Bewegungen beschreiben, Tempo als Strecke durch Zeit", "Geschwindigkeit als Tempo mit Richtung, Pfeildarstellung", "gleichförmige Bewegung, t-s- und t-v-Diagramme", "Zusatzgeschwindigkeit durch eine Einwirkung, Beschleunigung", "gleichmäßig beschleunigte Bewegung, auch mit Rechnung"],
+    begriffe: "beschleunigte Bewegung, Abbremsung, Beschleunigung, Erdbeschleunigung, gleichförmige Bewegung, freier Fall",
+    passt: "Du liest gern Diagramme und kommst mit Formeln wie v = s / t gut zurecht." },
+  { id: "sch", name: "Elektrische Schaltungen und Stromwirkungen", kurz: "Stromkreise verstehen, berechnen und sicher nutzen", rechnen: 2,
+    teil: ["Ladungen, Kräfte zwischen Ladungen, Ladungsausgleich, Influenz", "Strom als Elektronenströmung, angetrieben durch Spannung", "Stromstärke I = Q / t, Definition des Widerstands", "U, I und R in Reihen- und Parallelschaltung", "Modelle und Analogien für den Stromkreis", "Gefahren und Schutzmaßnahmen", "Wärme-, Licht- und magnetische Wirkung mit Anwendungen"],
+    begriffe: "Ladung, elektrische Kraftwirkung, Magnetfeld, Spannung, Stromstärke, Schaltzeichen, Gesamtwiderstand, elektrischer Widerstand",
+    passt: "Du kannst Schaltpläne lesen und magst Alltagsfragen wie Sicherung, Steckdose und Schutzleiter." },
+  { id: "ene", name: "Elektrische Leistung, Energie und Induktion", kurz: "Stromkosten rechnen, Generator und Motor erklären", rechnen: 2,
+    teil: ["elektrische Energie, Leistung und Wirkungsgrad", "Stromrechnung auswerten, Effizienzklassen, Bedarf von Geräten", "Energietransport und Ladungstransport unterscheiden", "Leistung und Energie, auch mit Rechnung", "Magnetfelder von Dauermagneten, Elektromagnet", "elektromagnetische Induktion, Elektromotor"],
+    begriffe: "Induktionsspannung, Joule, Kilowatt, Kilowattstunde, Magnetfeld, Ohm, Spannung, Stromstärke, Watt, Ausgleichsgerade",
+    passt: "Du rechnest gern mit Alltagszahlen wie Euro und Kilowattstunden und beschreibst Versuche sicher." },
+  { id: "kra", name: "Kraft und Energie", kurz: "Kräfte, Trägheit und Energieumwandlungen", rechnen: 3,
+    teil: ["Kräfte ändern Tempo und Richtung und verformen", "Kraftstoß, Kraftmessung, Einheit Newton", "Masse und Gewichtskraft, Ortsfaktor, mit Rechnung", "Trägheitsprinzip und Wechselwirkungsprinzip", "Energie als Bilanzgröße, Energieformen", "mechanische Energieumwandlungen mit Rechnung, Energiespeicher"],
+    begriffe: "Trägheitsprinzip, konstante Beschleunigung, Durchschnitts- und Momentangeschwindigkeit, Wechselwirkungsprinzip, quadratischer Zusammenhang, Energieerhaltung",
+    passt: "Du erklärst gern mit Beispielen aus Verkehr, Sport oder Freizeitpark." },
+  { id: "rad", name: "Atomkerne, Kernkräfte und Radioaktivität", kurz: "Strahlung, Halbwertszeit, Medizin und Kernenergie", rechnen: 1,
+    teil: ["Aufbau des Atomkerns, Symbolschreibweise, Isotope, Kernkräfte", "radioaktiver Zerfall, Strahlungsarten und ihre Eigenschaften", "Zerfallsketten, Aktivität, Halbwertszeit, Zählrate", "Absorption, biologische Wirkung, Medizin, Strahlenschutz", "Kernkraftwerke, Reaktorunfälle, Endlagerung", "Kernspaltung und Kernfusion"],
+    begriffe: "Alpha-, Beta-, Gammastrahlung, Aktivität, Atomkern, Atomhülle, Geiger-Müller-Zählrohr, Kernkraft, Kettenreaktion, Massenzahl, Nebelkammer, Nullrate, Ordnungszahl, Umgebungsstrahlung, Zerfallsdiagramm",
+    passt: "Du merkst dir Fachbegriffe gut und kannst über Nutzen und Gefahren diskutieren." },
+  { id: "kli", name: "Physik des Treibhauseffekts", lang: "Physikalische Grundlagen des Treibhauseffektes, Folgen und Lösungsansätze", kurz: "Strahlung, Wärme, Klima und Energiesparen", rechnen: 1,
+    teil: ["Temperatur als Maß für die Teilchenbewegung, absoluter Nullpunkt", "Wärmetransport durch Strahlung, Leitung und Konvektion", "elektromagnetisches Spektrum im Überblick", "Reflexion, Streuung, Transmission, Absorption, Emission", "natürlicher und menschengemachter Treibhauseffekt, Strahlungsgleichgewicht, Albedo", "Rückkopplungen, erneuerbare Energien, Energiesparen"],
+    begriffe: "Albedo, Kondensieren, Schmelzen, Sieden, Wärmeleitfähigkeit, Wellenlänge, positive und negative Rückkopplung, thermisches Gleichgewicht, Strahlungsgleichgewicht",
+    passt: "Du argumentierst gern und verbindest Physik mit Fragen, die in den Nachrichten vorkommen." }
+];
+const themaVon = id => THEMEN.find(t => t.id === id);
+
+/* ---------- Aufgaben ---------- */
+/* teile: [Operator, AFB, Aufgabe, Erwartung]   nach: [AFB, Frage, Erwartung] */
+const AUFGABEN = [
+{ id: "bew1", thema: "bew", titel: "Mit dem Rad zur Schule",
+  sit: "Mila fährt mit dem Fahrrad zur Schule. Ihre Fitness-App hat die Fahrt aufgezeichnet (M1).",
+  mat: () => `<figure class="fig"><figcaption>M1 <span>t-s-Diagramm der Fahrt</span></figcaption><div class="bild">${svgRadfahrt()}</div></figure>`,
+  teile: [
+    ["Beschreiben Sie", "I", "die Bewegung in den Abschnitten A, B und C.", ["A (0 bis 4 min): gleichförmige Bewegung. Die Strecke wächst gleichmäßig, der Graph ist eine steigende Gerade.", "B (4 bis 5 min): Mila steht, zum Beispiel an einer Ampel. Der Graph verläuft waagerecht.", "C (5 bis 9 min): wieder gleichförmig, aber schneller, denn die Gerade ist steiler."]],
+    ["Berechnen Sie", "II", "das Tempo in den Abschnitten A und C in m/s und in km/h.", ["A: v = s / t = 1200 m / 240 s = 5 m/s = 18 km/h (mal 3,6).", "C: v = 1800 m / 240 s = 7,5 m/s = 27 km/h."]],
+    ["Berechnen Sie", "II", "die Durchschnittsgeschwindigkeit für die ganze Fahrt. Erklären Sie, warum sie kleiner ist als das Tempo in C.", ["v = 3000 m / 540 s ≈ 5,6 m/s, das sind 20 km/h.", "Die Standzeit in B zählt zur Fahrzeit, obwohl Mila nicht vorankommt. Außerdem war sie in A langsamer."]],
+    ["Skizzieren Sie", "II", "das zugehörige t-v-Diagramm.", ["Waagerechte Linie bei 5 m/s von 0 bis 4 min, bei 0 m/s von 4 bis 5 min, bei 7,5 m/s von 5 bis 9 min.", "Die senkrechten Sprünge sind eine Vereinfachung: Bremsen und Anfahren brauchen in Wirklichkeit Zeit."]]
+  ],
+  nach: [
+    ["I", "Was können Sie an der Steigung eines t-s-Graphen ablesen?", ["Das Tempo: je steiler, desto schneller.", "Ein waagerechter Graph bedeutet Stillstand."]],
+    ["II", "Worin unterscheiden sich Tempo und Geschwindigkeit?", ["Das Tempo ist der Betrag, also nur, wie schnell sich etwas bewegt.", "Die Geschwindigkeit hat zusätzlich eine Richtung. Man stellt sie als Pfeil dar."]],
+    ["III", "Mila fährt mit gleichbleibendem Tempo durch eine Kurve. Ist das eine gleichförmige Bewegung?", ["Nein. Die Richtung ändert sich, also ändert sich die Geschwindigkeit.", "Dafür ist eine Einwirkung nötig, die eine Zusatzgeschwindigkeit zur Kurvenmitte hin bewirkt, hier die Reibung zwischen Reifen und Straße."]],
+    ["II", "Warum sind senkrechte Sprünge im t-v-Diagramm in der Realität nicht möglich?", ["Das Tempo kann sich nicht in null Sekunden ändern.", "Beim Anfahren und Bremsen steigt oder fällt der Graph über eine kurze Zeit."]],
+    ["III", "Was bedeutet die Fläche unter dem t-v-Graphen?", ["Sie entspricht der zurückgelegten Strecke, denn s = v · t ist ein Rechteck aus Tempo und Zeit.", "Beispiel A: 5 m/s · 240 s = 1200 m."]]
+  ] },
+{ id: "bew2", thema: "bew", titel: "Ein Stein fällt in den Brunnen",
+  sit: "Ein Stein wird in einen tiefen Brunnen fallen gelassen. Nach 2,0 s hört man den Aufprall. M1 zeigt die Messwerte aus der Videoanalyse eines Fallversuchs.",
+  mat: () => `<figure class="fig"><figcaption>M1 <span>Messwerte eines Fallversuchs</span></figcaption><div class="bild"><table class="tab"><tr><th>t in s</th><td>0</td><td>0,2</td><td>0,4</td><td>0,6</td><td>0,8</td><td>1,0</td></tr><tr><th>s in m</th><td>0</td><td>0,20</td><td>0,78</td><td>1,77</td><td>3,14</td><td>4,91</td></tr></table></div></figure>`,
+  teile: [
+    ["Beschreiben Sie", "I", "wie sich die Fallstrecke in den gleichen Zeitabschnitten von 0,2 s verändert.", ["Die Zuwächse werden immer größer: 0,20 m, 0,58 m, 0,99 m, 1,37 m, 1,77 m.", "Der Stein wird also immer schneller. Es ist eine beschleunigte Bewegung."]],
+    ["Bestimmen Sie", "II", "aus einem Wertepaar die Fallbeschleunigung.", ["Ansatz: s = ½ · a · t², also a = 2 · s / t².", "Mit t = 1,0 s und s = 4,91 m: a = 2 · 4,91 m / (1,0 s)² ≈ 9,8 m/s².", "Das ist die Erdbeschleunigung g ≈ 9,81 m/s²."]],
+    ["Berechnen Sie", "II", "die Tiefe des Brunnens und das Tempo des Steins beim Aufprall. Die Laufzeit des Schalls soll dabei zunächst keine Rolle spielen.", ["s = ½ · 9,81 m/s² · (2,0 s)² ≈ 19,6 m.", "v = g · t = 9,81 m/s² · 2,0 s ≈ 19,6 m/s, das sind etwa 71 km/h."]],
+    ["Beurteilen Sie", "III", "ob der Brunnen tatsächlich so tief ist, wenn man die Laufzeit des Schalls berücksichtigt.", ["Der Schall (etwa 340 m/s) braucht für rund 20 m ungefähr 0,06 s.", "Die eigentliche Fallzeit ist also etwas kürzer als 2,0 s. Der Brunnen ist etwas flacher, etwa 18,5 m.", "Auch der Luftwiderstand bremst ein wenig. Beide Effekte sind hier klein."]]
+  ],
+  nach: [
+    ["I", "Was versteht man unter einem freien Fall?", ["Ein Körper fällt nur unter dem Einfluss der Gewichtskraft, ohne Luftwiderstand.", "Dann fallen alle Körper gleich schnell, unabhängig von ihrer Masse."]],
+    ["II", "Eine Feder und ein Hammer werden gleichzeitig losgelassen. Was beobachtet man auf der Erde, was auf dem Mond?", ["Auf der Erde bremst die Luft die Feder stark, der Hammer kommt zuerst an.", "Auf dem Mond gibt es keine Luft. Beide kommen gleichzeitig an, das wurde 1971 bei Apollo 15 gezeigt."]],
+    ["I", "Was bedeutet die Angabe 9,81 m/s²?", ["In jeder Sekunde nimmt das Tempo um 9,81 m/s zu."]],
+    ["II", "Wie sehen das t-v-Diagramm und das t-s-Diagramm des freien Falls aus?", ["t-v: eine Ursprungsgerade mit der Steigung g.", "t-s: eine Parabel, die immer steiler wird (quadratischer Zusammenhang)."]],
+    ["III", "Ein Fallschirmspringer fällt nach einiger Zeit mit gleichbleibendem Tempo. Erklären Sie das.", ["Der Luftwiderstand wächst mit dem Tempo.", "Ist er so groß wie die Gewichtskraft, heben sich die Kräfte auf. Das Tempo bleibt dann konstant (Trägheitsprinzip)."]]
+  ] },
+{ id: "sch1", thema: "sch", titel: "Zwei Lampen, zwei Schaltungen",
+  sit: "Zwei gleiche Lampen werden an eine Quelle mit 12 V angeschlossen, einmal wie in Schaltung 1, einmal wie in Schaltung 2 (M1). Jede Lampe hat einen Widerstand von 6 Ω. Vereinfachung: Der Widerstand der Lampen soll sich nicht ändern.",
+  mat: () => `<figure class="fig"><figcaption>M1 <span>Zwei Schaltpläne</span></figcaption><div class="bild">${svgSchaltung()}</div></figure>`,
+  teile: [
+    ["Nennen Sie", "I", "die beiden Schaltungsarten und den Unterschied im Aufbau.", ["Schaltung 1 ist eine Reihenschaltung: Es gibt nur einen Weg für den Strom.", "Schaltung 2 ist eine Parallelschaltung: Der Strom verzweigt sich, jede Lampe hat einen eigenen Zweig."]],
+    ["Berechnen Sie", "II", "für beide Schaltungen den Gesamtwiderstand, die Gesamtstromstärke sowie Spannung und Stromstärke an jeder Lampe.", ["Reihe: R = 6 Ω + 6 Ω = 12 Ω. I = U / R = 12 V / 12 Ω = 1 A. An jeder Lampe liegen 6 V, durch jede fließt 1 A.", "Parallel: Jede Lampe liegt an 12 V, I = 12 V / 6 Ω = 2 A je Lampe, zusammen 4 A. Gesamtwiderstand: 12 V / 4 A = 3 Ω."]],
+    ["Erklären Sie", "II", "in welcher Schaltung die Lampen heller leuchten.", ["In der Parallelschaltung: Jede Lampe bekommt die volle Spannung und die doppelte Stromstärke.", "Sie setzt dadurch mehr Energie pro Sekunde um (P = U · I: 24 W statt 6 W)."]],
+    ["Beurteilen Sie", "III", "warum Lampen und Steckdosen im Haus parallel geschaltet sind.", ["Jedes Gerät bekommt die vollen 230 V.", "Geräte lassen sich einzeln ein- und ausschalten. Fällt eines aus, laufen die anderen weiter.", "Nachteil: Die Ströme addieren sich, deshalb gibt es Sicherungen."]]
+  ],
+  nach: [
+    ["I", "Was passiert in Schaltung 1, wenn eine Lampe herausgedreht wird? Und in Schaltung 2?", ["Schaltung 1: Der Stromkreis ist unterbrochen, beide Lampen gehen aus.", "Schaltung 2: Die andere Lampe leuchtet weiter."]],
+    ["II", "Erklären Sie mit dem Elektronenmodell, was im Draht passiert, wenn Strom fließt.", ["Im Metall gibt es frei bewegliche Elektronen.", "Die Spannung der Quelle treibt sie an. Sie strömen vom Minuspol durch den Kreis zum Pluspol.", "Die Elektronen werden dabei nicht verbraucht."]],
+    ["I", "Wie ist der elektrische Widerstand definiert?", ["R = U / I, Einheit Ohm (Ω), 1 Ω = 1 V / 1 A.", "Bei einem ohmschen Widerstand ist I proportional zu U, solange die Temperatur gleich bleibt."]],
+    ["I", "Wie schließen Sie ein Strommessgerät und ein Spannungsmessgerät an?", ["Das Strommessgerät in Reihe, damit der ganze Strom hindurchfließt.", "Das Spannungsmessgerät parallel zum Bauteil."]],
+    ["II", "Beschreiben Sie ein Wassermodell für den Stromkreis und eine Grenze dieses Modells.", ["Die Pumpe entspricht der Quelle, der Druckunterschied der Spannung, der Wasserstrom der Stromstärke, eine enge Stelle dem Widerstand.", "Grenze: Aus einem offenen Rohr läuft Wasser aus, aus einem offenen Draht treten keine Elektronen aus."]]
+  ] },
+{ id: "sch2", thema: "sch", titel: "Drei Geräte an einer Steckdosenleiste",
+  sit: "In einer Küche hängen Wasserkocher, Föhn und Toaster an derselben Steckdosenleiste. Der Stromkreis ist mit 16 A abgesichert (M1).",
+  mat: () => `<figure class="fig"><figcaption>M1 <span>Stromstärken der Geräte bei 230 V</span></figcaption><div class="bild"><table class="tab"><tr><th>Gerät</th><th>Stromstärke</th></tr><tr><td>Wasserkocher (Metallgehäuse)</td><td>8,7 A</td></tr><tr><td>Föhn</td><td>7,0 A</td></tr><tr><td>Toaster</td><td>3,9 A</td></tr></table></div><p class="zusatz">Im Sicherungskasten: Sicherungsautomat 16 A und FI-Schutzschalter 30 mA.</p></figure>`,
+  teile: [
+    ["Nennen Sie", "I", "die drei Stromwirkungen und je ein Beispiel aus dem Haushalt.", ["Wärmewirkung: Wasserkocher, Toaster, Föhn.", "Lichtwirkung: LED-Lampe, Glühlampe.", "Magnetische Wirkung: Türklingel, Elektromotor im Föhn, Lautsprecher."]],
+    ["Berechnen Sie", "II", "die Gesamtstromstärke, wenn alle drei Geräte gleichzeitig laufen. Entscheiden Sie, ob die Sicherung auslöst.", ["Die Geräte sind parallel geschaltet, die Ströme addieren sich: 8,7 A + 7,0 A + 3,9 A = 19,6 A.", "19,6 A liegt über 16 A. Die Sicherung löst aus, bei dieser Überlast nach kurzer Zeit."]],
+    ["Erklären Sie", "II", "wie eine Sicherung die Leitung schützt.", ["Eine zu große Stromstärke erhitzt die Leitung (Wärmewirkung), es besteht Brandgefahr.", "Schmelzsicherung: Ein dünner Draht schmilzt und unterbricht den Kreis.", "Sicherungsautomat: Bei Kurzschluss zieht ein Elektromagnet den Schalter auf, bei Überlast biegt sich ein Bimetall."]],
+    ["Erläutern Sie", "II–III", "die Aufgabe des Schutzleiters, wenn im Wasserkocher ein beschädigtes Kabel das Metallgehäuse berührt.", ["Der Schutzleiter verbindet das Gehäuse mit der Erde.", "Bei dem Defekt fließt ein großer Strom über den Schutzleiter ab. Sicherung oder FI-Schalter schalten ab.", "Wer das Gehäuse berührt, ist geschützt, weil kein gefährlicher Strom durch den Körper fließt."]]
+  ],
+  nach: [
+    ["II", "Ab welcher Stromstärke wird es für den Menschen gefährlich, und warum?", ["Schon wenige Milliampere spürt man. Ab etwa 50 mA durch den Körper wird es lebensgefährlich.", "Der Strom kann das Herz aus dem Takt bringen (Herzkammerflimmern) und Gewebe verbrennen."]],
+    ["II", "Warum kann ein Vogel auf einer Hochspannungsleitung sitzen?", ["Zwischen seinen Füßen liegt praktisch keine Spannung, weil beide auf derselben Leitung stehen.", "Deshalb fließt kein nennenswerter Strom durch ihn. Gefährlich wird es, wenn er zugleich eine zweite Leitung oder den Mast berührt."]],
+    ["I", "Was ist ein Kurzschluss?", ["Die beiden Pole werden fast ohne Widerstand verbunden.", "Die Stromstärke wird sehr groß, die Leitungen werden heiß."]],
+    ["II", "Was ist Influenz? Nennen Sie ein Beispiel.", ["Ein geladener Körper verschiebt in einem nahen Leiter die Elektronen, ohne ihn zu berühren.", "Beispiel: Nähert man einen geladenen Stab einem Elektroskop, schlägt der Zeiger aus, ohne dass man es berührt."]],
+    ["II", "Wie arbeitet ein FI-Schutzschalter?", ["Er vergleicht den hinfließenden mit dem zurückfließenden Strom.", "Fehlen mehr als 30 mA, fließt Strom woanders ab, etwa durch einen Menschen. Dann schaltet er in Bruchteilen einer Sekunde ab."]]
+  ] },
+{ id: "ene1", thema: "ene", titel: "Die Stromrechnung",
+  sit: "Familie Kaya bekommt die Jahresabrechnung ihres Energieversorgers (M1).",
+  mat: () => `<figure class="fig"><figcaption>M1 <span>Auszug aus der Jahresabrechnung</span></figcaption><div class="bild"><table class="tab links"><tr><td>Zählerstand am 1. Januar</td><td>24 318 kWh</td></tr><tr><td>Zählerstand am 31. Dezember</td><td>27 018 kWh</td></tr><tr><td>Arbeitspreis</td><td>36 ct je kWh</td></tr><tr><td>Grundpreis</td><td>12,00 € je Monat</td></tr></table></div></figure>`,
+  teile: [
+    ["Berechnen Sie", "II", "den Jahresverbrauch und die Kosten für das Jahr.", ["Verbrauch: 27 018 kWh − 24 318 kWh = 2700 kWh.", "Arbeitspreis: 2700 kWh · 0,36 € je kWh = 972 €. Grundpreis: 12 · 12 € = 144 €.", "Zusammen 1116 €."]],
+    ["Erklären Sie", "I–II", "den Unterschied zwischen Leistung und Energie an einem Beispiel.", ["Die Leistung (Watt) gibt an, wie viel Energie pro Sekunde umgesetzt wird.", "Die Energie (Joule oder kWh) ist die gesamte Menge: E = P · t.", "Beispiel: Ein Wasserkocher mit 2000 W braucht in 3 Minuten 0,1 kWh."]],
+    ["Berechnen Sie", "II", "Energie und Kosten für ein Jahr, wenn ein Fernseher mit 100 W täglich 4 Stunden läuft.", ["E = 0,1 kW · 4 h · 365 = 146 kWh.", "Kosten: 146 kWh · 0,36 € je kWh ≈ 52,56 €."]],
+    ["Beurteilen Sie", "III", "ob sich der Austausch lohnt: Der alte Kühlschrank braucht 350 kWh im Jahr, ein neuer 120 kWh und kostet 600 €.", ["Ersparnis: 230 kWh · 0,36 € je kWh = 82,80 € pro Jahr.", "Nach etwa 7 Jahren ist der Preis eingespart. Kühlschränke halten oft 10 bis 15 Jahre.", "Dazu kommt weniger CO₂. Gezählt wird ein begründetes Urteil, auch mit Einwänden wie Herstellung und Entsorgung."]]
+  ],
+  nach: [
+    ["I", "Wie viele Joule sind eine Kilowattstunde?", ["1 kWh = 1000 W · 3600 s = 3 600 000 J."]],
+    ["I", "Wie hängen Leistung, Spannung und Stromstärke zusammen?", ["P = U · I.", "Beispiel: 230 V · 8,7 A ≈ 2000 W beim Wasserkocher."]],
+    ["II", "„Die Lampe verbraucht Strom.“ Was ist an diesem Satz physikalisch ungenau?", ["Die Elektronen werden nicht verbraucht, sie strömen im Kreis.", "Übertragen wird Energie: Die Quelle gibt sie ab, die Lampe wandelt sie in Licht und Wärme um."]],
+    ["II", "Was bedeutet Wirkungsgrad? Vergleichen Sie Glühlampe und LED.", ["Wirkungsgrad = nutzbare Energie geteilt durch zugeführte Energie.", "Eine Glühlampe macht nur wenige Prozent zu Licht, der Rest wird Wärme. Eine LED wandelt einen viel größeren Teil in Licht um."]],
+    ["II", "Was sagt die Energieeffizienzklasse auf einem Gerät aus?", ["Sie ordnet ein, wie viel Energie das Gerät für seine Aufgabe braucht, von A (sehr sparsam) bis G.", "Auf dem Etikett steht außerdem der Verbrauch in kWh, etwa pro Jahr."]]
+  ] },
+{ id: "ene2", thema: "ene", titel: "Magnet und Spule",
+  sit: "Ein Stabmagnet wird in eine Spule hinein- und wieder herausbewegt. Die Spule ist mit einem Spannungsmessgerät verbunden, dessen Nullpunkt in der Mitte liegt (M1). M2 enthält die Beobachtungen.",
+  mat: () => `<figure class="fig"><figcaption>M1 <span>Versuchsaufbau</span></figcaption><div class="bild">${svgSpule()}</div></figure><figure class="fig"><figcaption>M2 <span>Beobachtungen</span></figcaption><div class="bild"><table class="tab links"><tr><th>Versuch</th><th>Zeiger des Messgeräts</th></tr><tr><td>Magnet ruht in der Spule</td><td>bleibt bei 0</td></tr><tr><td>Magnet wird hineingeschoben</td><td>schlägt nach rechts aus</td></tr><tr><td>Magnet wird herausgezogen</td><td>schlägt nach links aus</td></tr><tr><td>Magnet wird schneller hineingeschoben</td><td>größerer Ausschlag nach rechts</td></tr><tr><td>Spule mit mehr Windungen</td><td>größerer Ausschlag</td></tr></table></div></figure>`,
+  teile: [
+    ["Beschreiben Sie", "I", "die Beobachtungen.", ["Nur wenn sich der Magnet bewegt, zeigt das Messgerät eine Spannung an.", "Die Richtung des Ausschlags hängt von der Bewegungsrichtung ab. Schnellere Bewegung und mehr Windungen ergeben einen größeren Ausschlag."]],
+    ["Erklären Sie", "II", "unter welcher Bedingung eine Induktionsspannung entsteht.", ["Das Magnetfeld in der Spule muss sich ändern.", "Das geschieht durch Bewegung von Magnet oder Spule oder durch Ein- und Ausschalten eines Elektromagneten.", "Ein ruhender Magnet ändert nichts, also entsteht keine Spannung."]],
+    ["Nennen Sie", "I", "drei Möglichkeiten, die Induktionsspannung zu vergrößern.", ["Den Magneten schneller bewegen.", "Eine Spule mit mehr Windungen nehmen.", "Einen stärkeren Magneten oder einen Eisenkern in der Spule verwenden."]],
+    ["Erläutern Sie", "II–III", "wie ein Fahrraddynamo oder ein Generator im Kraftwerk funktioniert und welche Energieumwandlung stattfindet.", ["Ein Magnet dreht sich neben oder in einer Spule, das Magnetfeld ändert sich ständig.", "Es entsteht eine Wechselspannung, weil sich die Richtung der Änderung immer wieder umkehrt.", "Bewegungsenergie wird in elektrische Energie umgewandelt."]]
+  ],
+  nach: [
+    ["III", "Warum wird das Treten schwerer, wenn das Licht am Dynamo eingeschaltet ist?", ["Jetzt fließt Strom und gibt Energie an die Lampe ab. Diese Energie muss aus dem Treten kommen (Energieerhaltung).", "Der Strom in der Spule erzeugt ein Magnetfeld, das die Drehung bremst."]],
+    ["I", "Wie ist ein Elektromagnet aufgebaut, und was ist sein Vorteil gegenüber einem Dauermagneten?", ["Eine Spule mit Eisenkern, durch die Strom fließt.", "Er lässt sich ein- und ausschalten, und seine Stärke lässt sich über die Stromstärke einstellen."]],
+    ["II", "Wie funktioniert ein Elektromotor im Prinzip?", ["Auf eine stromdurchflossene Spule im Magnetfeld wirkt eine Kraft, sie dreht sich.", "Ein Stromwender (Kommutator) polt den Strom bei jeder halben Drehung um, damit sie weiterdreht."]],
+    ["I", "Skizzieren Sie das Magnetfeld eines Stabmagneten.", ["Die Feldlinien verlaufen außen vom Nordpol zum Südpol.", "An den Polen liegen sie am dichtesten, dort ist das Feld am stärksten."]],
+    ["II", "Ein Generator erhält 100 kJ Bewegungsenergie und gibt 90 kJ elektrische Energie ab. Wie groß ist der Wirkungsgrad, und wo bleibt der Rest?", ["η = 90 kJ / 100 kJ = 0,9 = 90 %.", "Die übrigen 10 kJ werden zu thermischer Energie, durch Reibung und Erwärmung der Spulen."]]
+  ] },
+{ id: "kra1", thema: "kra", titel: "In der Halfpipe",
+  sit: "Lea (50 kg) startet mit dem Skateboard aus der Ruhe am oberen Rand einer Halfpipe, 3,2 m über dem tiefsten Punkt (M1). Rechnen Sie mit g = 9,81 N/kg.",
+  mat: () => `<figure class="fig"><figcaption>M1 <span>Halfpipe im Querschnitt</span></figcaption><div class="bild">${svgHalfpipe()}</div></figure>`,
+  teile: [
+    ["Beschreiben Sie", "I", "die Energieumwandlungen auf dem Weg nach unten und auf der anderen Seite wieder hinauf.", ["Oben hat Lea nur Lageenergie (potentielle Energie).", "Auf dem Weg nach unten wird Lageenergie zu Bewegungsenergie. Am tiefsten Punkt ist die Bewegungsenergie am größten.", "Auf dem Weg hinauf wird Bewegungsenergie wieder zu Lageenergie."]],
+    ["Berechnen Sie", "II", "die Lageenergie am Start und das Tempo am tiefsten Punkt, wenn keine Reibung auftritt.", ["E_pot = m · g · h = 50 kg · 9,81 N/kg · 3,2 m ≈ 1570 J.", "Unten gilt ½ · m · v² = 1570 J, also v = √(2 · g · h) ≈ 7,9 m/s, das sind etwa 28,5 km/h."]],
+    ["Erklären Sie", "II", "warum Lea auf der anderen Seite nicht ganz 3,2 m hoch kommt.", ["Durch Reibung der Rollen und den Luftwiderstand wird ein Teil der Energie zu thermischer Energie.", "Die Energie geht nicht verloren (Energieerhaltung), sie steht aber nicht mehr als Bewegungsenergie zur Verfügung."]],
+    ["Beurteilen Sie", "III", "die Aussage: „Eine doppelt so schwere Person ist unten doppelt so schnell.“", ["Die Aussage ist falsch. Lageenergie und Bewegungsenergie verdoppeln sich beide.", "Die Masse kürzt sich heraus: v = √(2 · g · h). Ohne Reibung hängt das Tempo nur von der Höhe ab."]]
+  ],
+  nach: [
+    ["I", "Wie lautet der Energieerhaltungssatz?", ["Energie kann weder erzeugt noch vernichtet werden, nur umgewandelt oder übertragen.", "In einem abgeschlossenen System bleibt die Gesamtenergie gleich."]],
+    ["II", "Was passiert mit der Bewegungsenergie, wenn sich das Tempo verdoppelt?", ["E_kin = ½ · m · v², sie vervierfacht sich (quadratischer Zusammenhang).", "Deshalb wird auch der Bremsweg etwa viermal so lang."]],
+    ["II", "Was ist der Unterschied zwischen Masse und Gewichtskraft?", ["Die Masse in kg ist überall gleich. Die Gewichtskraft in N hängt vom Ort ab: F_G = m · g.", "Lea wiegt auf der Erde etwa 490 N, auf dem Mond (1,62 N/kg) nur etwa 81 N."]],
+    ["I", "Was ist Spannenergie? Nennen Sie ein Beispiel.", ["Energie, die in einem elastisch verformten Körper steckt.", "Beispiele: gespannte Feder, Bogen, Trampolin."]],
+    ["III", "Wie speichert ein Pumpspeicherkraftwerk Energie?", ["Mit überschüssigem Strom wird Wasser in ein oberes Becken gepumpt: Elektrische Energie wird zu Lageenergie.", "Bei Bedarf fließt es durch Turbinen zurück, Generatoren erzeugen wieder Strom. Ein Teil geht dabei als Wärme verloren."]]
+  ] },
+{ id: "kra2", thema: "kra", titel: "Gurt und Airbag",
+  sit: "Ein Auto prallt mit 50 km/h auf ein Hindernis und steht sofort still. Ein Insasse mit 70 kg wird entweder vom Armaturenbrett gestoppt oder von Gurt und Airbag (M1).",
+  mat: () => `<figure class="fig"><figcaption>M1 <span>Dauer bis zum Stillstand des Insassen</span></figcaption><div class="bild"><table class="tab"><tr><th>Fall</th><th>Δt</th></tr><tr><td>ohne Gurt, Aufprall auf das Armaturenbrett</td><td>0,01 s</td></tr><tr><td>mit Gurt und Airbag</td><td>0,1 s</td></tr></table></div><p class="zusatz">Kraftstoß: F · Δt = m · Δv. 50 km/h ≈ 13,9 m/s. g = 9,81 N/kg.</p></figure>`,
+  teile: [
+    ["Erklären Sie", "II", "mit dem Trägheitsprinzip, warum sich ein nicht angeschnallter Insasse beim Aufprall nach vorn bewegt.", ["Ein Körper behält Tempo und Richtung bei, solange keine Kraft auf ihn wirkt.", "Das Auto wird gestoppt, der Insasse bewegt sich mit 50 km/h weiter, bis ihn etwas abbremst."]],
+    ["Berechnen Sie", "II", "die mittlere Kraft auf den Insassen in beiden Fällen.", ["m · Δv = 70 kg · 13,9 m/s ≈ 973 N·s.", "Mit Gurt und Airbag: F = 973 N·s / 0,1 s ≈ 9700 N.", "Ohne Gurt: F = 973 N·s / 0,01 s ≈ 97 000 N, also zehnmal so viel."]],
+    ["Vergleichen Sie", "II", "diese Kräfte mit der Gewichtskraft des Insassen.", ["F_G = 70 kg · 9,81 N/kg ≈ 690 N.", "Mit Gurt ist die Kraft etwa 14-mal so groß, ohne Gurt etwa 140-mal so groß."]],
+    ["Erläutern Sie", "III", "mit dem Wechselwirkungsprinzip, welche Kraft der Gurt aushalten muss.", ["Wirkt der Gurt mit etwa 9700 N auf den Körper, wirkt der Körper mit gleich großer, entgegengesetzter Kraft auf den Gurt.", "Gurt und Verankerung müssen also mindestens diese Kraft aushalten."]]
+  ],
+  nach: [
+    ["I", "Woran erkennt man, dass auf einen Körper eine Kraft wirkt?", ["Er ändert sein Tempo oder seine Richtung.", "Oder er wird verformt."]],
+    ["II", "Nennen Sie ein weiteres Beispiel für das Wechselwirkungsprinzip.", ["Eine Rakete stößt Gase nach hinten aus und wird nach vorn beschleunigt.", "Weitere Beispiele: Rückstoß beim Sprung aus einem Boot, Abstoßen beim Schwimmen."]],
+    ["I", "Wie misst man eine Kraft?", ["Mit einem Federkraftmesser.", "Die Verlängerung der Feder ist proportional zur Kraft (hookesches Gesetz). Die Einheit ist Newton."]],
+    ["II", "Wozu dient die Kopfstütze bei einem Auffahrunfall von hinten?", ["Der Sitz schiebt den Körper nach vorn, der Kopf bleibt wegen seiner Trägheit zurück.", "Die Kopfstütze nimmt den Kopf mit und schützt so die Halswirbelsäule."]],
+    ["III", "Warum ist es günstig, dass sich ein Sicherheitsgurt beim Aufprall ein Stück dehnt?", ["Eine längere Bremszeit bedeutet bei gleichem Kraftstoß eine kleinere Kraft.", "Ein völlig starrer Gurt würde den Körper härter stoppen."]]
+  ] },
+{ id: "rad1", thema: "rad", titel: "Iod-131 in der Medizin",
+  sit: "Zur Behandlung einer Schilddrüsenüberfunktion bekommt eine Patientin radioaktives Iod-131. M1 zeigt, wie die Aktivität einer Probe mit der Zeit abnimmt.",
+  mat: () => `<figure class="fig"><figcaption>M1 <span>Zerfallsdiagramm einer Iod-131-Probe</span></figcaption><div class="bild">${svgZerfall()}</div></figure>`,
+  teile: [
+    ["Lesen Sie", "I", "die Halbwertszeit ab und erklären Sie den Begriff.", ["Die Halbwertszeit beträgt etwa 8 Tage: Von 800 MBq sind nach 8 Tagen noch 400 MBq übrig.", "Nach einer Halbwertszeit ist die Hälfte der ursprünglich vorhandenen Kerne zerfallen."]],
+    ["Bestimmen Sie", "II", "die Aktivität nach 40 Tagen.", ["40 Tage sind 5 Halbwertszeiten.", "800 → 400 → 200 → 100 → 50 → 25 MBq."]],
+    ["Stellen Sie", "II", `die Zerfallsgleichung auf. Iod-131 hat 53 Protonen und ist ein Betastrahler.`, [`${NK(131, 53, "I")} → ${NK(131, 54, "Xe")} + e⁻ (+ Antineutrino).`, "Im Kern wird ein Neutron zu einem Proton und einem Elektron. Die Ordnungszahl steigt um 1, die Massenzahl bleibt gleich."]],
+    ["Begründen Sie", "III", "warum man für die Therapie ein Nuklid mit kurzer Halbwertszeit wählt und warum die Patientin einige Tage auf einer abgeschirmten Station bleibt.", ["Bei kurzer Halbwertszeit wirkt die Strahlung gezielt und klingt nach wenigen Wochen ab.", "Die Schilddrüse nimmt Iod gezielt auf. Die Betastrahlung wirkt dort mit kurzer Reichweite.", "Anfangs ist die Aktivität hoch, und es tritt auch Gammastrahlung aus. Zum Schutz anderer bleibt die Patientin auf der Station, bis die Aktivität unter einen Grenzwert gesunken ist."]]
+  ],
+  nach: [
+    ["I", "Wie ist der Kern von Iod-131 aufgebaut?", ["53 Protonen und 131 − 53 = 78 Neutronen.", "Massenzahl = Protonen + Neutronen, Ordnungszahl = Anzahl der Protonen."]],
+    ["I", "Was sind Isotope?", ["Atome desselben Elements mit gleicher Protonenzahl, aber unterschiedlicher Neutronenzahl.", "Beispiel: Iod-127 ist stabil, Iod-131 ist radioaktiv."]],
+    ["II", "Wie kann man sich vor ionisierender Strahlung schützen?", ["Abstand halten, die Zählrate sinkt mit der Entfernung stark.", "Abschirmen, zum Beispiel mit Blei bei Gammastrahlung. Den Aufenthalt kurz halten und die Aktivität so gering wie möglich wählen."]],
+    ["II", "Kann man vorhersagen, wann ein bestimmter Iod-Kern zerfällt?", ["Nein, der Zerfall eines einzelnen Kerns ist zufällig.", "Die Halbwertszeit ist eine Aussage über sehr viele Kerne."]],
+    ["II", "Was ist die Nullrate, und warum muss man sie bei Messungen berücksichtigen?", ["Die Zählrate ohne Präparat, verursacht durch die Umgebungsstrahlung.", "Sie wird von den Messwerten abgezogen, damit nur die Strahlung des Präparats zählt."]]
+  ] },
+{ id: "rad2", thema: "rad", titel: "Welche Strahlung ist es?",
+  sit: "Zwei unbekannte Präparate X und Y werden mit einem Geiger-Müller-Zählrohr untersucht. Zwischen Präparat und Zählrohr werden nacheinander verschiedene Absorber gestellt (M1).",
+  mat: () => `<figure class="fig"><figcaption>M1 <span>Zählraten in Impulsen pro Minute</span></figcaption><div class="bild"><table class="tab"><tr><th>Absorber</th><th>Präparat X</th><th>Präparat Y</th></tr><tr><td>kein Absorber</td><td>620</td><td>540</td></tr><tr><td>Papier</td><td>615</td><td>25</td></tr><tr><td>3 mm Aluminium</td><td>70</td><td>22</td></tr><tr><td>5 cm Blei</td><td>21</td><td>20</td></tr></table></div><p class="zusatz">Nullrate: 20 Impulse pro Minute.</p></figure>`,
+  teile: [
+    ["Beschreiben Sie", "I", "wie man diese Messung durchführt.", ["Zuerst die Nullrate ohne Präparat messen.", "Das Präparat in festem Abstand zum Zählrohr aufstellen und jeweils gleich lange messen.", "Nacheinander Papier, Aluminium und Blei dazwischenstellen. Dabei den Strahlenschutz beachten."]],
+    ["Werten Sie", "II", "die Messung aus: Welche Strahlung sendet X, welche Y? Begründen Sie.", ["Y: Schon Papier senkt die Zählrate fast auf die Nullrate, also Alphastrahlung.", "X: Papier ändert kaum etwas (keine Alphastrahlung), Aluminium senkt stark (Betastrahlung).", "Hinter dem Aluminium bleiben etwa 50 Impulse über der Nullrate, die erst das Blei stoppt: X sendet zusätzlich Gammastrahlung."]],
+    ["Ordnen Sie", "I", "die drei Strahlungsarten nach ihrer Durchdringungsfähigkeit und nach ihrer ionisierenden Wirkung.", ["Durchdringungsfähigkeit: Alpha < Beta < Gamma.", "Ionisierende Wirkung umgekehrt: Alpha am stärksten, Gamma am schwächsten."]],
+    ["Erklären Sie", "II–III", "warum ein Alphastrahler außerhalb des Körpers wenig gefährlich ist, eingeatmet aber besonders gefährlich.", ["Außen: Alphastrahlung reicht in Luft nur wenige Zentimeter und wird von der obersten Hautschicht gestoppt.", "Innen: Sie gibt ihre ganze Energie auf kurzer Strecke an empfindliches Gewebe ab und ionisiert stark.", "Beispiel: Radon in der Kellerluft ist eine wichtige Ursache für Lungenkrebs."]]
+  ],
+  nach: [
+    ["I", "Was ist Alphastrahlung?", ["Heliumkerne aus 2 Protonen und 2 Neutronen.", "Beim Alphazerfall sinkt die Massenzahl um 4 und die Ordnungszahl um 2."]],
+    ["I", "Was ist Gammastrahlung?", ["Energiereiche elektromagnetische Strahlung aus dem Atomkern.", "Massenzahl und Ordnungszahl ändern sich dabei nicht."]],
+    ["II", "Wie funktioniert ein Geiger-Müller-Zählrohr?", ["Das Rohr ist mit Gas gefüllt, zwischen Draht und Wand liegt eine hohe Spannung.", "Strahlung ionisiert das Gas, kurz fließt ein Strom. Dieser Impuls wird gezählt und ist oft als Knacken zu hören."]],
+    ["II", "Erklären Sie Kernspaltung und Kettenreaktion.", ["Ein Neutron trifft einen Uran-235-Kern, der in zwei mittelschwere Kerne zerfällt. Dabei werden Energie und 2 bis 3 Neutronen frei.", "Diese Neutronen können weitere Kerne spalten. Im Kraftwerk wird die Kettenreaktion mit Steuerstäben kontrolliert."]],
+    ["II", "Woher kommt die natürliche Umgebungsstrahlung?", ["Radon aus dem Boden, Gestein und Baustoffe, kosmische Strahlung, radioaktive Stoffe in der Nahrung wie Kalium-40.", "In Deutschland sind das im Mittel etwa 2 Millisievert pro Jahr."]]
+  ] },
+{ id: "kli1", thema: "kli", titel: "Die Energiebilanz der Erde",
+  sit: "M1 zeigt vereinfacht, was mit der Sonnenstrahlung geschieht, die auf die Erde trifft. Die Prozentangaben sind Mittelwerte und beziehen sich auf die einfallende Sonnenstrahlung.",
+  mat: () => `<figure class="fig"><figcaption>M1 <span>Vereinfachte Energiebilanz</span></figcaption><div class="bild">${svgBilanz()}</div><ul class="legende"><li><b>1</b>Sonnenstrahlung, vor allem sichtbares Licht (100 %)</li><li><b>2</b>von Wolken, Luft und hellen Flächen reflektiert (etwa 30 %)</li><li><b>3</b>von Atmosphäre und Boden absorbiert (etwa 70 %)</li><li><b>4</b>Wärmestrahlung der Erdoberfläche, teils ins All, teils von Treibhausgasen absorbiert</li><li><b>5</b>Gegenstrahlung der Treibhausgase zum Boden</li></ul></figure>`,
+  teile: [
+    ["Beschreiben Sie", "I", "anhand von M1 den Weg der Sonnenstrahlung.", ["Etwa 30 % werden von Wolken, Luft und hellen Flächen ins All reflektiert.", "Etwa 70 % werden von Atmosphäre und Erdoberfläche absorbiert und erwärmen sie.", "Die Erde gibt die Energie als Wärmestrahlung (Infrarot) wieder ab."]],
+    ["Erklären Sie", "II", "den Begriff Albedo. Beschreiben Sie, wie sich die Albedo ändert, wenn Meereis schmilzt.", ["Die Albedo ist das Rückstrahlvermögen, also der Anteil der reflektierten Strahlung. Die Erde hat im Mittel etwa 0,3.", "Schnee und Eis reflektieren viel (bis etwa 0,8), offenes Meer wenig (unter 0,1).", "Schmilzt das Eis, sinkt die Albedo, und es wird mehr Strahlung absorbiert."]],
+    ["Erklären Sie", "II", "den natürlichen Treibhauseffekt. Ohne ihn läge die mittlere Temperatur bei etwa −18 °C statt bei etwa +15 °C.", ["Sichtbares Sonnenlicht gelangt größtenteils durch die Atmosphäre.", "Die erwärmte Erdoberfläche strahlt langwellige Infrarotstrahlung ab.", "Wasserdampf, CO₂ und Methan absorbieren einen Teil davon und strahlen in alle Richtungen, auch zurück zum Boden.", "Das Strahlungsgleichgewicht stellt sich erst bei einer höheren Bodentemperatur ein."]],
+    ["Erläutern Sie", "III", "die Eis-Albedo-Rückkopplung und ordnen Sie sie als positive oder negative Rückkopplung ein.", ["Erwärmung → Eis schmilzt → Albedo sinkt → mehr Absorption → weitere Erwärmung.", "Die Wirkung verstärkt ihre eigene Ursache. Das ist eine positive Rückkopplung."]]
+  ],
+  nach: [
+    ["I", "Was bedeutet Strahlungsgleichgewicht?", ["Die Erde strahlt im Mittel genauso viel Energie ab, wie sie von der Sonne aufnimmt.", "Dann bleibt die mittlere Temperatur gleich."]],
+    ["II", "Warum sind Stickstoff und Sauerstoff keine Treibhausgase, CO₂ aber schon?", ["N₂ und O₂ absorbieren Infrarotstrahlung kaum.", "CO₂, H₂O und CH₄ werden durch Infrarot zu Schwingungen angeregt und absorbieren es dabei."]],
+    ["II", "Was versteht man unter dem menschengemachten Treibhauseffekt?", ["Durch das Verbrennen von Kohle, Öl und Gas und durch Abholzung steigt der CO₂-Anteil: vor der Industrialisierung etwa 280 ppm, heute über 420 ppm.", "Mehr Wärmestrahlung wird zurückgehalten, das Gleichgewicht verschiebt sich zu höherer Temperatur."]],
+    ["III", "Nennen Sie ein Beispiel für eine negative Rückkopplung im Klimasystem.", ["Wird die Erde wärmer, strahlt sie mehr Wärmestrahlung ab. Das bremst die Erwärmung.", "Andere Beispiele zählen auch, wenn sie begründet werden."]],
+    ["I", "Ordnen Sie nach der Wellenlänge: Infrarot, Röntgenstrahlung, sichtbares Licht, Mobilfunk.", ["Röntgenstrahlung < sichtbares Licht < Infrarot < Mobilfunk.", "Alle sind elektromagnetische Strahlung, sie unterscheiden sich in der Wellenlänge."]]
+  ] },
+{ id: "kli2", thema: "kli", titel: "Dämmen oder Wärmepumpe?",
+  sit: "Familie Peters wohnt in einem ungedämmten Altbau und will Heizkosten und CO₂ sparen. M1 zeigt die Wärmeleitfähigkeit einiger Stoffe, M2 eine Angabe zur Wärmepumpe.",
+  mat: () => `<figure class="fig"><figcaption>M1 <span>Wärmeleitfähigkeit λ in W/(m·K)</span></figcaption><div class="bild"><table class="tab"><tr><th>Stoff</th><th>λ</th></tr><tr><td>Kupfer</td><td>380</td></tr><tr><td>Beton</td><td>2,1</td></tr><tr><td>Fensterglas</td><td>1,0</td></tr><tr><td>Ziegel</td><td>0,8</td></tr><tr><td>Holz</td><td>0,13</td></tr><tr><td>Styropor</td><td>0,035</td></tr><tr><td>ruhende Luft</td><td>0,026</td></tr></table></div></figure><figure class="fig"><figcaption>M2 <span>Angabe des Herstellers</span></figcaption><p>Eine Luft-Wasser-Wärmepumpe liefert aus 1 kWh elektrischer Energie etwa 3,5 kWh Wärme.</p></figure>`,
+  teile: [
+    ["Nennen Sie", "I", "die drei Arten des Wärmetransports mit je einem Beispiel am Haus.", ["Wärmeleitung: durch Wände und Fensterglas nach außen.", "Konvektion: Warme Luft steigt am Heizkörper auf, kalte Luft zieht durch Ritzen herein.", "Wärmestrahlung: Heizkörper und Wände strahlen Infrarot ab, auch durch die Fenster nach draußen."]],
+    ["Begründen Sie", "II", "mit M1, warum gute Dämmstoffe viel eingeschlossene Luft enthalten.", ["Ruhende Luft leitet Wärme sehr schlecht (0,026 W/(m·K)).", "Kleine, abgeschlossene Poren verhindern, dass sich die Luft bewegt. So gibt es auch keine Konvektion."]],
+    ["Erklären Sie", "II–III", "warum die Wärmepumpe aus M2 nicht gegen den Energieerhaltungssatz verstößt.", ["Die 3,5 kWh Wärme bestehen aus 1 kWh elektrischer Energie und etwa 2,5 kWh aus der Außenluft.", "Die Pumpe erzeugt keine Energie. Sie bringt Wärme aus der kalten Umgebung auf ein höheres Temperaturniveau.", "Dazu verdampft ein Kältemittel bei niedriger Temperatur, wird verdichtet und kondensiert im Haus."]],
+    ["Beurteilen Sie", "III", "womit die Familie zuerst anfangen sollte: mit der Dämmung oder mit der Wärmepumpe.", ["Dämmung zuerst senkt den Wärmebedarf dauerhaft.", "Danach reicht eine kleinere Wärmepumpe, und sie arbeitet mit niedriger Heiztemperatur effizienter.", "Eine andere Reihenfolge ist vertretbar, wenn sie begründet wird, etwa mit den Kosten oder einer defekten alten Heizung."]]
+  ],
+  nach: [
+    ["I", "Was bedeutet Temperatur im Teilchenmodell, und was ist der absolute Nullpunkt?", ["Je höher die Temperatur, desto schneller bewegen sich die Teilchen im Mittel.", "Der absolute Nullpunkt liegt bei −273,15 °C = 0 K. Kälter geht es nicht."]],
+    ["II", "Was passiert energetisch beim Sieden und beim Kondensieren?", ["Beim Sieden nimmt der Stoff Energie auf, ohne dass seine Temperatur steigt.", "Beim Kondensieren gibt er diese Energie wieder ab. Genau das nutzt die Wärmepumpe."]],
+    ["II", "Nennen Sie zwei erneuerbare Energiequellen und ein Problem bei ihrer Nutzung.", ["Zum Beispiel Wind, Sonne, Biomasse oder Wasserkraft.", "Problem: Wind und Sonne liefern schwankend. Man braucht Speicher und gut ausgebaute Netze."]],
+    ["II", "Worin unterscheiden sich Solarthermie und Photovoltaik?", ["Solarthermie: Kollektoren erwärmen mit der Sonnenstrahlung direkt Wasser.", "Photovoltaik: Solarzellen wandeln Licht in elektrische Energie um."]],
+    ["III", "Warum heizt sich ein geparktes Auto in der Sonne so stark auf?", ["Sonnenlicht dringt durch die Scheiben und wird innen absorbiert.", "Die warme Luft kann nicht entweichen, es gibt keine Konvektion nach außen. Zudem lässt Glas langwellige Wärmestrahlung schlechter durch."]]
+  ] }
+];
+
+/* ---------- allgemeines Grundwissen ---------- */
+const GRUND = [
+  ["I", "Warum entsteht hinter einem Gegenstand im Licht ein Schatten?", ["Licht breitet sich geradlinig aus.", "Der Gegenstand hält das Licht ab, dahinter kommt keins an."]],
+  ["I", "Wie lautet das Reflexionsgesetz?", ["Einfallswinkel = Reflexionswinkel, beide gemessen zum Lot."]],
+  ["II", "Warum sieht ein Strohhalm im Wasserglas geknickt aus?", ["Licht wird beim Übergang von Wasser in Luft gebrochen und ändert seine Richtung.", "Das Auge verfolgt die Strahlen geradlinig zurück, der Halm erscheint an einer anderen Stelle."]],
+  ["II", "Warum hat ein Rucksack breite Gurte?", ["Druck ist Kraft durch Fläche: p = F / A.", "Breite Gurte verteilen die Kraft auf eine größere Fläche, der Druck auf die Schultern sinkt."]],
+  ["II", "Warum schwimmt ein Stück Holz, während ein Eisennagel untergeht?", ["Holz hat eine kleinere Dichte als Wasser, Eisen eine größere.", "Dichte ρ = m / V. Wasser hat etwa 1 g/cm³."]],
+  ["I", "Was ist Schall, und warum gibt es im Weltall keinen Schall?", ["Schall ist eine Schwingung, die sich in einem Stoff ausbreitet, in Luft mit etwa 340 m/s.", "Im Vakuum fehlen die Teilchen, die schwingen könnten."]],
+  ["I", "Beschreiben Sie die drei Aggregatzustände im Teilchenmodell.", ["Fest: Die Teilchen sitzen auf festen Plätzen und schwingen nur.", "Flüssig: Die Teilchen liegen dicht, sind aber gegeneinander beweglich.", "Gasförmig: Die Teilchen sind weit voneinander entfernt und frei beweglich."]],
+  ["I", "Nennen Sie die Einheiten von Kraft, Energie, Leistung, Spannung und Widerstand.", ["Newton (N), Joule (J), Watt (W), Volt (V), Ohm (Ω)."]],
+  ["II", "Erklären Sie das Hebelgesetz an einem Beispiel.", ["Kraft mal Kraftarm ist auf beiden Seiten gleich: F₁ · a₁ = F₂ · a₂.", "Beispiel: Mit einer langen Brechstange braucht man weniger Kraft."]],
+  ["II", "Warum haben Brücken Dehnungsfugen?", ["Stoffe dehnen sich beim Erwärmen aus und ziehen sich beim Abkühlen zusammen.", "Ohne Fugen entstünden große Spannungen und Risse."]],
+  ["I", "Welche Stoffe werden von einem Magneten angezogen?", ["Eisen, Nickel und Kobalt und ihre Legierungen, zum Beispiel Stahl.", "Aluminium, Kupfer, Holz und Kunststoff nicht."]],
+  ["II", "Warum misst man in einem Versuch mehrmals?", ["Jede Messung hat Ungenauigkeiten.", "Der Mittelwert mehrerer Messungen ist zuverlässiger, und Ausreißer fallen auf."]],
+  ["II", "Warum hört man den Donner später, als man den Blitz sieht?", ["Licht ist fast eine Million Mal schneller als Schall.", "Pro 3 Sekunden Abstand ist das Gewitter etwa 1 km entfernt."]]
+];
+
+/* ---------- Zustand ---------- */
+const gespeichert = laden();
+const S = {
+  view: "start", themen: Array.isArray(gespeichert.themen) ? gespeichert.themen.filter(themaVon).slice(0, 2) : [],
+  vorb: [30, 15, 5, 0].includes(gespeichert.vorb) ? gespeichert.vorb : 30, vorlesen: !!gespeichert.vorlesen,
+  laeufe: Array.isArray(gespeichert.laeufe) ? gespeichert.laeufe.slice(0, 20) : [],
+  offen: null, aufgabe: null, vEnde: 0, gongt: false, t0: 0, notiz: "", teilW: {}, offenT: {}, fragen: [], fi: 0, fragW: {}, fragOffen: false, abbruch: false
+};
+
+/* ---------- Uhr und Ton ---------- */
+let wake = null;
+function wachHalten() { try { navigator.wakeLock && navigator.wakeLock.request("screen").then(w => wake = w).catch(() => {}); } catch (e) {} }
+function wachLassen() { try { wake && wake.release(); } catch (e) {} wake = null; }
+let ac = null;
+function gong() {
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    const t = ac.currentTime;
+    [[392, .5], [523.25, .35], [784, .15]].forEach(([f, v]) => { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = f; o.type = "sine"; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * .4, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + 2.6); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + 2.7); });
+  } catch (e) {}
+}
+function sag(txt) {
+  if (!S.vorlesen) return;
+  try { const d = document.createElement("div"); d.innerHTML = txt; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(d.textContent); u.lang = "de-DE"; u.rate = .95; speechSynthesis.speak(u); } catch (e) {}
+}
+const mmss = ms => { const s = Math.max(0, Math.round(ms / 1000)); return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0"); };
+setInterval(() => {
+  const z = $("[data-uhr]"); if (!z) return;
+  const art = z.dataset.uhr, b = $("[data-balken]");
+  if (art === "ab") {
+    const rest = S.vEnde - Date.now();
+    z.textContent = mmss(rest); z.classList.toggle("knapp", rest < 5 * 60000);
+    if (b) b.firstElementChild.style.width = (100 * (1 - rest / (S.vorb * 60000))).toFixed(1) + "%";
+    if (rest <= 0 && !S.gongt) { S.gongt = true; gong(); const m = $("#zeit-um"); if (m) m.hidden = false; }
+  } else if (art === "auf") {
+    const lauf = Date.now() - S.t0; z.textContent = mmss(lauf);
+    if (b) { b.firstElementChild.style.width = Math.min(100, lauf / 9000).toFixed(1) + "%"; b.classList.toggle("ueber", lauf > 15 * 60000); }
+  }
+}, 250);
+
+/* ---------- Bausteine ---------- */
+const marke = `<div class="marke"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="13" fill="none" stroke="var(--teal)" stroke-width="2"/><path d="M8 17l4 4 8-11" fill="none" stroke="var(--orange)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>MSA extern · Physik mündlich</span></div>`;
+const SCHRITTE = ["Aufgabe", "Vorbereitung", "Vortrag", "Gespräch", "Auswertung"];
+function rail(i) { return `<ol class="rail" aria-label="Ablauf">${SCHRITTE.map((s, k) => `<li class="${k < i ? "done" : k === i ? "jetzt" : ""}"${k === i ? ' aria-current="step"' : ""}>${s}</li>`).join("")}</ol>`; }
+function kopfPruef(i) {
+  return `<div class="kopf">${marke}<button class="btn leise" data-act="abbrechen">${S.abbruch ? "Wirklich abbrechen? Tippe noch einmal" : "Prüfung abbrechen"}</button></div>${rail(i)}`;
+}
+function blatt(a) {
+  const th = themaVon(a.thema);
+  return `<article class="blatt" aria-label="Aufgabenblatt">
+    <div class="blatt-kopf"><span>Mündliche Prüfung · MSA extern · Physik</span><span>Schwerpunktthema: ${th.name}</span></div>
+    <h2>${a.titel}</h2><p class="sit">${a.sit}</p>${a.mat()}
+    <ol class="teile">${a.teile.map(t => `<li><b>${t[0]}</b> ${t[2]}<span class="afb">AFB ${t[1]}</span></li>`).join("")}</ol>
+    <p class="blatt-fuss">Bereiten Sie einen zusammenhängenden Vortrag von etwa 5 Minuten vor. Anschließend führt der Ausschuss mit Ihnen ein Prüfungsgespräch.</p>
+  </article>`;
+}
+function erwListe(e) { return `<div class="erw"><div class="lbl">Erwartung</div><ul>${e.map(x => `<li>${x}</li>`).join("")}</ul></div>`; }
+function bewert(key, wert) {
+  const opt = [[2, "Konnte ich"], [1, "Teilweise"], [0, "Noch nicht"]];
+  return `<div class="bewert" role="group" aria-label="Selbsteinschätzung"><span class="lbl">Wie lief es?</span>${opt.map(([w, l]) => `<button class="bw" data-act="bw" data-k="${key}" data-w="${w}" aria-pressed="${wert === w}">${l}</button>`).join("")}</div>`;
+}
+const rechnenPunkte = n => `<span class="rechnen" aria-label="${["", "wenig", "mittel", "viel"][n]}">${[1, 2, 3].map(k => `<i class="${k <= n ? "an" : ""}"></i>`).join("")}</span>`;
+
+/* ---------- Ansichten ---------- */
+function vStart() {
+  const gew = S.themen.map(themaVon);
+  const zeilen = [0, 1].map(i => gew[i]
+    ? `<div class="wahl-zeile"><span class="nr">${THEMEN.indexOf(gew[i]) + 1}</span><div><b style="font-family:var(--f-display)">${gew[i].name}</b><div class="mute" style="font-size:15px">${gew[i].kurz}</div></div></div>`
+    : `<div class="wahl-zeile leer"><span class="nr">${i + 1}</span><span class="mute">Noch kein Thema gewählt</span></div>`).join("");
+  const verlauf = S.laeufe.length ? `<table class="verlauf"><tbody>${S.laeufe.slice(0, 6).map(l => { const a = AUFGABEN.find(x => x.id === l.a); return `<tr><td>${new Date(l.d).toLocaleDateString("de-DE", { day: "numeric", month: "short" })}</td><td>${a ? a.titel : "Aufgabe"}<div class="mute" style="font-size:14px">${a ? themaVon(a.thema).name : ""}</div></td><td>${l.p} %</td></tr>`; }).join("")}</tbody></table>` : `<p class="mute">Hier erscheinen deine Durchgänge, sobald du eine Probeprüfung abgeschlossen hast.</p>`;
+  return `<div class="kopf">${marke}</div>
+  <section class="hero">
+    <div><div class="eyebrow">Probeprüfung zum Selbstüben</div><h1 style="margin-top:10px">Die mündliche Prüfung in Physik</h1>
+      <p class="lede">So läuft die mündliche Physikprüfung für Externe in Hamburg ab, Schritt für Schritt nachgespielt. Du ziehst eine Aufgabe, bereitest dich mit der echten Zeit vor, hältst deinen Vortrag laut und beantwortest danach die Fragen des Ausschusses.</p>
+      <div class="cta" style="margin-top:22px"><button class="btn prim gross" data-act="ziehen">Probeprüfung starten</button><button class="btn" data-act="themen">${S.themen.length === 2 ? "Themen ändern" : "Themen auswählen"}</button></div>
+      <p class="klein-hinweis" style="margin-top:12px">${S.themen.length === 2 ? "Die Aufgabe kommt aus einem deiner beiden Themen." : "Solange du keine zwei Themen gewählt hast, kommt die Aufgabe aus allen sechs."}</p>
+    </div>
+    <div class="ablauf-wrap"><h3>Der Prüfungstag</h3><ol class="ablauf">
+      <li><span class="zeit">bei der Anmeldung</span><b>Zwei Schwerpunktthemen angeben</b><span class="tag tag-belegt">belegt</span><p>Für die Prüfung im Sommer 2027 bis zum 1. Februar.</p></li>
+      <li><span class="zeit">ein Tag</span><b>Alle mündlichen Prüfungen</b><span class="tag tag-belegt">belegt</span><p>In der Regel an einem einzigen Tag, Physik ist eine davon.</p></li>
+      <li><span class="zeit">bis zu 30 min</span><b>Aufgabe vorbereiten</b><span class="tag tag-belegt">belegt</span><p>Die Prüfungsordnung erlaubt eine Vorbereitungszeit von bis zu 30 Minuten.</p></li>
+      <li><span class="zeit">etwa 5 min</span><b>Eigener Vortrag zur Aufgabe</b><span class="tag tag-annahme">angenommen</span><p>Üblicher Einstieg, wie in den Musteraufgaben der Behörde.</p></li>
+      <li><span class="zeit">etwa 10 min</span><b>Prüfungsgespräch</b><span class="tag tag-annahme">angenommen</span><p>Nachfragen zur Aufgabe, zum zweiten Thema und zum Grundwissen.</p></li>
+      <li><span class="zeit">zusammen ca. 15 min</span><b>Drei Lehrkräfte prüfen</b><span class="tag tag-belegt">belegt</span><p>Eine führt das Gespräch, eine schreibt Protokoll, alle dürfen fragen. Oft zu zweit mit einem anderen Prüfling.</p></li>
+    </ol></div>
+  </section>
+
+  <section class="bereich"><div class="kopfzeile"><h2>Deine Themen</h2><p class="mute">Zwei von sechs, dazu allgemeines Grundwissen.</p></div>
+    <div class="stack"><div class="wahl">${zeilen}</div><div><button class="btn" data-act="themen">${S.themen.length ? "Themen ändern" : "Hilfe bei der Themenwahl"}</button></div></div></section>
+
+  <section class="bereich"><div class="kopfzeile"><h2>Einstellungen</h2><p class="mute">Unter Prüfungsbedingungen: 30 Minuten.</p></div>
+    <div class="einst">
+      <div class="einst-gruppe"><span class="lbl" id="l-vorb">Vorbereitungszeit</span><div class="row" role="group" aria-labelledby="l-vorb">${[[30, "30 min"], [15, "15 min"], [5, "5 min"], [0, "ohne Uhr"]].map(([v, l]) => `<button class="chip" data-act="vorb" data-v="${v}" aria-pressed="${S.vorb === v}">${l}</button>`).join("")}</div></div>
+      <label class="schalter" for="vorlesen"><input type="checkbox" id="vorlesen" ${S.vorlesen ? "checked" : ""}> Fragen des Ausschusses vorlesen lassen</label>
+    </div></section>
+
+  <section class="bereich"><div class="kopfzeile"><h2>Gezielt üben</h2><p class="mute">Zwei Aufgaben je Thema. Tippe eine an, um direkt mit ihr zu beginnen.</p></div>
+    <div class="aufg-liste">${THEMEN.map(t => `<div class="aufg-thema"><h3>${t.name}</h3>${AUFGABEN.filter(a => a.thema === t.id).map(a => `<button class="aufg-link" data-act="direkt" data-id="${a.id}"><span class="pfeil">→</span>${a.titel}</button>`).join("")}</div>`).join("")}</div></section>
+
+  <section class="bereich"><div class="kopfzeile"><h2>Deine Durchgänge</h2><p class="mute">Nur auf diesem Gerät gespeichert.</p></div><div>${verlauf}</div></section>
+
+  <section class="bereich"><div class="kopfzeile"><h2>Physik oder Chemie?</h2><p class="mute">Was für die Entscheidung feststeht.</p></div>
+    <div><div class="fakten">
+      <div><b>Eines von beiden ist Pflicht</b>Alle Prüflinge werden mündlich in Physik oder in Chemie geprüft. Ohne eines der beiden Fächer geht es nicht.</div>
+      <div><b>Gleich lang, gleich gewertet</b>Etwa 15 Minuten. Die Note zählt wie jedes andere Fach und kann Schwächen ausgleichen: Ein „gut“ gleicht ein „mangelhaft“ aus.</div>
+      <div><b>Nur mündlich: freie Themenwahl</b>Wer Physik nicht schriftlich schreibt, kann alle sechs Physikthemen für die mündliche Prüfung wählen.</div>
+    </div>
+    <p class="quellen">Grundlage: <a href="https://zsj.hamburg.de/wp-content/uploads/sites/876/2026/02/RH-26-27-final-B1-EP-inkl-FB_PSE-2026-02-17.pdf" target="_blank" rel="noopener">Regelungsheft MSA Externe Winter 2026 / Sommer 2027</a> und die Hamburger Externenprüfungsordnung (§ 11, § 22, § 24). Die Aufgaben hier sind eigene Übungsaufgaben, keine Originalaufgaben.</p></div></section>`;
+}
+
+function vThemen() {
+  const n = S.themen.length;
+  return `<div class="kopf">${marke}<button class="btn" data-act="start">Zurück zur Übersicht</button></div>
+  <div class="eyebrow">Themenwahl</div><h1 style="margin-top:8px">Welche zwei Themen passen zu dir?</h1>
+  <p class="lede" style="margin-top:10px;max-width:40em">Zu deinen zwei Themen musst du dich umfassend auskennen. Unten steht, was dazugehört. Wähle zwei aus, die Auswahl bleibt auf diesem Gerät gespeichert.</p>
+  <p class="fortschritt" style="margin-top:14px">${n} von 2 gewählt</p>
+  <div class="themen">${THEMEN.map((t, i) => { const g = S.themen.includes(t.id); const voll = n >= 2 && !g; return `<article class="thema ${g ? "gewaehlt" : ""}">
+    <div class="thema-kopf"><span class="nr">${i + 1}</span><div class="txt"><h3>${t.name}</h3><p class="kurz">${t.kurz}</p><div class="thema-meta"><span>Rechnen ${rechnenPunkte(t.rechnen)}</span><span>${t.teil.length} Teilbereiche</span></div></div>
+    <div class="thema-aktion"><button class="btn ${g ? "prim" : ""}" data-act="waehle" data-id="${t.id}" ${voll ? "disabled" : ""} aria-pressed="${g}">${g ? "Gewählt" : voll ? "Zwei gewählt" : "Wählen"}</button></div></div>
+    <div class="thema-body"><div><span class="lbl">Das gehört dazu</span><ul>${t.teil.map(x => `<li>${x}</li>`).join("")}</ul></div>
+    <div class="stack" style="gap:10px"><div><span class="lbl">Fachbegriffe</span><p style="margin-top:4px">${t.begriffe}</p></div><div><span class="lbl">Passt, wenn</span><p style="margin-top:4px">${t.passt}</p></div></div></div></article>`; }).join("")}</div>
+  <div class="tipp"><b>Tipp für die Wahl:</b> Nimm ein Thema, bei dem du sicher rechnest, und eines, bei dem du gut erklären kannst. Dann kannst du im Gespräch in beide Richtungen punkten. Die Wahl ist erst mit der Anmeldung verbindlich, probiere also ruhig Aufgaben aus mehreren Themen aus.</div>
+  <div class="cta" style="margin-top:22px"><button class="btn prim gross" data-act="ziehen" ${n === 2 ? "" : "disabled"}>Mit diesen Themen üben</button><button class="btn" data-act="start">Zurück</button></div>`;
+}
+
+function vZiehen() {
+  return `${kopfPruef(0)}<section class="ziehen"><div class="eyebrow">Im Vorbereitungsraum</div><h1 style="margin-top:8px">Ziehen Sie eine Aufgabe</h1>
+  <p class="mute">${S.themen.length === 2 ? "Die Aufgaben stammen aus Ihren beiden Schwerpunktthemen: " + S.themen.map(id => themaVon(id).name).join(" und ") + "." : "Die Aufgabe kommt aus einem der sechs Themen."} ${S.vorb ? `Danach haben Sie ${S.vorb} Minuten Zeit.` : "Die Vorbereitung läuft ohne Uhr."}</p>
+  <div class="stapel">${[0, 1, 2].map(i => `<button class="umschlag" data-act="nimm" aria-label="Aufgabe ${i + 1} ziehen"><span>Aufgabe</span></button>`).join("")}</div></section>`;
+}
+
+function vVorb() {
+  const a = S.aufgabe;
+  return `${kopfPruef(1)}<div class="pruef"><div>${blatt(a)}</div>
+  <aside class="seite oben">
+    <div class="uhr"><div class="lbl">${S.vorb ? "Vorbereitungszeit" : "Vorbereitung ohne Uhr"}</div><div class="zahl" ${S.vorb ? 'data-uhr="ab"' : ""}>${S.vorb ? mmss(S.vEnde - Date.now()) : "frei"}</div>${S.vorb ? '<div class="balken" data-balken><i></i></div>' : ""}</div>
+    <div class="meldung" id="zeit-um" ${S.gongt ? "" : "hidden"}>Die Vorbereitungszeit ist um. Bitte kommen Sie in den Prüfungsraum.</div>
+    <div class="notiz"><label for="notiz">Stichwortzettel</label><textarea id="notiz" placeholder="Stichworte für deinen Vortrag. Papier geht genauso gut.">${S.notiz.replace(/</g, "&lt;")}</textarea></div>
+    <button class="btn prim gross" data-act="vortrag">In den Prüfungsraum</button>
+    <p class="hinweis-box">Plane für jede Teilaufgabe ein bis zwei Sätze und den Rechenweg. Ob ein Taschenrechner erlaubt ist, steht in der echten Prüfung auf dem Aufgabenblatt.</p>
+  </aside></div>`;
+}
+
+function vVortrag() {
+  const a = S.aufgabe;
+  return `${kopfPruef(2)}<div class="pruef"><div>
+    <div class="schritt-kopf"><div class="eyebrow">Im Prüfungsraum</div><h2 style="margin-top:6px">Ihr Vortrag</h2><p>Die Prüferin sagt: „Stellen Sie uns bitte Ihre Ergebnisse vor.“ Trage jetzt laut vor, so als säße der Ausschuss vor dir, etwa 5 Minuten. Decke erst danach die Erwartungen auf und schätze dich ehrlich ein.</p></div>
+    ${a.teile.map((t, i) => `<div class="punkt"><p class="frage"><b>${String.fromCharCode(97 + i)})</b> <b>${t[0]}</b> ${t[2]} <span class="afb">AFB ${t[1]}</span></p>
+      ${S.offenT[i] ? erwListe(t[3]) + bewert("t" + i, S.teilW["t" + i]) : `<div class="row" style="margin-top:12px"><button class="btn" data-act="zeigT" data-i="${i}">Erwartung aufdecken</button></div>`}</div>`).join("")}
+    <div class="cta" style="margin-top:20px"><button class="btn prim gross" data-act="gespraech">Zum Prüfungsgespräch</button></div>
+  </div>
+  <aside class="seite">
+    <div class="uhr"><div class="lbl">Seit Beginn der Prüfung</div><div class="zahl" data-uhr="auf">${mmss(Date.now() - S.t0)}</div><div class="balken" data-balken><i></i></div><p class="klein-hinweis" style="margin-top:8px">Ziel: etwa 15 Minuten für Vortrag und Gespräch.</p></div>
+    <div class="notiz"><span class="lbl" style="font:600 14px var(--f-display);color:var(--mute);display:block;margin-bottom:8px">Dein Stichwortzettel</span><div class="notiz-fest">${S.notiz ? S.notiz.replace(/</g, "&lt;") : '<span class="mute">Keine Notizen.</span>'}</div></div>
+    <details class="punkt"><summary style="cursor:pointer;font:600 15px var(--f-display)">Aufgabenblatt ansehen</summary><div style="margin-top:12px">${blatt(a)}</div></details>
+  </aside></div>`;
+}
+
+function baueFragen(a) {
+  const eigene = mischen(a.nach).slice(0, 4).map(n => ({ wer: 1, afb: n[0], f: n[1], e: n[2] }));
+  let andere;
+  if (S.themen.length === 2 && S.themen.includes(a.thema)) andere = S.themen.find(t => t !== a.thema);
+  else andere = mischen(THEMEN.filter(t => t.id !== a.thema))[0].id;
+  const pool = AUFGABEN.filter(x => x.thema === andere).flatMap(x => x.nach);
+  const z = mischen(pool)[0];
+  const zweit = { wer: 0, afb: z[0], f: z[1], e: z[2], ein: S.themen.length === 2 ? `Sie haben als zweites Schwerpunktthema „${themaVon(andere).name}“ angegeben.` : `Eine Frage aus einem anderen Gebiet, „${themaVon(andere).name}“:` };
+  const g = mischen(GRUND)[0];
+  const grund = { wer: 2, afb: g[0], f: g[1], e: g[2], ein: "Zum Abschluss noch eine Frage zum allgemeinen Grundwissen." };
+  return [eigene[0], eigene[1], eigene[2], zweit, eigene[3], grund];
+}
+
+function vGespraech() {
+  const q = S.fragen[S.fi], letzte = S.fi === S.fragen.length - 1;
+  const plaetze = [["Vorsitz", "leitet die Prüfung"], ["Prüferin", "führt das Gespräch"], ["Beisitz", "schreibt Protokoll"]];
+  const w = S.fragW[S.fi];
+  return `${kopfPruef(3)}<div class="pruef"><div>
+    <div class="ausschuss" aria-label="Fachprüfungsausschuss">${plaetze.map((p, i) => `<div class="platz ${q.wer === i ? "spricht" : ""}"><b>${p[0]}</b><span>${p[1]}</span></div>`).join("")}</div>
+    <div class="rede" aria-live="polite"><div class="row" style="justify-content:space-between;margin-bottom:6px"><div class="wer">${plaetze[q.wer][0]} fragt</div><span class="fortschritt">Frage ${S.fi + 1} von ${S.fragen.length}</span></div>
+      ${q.ein ? `<p class="einleitung">${q.ein}</p>` : ""}<p class="frage">${q.f} <span class="afb">AFB ${q.afb}</span></p>
+      ${S.fragOffen ? erwListe(q.e) + bewert("f" + S.fi, w) : `<p class="mute" style="margin-top:14px">Antworte laut in ganzen Sätzen. Danach deckst du die Erwartung auf.</p><div class="row" style="margin-top:12px"><button class="btn" data-act="zeigF">Erwartung aufdecken</button>${S.vorlesen ? '<button class="btn leise" data-act="nochmal">Frage noch einmal hören</button>' : ""}</div>`}
+    </div>
+    <div class="cta" style="margin-top:18px"><button class="btn prim gross" data-act="weiter" ${S.fragOffen && w !== undefined ? "" : "disabled"}>${letzte ? "Prüfung beenden" : "Nächste Frage"}</button>${S.fragOffen && w === undefined ? '<span class="klein-hinweis">Schätze dich zuerst ein.</span>' : ""}</div>
+  </div>
+  <aside class="seite">
+    <div class="uhr"><div class="lbl">Seit Beginn der Prüfung</div><div class="zahl" data-uhr="auf">${mmss(Date.now() - S.t0)}</div><div class="balken" data-balken><i></i></div><p class="klein-hinweis" style="margin-top:8px">Nach etwa 15 Minuten beendet der Vorsitz die Prüfung.</p></div>
+    <details class="punkt"><summary style="cursor:pointer;font:600 15px var(--f-display)">Aufgabenblatt ansehen</summary><div style="margin-top:12px">${blatt(S.aufgabe)}</div></details>
+    <p class="hinweis-box">Wenn du etwas nicht weißt, sag es offen und erkläre, was du dazu weißt. Das wirkt besser als Schweigen.</p>
+  </aside></div>`;
+}
+
+function auswertung() {
+  const a = S.aufgabe, posten = [];
+  a.teile.forEach((t, i) => posten.push({ art: "Vortrag", txt: `${String.fromCharCode(97 + i)}) ${t[0]} ${t[2]}`, afb: t[1], w: S.teilW["t" + i], e: t[3] }));
+  S.fragen.forEach((q, i) => posten.push({ art: "Gespräch", txt: q.f, afb: q.afb, w: S.fragW[i], e: q.e }));
+  const bew = posten.map(p => p.w === undefined ? 0 : p.w);
+  const p = Math.round(100 * bew.reduce((s, x) => s + x, 0) / (2 * posten.length));
+  const afbGruppe = s => s.includes("III") ? "III" : s.includes("II") ? "II" : "I";
+  const gruppen = ["I", "II", "III"].map(g => { const ps = posten.filter(x => afbGruppe(x.afb) === g); const sum = ps.reduce((s, x) => s + (x.w || 0), 0); return { g, n: ps.length, pr: ps.length ? Math.round(100 * sum / (2 * ps.length)) : null }; });
+  return { posten, p, gruppen };
+}
+function vEnde() {
+  const { posten, p, gruppen } = auswertung();
+  const stufen = [[85, "Sicher", "Du würdest sehr wahrscheinlich gut abschneiden."], [65, "Solide", "Das trägt. Wiederhole die markierten Punkte."], [45, "Lückenhaft", "Bestehen ist drin, aber nicht sicher. Übe die markierten Punkte gezielt."], [0, "Noch unsicher", "Hier fehlt noch viel. Arbeite das Thema noch einmal durch und versuche es erneut."]];
+  const st = stufen.find(s => p >= s[0]);
+  const anz = Math.round(p / 10);
+  const namen = { I: "AFB I · Wissen", II: "AFB II · Anwenden", III: "AFB III · Beurteilen" };
+  return `<div class="kopf">${marke}</div>${rail(4)}
+  <div class="ende-kopf"><div><div class="eyebrow">Selbsteinschätzung</div><div class="urteil" style="margin-top:8px">${st[1]}</div><p style="margin-top:8px">${st[2]}</p>
+    <div class="urteil-skala" aria-label="${p} Prozent">${Array.from({ length: 10 }, (_, i) => `<i class="${i < anz ? "an" : ""}"></i>`).join("")}</div>
+    <p class="klein-hinweis" style="margin-top:8px">${p} % deiner möglichen Punkte, nach deiner eigenen Einschätzung. Das ist eine grobe Orientierung, kein offizieller Bewertungsschlüssel.</p></div>
+    <div class="afb-zeilen">${gruppen.filter(g => g.n).map(g => `<div class="afb-zeile"><span>${namen[g.g]}</span><div class="balken"><i style="width:${g.pr}%"></i></div><span class="wert">${g.pr} %</span></div>`).join("")}
+    <p class="klein-hinweis">Anforderungsbereiche: I wiedergeben, II Zusammenhänge herstellen, III beurteilen und begründen.</p></div></div>
+  <h2 style="margin-bottom:12px">Alle Punkte</h2>
+  <ul class="ergebnis">${posten.map(x => { const w = x.w === undefined ? 0 : x.w; return `<li><details ${w < 2 ? "open" : ""}><summary><span class="marke-w w${w}" aria-label="${["noch nicht", "teilweise", "konnte ich"][w]}">${["–", "½", "✓"][w]}</span><span><span class="mute" style="font-size:14px">${x.art} · AFB ${x.afb}</span><br>${x.txt}</span></summary>${erwListe(x.e)}</details></li>`; }).join("")}</ul>
+  <div class="cta" style="margin-top:24px"><button class="btn prim gross" data-act="ziehen">Neue Aufgabe ziehen</button><button class="btn" data-act="direkt" data-id="${S.aufgabe.id}">Diese Aufgabe noch einmal</button><button class="btn" data-act="start">Zur Übersicht</button></div>`;
+}
+
+/* ---------- Steuerung ---------- */
+const VIEWS = { start: vStart, themen: vThemen, ziehen: vZiehen, vorb: vVorb, vortrag: vVortrag, gespraech: vGespraech, ende: vEnde };
+function zeige(v, oben = true) {
+  if (v) S.view = v; S.abbruch = false;
+  $("#app").innerHTML = VIEWS[S.view]();
+  if (oben) window.scrollTo({ top: 0 });
+}
+function beginne(a) {
+  S.aufgabe = a; S.notiz = ""; S.teilW = {}; S.offenT = {}; S.fragW = {}; S.fi = 0; S.fragOffen = false; S.gongt = false;
+  S.vEnde = Date.now() + S.vorb * 60000; wachHalten(); zeige("vorb");
+}
+document.addEventListener("input", e => { if (e.target.id === "notiz") S.notiz = e.target.value; });
+document.addEventListener("change", e => { if (e.target.id === "vorlesen") { S.vorlesen = e.target.checked; sichern(); } });
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-act]"); if (!b || b.disabled) return;
+  const act = b.dataset.act;
+  if (act === "start") { wachLassen(); try { speechSynthesis.cancel(); } catch (x) {} zeige("start"); }
+  else if (act === "themen") zeige("themen");
+  else if (act === "waehle") { const id = b.dataset.id; S.themen = S.themen.includes(id) ? S.themen.filter(x => x !== id) : S.themen.concat(id).slice(0, 2); sichern(); zeige("themen", false); }
+  else if (act === "vorb") { S.vorb = +b.dataset.v; sichern(); zeige("start", false); }
+  else if (act === "ziehen") zeige("ziehen");
+  else if (act === "nimm") { const pool = AUFGABEN.filter(a => S.themen.length === 2 ? S.themen.includes(a.thema) : true); beginne(mischen(pool)[0]); }
+  else if (act === "direkt") beginne(AUFGABEN.find(a => a.id === b.dataset.id));
+  else if (act === "abbrechen") { if (S.abbruch) { wachLassen(); try { speechSynthesis.cancel(); } catch (x) {} zeige("start"); } else { S.abbruch = true; b.textContent = "Wirklich abbrechen? Tippe noch einmal"; } }
+  else if (act === "vortrag") { S.t0 = Date.now(); zeige("vortrag"); sag("Stellen Sie uns bitte Ihre Ergebnisse vor."); }
+  else if (act === "zeigT") { S.offenT[b.dataset.i] = true; zeige(null, false); }
+  else if (act === "bw") { const k = b.dataset.k, w = +b.dataset.w; if (k[0] === "t") S.teilW[k] = w; else S.fragW[+k.slice(1)] = w; zeige(null, false); }
+  else if (act === "gespraech") { S.fragen = baueFragen(S.aufgabe); S.fi = 0; S.fragOffen = false; zeige("gespraech"); const q = S.fragen[0]; sag((q.ein ? q.ein + " " : "") + q.f); }
+  else if (act === "zeigF") { S.fragOffen = true; try { speechSynthesis.cancel(); } catch (x) {} zeige(null, false); }
+  else if (act === "nochmal") { const q = S.fragen[S.fi]; sag((q.ein ? q.ein + " " : "") + q.f); }
+  else if (act === "weiter") {
+    if (S.fi < S.fragen.length - 1) { S.fi++; S.fragOffen = false; zeige(null, false); const q = S.fragen[S.fi]; sag((q.ein ? q.ein + " " : "") + q.f); window.scrollTo({ top: 0, behavior: "smooth" }); }
+    else { wachLassen(); const { p } = auswertung(); S.laeufe.unshift({ d: Date.now(), a: S.aufgabe.id, p }); S.laeufe = S.laeufe.slice(0, 20); sichern(); zeige("ende"); sag("Vielen Dank. Die Prüfung ist beendet. Bitte warten Sie draußen, der Ausschuss berät."); }
+  }
+});
+zeige("start");
+</script>
+
+<script>/* Zurueck-Knopf, nur wenn als Web-App vom Home-Bildschirm geoeffnet */(function(){try{var s=navigator.standalone||window.matchMedia('(display-mode: standalone)').matches;if(!s)return;var a=document.createElement('a');a.href='../../';a.setAttribute('aria-label','Zur Übersicht');a.textContent='‹ Übersicht';a.style.cssText='position:fixed;left:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:2147483647;padding:9px 15px;border-radius:999px;background:rgba(0,139,139,.94);color:#fff;font:600 14px/1 -apple-system,system-ui,sans-serif;text-decoration:none;box-shadow:0 2px 10px rgba(0,0,0,.25)';function add(){if(document.body&&!a.isConnected)document.body.appendChild(a)}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',add);else add();}catch(e){}})();</script>
+</body></html>

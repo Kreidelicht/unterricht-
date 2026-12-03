@@ -1,0 +1,894 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Brechung des Lichts</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap">
+<style>
+  :root {
+    color-scheme: light;
+    --paper: #FAF8F1;
+    --stage: #F4F0DD;
+    --line: #E3DECA;
+    --track: #D8D2BB;
+    --ink: #243033;
+    --muted: #677277;
+    --teal: #2F8377;
+    --teal-deep: #1F5B53;
+    --orange: #D95F33;
+    --chip: #FFFDF7;
+    --sans: "Quicksand", ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --serif: Georgia, "Times New Roman", serif;
+  }
+  html, body { height: 100%; }
+  [hidden] { display: none !important; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  .app {
+    box-sizing: border-box;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    padding-inline: clamp(16px, 2.4vw, 34px);
+  }
+  .top {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px 28px;
+    padding-block: 18px 14px;
+  }
+  .school { display: block; font-size: 11px; font-weight: 700; letter-spacing: 0.16em; color: var(--teal); }
+  h1 {
+    margin: 5px 0 0;
+    font-size: clamp(21px, 2.1vw, 27px);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    line-height: 1.1;
+    text-wrap: balance;
+  }
+  .tabs, .seg {
+    display: flex;
+    gap: 2px;
+    padding: 4px;
+    border-radius: 999px;
+    background: var(--chip);
+    border: 1px solid var(--line);
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar, .seg::-webkit-scrollbar { display: none; }
+  .tabs button, .seg button {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    font: inherit;
+    font-weight: 600;
+    font-size: 14.5px;
+    color: var(--muted);
+    padding: 9px 17px;
+    min-height: 40px;
+    border-radius: 999px;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background 0.18s, color 0.18s;
+  }
+  .seg button { font-size: 14px; padding: 7px 14px; min-height: 36px; }
+  .tabs button:hover, .seg button:hover { color: var(--ink); }
+  .tabs button[aria-selected="true"], .seg button[aria-pressed="true"] { background: var(--teal); color: #fff; }
+  .tabs button:focus-visible, .seg button:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+  .seg-wrap { display: inline-flex; align-items: center; gap: 11px; font-size: 15px; font-weight: 600; }
+
+  .stage-wrap {
+    position: relative;
+    flex: 1;
+    min-height: 360px;
+    border-radius: 18px;
+    overflow: hidden;
+    background: var(--stage);
+    border: 1px solid var(--line);
+  }
+  #stage {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    touch-action: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  .readout {
+    position: absolute;
+    top: clamp(16px, 2.4vw, 26px);
+    left: clamp(18px, 2.6vw, 30px);
+    max-width: min(46ch, 62%);
+    pointer-events: none;
+  }
+  .kicker { font-size: 11.5px; font-weight: 700; letter-spacing: 0.17em; text-transform: uppercase; color: var(--orange); }
+  .big {
+    margin-top: 6px;
+    font-size: clamp(23px, 2.5vw, 33px);
+    font-weight: 600;
+    line-height: 1.15;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+  }
+  .big .var { font-family: var(--serif); font-style: italic; font-weight: 400; font-size: 1.1em; }
+  .big .gap { display: inline-block; width: 0.9em; }
+  .big .state { color: var(--orange); }
+  .big .dim { color: var(--muted); font-weight: 500; }
+  .hint { margin: 9px 0 0; font-size: 15px; font-weight: 500; line-height: 1.45; color: var(--muted); max-width: 44ch; }
+
+  .controls {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px 26px;
+    padding-block: 12px 16px;
+    min-height: 48px;
+  }
+  .group { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 26px; }
+  .switch, .slider {
+    display: inline-flex;
+    align-items: center;
+    gap: 11px;
+    min-height: 44px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--ink);
+    cursor: pointer;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  .switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .track {
+    position: relative;
+    flex: none;
+    width: 40px;
+    height: 24px;
+    border-radius: 999px;
+    background: var(--track);
+    transition: background 0.2s;
+  }
+  .track::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 2px rgba(36, 48, 51, 0.22);
+    transition: transform 0.2s;
+  }
+  .switch input:checked + .track { background: var(--teal); }
+  .switch input:checked + .track::after { transform: translateX(16px); }
+  .switch input:focus-visible + .track { outline: 2px solid var(--teal); outline-offset: 3px; }
+  .slider input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: clamp(130px, 17vw, 230px);
+    height: 28px;
+    margin: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+  .slider input[type="range"]::-webkit-slider-runnable-track {
+    height: 4px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, var(--teal) var(--p, 50%), var(--track) var(--p, 50%));
+  }
+  .slider input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 22px;
+    height: 22px;
+    margin-top: -9px;
+    border-radius: 50%;
+    background: var(--teal);
+    border: 3px solid #fff;
+    box-shadow: 0 1px 3px rgba(36, 48, 51, 0.28);
+  }
+  .slider input[type="range"]::-moz-range-track { height: 4px; border-radius: 2px; background: var(--track); }
+  .slider input[type="range"]::-moz-range-progress { height: 4px; border-radius: 2px; background: var(--teal); }
+  .slider input[type="range"]::-moz-range-thumb {
+    width: 16px; height: 16px; border-radius: 50%;
+    background: var(--teal); border: 3px solid #fff;
+    box-shadow: 0 1px 3px rgba(36, 48, 51, 0.28);
+  }
+  .slider input[type="range"]:focus-visible { outline: 2px solid var(--teal); outline-offset: 4px; border-radius: 4px; }
+  .slider output { min-width: 3.4em; font-variant-numeric: tabular-nums; font-weight: 700; color: var(--teal); }
+  .reset {
+    margin-left: auto;
+    appearance: none;
+    font: inherit;
+    font-size: 14.5px;
+    font-weight: 600;
+    color: var(--muted);
+    background: transparent;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 9px 18px;
+    min-height: 40px;
+    cursor: pointer;
+  }
+  .reset:hover { color: var(--ink); border-color: var(--track); }
+  .reset:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+  @media (max-width: 640px) {
+    .tabs { display: grid; grid-template-columns: 1fr 1fr; border-radius: 20px; width: 100%; }
+    .tabs button { padding: 9px 10px; }
+    .hint { font-size: 14px; }
+    .readout { max-width: 86%; }
+    .reset { margin-left: 0; }
+  }
+</style>
+
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <span class="school">GRENZENLOS | ONLINESCHULE</span>
+      <h1>Brechung des Lichts</h1>
+    </div>
+    <nav class="tabs" role="tablist" aria-label="Versuch wählen">
+      <button type="button" role="tab" id="tab-brechung" data-mode="brechung" aria-selected="true">Brechung</button>
+      <button type="button" role="tab" id="tab-total" data-mode="total" aria-selected="false">Totalreflexion</button>
+      <button type="button" role="tab" id="tab-ort" data-mode="ort" aria-selected="false">Scheinbarer Ort</button>
+      <button type="button" role="tab" id="tab-halm" data-mode="halm" aria-selected="false">Strohhalm</button>
+    </nav>
+  </header>
+
+  <main class="stage-wrap" id="stageWrap">
+    <canvas id="stage" aria-label="Versuchsaufbau zur Brechung des Lichts"></canvas>
+    <div class="readout" aria-live="polite">
+      <div class="kicker" id="kicker"></div>
+      <div class="big" id="big"></div>
+      <p class="hint" id="hint"></p>
+    </div>
+  </main>
+
+  <footer class="controls">
+    <div class="group" data-for="brechung">
+      <label class="slider"><span>Einfallswinkel</span><input type="range" id="aB" min="0" max="85" step="1" value="50"><output id="aBOut" for="aB">50°</output></label>
+      <div class="seg-wrap"><span>Stoff</span><div class="seg" id="segB" role="group" aria-label="Stoff unten">
+        <button type="button" id="segB-wasser" data-n="1.33" aria-pressed="true">Wasser</button>
+        <button type="button" id="segB-glas" data-n="1.5" aria-pressed="false">Glas</button>
+        <button type="button" id="segB-diamant" data-n="2.42" aria-pressed="false">Diamant</button>
+      </div></div>
+      <label class="switch"><input type="checkbox" id="optLotB" checked><span class="track" aria-hidden="true"></span><span>Lot</span></label>
+      <label class="switch"><input type="checkbox" id="optWinkelB" checked><span class="track" aria-hidden="true"></span><span>Winkel</span></label>
+      <label class="switch"><input type="checkbox" id="optWave"><span class="track" aria-hidden="true"></span><span>Wellenfronten</span></label>
+    </div>
+    <div class="group" data-for="total" hidden>
+      <label class="slider"><span>Einfallswinkel</span><input type="range" id="aT" min="0" max="85" step="0.5" value="30"><output id="aTOut" for="aT">30°</output></label>
+      <div class="seg-wrap"><span>Stoff</span><div class="seg" id="segT" role="group" aria-label="Stoff unten">
+        <button type="button" id="segT-wasser" data-n="1.33" aria-pressed="true">Wasser</button>
+        <button type="button" id="segT-glas" data-n="1.5" aria-pressed="false">Glas</button>
+        <button type="button" id="segT-diamant" data-n="2.42" aria-pressed="false">Diamant</button>
+      </div></div>
+      <label class="switch"><input type="checkbox" id="optGrenz" checked><span class="track" aria-hidden="true"></span><span>Grenzwinkel</span></label>
+      <label class="switch"><input type="checkbox" id="optWinkelT" checked><span class="track" aria-hidden="true"></span><span>Winkel</span></label>
+    </div>
+    <div class="group" data-for="ort" hidden>
+      <label class="switch"><input type="checkbox" id="optConstr" checked><span class="track" aria-hidden="true"></span><span>Verlängerungen</span></label>
+      <label class="switch"><input type="checkbox" id="optLotO"><span class="track" aria-hidden="true"></span><span>Lot</span></label>
+      <label class="switch"><input type="checkbox" id="optFloor" checked><span class="track" aria-hidden="true"></span><span>Scheinbarer Boden</span></label>
+    </div>
+    <div class="group" data-for="halm" hidden>
+      <label class="slider"><span>Neigung</span><input type="range" id="tilt" min="8" max="55" step="1" value="32"><output id="tiltOut" for="tilt">32°</output></label>
+      <label class="switch"><input type="checkbox" id="optReal"><span class="track" aria-hidden="true"></span><span>Wirklicher Verlauf</span></label>
+    </div>
+    <button class="reset" id="reset" type="button">Zurücksetzen</button>
+  </footer>
+</div>
+
+<script>
+(() => {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const cv = $('stage');
+  const ctx = cv.getContext('2d');
+  const wrap = $('stageWrap');
+  const RM = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  const C = {
+    stage: '#F4F0DD', ink: '#243033', muted: '#677277',
+    teal: '#2F8377', tealDeep: '#1F5B53', orange: '#D95F33',
+    chev: '#B97F06', surf: '#6FA6BE', surfText: '#3D6F86', ghost: '#86BBB0'
+  };
+  const MAT = {
+    '1.33': { name: 'Wasser', top: '#D6EAF0', bot: '#AFD3DE', text: '#3D6F86' },
+    '1.5': { name: 'Glas', top: '#E4ECEE', bot: '#C6D7DC', text: '#566C74' },
+    '2.42': { name: 'Diamant', top: '#EAF0F6', bot: '#CCD9E7', text: '#4F6480' }
+  };
+  const FONT = '"Quicksand", ui-rounded, "SF Pro Rounded", system-ui, -apple-system, sans-serif';
+  const SERIF = 'Georgia, "Times New Roman", serif';
+
+  const V = (x, y) => ({ x, y });
+  const add = (a, b) => V(a.x + b.x, a.y + b.y);
+  const sub = (a, b) => V(a.x - b.x, a.y - b.y);
+  const mul = (a, k) => V(a.x * k, a.y * k);
+  const len = (a) => Math.hypot(a.x, a.y);
+  const norm = (a) => { const l = len(a) || 1; return V(a.x / l, a.y / l); };
+  const deg = (r) => r * 180 / Math.PI;
+  const rad = (d) => d * Math.PI / 180;
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const nf0 = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 0 });
+  const nf1 = new Intl.NumberFormat('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const nf2 = new Intl.NumberFormat('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+  function snell(aDeg, n1, n2) { const s = n1 / n2 * Math.sin(rad(aDeg)); return s > 1 ? null : deg(Math.asin(s)); }
+  function fresnel(aDeg, n1, n2) {
+    const ci = Math.cos(rad(aDeg)), s = n1 / n2 * Math.sin(rad(aDeg));
+    if (s >= 1) return 1;
+    const ct = Math.sqrt(1 - s * s);
+    const rs = ((n1 * ci - n2 * ct) / (n1 * ci + n2 * ct)) ** 2;
+    const rp = ((n1 * ct - n2 * ci) / (n1 * ct + n2 * ci)) ** 2;
+    return (rs + rp) / 2;
+  }
+
+  // ------------------------------------------------------------ Zustand
+  const DEF = {
+    brechung: { a: 50, n: 1.33, lot: true, winkel: true, wave: false },
+    total: { a: 30, n: 1.33, grenz: true, winkel: true },
+    ort: { stone: null, eye: null, constr: true, lot: false, floor: true },
+    halm: { tilt: 32, real: false }
+  };
+  let S = JSON.parse(JSON.stringify(DEF));
+  const touched = { brechung: false, total: false, ort: false };
+  let mode = 'brechung';
+  try { const m = localStorage.getItem('gos-brechung-mode'); if (m && DEF[m]) mode = m; } catch (e) {}
+
+  let W = 0, H = 0, DPR = 1;
+  function resize() {
+    const r = wrap.getBoundingClientRect();
+    DPR = Math.min(window.devicePixelRatio || 1, 2.5);
+    W = r.width; H = r.height;
+    cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+  }
+  new ResizeObserver(resize).observe(wrap);
+  resize();
+
+  // ------------------------------------------------------------ Grundformen
+  function line(a, b) { ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); }
+  function dashed(a, b, col = C.muted, w = 1.4, dash = [5, 5]) {
+    ctx.save(); ctx.setLineDash(dash); ctx.strokeStyle = col; ctx.lineWidth = w; line(a, b); ctx.restore();
+  }
+  function tlabel(txt, x, y, o = {}) {
+    const size = o.size || 13, weight = o.weight || 600, color = o.color || C.muted;
+    ctx.save(); ctx.translate(x, y); if (o.rot) ctx.rotate(o.rot);
+    ctx.font = `${o.italic ? 'italic ' : ''}${weight} ${size}px ${o.font || FONT}`;
+    ctx.textAlign = o.align || 'center'; ctx.textBaseline = o.base || 'middle'; ctx.lineJoin = 'round';
+    if (o.halo !== false) { ctx.strokeStyle = o.haloCol || C.stage; ctx.lineWidth = 4.5; ctx.strokeText(txt, 0, 0); }
+    ctx.fillStyle = color; ctx.fillText(txt, 0, 0); ctx.restore();
+  }
+  function rrect(x, y, w, h, r) { ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h); }
+  function chevron(p, ang, alpha = 1) {
+    ctx.save(); ctx.globalAlpha = alpha; ctx.translate(p.x, p.y); ctx.rotate(ang); ctx.fillStyle = C.chev;
+    ctx.beginPath(); ctx.moveTo(6, 0); ctx.lineTo(-4, -4.6); ctx.lineTo(-1.8, 0); ctx.lineTo(-4, 4.6); ctx.closePath();
+    ctx.fill(); ctx.restore();
+  }
+
+  // Lichtstrahl mit Schein, Kern, wandernden Lichtpunkten
+  function drawRay(a, b, ts, o = {}) {
+    const I = o.I ?? 1; if (I < 0.01) return;
+    const L = len(sub(b, a)); if (L < 0.5) return;
+    ctx.save(); ctx.lineCap = 'round'; ctx.globalAlpha = clamp(I, 0, 1);
+    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y);
+    ctx.strokeStyle = 'rgba(240,180,41,0.15)'; ctx.lineWidth = 12; ctx.stroke();
+    ctx.strokeStyle = 'rgba(240,180,41,0.30)'; ctx.lineWidth = 5.5; ctx.stroke();
+    ctx.strokeStyle = 'rgba(230,165,18,1)'; ctx.lineWidth = o.w || 2.4; ctx.stroke();
+    if (!RM.matches) {
+      ctx.setLineDash([2.5, 15.5]); ctx.lineDashOffset = -((ts * 0.05) % 18) - (o.offset || 0);
+      ctx.strokeStyle = 'rgba(255,250,230,0.95)'; ctx.lineWidth = 1.8; ctx.stroke(); ctx.setLineDash([]);
+    }
+    ctx.restore();
+    if (o.arrows !== false && L > 70) chevron(add(a, mul(sub(b, a), o.arrowAt || 0.5)), Math.atan2(b.y - a.y, b.x - a.x), clamp(I * 1.4, 0.25, 1));
+  }
+  function castToBounds(p, d) {
+    let t = Infinity;
+    if (d.x > 1e-9) t = Math.min(t, (W - p.x) / d.x);
+    if (d.x < -1e-9) t = Math.min(t, -p.x / d.x);
+    if (d.y > 1e-9) t = Math.min(t, (H - p.y) / d.y);
+    if (d.y < -1e-9) t = Math.min(t, -p.y / d.y);
+    if (!isFinite(t) || t < 0) t = 0;
+    return add(p, mul(d, t));
+  }
+  // Winkelbogen: Richtungen v1 -> v2
+  function arcBetween(c, v1, v2, r, label, col = C.teal, size = 21) {
+    const a1 = Math.atan2(v1.y, v1.x);
+    let dA = Math.atan2(v2.y, v2.x) - a1;
+    while (dA > Math.PI) dA -= 2 * Math.PI;
+    while (dA < -Math.PI) dA += 2 * Math.PI;
+    if (Math.abs(dA) < 0.01) return;
+    ctx.save();
+    ctx.beginPath(); ctx.moveTo(c.x, c.y); ctx.arc(c.x, c.y, r, a1, a1 + dA, dA < 0); ctx.closePath();
+    ctx.fillStyle = col === C.teal ? 'rgba(47,131,119,0.11)' : 'rgba(217,95,51,0.10)'; ctx.fill();
+    ctx.beginPath(); ctx.arc(c.x, c.y, r, a1, a1 + dA, dA < 0); ctx.strokeStyle = col; ctx.lineWidth = 1.8; ctx.stroke();
+    ctx.restore();
+    if (label) {
+      const am = a1 + dA / 2;
+      tlabel(label, c.x + Math.cos(am) * (r + 17), c.y + Math.sin(am) * (r + 17), { size, weight: 400, italic: true, font: SERIF, color: col, halo: false });
+    }
+  }
+  function halo(p, active, ts, pulse) {
+    ctx.save();
+    if (pulse && !RM.matches) {
+      const k = (Math.sin(ts / 430) + 1) / 2;
+      ctx.beginPath(); ctx.arc(p.x, p.y, 27 + k * 7, 0, Math.PI * 2);
+      ctx.strokeStyle = `rgba(47,131,119,${0.30 - 0.18 * k})`; ctx.lineWidth = 2; ctx.stroke();
+    }
+    if (active) { ctx.beginPath(); ctx.arc(p.x, p.y, 30, 0, Math.PI * 2); ctx.fillStyle = 'rgba(47,131,119,0.12)'; ctx.fill(); }
+    ctx.restore();
+  }
+  function dragHint(p, dy) {
+    const txt = 'ziehen';
+    ctx.save(); ctx.font = `700 12px ${FONT}`;
+    const w = ctx.measureText(txt).width + 18, h = 22, x = p.x - w / 2, y = p.y + dy;
+    rrect(x, y, w, h, 11); ctx.fillStyle = 'rgba(255,253,247,0.95)'; ctx.fill();
+    ctx.strokeStyle = 'rgba(47,131,119,0.28)'; ctx.lineWidth = 1; ctx.stroke();
+    ctx.fillStyle = C.teal; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(txt, p.x, y + h / 2 + 0.5);
+    ctx.restore();
+  }
+  function drawLaser(p, ang) {
+    ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(ang);
+    rrect(-46, -10, 60, 20, 6); ctx.fillStyle = C.tealDeep; ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.18)'; ctx.lineWidth = 1;
+    for (let k = -34; k <= -18; k += 4) { ctx.beginPath(); ctx.moveTo(k, -6); ctx.lineTo(k, 6); ctx.stroke(); }
+    rrect(13, -7, 11, 14, 3); ctx.fillStyle = '#29383B'; ctx.fill();
+    ctx.beginPath(); ctx.arc(24, 0, 3.6, 0, Math.PI * 2); ctx.fillStyle = '#F6C343'; ctx.fill();
+    ctx.restore();
+  }
+  function drawLamp(p, ang) {
+    ctx.save();
+    const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, 46);
+    g.addColorStop(0, 'rgba(255,226,140,0.75)'); g.addColorStop(1, 'rgba(255,226,140,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, 46, 0, Math.PI * 2); ctx.fill();
+    ctx.translate(p.x, p.y); ctx.rotate(ang);
+    rrect(-30, -12, 30, 24, 7); ctx.fillStyle = '#34464A'; ctx.fill();
+    ctx.beginPath(); ctx.moveTo(0, -12); ctx.lineTo(9, -16); ctx.lineTo(9, 16); ctx.lineTo(0, 12); ctx.closePath(); ctx.fillStyle = '#4A5E63'; ctx.fill();
+    ctx.beginPath(); ctx.ellipse(9, 0, 3.5, 15, 0, 0, Math.PI * 2); ctx.fillStyle = '#FFF1C4'; ctx.fill();
+    ctx.restore();
+  }
+  function drawEye(p, look, s = 1.25) {
+    ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(look); ctx.scale(s, s);
+    ctx.beginPath(); ctx.moveTo(-15, 0); ctx.quadraticCurveTo(0, -12, 15, 0); ctx.quadraticCurveTo(0, 12, -15, 0);
+    ctx.fillStyle = '#FFFFFF'; ctx.fill(); ctx.strokeStyle = C.ink; ctx.lineWidth = 1.7; ctx.stroke();
+    ctx.beginPath(); ctx.arc(4, 0, 5.4, 0, Math.PI * 2); ctx.fillStyle = C.teal; ctx.fill();
+    ctx.beginPath(); ctx.arc(4.6, 0, 2.5, 0, Math.PI * 2); ctx.fillStyle = C.ink; ctx.fill();
+    ctx.beginPath(); ctx.arc(6.2, -1.6, 1, 0, Math.PI * 2); ctx.fillStyle = '#FFFFFF'; ctx.fill();
+    ctx.restore();
+  }
+  function stone(p, ghost) {
+    ctx.save(); ctx.translate(p.x, p.y);
+    const path = new Path2D();
+    path.moveTo(-24, 6); path.bezierCurveTo(-26, -8, -12, -17, 3, -16); path.bezierCurveTo(17, -15, 27, -6, 24, 6);
+    path.bezierCurveTo(16, 11, -15, 11, -24, 6); path.closePath();
+    if (ghost) {
+      ctx.setLineDash([5, 4]); ctx.strokeStyle = C.tealDeep; ctx.lineWidth = 1.8; ctx.stroke(path);
+      ctx.fillStyle = 'rgba(134,187,176,0.28)'; ctx.fill(path);
+    } else {
+      ctx.fillStyle = 'rgba(36,48,51,0.18)'; ctx.beginPath(); ctx.ellipse(3, 9, 27, 4.5, 0, 0, Math.PI * 2); ctx.fill();
+      const g = ctx.createLinearGradient(-14, -17, 14, 10); g.addColorStop(0, '#9FAAAD'); g.addColorStop(0.6, '#6B777B'); g.addColorStop(1, '#465155');
+      ctx.fillStyle = g; ctx.fill(path);
+      ctx.fillStyle = 'rgba(255,255,255,0.28)'; ctx.beginPath(); ctx.ellipse(-5, -9, 8, 3, -0.3, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  // Medium unten mit Verlauf
+  function medium(sy, n, from = 0) {
+    const m = MAT[String(n)];
+    const g = ctx.createLinearGradient(0, sy, 0, H);
+    g.addColorStop(0, m.top); g.addColorStop(1, m.bot);
+    ctx.fillStyle = g; ctx.fillRect(0, sy, W, H - sy);
+    if (n > 1.4) { // Glanz auf Glas/Diamant
+      ctx.save(); ctx.beginPath(); ctx.rect(0, sy, W, H - sy); ctx.clip();
+      ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 18;
+      for (let x = -H; x < W; x += 260) { ctx.beginPath(); ctx.moveTo(x, H); ctx.lineTo(x + (H - sy), sy); ctx.stroke(); }
+      ctx.restore();
+    }
+    ctx.strokeStyle = C.surf; ctx.lineWidth = 2; line(V(0, sy), V(W, sy));
+    ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.lineWidth = 1; line(V(0, sy + 2), V(W, sy + 2));
+    return m;
+  }
+
+  // ------------------------------------------------------------ Brechung
+  function geoB() {
+    const sy = Math.round(H * 0.56);
+    const P = V(Math.round(W * (W < 640 ? 0.56 : 0.6)), sy);
+    const R = Math.min(W * 0.46, sy - 40, 380);
+    return { sy, P, R };
+  }
+  function drawBrechung(ts) {
+    const st = S.brechung, { sy, P, R } = geoB();
+    const m = medium(sy, st.n);
+    tlabel('Luft', W - 22, sy - 16, { align: 'right', size: 14, color: C.muted });
+    tlabel(m.name, W - 22, sy + 20, { align: 'right', size: 14, color: m.text, haloCol: m.top });
+    const a = st.a, b = snell(a, 1, st.n);
+    const din = V(Math.sin(rad(a)), Math.cos(rad(a)));
+    const src = sub(P, mul(din, R));
+    const dout = V(Math.sin(rad(b)), Math.cos(rad(b)));
+    const end = castToBounds(P, dout);
+    const Rf = fresnel(a, 1, st.n);
+    if (st.lot) {
+      dashed(V(P.x, sy - Math.min(R, sy - 20)), V(P.x, Math.min(H - 10, sy + R)), C.muted, 1.4);
+      tlabel('Lot', P.x + 8, sy - Math.min(R, sy - 20) + 10, { align: 'left', size: 13 });
+    }
+    if (st.wave) drawWaves(P, sy, a, b, st.n, ts, R);
+    drawRay(src, P, ts, { arrowAt: 0.55 });
+    const rEnd = castToBounds(P, V(din.x, -din.y));
+    drawRay(P, add(P, mul(sub(rEnd, P), 0.7)), ts, { I: clamp(Rf * 3, 0.18, 1), w: 1.8 });
+    drawRay(P, end, ts, { I: 1 - Rf * 0.6, offset: R });
+    if (st.winkel && a > 0.5) {
+      arcBetween(P, V(0, -1), mul(din, -1), 58, 'α', C.teal);
+      arcBetween(P, V(0, 1), dout, 58, 'β', C.orange);
+    }
+    ctx.fillStyle = C.ink; ctx.beginPath(); ctx.arc(P.x, P.y, 3.2, 0, Math.PI * 2); ctx.fill();
+    halo(src, drag === 'laserB', ts, !touched.brechung);
+    drawLaser(src, Math.atan2(din.y, din.x));
+    if (!touched.brechung) dragHint(src, 20);
+    // Anzeige
+    $('kicker').textContent = `Luft → ${m.name}`;
+    $('big').innerHTML = `<span class="var">α</span> = ${nf0.format(a)}°<span class="gap"></span><span class="var">β</span> = ${nf0.format(b)}°`;
+    let hint;
+    if (a < 0.5) hint = 'Senkrechter Einfall: Das Licht geht ohne Knick hindurch.';
+    else if (st.wave) hint = `In ${m.name === 'Glas' ? 'Glas' : m.name === 'Diamant' ? 'Diamant' : 'Wasser'} ist das Licht langsamer. Die Wellenfronten rücken enger zusammen, dadurch dreht die Richtung.`;
+    else if (st.n > 2) hint = 'Diamant bremst das Licht sehr stark. Der Strahl knickt besonders deutlich zum Lot hin.';
+    else hint = 'Der Strahl wird zum Lot hin gebrochen: β ist kleiner als α. Ziehe den Laser oder nutze den Regler.';
+    $('hint').textContent = hint;
+  }
+  function drawWaves(P, sy, a, b, n, ts, R) {
+    const d1 = V(Math.sin(rad(a)), Math.cos(rad(a))), d2 = V(Math.sin(rad(b)), Math.cos(rad(b)));
+    const n1 = V(d1.y, -d1.x), n2 = V(d2.y, -d2.x);
+    const w1 = 34, w2 = w1 * Math.cos(rad(b)) / Math.max(0.05, Math.cos(rad(a)));
+    const band = (d, nn, w, far, near) => {
+      ctx.beginPath();
+      const p1 = add(add(P, mul(nn, w)), mul(d, near)), p2 = add(add(P, mul(nn, w)), mul(d, far));
+      const p3 = add(add(P, mul(nn, -w)), mul(d, far)), p4 = add(add(P, mul(nn, -w)), mul(d, near));
+      ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.lineTo(p3.x, p3.y); ctx.lineTo(p4.x, p4.y); ctx.closePath();
+    };
+    const lam = 30, ph = RM.matches ? 0 : (ts * 0.03) % lam;
+    for (const k of [0, 1]) {
+      ctx.save();
+      ctx.beginPath(); if (k === 0) ctx.rect(0, 0, W, sy); else ctx.rect(0, sy, W, H - sy); ctx.clip();
+      if (k === 0) band(d1, n1, w1, -R, 200); else band(d2, n2, w2, -200, 2000);
+      ctx.clip();
+      ctx.fillStyle = 'rgba(240,180,41,0.10)'; ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = 'rgba(214,140,16,0.75)'; ctx.lineWidth = 1.6;
+      const d = k ? d2 : d1, nn = k ? n2 : n1;
+      for (let p = -R - lam + ph; p < 1500; p += lam) {
+        const dist = k ? p / n : p;
+        const c = add(P, mul(d, dist));
+        line(add(c, mul(nn, 200)), add(c, mul(nn, -200)));
+      }
+      ctx.restore();
+    }
+  }
+
+  // ------------------------------------------------------------ Totalreflexion
+  function geoT() {
+    const sy = Math.round(H * 0.42);
+    const P = V(Math.round(W * (W < 640 ? 0.56 : 0.58)), sy);
+    const R = Math.min(W * 0.46, (H - sy) - 36, 380);
+    return { sy, P, R };
+  }
+  function drawTotal(ts) {
+    const st = S.total, { sy, P, R } = geoT();
+    const m = medium(sy, st.n);
+    tlabel('Luft', W - 22, sy - 16, { align: 'right', size: 14, color: C.muted });
+    tlabel(m.name, W - 22, sy + 20, { align: 'right', size: 14, color: m.text, haloCol: m.top });
+    const a = st.a, b = snell(a, st.n, 1), ac = deg(Math.asin(1 / st.n));
+    const din = V(Math.sin(rad(a)), -Math.cos(rad(a)));
+    const src = sub(P, mul(din, R));
+    const Rf = fresnel(a, st.n, 1);
+    dashed(V(P.x, Math.max(14, sy - R * 0.8)), V(P.x, Math.min(H - 10, sy + R)), C.muted, 1.4);
+    tlabel('Lot', P.x + 8, Math.max(14, sy - R * 0.8) + 10, { align: 'left', size: 13 });
+    if (st.grenz) {
+      const dc = V(-Math.sin(rad(ac)), Math.cos(rad(ac)));
+      const q = add(P, mul(dc, R * 0.92));
+      dashed(P, q, C.orange, 1.6, [7, 6]);
+      tlabel(`Grenzwinkel ${nf1.format(ac)}°`, q.x - 8, q.y + 16, { align: 'left', size: 13, color: C.orange, haloCol: m.bot });
+    }
+    drawRay(src, P, ts, { arrowAt: 0.55 });
+    const dref = V(din.x, -din.y);
+    drawRay(P, castToBounds(P, dref), ts, { I: b === null ? 1 : clamp(Rf * 2.2, 0.16, 1), offset: R });
+    if (b !== null) {
+      const bb = Math.min(b, 89.2);
+      const dout = V(Math.sin(rad(bb)), -Math.cos(rad(bb)));
+      let end = castToBounds(P, dout);
+      if (b > 88) end = V(Math.min(W - 16, P.x + 260), P.y - 2);
+      drawRay(P, end, ts, { I: Math.max(1 - Rf, 0.28), offset: R });
+      if (st.winkel && a > 0.5) arcBetween(P, V(0, -1), dout, 58, 'β', C.orange);
+    }
+    if (st.winkel && a > 0.5) arcBetween(P, V(0, 1), mul(din, -1), 58, 'α', C.teal);
+    ctx.fillStyle = C.ink; ctx.beginPath(); ctx.arc(P.x, P.y, 3.2, 0, Math.PI * 2); ctx.fill();
+    halo(src, drag === 'lampT', ts, !touched.total);
+    drawLamp(src, Math.atan2(din.y, din.x));
+    if (!touched.total) dragHint(src, 24);
+    $('kicker').textContent = `${m.name} → Luft`;
+    const aTxt = `<span class="var">α</span> = ${nf0.format(a)}°`;
+    if (b === null) {
+      $('big').innerHTML = `${aTxt}<span class="gap"></span><span class="state">Totalreflexion</span>`;
+      $('hint').textContent = `Der Einfallswinkel ist größer als der Grenzwinkel (${nf1.format(ac)}°). Kein Licht tritt aus, alles wird zurückgeworfen.`;
+    } else if (a > ac - 1.2) {
+      $('big').innerHTML = `${aTxt}<span class="gap"></span><span class="var">β</span> = ${nf0.format(b)}°`;
+      $('hint').textContent = 'Fast beim Grenzwinkel: Der gebrochene Strahl streift die Oberfläche und wird sehr schwach.';
+    } else {
+      $('big').innerHTML = `${aTxt}<span class="gap"></span><span class="var">β</span> = ${nf0.format(b)}°`;
+      $('hint').textContent = `Der Strahl wird vom Lot weg gebrochen: β ist größer als α. Vergrößere α bis über ${nf1.format(ac)}°.`;
+    }
+  }
+
+  // ------------------------------------------------------------ Scheinbarer Ort
+  function geoO() {
+    const sy = Math.round(H * 0.36), floor = H - 44;
+    if (!S.ort.stone) S.ort.stone = V(W * 0.4, floor - 12);
+    if (!S.ort.eye) S.ort.eye = V(W * (W < 640 ? 0.66 : 0.6), Math.max(40, sy - Math.min(130, sy * 0.62)));
+    S.ort.stone = V(clamp(S.ort.stone.x, 36, W - 36), clamp(S.ort.stone.y, sy + 26, floor - 12));
+    S.ort.eye = V(clamp(S.ort.eye.x, 30, W - 30), clamp(S.ort.eye.y, 24, sy - 34));
+    return { sy, floor };
+  }
+  function solveSurface(O, E, sy, n) {
+    let lo = Math.min(O.x, E.x), hi = Math.max(O.x, E.x);
+    if (hi - lo < 1e-6) return O.x;
+    for (let i = 0; i < 60; i++) {
+      const x = (lo + hi) / 2;
+      const sw = (O.x - x) / Math.hypot(O.x - x, O.y - sy), sa = (x - E.x) / Math.hypot(x - E.x, E.y - sy);
+      const f = n * sw - sa;
+      if (f > 0) lo = x; else hi = x;
+    }
+    return (lo + hi) / 2;
+  }
+  function drawOrt(ts) {
+    const st = S.ort, { sy, floor } = geoO(), n = 1.33;
+    const g = ctx.createLinearGradient(0, sy, 0, floor);
+    g.addColorStop(0, '#D6EAF0'); g.addColorStop(1, '#A9D0DC');
+    ctx.fillStyle = g; ctx.fillRect(0, sy, W, floor - sy);
+    // Fliesenboden
+    ctx.fillStyle = '#9CC4CF'; ctx.fillRect(0, floor, W, H - floor);
+    ctx.strokeStyle = 'rgba(31,91,83,0.25)'; ctx.lineWidth = 1;
+    for (let x = 0; x < W; x += 44) line(V(x, floor), V(x, H));
+    line(V(0, floor + 22), V(W, floor + 22));
+    ctx.strokeStyle = C.surf; ctx.lineWidth = 2; line(V(0, sy), V(W, sy));
+    ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.lineWidth = 1; line(V(0, sy + 2), V(W, sy + 2));
+    tlabel('Luft', W - 22, sy - 16, { align: 'right', size: 14 });
+    tlabel('Wasser', W - 22, sy + 20, { align: 'right', size: 14, color: C.surfText, haloCol: '#D6EAF0' });
+
+    const O = st.stone, E = st.eye;
+    const dirOE = norm(sub(O, E)), perp = V(-dirOE.y, dirOE.x);
+    const targets = [add(E, mul(perp, 11)), add(E, mul(perp, -11))];
+    const Sp = targets.map(t => V(solveSurface(O, t, sy, n), sy));
+    const d1 = sub(Sp[0], targets[0]), d2 = sub(Sp[1], targets[1]);
+    const det = d1.x * (-d2.y) - d1.y * (-d2.x);
+    let I;
+    if (Math.abs(det) < 1e-6) I = V(O.x, sy + (O.y - sy) / n);
+    else {
+      const s = ((Sp[1].x - Sp[0].x) * (-d2.y) - (Sp[1].y - Sp[0].y) * (-d2.x)) / det;
+      I = add(Sp[0], mul(d1, s));
+    }
+    if (!(I.y > sy) || !isFinite(I.y)) I = V(O.x, sy + (O.y - sy) / n);
+    const ratio = (I.y - sy) / (O.y - sy);
+    if (st.floor) {
+      const yA = sy + (floor - sy) * ratio;
+      dashed(V(0, yA), V(W, yA), C.tealDeep, 1.4, [10, 7]);
+      tlabel('scheinbarer Boden', 22, yA - 12, { align: 'left', size: 13, color: C.tealDeep, haloCol: '#C8E1E8' });
+    }
+    if (st.lot) Sp.forEach(p => dashed(V(p.x, sy - 70), V(p.x, sy + 90), C.muted, 1.2, [4, 4]));
+    stone(O, false);
+    Sp.forEach((p, i) => {
+      drawRay(O, p, ts, { w: 2, arrows: i === 0 });
+      drawRay(p, add(targets[i], mul(norm(sub(p, targets[i])), 12)), ts, { w: 2, offset: len(sub(p, O)), arrows: i === 0 });
+    });
+    if (st.constr) Sp.forEach(p => dashed(p, I, C.tealDeep, 1.6, [6, 5]));
+    stone(I, true);
+    // Höhenpfeil
+    const ax = O.x + (O.x < W - 150 ? 48 : -48);
+    if (O.y - I.y > 22) {
+      ctx.save(); ctx.strokeStyle = C.orange; ctx.fillStyle = C.orange; ctx.lineWidth = 2;
+      line(V(ax, O.y), V(ax, I.y + 8));
+      ctx.beginPath(); ctx.moveTo(ax, I.y); ctx.lineTo(ax - 5.5, I.y + 11); ctx.lineTo(ax + 5.5, I.y + 11); ctx.closePath(); ctx.fill();
+      ctx.restore();
+      tlabel('erscheint höher', ax + (ax > O.x ? 10 : -10), (O.y + I.y) / 2, { align: ax > O.x ? 'left' : 'right', size: 13, color: C.orange, haloCol: '#BCDCE5' });
+    }
+    tlabel('Stein', O.x, O.y + 22, { size: 13, color: C.ink, haloCol: '#AED2DD' });
+    const mid = V((Sp[0].x + Sp[1].x) / 2, sy);
+    halo(E, drag === 'eye', ts, !touched.ort); halo(O, drag === 'stone', ts, !touched.ort);
+    drawEye(E, Math.atan2(mid.y - E.y, mid.x - E.x));
+    if (!touched.ort) { dragHint(E, 22); dragHint(O, -48); }
+    const depth = 2.0 * (O.y - sy) / (floor - sy), app = depth * ratio;
+    $('kicker').textContent = 'Scheinbarer Ort';
+    $('big').innerHTML = `Tiefe ${nf2.format(depth)} m<span class="gap"></span><span class="dim">wirkt wie</span> ${nf2.format(app)} m`;
+    $('hint').textContent = 'Das Auge verlängert die gebrochenen Strahlen geradlinig nach hinten. Ziehe Stein und Auge: Je flacher du schaust, desto flacher wirkt das Becken.';
+  }
+
+  // ------------------------------------------------------------ Strohhalm
+  function drawStraw(p1, p2, w, tint) {
+    const d = sub(p2, p1), L = len(d); if (L < 1) return;
+    ctx.save(); ctx.translate(p1.x, p1.y); ctx.rotate(Math.atan2(d.y, d.x));
+    rrect(0, -w / 2, L, w, [0, w / 2, w / 2, 0]); ctx.save(); ctx.clip();
+    ctx.fillStyle = '#FBF7F0'; ctx.fillRect(0, -w / 2, L, w);
+    ctx.fillStyle = '#E2743F';
+    for (let s = -40; s < L + w; s += 30) {
+      ctx.beginPath(); ctx.moveTo(s, -w / 2); ctx.lineTo(s + 12, -w / 2); ctx.lineTo(s + 12 + w * 0.55, w / 2); ctx.lineTo(s + w * 0.55, w / 2); ctx.fill();
+    }
+    const g = ctx.createLinearGradient(0, -w / 2, 0, w / 2);
+    g.addColorStop(0, 'rgba(0,0,0,0.22)'); g.addColorStop(0.25, 'rgba(255,255,255,0.4)'); g.addColorStop(0.45, 'rgba(255,255,255,0.05)'); g.addColorStop(1, 'rgba(0,0,0,0.3)');
+    ctx.fillStyle = g; ctx.fillRect(0, -w / 2, L, w);
+    if (tint) { ctx.fillStyle = tint; ctx.fillRect(0, -w / 2, L, w); }
+    ctx.restore();
+    ctx.fillStyle = 'rgba(90,60,40,0.7)'; ctx.beginPath(); ctx.ellipse(0, 0, 2.6, w / 2 - 1, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+  function drawHalm(ts) {
+    const st = S.halm;
+    const gw = clamp(W * 0.26, 150, 250), cx = W * (W < 640 ? 0.6 : 0.6), x0 = cx - gw / 2, x1 = cx + gw / 2;
+    const top = Math.max(H * 0.16, 70), bot = H - 34, Sy = top + (bot - top) * 0.4, ry = gw * 0.1, rx = gw / 2;
+    // Tischschatten
+    ctx.fillStyle = 'rgba(36,48,51,0.10)'; ctx.beginPath(); ctx.ellipse(cx + 12, bot + 6, rx + 22, ry + 5, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.fillRect(x0, top, gw, bot - top);
+    ctx.strokeStyle = 'rgba(80,110,120,0.35)'; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.ellipse(cx, top, rx, ry, 0, Math.PI, 2 * Math.PI); ctx.stroke();
+    const wp = new Path2D(); wp.moveTo(x0, Sy); wp.lineTo(x0, bot); wp.ellipse(cx, bot, rx, ry, 0, Math.PI, 0, true);
+    wp.lineTo(x1, Sy); wp.ellipse(cx, Sy, rx, ry, 0, 0, Math.PI, true); wp.closePath();
+    const wg = ctx.createLinearGradient(0, Sy, 0, bot); wg.addColorStop(0, '#CFE6EE'); wg.addColorStop(1, '#A6CEDB');
+    ctx.fillStyle = wg; ctx.fill(wp);
+    const th = rad(st.tilt), u = V(-Math.sin(th), Math.cos(th));
+    const Q = V(cx + gw * 0.16, Sy);
+    const Lb = Math.min((bot - 8 - Sy) / Math.cos(th), (Q.x - (x0 + 12)) / Math.max(0.01, Math.sin(th)));
+    const R = add(Q, mul(u, Lb));
+    const la = (Sy - top + 60) / Math.cos(th);
+    const Tp = sub(Q, mul(u, la));
+    const seen = (p) => V(p.x, Sy + (p.y - Sy) / 1.33);
+    const Rs = seen(R);
+    ctx.save(); ctx.clip(wp); drawStraw(Rs, Q, 20, 'rgba(70,150,175,0.18)'); ctx.restore();
+    ctx.save(); ctx.fillStyle = 'rgba(235,247,251,0.55)'; ctx.strokeStyle = C.surf; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.ellipse(cx, Sy, rx, ry, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.restore();
+    drawStraw(Tp, Q, 19);
+    // Glas vorne
+    ctx.save(); ctx.strokeStyle = 'rgba(80,110,120,0.6)'; ctx.lineWidth = 1.6;
+    line(V(x0, top), V(x0, bot)); line(V(x1, top), V(x1, bot));
+    ctx.beginPath(); ctx.ellipse(cx, top, rx, ry, 0, 0, Math.PI); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(cx, bot, rx, ry, 0, 0, Math.PI); ctx.stroke();
+    const hg = ctx.createLinearGradient(x0 + 10, 0, x0 + 30, 0);
+    hg.addColorStop(0, 'rgba(255,255,255,0)'); hg.addColorStop(0.5, 'rgba(255,255,255,0.7)'); hg.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = hg; ctx.fillRect(x0 + 10, top + 24, 20, bot - top - 48);
+    ctx.restore();
+    tlabel('Wasseroberfläche', x1 + 14, Sy, { align: 'left', size: 13, color: C.surfText });
+    drawEye(V(x1 + 74, Sy - 110), Math.atan2(80, -60), 1.15);
+    tlabel('Blick schräg von oben', x1 + 74, Sy - 142, { size: 12.5 });
+    if (st.real) {
+      ctx.save(); ctx.translate(Q.x, Q.y); ctx.rotate(Math.atan2(u.y, u.x));
+      ctx.setLineDash([6, 5]); ctx.strokeStyle = C.tealDeep; ctx.lineWidth = 1.8;
+      rrect(0, -10, Lb, 20, [0, 10, 10, 0]); ctx.stroke(); ctx.restore();
+      const ms = seen(add(Q, mul(u, Lb * 0.6))), mr = add(Q, mul(u, Lb * 0.82));
+      const lx = Math.max(24, x0 - 40);
+      ctx.save(); ctx.strokeStyle = 'rgba(36,48,51,0.45)'; ctx.lineWidth = 1;
+      line(V(ms.x - 14, ms.y), V(lx + 6, ms.y)); line(V(mr.x - 14, mr.y), V(lx + 6, mr.y)); ctx.restore();
+      tlabel('so sieht man ihn', lx, ms.y, { align: 'right', size: 13.5, color: C.orange });
+      tlabel('so steckt er wirklich', lx, mr.y, { align: 'right', size: 13.5, color: C.tealDeep });
+    }
+    $('kicker').textContent = 'Im Alltag';
+    $('big').innerHTML = 'Der Strohhalm wirkt geknickt';
+    $('hint').textContent = st.real
+      ? 'Der Teil unter Wasser erscheint angehoben, weil das Licht an der Oberfläche vom Lot weg gebrochen wird. Darum der Knick.'
+      : 'Schalte „Wirklicher Verlauf“ ein: Dann siehst du, wo der Halm tatsächlich steckt.';
+  }
+
+  // ------------------------------------------------------------ Schleife
+  function frame(ts) {
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    ctx.fillStyle = C.stage; ctx.fillRect(0, 0, W, H);
+    if (W > 0 && H > 0) {
+      if (mode === 'brechung') drawBrechung(ts);
+      else if (mode === 'total') drawTotal(ts);
+      else if (mode === 'ort') drawOrt(ts);
+      else drawHalm(ts);
+    }
+    requestAnimationFrame(frame);
+  }
+
+  // ------------------------------------------------------------ Ziehen
+  let drag = null;
+  function pos(e) { const r = cv.getBoundingClientRect(); return V(e.clientX - r.left, e.clientY - r.top); }
+  function setAngleFrom(p) {
+    if (mode === 'brechung') {
+      const { P } = geoB();
+      const a = clamp(deg(Math.atan2(P.x - p.x, P.y - p.y)), 0, 85);
+      S.brechung.a = Math.round(a); touched.brechung = true; syncUI();
+    } else if (mode === 'total') {
+      const { P } = geoT();
+      const a = clamp(deg(Math.atan2(P.x - p.x, p.y - P.y)), 0, 85);
+      S.total.a = Math.round(a * 2) / 2; touched.total = true; syncUI();
+    }
+  }
+  cv.addEventListener('pointerdown', (e) => {
+    const p = pos(e);
+    if (mode === 'brechung' && p.y < geoB().sy) { drag = 'laserB'; setAngleFrom(p); }
+    else if (mode === 'total' && p.y > geoT().sy) { drag = 'lampT'; setAngleFrom(p); }
+    else if (mode === 'ort') {
+      geoO();
+      const dE = len(sub(p, S.ort.eye)), dS = len(sub(p, S.ort.stone));
+      if (Math.min(dE, dS) < 50) drag = dE < dS ? 'eye' : 'stone';
+      else { const { sy } = geoO(); drag = p.y < sy ? 'eye' : 'stone'; }
+      S.ort[drag] = p; touched.ort = true;
+    }
+    if (drag) { cv.setPointerCapture(e.pointerId); e.preventDefault(); }
+  });
+  cv.addEventListener('pointermove', (e) => {
+    const p = pos(e);
+    if (!drag) {
+      let c = 'default';
+      if (mode === 'brechung') c = p.y < geoB().sy ? 'grab' : 'default';
+      else if (mode === 'total') c = p.y > geoT().sy ? 'grab' : 'default';
+      else if (mode === 'ort') c = 'grab';
+      cv.style.cursor = c; return;
+    }
+    cv.style.cursor = 'grabbing';
+    if (drag === 'laserB' || drag === 'lampT') setAngleFrom(p);
+    else S.ort[drag] = p;
+  });
+  const end = () => { drag = null; };
+  cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+
+  // ------------------------------------------------------------ Bedienung
+  function setRange(el, v) {
+    el.value = v;
+    const p = (v - el.min) / (el.max - el.min) * 100;
+    el.style.setProperty('--p', p + '%');
+  }
+  function syncUI() {
+    setRange($('aB'), S.brechung.a); $('aBOut').textContent = nf0.format(S.brechung.a) + '°';
+    setRange($('aT'), S.total.a); $('aTOut').textContent = (Number.isInteger(S.total.a) ? nf0 : nf1).format(S.total.a) + '°';
+    setRange($('tilt'), S.halm.tilt); $('tiltOut').textContent = nf0.format(S.halm.tilt) + '°';
+    for (const [seg, st] of [['segB', S.brechung], ['segT', S.total]]) {
+      $(seg).querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.n) === st.n)));
+    }
+    $('optLotB').checked = S.brechung.lot; $('optWinkelB').checked = S.brechung.winkel; $('optWave').checked = S.brechung.wave;
+    $('optGrenz').checked = S.total.grenz; $('optWinkelT').checked = S.total.winkel;
+    $('optConstr').checked = S.ort.constr; $('optLotO').checked = S.ort.lot; $('optFloor').checked = S.ort.floor;
+    $('optReal').checked = S.halm.real;
+  }
+  $('aB').addEventListener('input', e => { S.brechung.a = Number(e.target.value); touched.brechung = true; syncUI(); });
+  $('aT').addEventListener('input', e => { S.total.a = Number(e.target.value); touched.total = true; syncUI(); });
+  $('tilt').addEventListener('input', e => { S.halm.tilt = Number(e.target.value); syncUI(); });
+  $('segB').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { S.brechung.n = Number(b.dataset.n); syncUI(); } });
+  $('segT').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { S.total.n = Number(b.dataset.n); syncUI(); } });
+  const bind = (id, obj, key) => $(id).addEventListener('change', e => { S[obj][key] = e.target.checked; });
+  bind('optLotB', 'brechung', 'lot'); bind('optWinkelB', 'brechung', 'winkel'); bind('optWave', 'brechung', 'wave');
+  bind('optGrenz', 'total', 'grenz'); bind('optWinkelT', 'total', 'winkel');
+  bind('optConstr', 'ort', 'constr'); bind('optLotO', 'ort', 'lot'); bind('optFloor', 'ort', 'floor');
+  bind('optReal', 'halm', 'real');
+
+  function setMode(m) {
+    mode = m;
+    document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.mode === m)));
+    document.querySelectorAll('.group').forEach(g => { g.hidden = g.dataset.for !== m; });
+    try { localStorage.setItem('gos-brechung-mode', m); } catch (e) {}
+  }
+  document.querySelector('.tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setMode(b.dataset.mode); });
+  document.querySelector('.tabs').addEventListener('keydown', e => {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    const modes = Object.keys(DEF), i = modes.indexOf(mode);
+    const m = modes[(i + (e.key === 'ArrowRight' ? 1 : modes.length - 1)) % modes.length];
+    setMode(m); $('tab-' + m).focus();
+  });
+  $('reset').addEventListener('click', () => {
+    S[mode] = JSON.parse(JSON.stringify(DEF[mode]));
+    if (mode in touched) touched[mode] = false;
+    syncUI();
+  });
+
+  setMode(mode); syncUI();
+  requestAnimationFrame(frame);
+})();
+</script>
+
+<script>/* Zurueck-Knopf, nur wenn als Web-App vom Home-Bildschirm geoeffnet */(function(){try{var s=navigator.standalone||window.matchMedia('(display-mode: standalone)').matches;if(!s)return;var a=document.createElement('a');a.href='../../';a.setAttribute('aria-label','Zur Übersicht');a.textContent='‹ Übersicht';a.style.cssText='position:fixed;left:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:2147483647;padding:9px 15px;border-radius:999px;background:rgba(0,139,139,.94);color:#fff;font:600 14px/1 -apple-system,system-ui,sans-serif;text-decoration:none;box-shadow:0 2px 10px rgba(0,0,0,.25)';function add(){if(document.body&&!a.isConnected)document.body.appendChild(a)}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',add);else add();}catch(e){}})();</script>
+</body></html>

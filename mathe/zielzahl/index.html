@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zielzahl</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&family=Quicksand:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F7EFE2; --ink:#3B2F2A; --muted:#8A7A6E; --line:#E3D2BA;
+  --terra:#C9622F; --terra-d:#A84A1E; --gold:#E3A21A; --espresso:#3A2620; --cream:#FFFCF6;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:Nunito,system-ui,sans-serif;overflow:hidden;
+  background-image:radial-gradient(circle at 15% 0%,#FBF5EA 0,transparent 45%),radial-gradient(circle at 100% 100%,#F1E3CE 0,transparent 50%)}
+.stage{height:100vh;display:grid;grid-template-rows:auto 1fr auto;padding:3.2vh 4vw 2.6vh}
+
+/* Kopf */
+header{display:flex;justify-content:space-between;align-items:flex-start}
+.brand .kick{font-size:clamp(11px,1.15vw,15px);font-weight:900;letter-spacing:.22em;color:var(--terra)}
+.brand h1{font-family:Quicksand,sans-serif;font-weight:700;font-size:clamp(24px,3vw,42px);line-height:1.05;margin-top:.3vh}
+.brand p{color:var(--muted);font-size:clamp(12px,1.15vw,16px);margin-top:.6vh;max-width:46vw}
+.score{display:flex;gap:1.4vw}
+.team{background:var(--cream);border:1.5px solid var(--line);border-radius:18px;padding:1.2vh 1.2vw;min-width:12vw;text-align:center}
+.team .nm{font-size:clamp(11px,1vw,14px);font-weight:900;letter-spacing:.14em;color:var(--muted);outline:none}
+.team .pt{font-family:Quicksand;font-weight:700;font-size:clamp(30px,3.6vw,52px);line-height:1.1;color:var(--espresso);cursor:pointer}
+.team .pt.bump{animation:bump .5s}
+@keyframes bump{40%{transform:scale(1.25);color:var(--terra)}}
+.chips{display:flex;gap:.4vw;justify-content:center;margin-top:.4vh}
+.chip{border:none;background:#F3E6D3;color:var(--terra-d);font-weight:900;border-radius:999px;padding:.45vh .7vw;font-size:clamp(11px,.95vw,14px);cursor:pointer;font-family:inherit}
+.chip:hover{background:var(--terra);color:white}
+
+/* Buehne */
+main{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4vh}
+.target-wrap{position:relative;text-align:center}
+.target-lab{font-size:clamp(11px,1.1vw,15px);font-weight:900;letter-spacing:.3em;color:var(--muted);margin-bottom:1vh}
+.target{display:flex;gap:.8vw;justify-content:center}
+.dig{width:clamp(70px,9vw,140px);height:clamp(96px,13vw,190px);border-radius:16px;background:var(--espresso);
+  color:#FFE7B8;font-family:Quicksand;font-weight:700;font-size:clamp(60px,9vw,140px);display:flex;align-items:center;justify-content:center;
+  box-shadow:inset 0 -6px 0 rgba(0,0,0,.25),0 10px 30px -12px rgba(58,38,32,.55);position:relative;overflow:hidden}
+.dig::after{content:"";position:absolute;left:0;right:0;top:50%;height:2px;background:rgba(0,0,0,.35)}
+.dig.dim{color:#6B5249}
+.tiles{display:flex;gap:1.3vw}
+.tile{width:clamp(64px,8.2vw,124px);height:clamp(64px,8.2vw,124px);border-radius:18px;background:var(--cream);border:2px solid var(--line);
+  display:flex;align-items:center;justify-content:center;font-family:Quicksand;font-weight:700;font-size:clamp(28px,3.9vw,60px);color:var(--ink);
+  transform:rotateX(90deg);opacity:0;transition:transform .45s cubic-bezier(.2,1.4,.4,1),opacity .2s}
+.tile.on{transform:none;opacity:1}
+.tile.big{background:var(--terra);border-color:var(--terra-d);color:white}
+.tile.used{opacity:.35}
+.timer{width:min(60vw,820px);display:flex;align-items:center;gap:1.2vw}
+.bar{flex:1;height:10px;border-radius:99px;background:#EADBC6;overflow:hidden}
+.bar i{display:block;height:100%;width:100%;background:var(--terra);border-radius:99px;transform-origin:left;transition:background .3s}
+.secs{font-family:Quicksand;font-weight:700;font-size:clamp(22px,2.6vw,38px);min-width:3.2em;text-align:right;font-variant-numeric:tabular-nums}
+.secs.low{color:var(--terra)}
+
+/* Loesung */
+.sol{position:fixed;inset:0;background:rgba(58,38,32,.55);display:none;align-items:center;justify-content:center;backdrop-filter:blur(3px)}
+.sol.show{display:flex}
+.sol .box{background:var(--cream);border-radius:26px;padding:4vh 3.5vw;min-width:min(560px,80vw);box-shadow:0 30px 80px -20px rgba(0,0,0,.5)}
+.sol .k{font-size:clamp(11px,1vw,14px);font-weight:900;letter-spacing:.22em;color:var(--terra)}
+.sol h2{font-family:Quicksand;font-size:clamp(22px,2.4vw,34px);margin:.6vh 0 2vh}
+.sol ol{list-style:none;counter-reset:s}
+.sol li{counter-increment:s;font-family:Quicksand;font-weight:700;font-size:clamp(22px,2.6vw,38px);padding:.9vh 0;border-bottom:1.5px dashed var(--line);opacity:0;transform:translateY(8px);animation:in .4s forwards}
+.sol li::before{content:counter(s);display:inline-flex;width:1.4em;height:1.4em;border-radius:50%;background:#F3E6D3;color:var(--terra-d);font-size:.55em;align-items:center;justify-content:center;margin-right:.8em;vertical-align:middle}
+@keyframes in{to{opacity:1;transform:none}}
+.sol .res{margin-top:2vh;font-weight:800;color:var(--muted);font-size:clamp(13px,1.2vw,17px)}
+.sol .close{margin-top:2.5vh}
+
+/* Steuerung */
+footer{display:flex;justify-content:space-between;align-items:center;gap:2vw}
+.rules{color:var(--muted);font-size:clamp(11px,.95vw,14px);line-height:1.45;max-width:30vw}
+.rules b{color:var(--ink)}
+.ctrl{display:flex;gap:.7vw;align-items:center;flex-wrap:nowrap;justify-content:flex-end}
+.seg{display:flex;background:#EFE2CF;border-radius:999px;padding:3px}
+.seg button{border:none;background:none;font-family:inherit;font-weight:800;color:var(--muted);padding:.8vh 1vw;border-radius:999px;cursor:pointer;font-size:clamp(11px,1vw,14px)}
+.seg button.act{background:var(--cream);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.btn{border:none;font-family:inherit;font-weight:900;font-size:clamp(12px,1.1vw,16px);padding:1.3vh 1.5vw;border-radius:999px;cursor:pointer;background:var(--espresso);color:#FFE7B8}
+.btn.alt{background:var(--terra);color:white}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn:disabled{opacity:.4;cursor:default}
+kbd{font-family:inherit;font-size:.8em;opacity:.6;margin-left:.4em}
+</style>
+</head>
+<body>
+<div class="stage">
+  <header>
+    <div class="brand">
+      <div class="kick">RUNDE <span id="rnd">1</span></div>
+      <h1>Zielzahl</h1>
+      <p>Rechnet mit den sechs Zahlen so nah wie möglich an die Zielzahl. Jede Zahl höchstens einmal, erlaubt sind + − × ÷.</p>
+    </div>
+    <div class="score">
+      <div class="team"><div class="nm" contenteditable="true" spellcheck="false">GRUPPE A</div><div class="pt" id="sA" title="Klicken: Punkt abziehen">0</div>
+        <div class="chips"><button class="chip" data-t="A" data-p="5">+5</button><button class="chip" data-t="A" data-p="7">+7</button><button class="chip" data-t="A" data-p="10">+10</button></div></div>
+      <div class="team"><div class="nm" contenteditable="true" spellcheck="false">GRUPPE B</div><div class="pt" id="sB" title="Klicken: Punkt abziehen">0</div>
+        <div class="chips"><button class="chip" data-t="B" data-p="5">+5</button><button class="chip" data-t="B" data-p="7">+7</button><button class="chip" data-t="B" data-p="10">+10</button></div></div>
+    </div>
+  </header>
+
+  <main>
+    <div class="target-wrap">
+      <div class="target-lab">ZIELZAHL</div>
+      <div class="target" id="target"></div>
+    </div>
+    <div class="tiles" id="tiles"></div>
+    <div class="timer"><div class="bar"><i id="bar"></i></div><div class="secs" id="secs">60 s</div></div>
+  </main>
+
+  <footer>
+    <div class="rules"><b>Punkte:</b> genau getroffen 10 · höchstens 5 daneben 7 · höchstens 10 daneben 5<br>
+      Tasten: <b>N</b> neue Runde · <b>Leertaste</b> Uhr · <b>L</b> Lösung</div>
+    <div class="ctrl">
+      <div class="seg" id="lvl"><button data-l="easy">Ziel bis 100</button><button data-l="norm" class="act">Ziel bis 999</button></div>
+      <div class="seg" id="time"><button data-s="45">45 s</button><button data-s="60" class="act">60 s</button><button data-s="90">90 s</button></div>
+      <button class="btn ghost" id="bNew">Neue Runde<kbd>N</kbd></button>
+      <button class="btn alt" id="bGo">Uhr starten<kbd>␣</kbd></button>
+      <button class="btn" id="bSol">Lösung<kbd>L</kbd></button>
+    </div>
+  </footer>
+</div>
+
+<div class="sol" id="sol"><div class="box">
+  <div class="k" id="solK">SO GEHT ES</div>
+  <h2 id="solH"></h2>
+  <ol id="solL"></ol>
+  <div class="res" id="solR"></div>
+  <div class="close"><button class="btn ghost" id="bClose">Schließen</button></div>
+</div></div>
+
+<script>
+const $ = s => document.querySelector(s);
+let level = "norm", secsTotal = 60, nums = [], target = 0, round = 0, timer = null, left = 0, audio = null;
+const score = {A: 0, B: 0};
+
+function rnd(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+// ---------- Loeser: beste Annaeherung mit Rechenweg ----------
+function solve(list, goal) {
+  let best = {d: Infinity, steps: [], v: null};
+  const seen = new Set();
+  function rec(items, steps) {
+    for (const it of items) {
+      const d = Math.abs(it.v - goal);
+      if (d < best.d || (d === best.d && steps.length < best.steps.length)) best = {d, steps: steps.slice(), v: it.v};
+    }
+    if (best.d === 0 && steps.length <= 3) return true;
+    if (items.length < 2) return false;
+    const key = items.map(x => x.v).sort((a, b) => a - b).join(",");
+    if (seen.has(key)) return false;
+    seen.add(key);
+    for (let i = 0; i < items.length; i++) for (let j = i + 1; j < items.length; j++) {
+      let a = items[i], b = items[j];
+      if (a.v < b.v) [a, b] = [b, a];
+      const rest = items.filter((_, k) => k !== i && k !== j);
+      const cand = [[a.v + b.v, "+"], [a.v * b.v, "×"]];
+      if (a.v - b.v > 0) cand.push([a.v - b.v, "−"]);
+      if (b.v > 1 && a.v % b.v === 0) cand.push([a.v / b.v, ":"]);
+      for (const [v, op] of cand) {
+        if (op === "×" && (a.v === 1 || b.v === 1)) continue;
+        if (v === a.v || v === b.v) continue;
+        steps.push(`${a.v} ${op} ${b.v} = ${v}`);
+        if (rec([...rest, {v}], steps)) { steps.pop(); return true; }
+        steps.pop();
+      }
+    }
+    return false;
+  }
+  rec(list.map(v => ({v})), []);
+  // nur die Schritte behalten, die zum Ergebnis fuehren
+  return prune(best);
+}
+function prune(best) {
+  if (!best.steps.length) return best;
+  const parsed = best.steps.map(s => { const m = s.match(/^(\d+) (\S) (\d+) = (\d+)$/); return {a: +m[1], b: +m[3], r: +m[4], s}; });
+  const need = [best.v], keep = [];
+  for (let i = parsed.length - 1; i >= 0; i--) {
+    const k = need.indexOf(parsed[i].r);
+    if (k >= 0) { need.splice(k, 1); need.push(parsed[i].a, parsed[i].b); keep.unshift(parsed[i].s); }
+  }
+  return {...best, steps: keep};
+}
+
+// ---------- Runde ----------
+function draw() {
+  if (level === "easy") {
+    nums = shuffle([rnd(1, 10), rnd(1, 10), rnd(2, 10), rnd(2, 10), [10, 25][rnd(0, 1)], rnd(1, 9)]);
+    target = rnd(20, 99);
+  } else {
+    const large = shuffle([25, 50, 75, 100]).slice(0, rnd(1, 2));
+    const small = shuffle([1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10]).slice(0, 6 - large.length);
+    nums = [...large, ...small];
+    target = rnd(101, 999);
+  }
+  // Ziel so waehlen, dass es genau erreichbar ist (sonst neu ziehen, max. 6 Versuche)
+  for (let t = 0; t < 6; t++) { if (solve(nums, target).d === 0) break; target = level === "easy" ? rnd(20, 99) : rnd(101, 999); }
+}
+function newRound() {
+  stopTimer();
+  round++; $("#rnd").textContent = round;
+  draw();
+  // Zielzahl rollen
+  const s = String(target), el = $("#target");
+  el.innerHTML = s.split("").map(() => '<div class="dig dim">0</div>').join("");
+  const digs = [...el.children];
+  digs.forEach((d, i) => {
+    let n = 0;
+    const iv = setInterval(() => { d.textContent = (n++ % 10); }, 45);
+    setTimeout(() => { clearInterval(iv); d.textContent = s[i]; d.classList.remove("dim"); }, 900 + i * 380);
+  });
+  // Kacheln
+  const tiles = $("#tiles");
+  tiles.innerHTML = nums.map(n => `<div class="tile${n >= 25 ? " big" : ""}">${n}</div>`).join("");
+  [...tiles.children].forEach((t, i) => setTimeout(() => t.classList.add("on"), 150 + i * 140));
+  resetBar();
+}
+function resetBar() { left = secsTotal; $("#bar").style.transition = "none"; $("#bar").style.transform = "scaleX(1)"; $("#secs").textContent = left + " s"; $("#secs").classList.remove("low"); $("#bGo").textContent = "Uhr starten"; }
+function beep(f = 660, d = .12) {
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    const o = audio.createOscillator(), g = audio.createGain();
+    o.frequency.value = f; o.type = "sine"; g.gain.value = .12;
+    o.connect(g); g.connect(audio.destination); o.start();
+    g.gain.exponentialRampToValueAtTime(.0001, audio.currentTime + d); o.stop(audio.currentTime + d);
+  } catch (e) {}
+}
+function startTimer() {
+  if (timer) { stopTimer(); return; }
+  if (left <= 0) resetBar();
+  beep(520);
+  $("#bGo").textContent = "Uhr anhalten";
+  const bar = $("#bar");
+  requestAnimationFrame(() => { bar.style.transition = `transform ${left}s linear`; bar.style.transform = "scaleX(0)"; });
+  timer = setInterval(() => {
+    left--; $("#secs").textContent = left + " s";
+    if (left <= 10) { $("#secs").classList.add("low"); if (left > 0) beep(880, .06); }
+    if (left <= 0) { stopTimer(); $("#secs").textContent = "Zeit!"; beep(440, .5); setTimeout(() => beep(330, .6), 250); }
+  }, 1000);
+}
+function stopTimer() {
+  if (!timer) return;
+  clearInterval(timer); timer = null;
+  const bar = $("#bar"), w = getComputedStyle(bar).transform;
+  bar.style.transition = "none"; bar.style.transform = w;
+  $("#bGo").textContent = left > 0 ? "Weiter" : "Uhr starten";
+}
+function showSolution() {
+  stopTimer();
+  const r = solve(nums, target);
+  $("#solK").textContent = r.d === 0 ? "GENAU GETROFFEN" : "SO NAH GEHT ES";
+  $("#solH").textContent = "Zielzahl " + target;
+  $("#solL").innerHTML = r.steps.map((s, i) => `<li style="animation-delay:${i * .35}s">${s}</li>`).join("") || `<li>${r.v}</li>`;
+  $("#solR").textContent = r.d === 0 ? `${r.steps.length} Rechenschritte. Gab es bei euch einen anderen Weg?` : `Am nächsten: ${r.v}, also ${r.d} daneben.`;
+  $("#sol").classList.add("show");
+}
+
+// ---------- Bedienung ----------
+document.querySelectorAll(".chip").forEach(b => b.onclick = () => {
+  const t = b.dataset.t; score[t] += +b.dataset.p;
+  const el = $("#s" + t); el.textContent = score[t]; el.classList.remove("bump"); void el.offsetWidth; el.classList.add("bump");
+});
+["A", "B"].forEach(t => $("#s" + t).onclick = () => { score[t] = Math.max(0, score[t] - 1); $("#s" + t).textContent = score[t]; });
+$("#lvl").onclick = e => { const b = e.target.closest("button"); if (!b) return; level = b.dataset.l; [...$("#lvl").children].forEach(x => x.classList.toggle("act", x === b)); newRound(); };
+$("#time").onclick = e => { const b = e.target.closest("button"); if (!b) return; secsTotal = +b.dataset.s; [...$("#time").children].forEach(x => x.classList.toggle("act", x === b)); stopTimer(); resetBar(); };
+$("#bNew").onclick = newRound;
+$("#bGo").onclick = startTimer;
+$("#bSol").onclick = showSolution;
+$("#bClose").onclick = () => $("#sol").classList.remove("show");
+$("#sol").onclick = e => { if (e.target.id === "sol") $("#sol").classList.remove("show"); };
+document.addEventListener("keydown", e => {
+  if (e.target.isContentEditable) return;
+  if (e.key === "n" || e.key === "N") newRound();
+  else if (e.key === " ") { e.preventDefault(); startTimer(); }
+  else if (e.key === "l" || e.key === "L") { $("#sol").classList.contains("show") ? $("#sol").classList.remove("show") : showSolution(); }
+  else if (e.key === "Escape") $("#sol").classList.remove("show");
+});
+newRound();
+</script>
+<script>/* Zurueck-Knopf, nur wenn als Web-App vom Home-Bildschirm geoeffnet */(function(){try{var s=navigator.standalone||window.matchMedia('(display-mode: standalone)').matches;if(!s)return;var a=document.createElement('a');a.href='../../';a.setAttribute('aria-label','Zur Übersicht');a.textContent='‹ Übersicht';a.style.cssText='position:fixed;left:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:2147483647;padding:9px 15px;border-radius:999px;background:rgba(0,139,139,.94);color:#fff;font:600 14px/1 -apple-system,system-ui,sans-serif;text-decoration:none;box-shadow:0 2px 10px rgba(0,0,0,.25)';function add(){if(document.body&&!a.isConnected)document.body.appendChild(a)}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',add);else add();}catch(e){}})();</script>
+</body>
+</html>

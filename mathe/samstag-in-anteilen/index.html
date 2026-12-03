@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ein Samstag in Anteilen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Bühne: heller, warmer Morgen. Ein großes Objekt links, Frage und Lösung rechts. */
+  --bg:#F4EDE2;
+  --bg2:#EADFCD;
+  --surface:#FFFCF6;
+  --ink:#34302A;
+  --muted:#8C8274;
+  --accent:#E07A4F;
+  --accent-ink:#B9512A;
+  --gold:#D9A441;
+  --line:#DCCFBA;
+  --font:'Quicksand', 'Avenir Next', 'Nunito', 'Segoe UI', system-ui, sans-serif;
+  color-scheme: light;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);overflow:hidden}
+body{font-family:var(--font);color:var(--ink);-webkit-font-smoothing:antialiased}
+#wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(120% 90% at 30% 20%, #FBF6EE 0%, var(--bg) 55%, var(--bg2) 100%)}
+#stage{width:1600px;height:900px;position:relative;transform-origin:center center;flex:none}
+
+/* Kopfzeile */
+.top{position:absolute;left:80px;right:80px;top:44px;display:flex;align-items:center;justify-content:space-between}
+.brand{font-weight:600;font-size:18px;letter-spacing:.06em;color:var(--muted);text-transform:uppercase}
+.dots{display:flex;gap:10px;align-items:center}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--line);border:none;cursor:pointer;transition:all .3s}
+.dot.done{background:#E9B79C}
+.dot.cur{background:var(--accent);width:34px;border-radius:6px}
+.dot:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.fs{font:600 15px var(--font);color:var(--muted);background:none;border:1.5px solid var(--line);border-radius:999px;padding:8px 16px;cursor:pointer}
+.fs:hover{color:var(--ink);border-color:var(--muted)}
+.fs:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+/* Szene */
+.scene{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .5s ease}
+.scene.show{opacity:1;pointer-events:auto}
+.art{position:absolute;left:70px;top:120px;width:820px;height:720px}
+.art svg{width:100%;height:100%;overflow:visible}
+.panel{position:absolute;left:940px;right:80px;top:150px;bottom:110px;display:flex;flex-direction:column}
+.time{display:inline-flex;align-items:center;gap:10px;font-weight:700;font-size:20px;color:var(--accent-ink);letter-spacing:.04em}
+.time::before{content:"";width:28px;height:3px;border-radius:2px;background:var(--gold)}
+h2{font-size:52px;font-weight:700;line-height:1.08;margin-top:14px;text-wrap:balance}
+.q{font-size:31px;font-weight:500;line-height:1.38;margin-top:26px;color:var(--ink);text-wrap:balance}
+.answers{margin-top:auto;display:flex;flex-direction:column;gap:18px}
+.ans{display:flex;align-items:center;gap:20px;font-size:34px;font-weight:600;
+  opacity:0;transform:translateY(14px);transition:opacity .45s ease, transform .45s ease}
+.ans.on{opacity:1;transform:none}
+.ans .eq{color:var(--muted);font-weight:500;width:34px;text-align:center}
+.ans .note{font-size:24px;font-weight:500;color:var(--muted)}
+.ans.big{font-size:46px;color:var(--accent-ink)}
+.frac{display:inline-flex;flex-direction:column;align-items:center;line-height:1;vertical-align:middle;font-variant-numeric:tabular-nums}
+.frac b{font-weight:700;padding:0 6px}
+.frac b:first-child{border-bottom:3.5px solid currentColor;padding-bottom:5px}
+.frac b:last-child{padding-top:6px}
+.ans .frac{font-size:1.05em}
+.hint{position:absolute;right:80px;bottom:40px;font-size:16px;color:var(--muted);font-weight:500}
+.hint kbd{font:600 14px var(--font);border:1.5px solid var(--line);border-radius:6px;padding:2px 8px;margin:0 3px;background:var(--surface)}
+.pulse{position:absolute;left:940px;bottom:56px;font-size:20px;font-weight:600;color:var(--muted);opacity:0;transition:opacity .4s}
+.pulse.on{opacity:1}
+
+/* SVG-Aufdeckungen */
+.rv{opacity:0;transition:opacity .6s ease}
+.rv.on{opacity:1}
+.blurme{transition:filter .8s ease}
+
+/* Start und Ende */
+.center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.kicker{font-size:22px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--accent-ink)}
+.mega{font-size:104px;font-weight:700;line-height:1;margin-top:18px;letter-spacing:-.01em}
+.sub{font-size:30px;font-weight:500;color:var(--muted);margin-top:26px;max-width:900px;line-height:1.4}
+.rule{width:80px;height:5px;border-radius:3px;background:var(--gold);margin-top:34px}
+.startrow{display:flex;gap:28px;margin-top:56px}
+.startrow span{font-size:22px;font-weight:600;color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-radius:999px;padding:12px 26px}
+
+/* Blitzrunde */
+.blitz{position:absolute;left:160px;right:160px;top:340px;display:grid;grid-template-columns:repeat(5,1fr);gap:28px}
+.bz{background:var(--surface);border:1.5px solid var(--line);border-radius:22px;height:330px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;position:relative;
+  box-shadow:0 18px 40px -26px rgba(80,55,20,.45)}
+.bz .src{position:absolute;top:22px;font-size:17px;font-weight:600;color:var(--muted);letter-spacing:.05em;text-transform:uppercase}
+.bz .frac{font-size:64px}
+.bz .pct{font-size:52px;font-weight:700;color:var(--accent-ink);opacity:0;transform:scale(.8);transition:all .45s cubic-bezier(.3,1.4,.5,1)}
+.bz .pct.on{opacity:1;transform:none}
+.bz .qm{position:absolute;bottom:48px;font-size:52px;font-weight:700;color:var(--line);transition:opacity .3s}
+.bz .pct.on + .qm{opacity:0}
+.bz.cur{border-color:var(--accent);box-shadow:0 0 0 4px rgba(224,122,79,.18), 0 18px 40px -26px rgba(80,55,20,.45)}
+
+@media (prefers-reduced-motion: reduce){
+  .scene,.ans,.rv,.bz .pct,.dot{transition:none !important}
+}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+  <div class="top">
+    <div class="brand">Mathe 7 · Warm-up</div>
+    <div class="dots" id="dots"></div>
+    <button class="fs" id="fsbtn" type="button">Vollbild</button>
+  </div>
+  <div id="scenes"></div>
+  <div class="hint"><kbd>Leertaste</kbd> oder Klick: weiter &nbsp; <kbd>←</kbd> zurück</div>
+</div></div>
+
+<script>
+/* ---------- kleine Helfer ---------- */
+const NS = 'http://www.w3.org/2000/svg';
+const f = (z, n) => `<span class="frac"><b>${z}</b><b>${n}</b></span>`;
+function el(tag, attrs = {}, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function svgRoot(host) {
+  const s = el('svg', { viewBox: '0 0 820 720' });
+  host.appendChild(s);
+  return s;
+}
+function defs(svg, html) {
+  const d = el('defs', {}, svg);
+  d.innerHTML = html;
+  return d;
+}
+function shadow(svg, cx, cy, rx, ry, op = .22) {
+  el('ellipse', { cx, cy, rx, ry, fill: 'url(#softShadow)', opacity: op }, svg);
+}
+const SHADOW_DEF = `<radialGradient id="softShadow"><stop offset="0" stop-color="#5A3D1C" stop-opacity=".55"/><stop offset=".6" stop-color="#5A3D1C" stop-opacity=".18"/><stop offset="1" stop-color="#5A3D1C" stop-opacity="0"/></radialGradient>`;
+function rv(node, step) { node.classList.add('rv'); node.dataset.step = step; return node; }
+function arcPath(cx, cy, r, a0, a1) {
+  const p = (a) => [cx + r * Math.cos(a), cy + r * Math.sin(a)];
+  const [x0, y0] = p(a0), [x1, y1] = p(a1);
+  const large = (a1 - a0) % (2 * Math.PI) > Math.PI ? 1 : 0;
+  return `M${cx},${cy} L${x0},${y0} A${r},${r} 0 ${large} 1 ${x1},${y1} Z`;
+}
+function rng(seed) { let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
+
+/* ---------- Objekte ---------- */
+function drawClock(svg) {
+  defs(svg, SHADOW_DEF + `
+    <linearGradient id="ckBody" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F08A5D"/><stop offset="1" stop-color="#C4532C"/></linearGradient>
+    <linearGradient id="ckBell" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE1A6"/><stop offset=".5" stop-color="#E2B158"/><stop offset="1" stop-color="#B8842E"/></linearGradient>
+    <radialGradient id="ckFace" cx=".45" cy=".4" r=".7"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#F6EEDF"/></radialGradient>`);
+  const cx = 410, cy = 380, R = 250;
+  shadow(svg, cx, 690, 300, 26, .5);
+  // Beine
+  for (const s of [-1, 1]) el('path', { d: `M${cx + s * 150},${cy + 190} L${cx + s * 210},${cy + 300}`, stroke: '#9E4122', 'stroke-width': 26, 'stroke-linecap': 'round' }, svg);
+  // Glocken
+  for (const s of [-1, 1]) {
+    const g = el('g', { transform: `rotate(${s * 32} ${cx + s * 175} ${cy - 225})` }, svg);
+    el('path', { d: `M${cx + s * 175 - 85},${cy - 205} A85,80 0 0 1 ${cx + s * 175 + 85},${cy - 205} Z`, fill: 'url(#ckBell)' }, g);
+    el('rect', { x: cx + s * 175 - 92, y: cy - 210, width: 184, height: 14, rx: 7, fill: '#B8842E' }, g);
+    el('circle', { cx: cx + s * 175, cy: cy - 290, r: 12, fill: '#E2B158' }, g);
+  }
+  el('path', { d: `M${cx - 30},${cy - 268} Q${cx},${cy - 300} ${cx + 30},${cy - 268}`, stroke: '#9E4122', 'stroke-width': 14, fill: 'none', 'stroke-linecap': 'round' }, svg);
+  el('rect', { x: cx - 8, y: cy - 290, width: 16, height: 40, rx: 6, fill: '#9E4122' }, svg);
+  // Gehäuse
+  el('circle', { cx, cy, r: R + 34, fill: 'url(#ckBody)' }, svg);
+  el('circle', { cx, cy, r: R + 34, fill: 'none', stroke: '#FFFFFF', 'stroke-opacity': .25, 'stroke-width': 4 }, svg);
+  el('circle', { cx, cy, r: R + 6, fill: '#E9DCC6' }, svg);
+  el('circle', { cx, cy, r: R, fill: 'url(#ckFace)' }, svg);
+  // Viertel-Sektor (Aufdeckung)
+  const sec = el('path', { d: arcPath(cx, cy, R - 8, -Math.PI / 2, 0), fill: '#E07A4F', 'fill-opacity': .26, stroke: '#E07A4F', 'stroke-width': 4 }, svg);
+  rv(sec, 1);
+  // Striche
+  for (let i = 0; i < 60; i++) {
+    const a = i / 60 * 2 * Math.PI - Math.PI / 2, big = i % 5 === 0;
+    const r1 = R - (big ? 34 : 18), r2 = R - 10;
+    el('line', { x1: cx + r1 * Math.cos(a), y1: cy + r1 * Math.sin(a), x2: cx + r2 * Math.cos(a), y2: cy + r2 * Math.sin(a), stroke: '#34302A', 'stroke-width': big ? 6 : 2.5, 'stroke-linecap': 'round' }, svg);
+  }
+  for (const [n, a] of [[12, -90], [3, 0], [6, 90], [9, 180]]) {
+    const r = R - 74, rad = a * Math.PI / 180;
+    const t = el('text', { x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad) + 17, 'text-anchor': 'middle', 'font-size': 50, 'font-weight': 700, fill: '#34302A', 'font-family': 'Quicksand, sans-serif' }, svg);
+    t.textContent = n;
+  }
+  const lbl = el('text', { x: cx + 92, y: cy - 70, 'font-size': 30, 'font-weight': 700, fill: '#B9512A', 'font-family': 'Quicksand, sans-serif' }, svg);
+  lbl.textContent = '15 Min.';
+  rv(lbl, 1);
+  // Zeiger 7:15
+  const hand = (deg, len, w, col) => el('line', { x1: cx - Math.cos(deg) * 22, y1: cy - Math.sin(deg) * 22, x2: cx + Math.cos(deg) * len, y2: cy + Math.sin(deg) * len, stroke: col, 'stroke-width': w, 'stroke-linecap': 'round' }, svg);
+  const hDeg = ((7 + 15 / 60) * 30 - 90) * Math.PI / 180;
+  hand(hDeg, 130, 16, '#34302A');
+  hand(0, 200, 10, '#34302A');
+  hand((40 * 6 - 90) * Math.PI / 180, 210, 3.5, '#E07A4F');
+  el('circle', { cx, cy, r: 16, fill: '#34302A' }, svg);
+  el('circle', { cx, cy, r: 6, fill: '#E07A4F' }, svg);
+  // Glas-Glanz
+  el('path', { d: `M${cx - 190},${cy - 90} A${R - 20},${R - 20} 0 0 1 ${cx - 40},${cy - 225}`, stroke: '#FFFFFF', 'stroke-width': 18, 'stroke-opacity': .55, fill: 'none', 'stroke-linecap': 'round' }, svg);
+}
+
+function glass(svg, x, y, w, h, level, id, blur, fillId = 'juice') {
+  // level 0..1
+  const g = el('g', {}, svg);
+  shadow(g, x + w / 2, y + h + 14, w * .75, 22, .45);
+  const inner = el('clipPath', { id: 'clip' + id }, svg.querySelector('defs'));
+  el('rect', { x: x + 8, y: y + 8, width: w - 16, height: h - 22, rx: 26 }, inner);
+  const liq = el('g', { 'clip-path': `url(#clip${id})` }, g);
+  if (blur) { liq.setAttribute('filter', 'url(#frost)'); liq.classList.add('blurme'); liq.id = 'liq' + id; }
+  const top = y + 8 + (h - 30) * (1 - level);
+  el('rect', { x: x, y: top, width: w, height: h, fill: `url(#${fillId})` }, liq);
+  el('ellipse', { cx: x + w / 2, cy: top, rx: w / 2 - 8, ry: 12, fill: fillId === 'juice' ? '#FFC46B' : '#FFB3C3' }, liq);
+  // Bläschen
+  const r = rng(id * 97 + 3);
+  for (let i = 0; i < 14; i++) el('circle', { cx: x + 20 + r() * (w - 40), cy: top + 30 + r() * (y + h - top - 60), r: 2 + r() * 4, fill: '#FFFFFF', 'fill-opacity': .35 }, liq);
+  // Glas
+  el('rect', { x, y, width: w, height: h, rx: 32, fill: '#FFFFFF', 'fill-opacity': .18, stroke: '#BFD3D6', 'stroke-width': 6 }, g);
+  el('rect', { x: x + 22, y: y + 30, width: 16, height: h - 90, rx: 8, fill: '#FFFFFF', 'fill-opacity': .55 }, g);
+  el('rect', { x: x + w - 34, y: y + 50, width: 7, height: h - 160, rx: 4, fill: '#FFFFFF', 'fill-opacity': .4 }, g);
+  el('ellipse', { cx: x + w / 2, cy: y, rx: w / 2, ry: 12, fill: 'none', stroke: '#BFD3D6', 'stroke-width': 6 }, g);
+  return { top, inner: [y + 8, y + h - 22] };
+}
+
+function drawJuice(svg) {
+  defs(svg, SHADOW_DEF + `
+    <linearGradient id="juice" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#F7A43E"/><stop offset=".5" stop-color="#FFB64F"/><stop offset="1" stop-color="#E9872B"/></linearGradient>`);
+  const x = 280, y = 90, w = 260, h = 580;
+  const r = glass(svg, x, y, w, h, .75, 1);
+  // Orangenscheibe am Rand
+  const o = el('g', { transform: `translate(${x + 10},${y + 4}) rotate(-18)` }, svg);
+  el('circle', { cx: 0, cy: 0, r: 62, fill: '#F39A2E' }, o);
+  el('circle', { cx: 0, cy: 0, r: 52, fill: '#FFD27A' }, o);
+  for (let i = 0; i < 10; i++) {
+    const a = i / 10 * 2 * Math.PI;
+    el('path', { d: `M0,0 L${48 * Math.cos(a - .26)},${48 * Math.sin(a - .26)} A48,48 0 0 1 ${48 * Math.cos(a + .26)},${48 * Math.sin(a + .26)} Z`, fill: '#FBB447' }, o);
+  }
+  el('rect', { x: 26, y: -4, width: 40, height: 8, fill: '#FBF6EE' }, o);
+  // Viertel-Markierungen (Aufdeckung)
+  const [y0, y1] = r.inner, H = (h - 30);
+  const m = rv(el('g', {}, svg), 1);
+  for (let k = 1; k <= 4; k++) {
+    const yy = y + 8 + H * (1 - k / 4);
+    el('line', { x1: x - 30, y1: yy, x2: x + w + 30, y2: yy, stroke: '#34302A', 'stroke-width': 3, 'stroke-dasharray': '10 9', 'stroke-opacity': .6 }, m);
+    const t = el('text', { x: x + w + 46, y: yy + 11, 'font-size': 30, 'font-weight': 700, fill: k === 3 ? '#B9512A' : '#8C8274', 'font-family': 'Quicksand, sans-serif' }, m);
+    t.textContent = k + '/4';
+  }
+}
+
+function drawPizza(svg) {
+  defs(svg, SHADOW_DEF + `
+    <radialGradient id="plate" cx=".5" cy=".45" r=".6"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".85" stop-color="#F3EEE6"/><stop offset="1" stop-color="#DDD3C4"/></radialGradient>
+    <radialGradient id="crust" cx=".5" cy=".5" r=".5"><stop offset=".82" stop-color="#E9B46B"/><stop offset=".93" stop-color="#D48D40"/><stop offset="1" stop-color="#B8722E"/></radialGradient>`);
+  const cx = 410, cy = 370, R = 270;
+  shadow(svg, cx, cy + 30, 330, 310, .35);
+  el('circle', { cx, cy, r: R + 50, fill: 'url(#plate)' }, svg);
+  el('circle', { cx, cy, r: R + 10, fill: 'none', stroke: '#E6DED1', 'stroke-width': 3 }, svg);
+  // Krümel auf der leeren Hälfte
+  const r = rng(11);
+  for (let i = 0; i < 26; i++) {
+    const a = Math.PI / 2 + r() * Math.PI, d = 40 + r() * (R - 60);
+    el('circle', { cx: cx + d * Math.cos(a), cy: cy + d * Math.sin(a), r: 2 + r() * 4, fill: i % 3 ? '#D9A55E' : '#C4532C', 'fill-opacity': .7 }, svg);
+  }
+  el('path', { d: `M${cx - 120},${cy + 60} q40,-20 80,10 t70,-5`, stroke: '#C4432C', 'stroke-opacity': .25, 'stroke-width': 10, fill: 'none', 'stroke-linecap': 'round' }, svg);
+  // 4 Stücke (rechte Hälfte: -90° bis 90°)
+  const cp = el('clipPath', { id: 'half' }, svg.querySelector('defs'));
+  el('path', { d: arcPath(cx, cy, R, -Math.PI / 2, Math.PI / 2) }, cp);
+  const pz = el('g', { 'clip-path': 'url(#half)' }, svg);
+  el('circle', { cx, cy, r: R, fill: 'url(#crust)' }, pz);
+  el('circle', { cx, cy, r: R * .86, fill: '#C9452E' }, pz);
+  el('circle', { cx, cy, r: R * .82, fill: '#F2CB6A', 'fill-opacity': .9 }, pz);
+  const r2 = rng(5);
+  for (let i = 0; i < 18; i++) el('circle', { cx: cx + r2() * R * .8, cy: cy + (r2() - .5) * R * 1.6, r: 14 + r2() * 20, fill: '#FFE39A', 'fill-opacity': .7 }, pz);
+  const sal = [[.35, -.55], [.62, -.18], [.3, .1], [.6, .4], [.25, .62], [.12, -.3], [.72, -.55]];
+  for (const [u, v] of sal) {
+    const sx = cx + u * R, sy = cy + v * R;
+    el('circle', { cx: sx, cy: sy, r: 30, fill: '#A8352A' }, pz);
+    el('circle', { cx: sx - 3, cy: sy - 3, r: 24, fill: '#C24B3A' }, pz);
+    for (const [a, b] of [[8, 4], [-9, -2], [0, -11]]) el('circle', { cx: sx + a, cy: sy + b, r: 3, fill: '#E6A08F' }, pz);
+  }
+  for (const [u, v, rot] of [[.45, -.32, 30], [.52, .22, -40], [.18, .38, 70]]) {
+    el('ellipse', { cx: cx + u * R, cy: cy + v * R, rx: 22, ry: 11, fill: '#3E8E3A', transform: `rotate(${rot} ${cx + u * R} ${cy + v * R})` }, pz);
+  }
+  // Schnitte
+  for (let k = 0; k < 5; k++) {
+    const a = -Math.PI / 2 + k * Math.PI / 4;
+    el('line', { x1: cx, y1: cy, x2: cx + R * Math.cos(a), y2: cy + R * Math.sin(a), stroke: '#8E5E2C', 'stroke-width': 3, 'stroke-opacity': .8 }, svg);
+  }
+  // Aufdeckung: Umrisse der gegessenen Stücke
+  const ghost = rv(el('g', {}, svg), 1);
+  for (let k = 0; k < 4; k++) {
+    const a0 = Math.PI / 2 + k * Math.PI / 4, a1 = a0 + Math.PI / 4;
+    el('path', { d: arcPath(cx, cy, R, a0, a1), fill: '#E07A4F', 'fill-opacity': .08, stroke: '#E07A4F', 'stroke-width': 4, 'stroke-dasharray': '12 9' }, ghost);
+    const am = (a0 + a1) / 2, t = el('text', { x: cx + R * .62 * Math.cos(am), y: cy + R * .62 * Math.sin(am) + 16, 'text-anchor': 'middle', 'font-size': 46, 'font-weight': 700, fill: '#B9512A', 'font-family': 'Quicksand, sans-serif' }, ghost);
+    t.textContent = k + 1;
+  }
+}
+
+function drawEggs(svg) {
+  defs(svg, SHADOW_DEF + `
+    <linearGradient id="carton" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D8D2C6"/><stop offset="1" stop-color="#BDB5A6"/></linearGradient>
+    <radialGradient id="cup" cx=".5" cy=".4" r=".6"><stop offset="0" stop-color="#A69E8F"/><stop offset="1" stop-color="#CFC8BB"/></radialGradient>
+    <radialGradient id="eggB" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#F2C9A0"/><stop offset=".55" stop-color="#D99A63"/><stop offset="1" stop-color="#B9733F"/></radialGradient>
+    <radialGradient id="eggW" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".6" stop-color="#F3EEE6"/><stop offset="1" stop-color="#D9D1C4"/></radialGradient>`);
+  const x0 = 60, y0 = 170, cw = 140, ch = 180;
+  shadow(svg, 410, 580, 380, 40, .5);
+  el('rect', { x: x0 - 20, y: y0 - 20, width: cw * 5 + 40, height: ch * 2 + 40, rx: 34, fill: 'url(#carton)' }, svg);
+  el('rect', { x: x0 - 20, y: y0 - 20, width: cw * 5 + 40, height: ch * 2 + 40, rx: 34, fill: 'none', stroke: '#A9A193', 'stroke-width': 3 }, svg);
+  const leer = new Set([3, 6, 9]);
+  const brown = new Set([0, 2, 5, 7]);
+  const ring = rv(el('g', {}, svg), 1);
+  let n = 0;
+  for (let r = 0; r < 2; r++) for (let c = 0; c < 5; c++) {
+    const i = r * 5 + c, ex = x0 + c * cw + cw / 2, ey = y0 + r * ch + ch / 2;
+    el('ellipse', { cx: ex, cy: ey + 6, rx: 58, ry: 70, fill: 'url(#cup)' }, svg);
+    if (leer.has(i)) {
+      el('ellipse', { cx: ex, cy: ey + 14, rx: 40, ry: 50, fill: '#8F877A', 'fill-opacity': .45 }, svg);
+      el('circle', { cx: ex, cy: ey + 6, r: 72, fill: 'none', stroke: '#E07A4F', 'stroke-width': 6 }, ring);
+      const t = el('text', { x: ex, y: ey + 22, 'text-anchor': 'middle', 'font-size': 48, 'font-weight': 700, fill: '#B9512A', 'font-family': 'Quicksand, sans-serif' }, ring);
+      t.textContent = ++n;
+    } else {
+      el('ellipse', { cx: ex + 6, cy: ey + 14, rx: 50, ry: 62, fill: '#5A3D1C', 'fill-opacity': .18 }, svg);
+      el('ellipse', { cx: ex, cy: ey, rx: 50, ry: 62, fill: brown.has(i) ? 'url(#eggB)' : 'url(#eggW)' }, svg);
+      el('ellipse', { cx: ex - 16, cy: ey - 24, rx: 12, ry: 18, fill: '#FFFFFF', 'fill-opacity': .45 }, svg);
+    }
+  }
+}
+
+function drawPhone(svg) {
+  defs(svg, SHADOW_DEF + `
+    <linearGradient id="phBody" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3A4046"/><stop offset="1" stop-color="#1E2226"/></linearGradient>
+    <linearGradient id="phScreen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2B5D63"/><stop offset=".55" stop-color="#1D3B40"/><stop offset="1" stop-color="#3B2A42"/></linearGradient>
+    <linearGradient id="bat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6FDB8E"/><stop offset="1" stop-color="#2EAD62"/></linearGradient>`);
+  const x = 245, y = 40, w = 330, h = 640;
+  shadow(svg, x + w / 2 + 20, y + h + 8, 230, 26, .5);
+  // Kabel
+  el('path', { d: `M${x + w / 2},${y + h} C${x + w / 2},${y + h + 60} ${x + w + 120},${y + h - 20} ${x + w + 200},${y + h + 40}`, stroke: '#F4F1EC', 'stroke-width': 14, fill: 'none', 'stroke-linecap': 'round' }, svg);
+  el('rect', { x: x + w / 2 - 22, y: y + h - 6, width: 44, height: 36, rx: 8, fill: '#F4F1EC' }, svg);
+  el('rect', { x, y, width: w, height: h, rx: 52, fill: 'url(#phBody)' }, svg);
+  el('rect', { x: x + 14, y: y + 14, width: w - 28, height: h - 28, rx: 40, fill: 'url(#phScreen)' }, svg);
+  el('rect', { x: x + w / 2 - 50, y: y + 30, width: 100, height: 26, rx: 13, fill: '#0E1012' }, svg);
+  const t = el('text', { x: x + w / 2, y: y + 160, 'text-anchor': 'middle', 'font-size': 66, 'font-weight': 600, fill: '#E8F4F2', 'font-family': 'Quicksand, sans-serif' }, svg);
+  t.textContent = '07:42';
+  const d = el('text', { x: x + w / 2, y: y + 200, 'text-anchor': 'middle', 'font-size': 22, 'font-weight': 500, fill: '#BFD9D6', 'font-family': 'Quicksand, sans-serif' }, svg);
+  d.textContent = 'Samstag, 21. November';
+  // Akku mit 10 Strichen
+  const bx = x + 50, by = y + 300, bw = w - 116, bh = 120;
+  el('rect', { x: bx, y: by, width: bw, height: bh, rx: 22, fill: 'none', stroke: '#E8F4F2', 'stroke-width': 7 }, svg);
+  el('rect', { x: bx + bw + 6, y: by + 38, width: 16, height: 44, rx: 6, fill: '#E8F4F2' }, svg);
+  const sw = (bw - 24 - 9 * 5) / 10;
+  const nums = rv(el('g', {}, svg), 1);
+  for (let i = 0; i < 10; i++) {
+    const sx = bx + 12 + i * (sw + 5);
+    el('rect', { x: sx, y: by + 14, width: sw, height: bh - 28, rx: 5, fill: i < 7 ? 'url(#bat)' : '#FFFFFF', 'fill-opacity': i < 7 ? 1 : .12 }, svg);
+  }
+  const seg = (i) => bx + 12 + i * (sw + 5);
+  for (const [i0, i1, txt, col] of [[0, 6, '7 voll', '#8FE3A8'], [7, 9, '3 leer', '#9FB6B8']]) {
+    const xa = seg(i0), xb = seg(i1) + sw, yb = by + bh + 22;
+    el('path', { d: `M${xa},${yb - 8} L${xa},${yb} L${xb},${yb} L${xb},${yb - 8}`, stroke: col, 'stroke-width': 4, fill: 'none', 'stroke-linecap': 'round' }, nums);
+    const n = el('text', { x: (xa + xb) / 2, y: yb + 36, 'text-anchor': 'middle', 'font-size': 22, 'font-weight': 700, fill: col, 'font-family': 'Quicksand, sans-serif' }, nums);
+    n.textContent = txt;
+  }
+  // Blitz
+  el('path', { d: `M${x + w / 2 + 6},${by - 70} l-34,52 h28 l-14,40 l40,-56 h-28 z`, fill: '#FFD45C' }, svg);
+}
+
+function drawParking(svg) {
+  defs(svg, SHADOW_DEF);
+  const x0 = 80, y0 = 40, cols = 10, rows = 10, sw = 66, sh = 56;
+  el('rect', { x: x0 - 30, y: y0 - 30, width: cols * sw + 60, height: rows * sh + 60, rx: 26, fill: '#5E6266' }, svg);
+  const r = rng(21);
+  for (let i = 0; i < 300; i++) el('circle', { cx: x0 - 20 + r() * (cols * sw + 40), cy: y0 - 20 + r() * (rows * sh + 40), r: 1.2, fill: '#FFFFFF', 'fill-opacity': .07 }, svg);
+  for (let c = 0; c <= cols; c++) el('line', { x1: x0 + c * sw, y1: y0, x2: x0 + c * sw, y2: y0 + rows * sh, stroke: '#F4F1EC', 'stroke-width': 3, 'stroke-opacity': .85 }, svg);
+  for (let rr = 0; rr <= rows; rr++) el('line', { x1: x0, y1: y0 + rr * sh, x2: x0 + cols * sw, y2: y0 + rr * sh, stroke: '#F4F1EC', 'stroke-width': 1.5, 'stroke-opacity': .35 }, svg);
+  const farben = ['#E07A4F', '#3E7CB1', '#F4F1EC', '#2F3438', '#D9A441', '#7FA66A', '#B33A3A', '#9AA3AA'];
+  const rc = rng(8);
+  for (let rr = rows - 4; rr < rows; rr++) for (let c = 0; c < cols; c++) {
+    const cx = x0 + c * sw + sw / 2, cy = y0 + rr * sh + sh / 2;
+    const col = farben[Math.floor(rc() * farben.length)];
+    const g = el('g', { transform: `translate(${cx},${cy}) rotate(${(rc() - .5) * 6})` }, svg);
+    el('rect', { x: -21, y: -27 + 3, width: 46, height: 54, rx: 12, fill: '#000000', 'fill-opacity': .25 }, g);
+    el('rect', { x: -23, y: -27, width: 46, height: 54, rx: 12, fill: col }, g);
+    el('rect', { x: -17, y: -14, width: 34, height: 12, rx: 4, fill: '#1F2A33', 'fill-opacity': .8 }, g);
+    el('rect', { x: -16, y: 13, width: 32, height: 8, rx: 3, fill: '#1F2A33', 'fill-opacity': .65 }, g);
+    el('rect', { x: -15, y: -1, width: 30, height: 13, rx: 3, fill: '#FFFFFF', 'fill-opacity': .18 }, g);
+  }
+  // Einfahrt
+  el('rect', { x: x0 + cols * sw / 2 - 60, y: y0 + rows * sh + 30, width: 120, height: 40, fill: '#5E6266' }, svg);
+  const e = el('text', { x: x0 + cols * sw / 2, y: y0 + rows * sh + 62, 'text-anchor': 'middle', 'font-size': 20, 'font-weight': 700, fill: '#F4F1EC', 'font-family': 'Quicksand, sans-serif', 'letter-spacing': 2 }, svg);
+  e.textContent = 'EINFAHRT';
+  // Aufdeckung: Reihen zählen
+  const m = rv(el('g', {}, svg), 1);
+  for (let k = 0; k < 4; k++) {
+    const yy = y0 + (rows - 4 + k) * sh;
+    el('rect', { x: x0 - 6, y: yy + 3, width: cols * sw + 12, height: sh - 6, rx: 10, fill: 'none', stroke: '#FFB079', 'stroke-width': 4 }, m);
+    const t = el('text', { x: x0 + cols * sw + 48, y: yy + sh / 2 + 10, 'font-size': 26, 'font-weight': 700, fill: '#B9512A', 'font-family': 'Quicksand, sans-serif' }, m);
+    t.textContent = '10';
+  }
+}
+
+function drawCompare(svg) {
+  defs(svg, SHADOW_DEF + `
+    <linearGradient id="limo" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#F06A8A"/><stop offset=".5" stop-color="#FF8AA4"/><stop offset="1" stop-color="#D9506F"/></linearGradient>
+    <filter id="frost"><feGaussianBlur stdDeviation="28"/></filter>`);
+  const w = 220, h = 470, y = 140;
+  glass(svg, 110, y, w, h, .5, 2, true, 'limo');
+  glass(svg, 490, y, w, h, .45, 3, true, 'limo');
+  for (const [x, name] of [[110, 'Mia'], [490, 'Tom']]) {
+    const t = el('text', { x: x + w / 2, y: y - 42, 'text-anchor': 'middle', 'font-size': 44, 'font-weight': 700, fill: '#34302A', 'font-family': 'Quicksand, sans-serif' }, svg);
+    t.textContent = name;
+  }
+  const m = rv(el('g', {}, svg), 1);
+  const H = h - 30;
+  for (const [x, lv, txt] of [[110, .5, '50/100'], [490, .45, '45/100']]) {
+    const yy = y + 8 + H * (1 - lv);
+    el('line', { x1: x - 24, y1: yy, x2: x + w + 24, y2: yy, stroke: '#34302A', 'stroke-width': 3, 'stroke-dasharray': '10 8', 'stroke-opacity': .65 }, m);
+    const t = el('text', { x: x + w / 2, y: y + h + 70, 'text-anchor': 'middle', 'font-size': 34, 'font-weight': 700, fill: '#B9512A', 'font-family': 'Quicksand, sans-serif' }, m);
+    t.textContent = txt;
+  }
+}
+
+function drawGrid(svg) {
+  defs(svg, SHADOW_DEF);
+  const s = 560, x0 = 130, y0 = 70, c = s / 10;
+  shadow(svg, x0 + s / 2, y0 + s + 24, s * .55, 26, .4);
+  el('rect', { x: x0 - 14, y: y0 - 14, width: s + 28, height: s + 28, rx: 18, fill: '#FFFCF6', stroke: '#DCCFBA', 'stroke-width': 2 }, svg);
+  for (let r = 0; r < 10; r++) for (let k = 0; k < 10; k++) {
+    const on = r < 5 && k < 5;
+    el('rect', { x: x0 + k * c + 2, y: y0 + r * c + 2, width: c - 4, height: c - 4, rx: 6, fill: on ? '#E07A4F' : '#F1E8DA' }, svg);
+  }
+  const t = rv(el('text', { x: x0 + s / 2, y: y0 + s + 92, 'text-anchor': 'middle', 'font-size': 34, 'font-weight': 700, fill: '#B9512A', 'font-family': 'Quicksand, sans-serif' }, svg), 1);
+  t.textContent = '25 von 100 Kästchen';
+}
+
+/* ---------- Szenen ---------- */
+const SCENES = [
+  { type: 'start' },
+  { time: '07:15 Uhr', title: 'Der Wecker', draw: drawClock,
+    q: 'Seit sieben Uhr ist schon etwas Zeit vergangen. Welcher Anteil der Stunde ist um?',
+    ans: [ `15 von 60 Minuten`, `<span class="eq">=</span>${f(1, 4)}<span class="note">eine Viertelstunde</span>`, `<span class="eq">=</span>${f(25, 100)}` ] },
+  { time: '07:20 Uhr', title: 'Der Orangensaft', draw: drawJuice,
+    q: 'Wie voll ist das Glas?',
+    ans: [ `3 von 4 Teilen&nbsp;&nbsp;${f(3, 4)}`, `<span class="eq">=</span>${f(75, 100)}` ] },
+  { time: '07:30 Uhr', title: 'Die Pizza von gestern', draw: drawPizza,
+    q: 'Lukas war schneller. Welcher Anteil der Pizza ist schon weg?',
+    ans: [ `4 von 8 Stücken&nbsp;&nbsp;${f(4, 8)}`, `<span class="eq">=</span>${f(1, 2)}<span class="note">die Hälfte</span>`, `<span class="eq">=</span>${f(50, 100)}` ] },
+  { time: '07:35 Uhr', title: 'Der Eierkarton', draw: drawEggs,
+    q: 'Für die Pfannkuchen wurden schon Eier gebraucht. Welcher Anteil fehlt?',
+    ans: [ `3 von 10 Eiern&nbsp;&nbsp;${f(3, 10)}`, `<span class="eq">=</span>${f(30, 100)}` ] },
+  { time: '07:42 Uhr', title: 'Das Handy', draw: drawPhone,
+    q: 'Das Handy muss mit in den Park. Wie voll ist der Akku?',
+    ans: [ `7 von 10 Strichen&nbsp;&nbsp;${f(7, 10)}`, `<span class="eq">=</span>${f(70, 100)}` ] },
+  { time: '09:10 Uhr', title: 'Der Parkplatz', draw: drawParking,
+    q: 'Ankunft am Freizeitpark. Der Parkplatz hat 100 Plätze. Welcher Anteil ist schon besetzt?',
+    ans: [ `4 Reihen mit je 10 Autos = 40`, `<span class="eq">=</span>${f(40, 100)}` ] },
+  { time: '12:30 Uhr', title: 'Die Limo', draw: drawCompare, blur: true,
+    q: `Mia hat ${f(1, 2)} Glas Limo, Tom hat ${f(45, 100)} Glas. Wer hat mehr?`,
+    ans: [ `${f(1, 2)}<span class="eq">=</span>${f(50, 100)}`, `50 ist mehr als 45 – Mia hat mehr.` ] },
+  { time: 'Zum Schluss', title: 'Ein neuer Name', draw: drawGrid,
+    q: 'Für Hundertstel gibt es ein eigenes Wort. Kennt es jemand?',
+    ans: [ `${f(25, 100)}<span class="eq">=</span><span style="font-size:1.5em;color:var(--accent-ink)">25 %</span>`, `<span class="note" style="font-size:28px">Prozent heißt „von Hundert“.</span>` ] },
+  { type: 'blitz' },
+  { type: 'end' },
+];
+
+const BLITZ = [
+  ['Pizza', 1, 2, '50 %'], ['Wecker', 1, 4, '25 %'], ['Saft', 3, 4, '75 %'], ['Akku', 7, 10, '70 %'], ['Parkplatz', 40, 100, '40 %'],
+];
+
+/* ---------- Aufbau ---------- */
+const host = document.getElementById('scenes');
+const dots = document.getElementById('dots');
+const built = [];
+SCENES.forEach((sc, i) => {
+  const d = document.createElement('div');
+  d.className = 'scene';
+  if (sc.type === 'start') {
+    d.innerHTML = `<div class="center">
+      <div class="kicker">Warm-up · Brüche und Hundertstel</div>
+      <div class="mega">Ein Samstag in Anteilen</div>
+      <div class="sub">Acht Bilder von einem Morgen vor dem Freizeitpark. Schaut genau hin und sagt laut, welchen Anteil ihr seht.</div>
+      <div class="rule"></div>
+      <div class="startrow"><span>Erst schauen</span><span>Dann laut sagen</span><span>Dann aufdecken</span></div>
+    </div>`;
+    sc.steps = 0;
+  } else if (sc.type === 'blitz') {
+    d.innerHTML = `<div class="center" style="justify-content:flex-start;padding-top:130px">
+      <div class="kicker">Blitzrunde</div>
+      <div class="mega" style="font-size:72px">Wie viel Prozent?</div>
+    </div>
+    <div class="blitz">${BLITZ.map(([src, z, n, p]) => `<div class="bz"><div class="src">${src}</div>${f(z, n)}<div class="pct">${p}</div><div class="qm">? %</div></div>`).join('')}</div>`;
+    sc.steps = BLITZ.length;
+  } else if (sc.type === 'end') {
+    d.innerHTML = `<div class="center">
+      <div class="kicker">Heute</div>
+      <div class="mega">Prozent von …</div>
+      <div class="sub">Ein Ticket für den Freizeitpark kostet <b style="color:var(--ink)">60 €</b>. Wie viel Euro sind <b style="color:var(--accent-ink)">25 %</b> davon?</div>
+      <div class="rule"></div>
+      <div class="sub" style="font-size:24px;margin-top:22px">Tipp: Welcher Bruch steckt in 25 %?</div>
+    </div>`;
+    sc.steps = 0;
+  } else {
+    d.innerHTML = `<div class="art"></div>
+      <div class="panel">
+        <div class="time">${sc.time}</div>
+        <h2>${sc.title}</h2>
+        <p class="q">${sc.q}</p>
+        <div class="answers">${sc.ans.map((a, k) => `<div class="ans${k === sc.ans.length - 1 ? ' big' : ''}" data-step="${k + 1}">${a}</div>`).join('')}</div>
+      </div>
+      <div class="pulse">Was sagt ihr?</div>`;
+    const svg = svgRoot(d.querySelector('.art'));
+    sc.draw(svg);
+    sc.steps = sc.ans.length;
+  }
+  host.appendChild(d);
+  built.push(d);
+  const b = document.createElement('button');
+  b.className = 'dot'; b.type = 'button';
+  b.setAttribute('aria-label', 'Bild ' + (i + 1));
+  b.addEventListener('click', (e) => { e.stopPropagation(); go(i, 0); });
+  dots.appendChild(b);
+});
+
+/* ---------- Steuerung ---------- */
+let cur = 0, step = 0;
+function render() {
+  built.forEach((d, i) => d.classList.toggle('show', i === cur));
+  [...dots.children].forEach((b, i) => { b.classList.toggle('cur', i === cur); b.classList.toggle('done', i < cur); });
+  const d = built[cur], sc = SCENES[cur];
+  d.querySelectorAll('[data-step]').forEach(n => n.classList.toggle('on', +n.dataset.step <= step));
+  const p = d.querySelector('.pulse');
+  if (p) p.classList.toggle('on', step === 0);
+  if (sc.blur) d.querySelectorAll('.blurme').forEach(n => n.setAttribute('filter', step >= 1 ? '' : 'url(#frost)'));
+  if (sc.type === 'blitz') {
+    const cards = d.querySelectorAll('.bz');
+    cards.forEach((c, k) => {
+      c.querySelector('.pct').classList.toggle('on', k < step);
+      c.classList.toggle('cur', k === step);
+    });
+  }
+}
+function go(i, s) { cur = Math.max(0, Math.min(SCENES.length - 1, i)); step = s; render(); }
+function next() {
+  if (step < SCENES[cur].steps) { step++; render(); }
+  else if (cur < SCENES.length - 1) go(cur + 1, 0);
+}
+function prev() {
+  if (step > 0) { step--; render(); }
+  else if (cur > 0) go(cur - 1, SCENES[cur - 1].steps);
+}
+document.addEventListener('keydown', (e) => {
+  if ([' ', 'ArrowRight', 'Enter', 'PageDown'].includes(e.key)) { e.preventDefault(); next(); }
+  else if (['ArrowLeft', 'Backspace', 'PageUp'].includes(e.key)) { e.preventDefault(); prev(); }
+  else if (e.key === 'Home') go(0, 0);
+});
+document.getElementById('wrap').addEventListener('click', (e) => {
+  if (e.target.closest('button')) return;
+  next();
+});
+document.getElementById('fsbtn').addEventListener('click', async (e) => {
+  e.stopPropagation();
+  try {
+    if (!document.fullscreenElement) await document.documentElement.requestFullscreen();
+    else await document.exitFullscreen();
+  } catch (err) { e.target.textContent = 'Vollbild nicht möglich'; }
+});
+
+/* ---------- Skalierung ---------- */
+function fit() {
+  const s = Math.min(window.innerWidth / 1600, window.innerHeight / 900);
+  document.getElementById('stage').style.transform = `scale(${s})`;
+}
+window.addEventListener('resize', fit);
+fit();
+// #bild-3 öffnet direkt ein Bild
+const m = location.hash.match(/^#bild-(\d+)$/);
+go(m ? +m[1] - 1 : 0, 0);
+</script>
+<script>/* Zurueck-Knopf, nur wenn als Web-App vom Home-Bildschirm geoeffnet */(function(){try{var s=navigator.standalone||window.matchMedia('(display-mode: standalone)').matches;if(!s)return;var a=document.createElement('a');a.href='../../';a.setAttribute('aria-label','Zur Übersicht');a.textContent='‹ Übersicht';a.style.cssText='position:fixed;left:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:2147483647;padding:9px 15px;border-radius:999px;background:rgba(0,139,139,.94);color:#fff;font:600 14px/1 -apple-system,system-ui,sans-serif;text-decoration:none;box-shadow:0 2px 10px rgba(0,0,0,.25)';function add(){if(document.body&&!a.isConnected)document.body.appendChild(a)}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',add);else add();}catch(e){}})();</script>
+</body>
+</html>

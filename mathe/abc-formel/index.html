@@ -1,0 +1,530 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Die abc-Formel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,700;1,500&family=Work+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: eine große Karopapier-Bühne links, rechts der Rechenweg als Heftspalte */
+:root {
+  --papier: #FAF5EC;
+  --papier-tief: #F2EADB;
+  --tinte: #26394B;
+  --tinte-hell: #62768A;
+  --linie: #DCD1BD;
+  --gitter: #E9DFCD;
+  --blau: #2F6383;
+  --ocker: #B98124;
+  --terra: #B55B36;
+  --gruen: #4F7F47;
+  --f-display: "Lora", Georgia, "Times New Roman", serif;
+  --f-text: "Work Sans", "Helvetica Neue", Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --papier: #1C2833; --papier-tief: #22303D; --tinte: #ECE4D4; --tinte-hell: #9FB0BF;
+    --linie: #3A4B5B; --gitter: #293846; --blau: #86B8D8; --ocker: #E2B45C;
+    --terra: #E48E69; --gruen: #9CC58F; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --papier: #1C2833; --papier-tief: #22303D; --tinte: #ECE4D4; --tinte-hell: #9FB0BF;
+  --linie: #3A4B5B; --gitter: #293846; --blau: #86B8D8; --ocker: #E2B45C;
+  --terra: #E48E69; --gruen: #9CC58F; color-scheme: dark;
+}
+
+html, body { height: 100%; }
+body {
+  background: var(--papier); color: var(--tinte);
+  font-family: var(--f-text); font-size: 16px; line-height: 1.5;
+  padding-inline: clamp(16px, 3vw, 40px); padding-block: 20px 28px;
+  box-sizing: border-box;
+}
+* { box-sizing: border-box; }
+
+.kopf { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
+  gap: 8px 24px; border-bottom: 1px solid var(--linie); padding-bottom: 12px; margin-bottom: 20px; }
+.kopf .marke { font-size: 11px; font-weight: 600; letter-spacing: .22em; color: var(--ocker);
+  text-transform: uppercase; }
+.kopf h1 { font-family: var(--f-display); font-weight: 700; font-size: clamp(26px, 3.2vw, 38px);
+  line-height: 1.1; margin: 4px 0 0; text-wrap: balance; }
+.kopf .schule { font-size: 11px; letter-spacing: .28em; color: var(--tinte-hell); text-transform: uppercase; }
+
+.werk { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: clamp(20px, 3vw, 44px);
+  align-items: start; }
+@media (max-width: 900px) { .werk { grid-template-columns: minmax(0, 1fr); } }
+
+/* Bühne */
+.buehne { min-width: 0; }
+.leinwand { position: relative; width: 100%; aspect-ratio: 4 / 3; max-width: 100%;
+  border: 1px solid var(--linie); border-radius: 4px; overflow: hidden; background: var(--papier);
+  touch-action: none; }
+.leinwand canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: default; }
+.leinwand canvas.greifbar { cursor: grab; }
+.leinwand canvas.zieht { cursor: grabbing; }
+.hinweis { font-size: 13px; color: var(--tinte-hell); margin: 10px 2px 0; }
+.hinweis b { color: var(--tinte); font-weight: 600; }
+
+.beispiele { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; align-items: center; }
+.beispiele span { font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--tinte-hell);
+  margin-right: 4px; }
+.beispiele button { font: 500 13px var(--f-text); color: var(--tinte); background: transparent;
+  border: 1px solid var(--linie); border-radius: 999px; padding: 5px 12px; cursor: pointer; }
+.beispiele button:hover { border-color: var(--tinte-hell); }
+.beispiele button[aria-pressed="true"] { background: var(--tinte); color: var(--papier); border-color: var(--tinte); }
+
+/* Spalte */
+.spalte { min-width: 0; display: flex; flex-direction: column; gap: 22px; }
+.gleichung { font-family: var(--f-display); font-size: clamp(26px, 2.6vw, 34px); font-weight: 500;
+  line-height: 1.2; white-space: nowrap; overflow-x: auto; }
+.gleichung i, .rw i, .formel i { font-style: italic; }
+.regler { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.stepper { display: grid; grid-template-columns: auto 1fr auto; align-items: center;
+  border: 1px solid var(--linie); border-radius: 6px; overflow: hidden; }
+.stepper button { width: 38px; height: 40px; border: 0; background: transparent; color: var(--tinte);
+  font: 500 20px var(--f-text); cursor: pointer; }
+.stepper button:hover { background: var(--papier-tief); }
+.stepper .wert { text-align: center; font-variant-numeric: tabular-nums; font-size: 16px; line-height: 1.1; }
+.stepper .wert small { display: block; font-size: 11px; color: var(--tinte-hell); font-family: var(--f-display);
+  font-style: italic; }
+
+.formel { border-top: 1px solid var(--linie); border-bottom: 1px solid var(--linie); padding: 14px 0;
+  font-family: var(--f-display); font-size: 22px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.formel .teil-mitte { color: var(--blau); }
+.formel .teil-abstand { color: var(--ocker); }
+.formel .erkl { flex-basis: 100%; font-family: var(--f-text); font-size: 13px; color: var(--tinte-hell); }
+.formel .erkl b.m { color: var(--blau); font-weight: 600; }
+.formel .erkl b.a { color: var(--ocker); font-weight: 600; }
+
+/* Bruch */
+.bruch { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center;
+  line-height: 1.15; margin: 0 2px; }
+.bruch > span:first-child { border-bottom: 1.5px solid currentColor; padding: 0 4px 2px; }
+.bruch > span:last-child { padding: 2px 4px 0; }
+.wurzel { white-space: nowrap; }
+.wurzel .unter { border-top: 1.5px solid currentColor; padding: 0 2px; margin-left: 1px; }
+
+/* Rechenweg */
+.rw-kopf { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.rw-kopf h2 { font-family: var(--f-display); font-size: 20px; margin: 0; }
+.schalter { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--tinte-hell); cursor: pointer; }
+.schalter input { width: 16px; height: 16px; accent-color: var(--blau); }
+.rw { list-style: none; margin: 0; padding: 0; }
+.rw li { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 4px 12px; padding: 12px 0;
+  border-bottom: 1px solid var(--linie); }
+.rw li:last-child { border-bottom: 0; }
+.rw .nr { font-family: var(--f-display); font-weight: 700; color: var(--tinte-hell); font-size: 15px; padding-top: 2px; }
+.rw .was { font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--tinte-hell);
+  display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; }
+.rw .was .status { letter-spacing: .04em; text-transform: none; font-size: 11px; padding: 1px 9px; }
+.schritte[hidden] { display: none; }
+.rw .rechnung { grid-column: 2; font-family: var(--f-display); font-size: 19px; line-height: 1.7;
+  overflow-x: auto; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.rw li.aktiv .nr { color: var(--blau); }
+.rw li.verdeckt .rechnung { color: transparent; position: relative; user-select: none; }
+.rw li.verdeckt .rechnung::after { content: ""; position: absolute; left: 0; right: 40%; top: 50%;
+  border-top: 2px dotted var(--linie); }
+.rw li.verdeckt .rechnung * { color: transparent !important; border-color: transparent !important; }
+.hl-m { color: var(--blau); }
+.hl-a { color: var(--ocker); }
+.hl-t { color: var(--terra); }
+.ergebnis { font-weight: 700; }
+.status { display: inline-block; font: 600 12px var(--f-text); letter-spacing: .06em; padding: 3px 10px;
+  border-radius: 999px; border: 1.5px solid currentColor; }
+.status.zwei { color: var(--gruen); } .status.eine { color: var(--ocker); } .status.keine { color: var(--terra); }
+
+.schritte { display: flex; gap: 8px; }
+.schritte button { font: 600 14px var(--f-text); padding: 9px 16px; border-radius: 6px; cursor: pointer;
+  border: 1px solid var(--tinte); background: var(--tinte); color: var(--papier); }
+.schritte button.leise { background: transparent; color: var(--tinte); border-color: var(--linie); }
+.schritte button:disabled { opacity: .4; cursor: default; }
+
+button:focus-visible, input:focus-visible { outline: 2px solid var(--blau); outline-offset: 2px; }
+.fuss { margin-top: 26px; padding-top: 12px; border-top: 1px solid var(--linie); font-size: 12px;
+  color: var(--tinte-hell); display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<header class="kopf">
+  <div>
+    <div class="marke">Quadratische Gleichungen</div>
+    <h1>Die abc-Formel</h1>
+  </div>
+  <div class="schule">Grenzenlos · Onlineschule</div>
+</header>
+
+<main class="werk">
+  <section class="buehne" aria-label="Graph der Parabel">
+    <div class="leinwand" id="leinwand">
+      <canvas id="graph" role="img" aria-label="Parabel mit Nullstellen"></canvas>
+    </div>
+    <p class="hinweis">Den <b>blauen Scheitel</b> ziehen verschiebt die Parabel. Den <b>zweiten Punkt</b> daneben nach oben oder unten ziehen macht sie steiler oder flacher.</p>
+    <div class="beispiele" id="beispiele">
+      <span>Beispiele</span>
+      <button type="button" id="bsp-1" data-a="2" data-b="-8" data-c="6">Beispiel 1</button>
+      <button type="button" id="bsp-2" data-a="1" data-b="1" data-c="-6">Beispiel 2</button>
+      <button type="button" id="bsp-3" data-a="1" data-b="-4" data-c="4">D = 0</button>
+      <button type="button" id="bsp-4" data-a="1" data-b="-4" data-c="5">D &lt; 0</button>
+      <button type="button" id="bsp-5" data-a="3" data-b="-12" data-c="9">Aufgabe 4b</button>
+      <button type="button" id="bsp-6" data-a="-1" data-b="2" data-c="8">nach unten offen</button>
+    </div>
+  </section>
+
+  <section class="spalte" aria-label="Rechenweg">
+    <div>
+      <div class="gleichung" id="gleichung" aria-live="polite"></div>
+    </div>
+    <div class="regler">
+      <div class="stepper"><button type="button" id="a-minus" aria-label="a verkleinern">−</button><div class="wert"><small>a</small><span id="a-wert"></span></div><button type="button" id="a-plus" aria-label="a vergrößern">+</button></div>
+      <div class="stepper"><button type="button" id="b-minus" aria-label="b verkleinern">−</button><div class="wert"><small>b</small><span id="b-wert"></span></div><button type="button" id="b-plus" aria-label="b vergrößern">+</button></div>
+      <div class="stepper"><button type="button" id="c-minus" aria-label="c verkleinern">−</button><div class="wert"><small>c</small><span id="c-wert"></span></div><button type="button" id="c-plus" aria-label="c vergrößern">+</button></div>
+    </div>
+
+    <div class="formel">
+      <span><i>x</i><sub>1,2</sub> =</span>
+      <span class="bruch"><span>−<i>b</i> ± <span class="wurzel">√<span class="unter"><i>b</i>² − 4<i>ac</i></span></span></span><span>2<i>a</i></span></span>
+      <span>=</span>
+      <span class="teil-mitte"><span class="bruch"><span>−<i>b</i></span><span>2<i>a</i></span></span></span>
+      <span>±</span>
+      <span class="teil-abstand"><span class="bruch"><span>√<i>D</i></span><span>2<i>a</i></span></span></span>
+      <span class="erkl">Die Formel sagt: Geh zur <b class="m">Mitte</b> der Parabel und von dort den <b class="a">Abstand</b> nach links und nach rechts.</span>
+    </div>
+
+    <div>
+      <div class="rw-kopf">
+        <h2>Rechenweg</h2>
+        <label class="schalter" for="verdecken"><input type="checkbox" id="verdecken"> Schritt für Schritt aufdecken</label>
+      </div>
+      <ol class="rw" id="rechenweg"></ol>
+      <div class="schritte" id="schritte" hidden>
+        <button type="button" class="leise" id="zurueck">Zurück</button>
+        <button type="button" id="weiter">Nächster Schritt</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="fuss">
+  <span>Mathematik · Brücke zur Oberstufe</span>
+  <span>Pfeiltasten ← → blättern im Schritt-Modus</span>
+</footer>
+
+<script>
+(function () {
+  const X_MIN = -6, X_MAX = 8, Y_MIN = -10, Y_MAX = 10;
+  const state = { a: 2, b: -8, c: 6, verdeckt: false, gezeigt: 5 };
+  // Darstellungszustand (für weiche Übergänge): Scheitelform a, h, k
+  const bild = { a: 2, h: 2, k: -2 };
+  let anim = null;
+
+  const $ = id => document.getElementById(id);
+  const canvas = $('graph'), box = $('leinwand');
+  const ctx = canvas.getContext('2d');
+  const reduziert = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // ---------- Zahlen ----------
+  const MINUS = '−';
+  function fmt(v) {
+    if (Math.abs(v) < 1e-9) v = 0;
+    const r = Math.round(v);
+    let s = Math.abs(v - r) < 1e-9 ? String(r) : String(Math.round(v * 100) / 100).replace('.', ',');
+    return s.replace('-', MINUS);
+  }
+  const kl = v => (v < 0 ? '(' + fmt(v) + ')' : fmt(v));
+  const bruch = (z, n) => '<span class="bruch"><span>' + z + '</span><span>' + n + '</span></span>';
+  const wurzel = inh => '<span class="wurzel">√<span class="unter">' + inh + '</span></span>';
+  const quadratisch = D => D >= 0 && Math.abs(Math.sqrt(D) - Math.round(Math.sqrt(D))) < 1e-9;
+
+  function term(k, v, erster) {
+    if (k === 0) return '';
+    const betrag = Math.abs(k);
+    const zahl = (betrag === 1 && v) ? '' : fmt(betrag);
+    if (erster) return (k < 0 ? MINUS : '') + zahl + v;
+    return ' ' + (k < 0 ? MINUS : '+') + ' ' + zahl + v;
+  }
+
+  // ---------- Ableitungen ----------
+  function werte() {
+    const { a, b, c } = state;
+    const D = b * b - 4 * a * c;
+    const h = -b / (2 * a);
+    const s = D >= 0 ? Math.sqrt(D) : NaN;
+    const abst = D >= 0 ? s / (2 * Math.abs(a)) : NaN;
+    const x1 = D >= 0 ? (-b + s) / (2 * a) : NaN;
+    const x2 = D >= 0 ? (-b - s) / (2 * a) : NaN;
+    return { a, b, c, D, h, s, abst, x1, x2, k: c - b * b / (4 * a) };
+  }
+
+  // ---------- Rechenweg ----------
+  function rechenweg() {
+    const w = werte();
+    const { a, b, c, D } = w;
+    $('gleichung').innerHTML = term(a, '<i>x</i>²', true) + term(b, '<i>x</i>', false) +
+      term(c, '', false) + ' = 0';
+    $('a-wert').textContent = fmt(a); $('b-wert').textContent = fmt(b); $('c-wert').textContent = fmt(c);
+
+    const vierac = 4 * a * c;
+    const dKlasse = D > 0 ? 'zwei' : D === 0 ? 'eine' : 'keine';
+    const dText = D > 0 ? 'D > 0 · zwei Lösungen' : D === 0 ? 'D = 0 · eine Lösung' : 'D < 0 · keine Lösung';
+    const sText = quadratisch(D) ? fmt(Math.sqrt(D)) : (D >= 0 ? '√' + fmt(D) : '');
+
+    const schritte = [];
+    schritte.push(['a, b und c ablesen',
+      '<i>a</i> = ' + fmt(a) + ', &nbsp;<i>b</i> = ' + fmt(b) + ', &nbsp;<i>c</i> = ' + fmt(c)]);
+    const zeigeStatus = !state.verdeckt || state.gezeigt >= 2;
+    schritte.push(['Diskriminante' + (zeigeStatus ? ' <span class="status ' + dKlasse + '">' + dText + '</span>' : ''),
+      '<i>D</i> = ' + kl(b) + '² − 4 · ' + kl(a) + ' · ' + kl(c) + ' = ' + fmt(b * b) +
+      (vierac >= 0 ? ' − ' + fmt(vierac) : ' + ' + fmt(-vierac)) + ' = <span class="ergebnis">' + fmt(D) +
+      '</span>']);
+    if (D < 0) {
+      schritte.push(['Wurzel ziehen', '<span class="hl-t">' + wurzel(fmt(D)) +
+        ' gibt es nicht. Aus einer negativen Zahl kann man keine Wurzel ziehen.</span>']);
+      schritte.push(['Einsetzen', '<span class="hl-t">entfällt</span>']);
+      schritte.push(['Lösungen', '<span class="hl-t ergebnis">Keine Lösung.</span> Die Parabel erreicht die x-Achse nicht.']);
+    } else {
+      schritte.push(['Wurzel ziehen', wurzel(fmt(D)) + ' = ' +
+        (quadratisch(D) ? '<span class="ergebnis">' + fmt(Math.sqrt(D)) + '</span>'
+                        : '≈ <span class="ergebnis">' + fmt(Math.sqrt(D)) + '</span>')]);
+      if (D === 0) {
+        schritte.push(['Einsetzen', '<i>x</i> = ' + bruch(fmt(-b) + ' ± 0', fmt(2 * a)) + ' = <span class="hl-m">' +
+          fmt(w.h) + '</span> &nbsp;<span class="hl-a">± 0</span>']);
+        schritte.push(['Lösung', '<i>x</i> = <span class="ergebnis hl-a">' + fmt(w.x1) + '</span> &nbsp;<span style="font-family:var(--f-text);font-size:14px;color:var(--tinte-hell)">Die Parabel berührt die x-Achse nur.</span>']);
+      } else {
+        schritte.push(['Einsetzen', '<i>x</i><sub>1,2</sub> = ' + bruch(fmt(-b) + ' ± ' + sText, fmt(2 * a)) +
+          ' = <span class="hl-m">' + fmt(w.h) + '</span> ± <span class="hl-a">' + fmt(w.abst) + '</span>']);
+        schritte.push(['Lösungen', '<i>x</i><sub>1</sub> = <span class="ergebnis hl-a">' + fmt(w.x1) +
+          '</span> &nbsp;&nbsp; <i>x</i><sub>2</sub> = <span class="ergebnis hl-a">' + fmt(w.x2) + '</span>']);
+      }
+    }
+    const ol = $('rechenweg');
+    ol.innerHTML = schritte.map((s, i) =>
+      '<li class="' + (state.verdeckt && i + 1 > state.gezeigt ? 'verdeckt' : '') +
+      (state.verdeckt && i + 1 === state.gezeigt ? ' aktiv' : '') + '"><span class="nr">' + (i + 1) +
+      '</span><span class="was">' + s[0] + '</span><span class="rechnung">' + s[1] + '</span></li>').join('');
+    $('zurueck').disabled = state.gezeigt <= 1;
+    $('weiter').disabled = state.gezeigt >= 5;
+  }
+
+  // ---------- Zeichnen ----------
+  let W = 0, H = 0, dpr = 1;
+  const px = x => (x - X_MIN) / (X_MAX - X_MIN) * W;
+  const py = y => H - (y - Y_MIN) / (Y_MAX - Y_MIN) * H;
+  const wx = p => X_MIN + p / W * (X_MAX - X_MIN);
+  const wy = p => Y_MIN + (H - p) / H * (Y_MAX - Y_MIN);
+  const farbe = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+  function groesse() {
+    const r = box.getBoundingClientRect();
+    dpr = window.devicePixelRatio || 1;
+    W = r.width; H = r.height;
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    zeichne();
+  }
+
+  function pfeil(x0, x1, y, col) {
+    const k = 6 * Math.sign(x1 - x0 || 1);
+    ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x1 - k, y); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x1, y); ctx.lineTo(x1 - k * 1.6, y - 5); ctx.lineTo(x1 - k * 1.6, y + 5);
+    ctx.closePath(); ctx.fill();
+  }
+
+  function etikett(text, x, y, col, bg, ausr, schrift) {
+    ctx.font = schrift || '600 13px "Work Sans", Arial, sans-serif';
+    const m = ctx.measureText(text).width;
+    let lx = ausr === 'center' ? x - m / 2 : ausr === 'right' ? x - m : x;
+    lx = Math.max(6, Math.min(W - m - 6, lx));
+    ctx.fillStyle = bg; ctx.fillRect(lx - 4, y - 12, m + 8, 17);
+    ctx.fillStyle = col; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+    ctx.fillText(text, lx, y);
+  }
+
+  function zeichne() {
+    if (!W) return;
+    const C = {
+      papier: farbe('--papier'), tinte: farbe('--tinte'), hell: farbe('--tinte-hell'),
+      gitter: farbe('--gitter'), linie: farbe('--linie'), blau: farbe('--blau'),
+      ocker: farbe('--ocker'), terra: farbe('--terra')
+    };
+    ctx.fillStyle = C.papier; ctx.fillRect(0, 0, W, H);
+    // Karopapier
+    ctx.lineWidth = 1; ctx.strokeStyle = C.gitter;
+    for (let x = Math.ceil(X_MIN); x <= X_MAX; x++) { ctx.beginPath(); ctx.moveTo(px(x) + .5, 0); ctx.lineTo(px(x) + .5, H); ctx.stroke(); }
+    for (let y = Math.ceil(Y_MIN); y <= Y_MAX; y++) { ctx.beginPath(); ctx.moveTo(0, py(y) + .5); ctx.lineTo(W, py(y) + .5); ctx.stroke(); }
+    // Achsen
+    ctx.strokeStyle = C.tinte; ctx.lineWidth = 1.3;
+    ctx.beginPath(); ctx.moveTo(0, py(0)); ctx.lineTo(W, py(0)); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(px(0), 0); ctx.lineTo(px(0), H); ctx.stroke();
+    ctx.fillStyle = C.hell; ctx.font = '12px "Work Sans", Arial, sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    for (let x = X_MIN + 1; x < X_MAX; x++) if (x !== 0 && x % 2 === 0) ctx.fillText(fmt(x), px(x), py(0) + 5);
+    ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+    for (let y = Y_MIN + 2; y < Y_MAX; y += 2) if (y !== 0) ctx.fillText(fmt(y), px(0) - 6, py(y));
+    ctx.font = 'italic 15px Lora, Georgia, serif'; ctx.fillStyle = C.tinte;
+    ctx.textAlign = 'right'; ctx.textBaseline = 'bottom'; ctx.fillText('x', W - 8, py(0) - 4);
+    ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillText('y', px(0) + 7, 6);
+
+    const { a, h, k } = bild;
+    const f = x => a * (x - h) * (x - h) + k;
+    const w = werte();
+    const zeigeMitte = !state.verdeckt || state.gezeigt >= 4;
+    const zeigeLsg = !state.verdeckt || state.gezeigt >= 5;
+    const ruhig = !anim;
+
+    // Symmetrieachse (Mitte)
+    if (zeigeMitte) {
+      ctx.save(); ctx.setLineDash([6, 6]); ctx.strokeStyle = C.blau; ctx.lineWidth = 1.5; ctx.globalAlpha = .8;
+      ctx.beginPath(); ctx.moveTo(px(h), 0); ctx.lineTo(px(h), H); ctx.stroke(); ctx.restore();
+      etikett('Mitte  x = ' + fmt(ruhig ? w.h : h), px(h), 22, C.blau, C.papier, 'center');
+    }
+
+    // Parabel
+    ctx.strokeStyle = C.tinte; ctx.lineWidth = 3; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    ctx.beginPath();
+    for (let i = 0; i <= 400; i++) {
+      const x = X_MIN + (X_MAX - X_MIN) * i / 400;
+      const y = Math.max(Y_MIN - 5, Math.min(Y_MAX + 5, f(x)));
+      i ? ctx.lineTo(px(x), py(y)) : ctx.moveTo(px(x), py(y));
+    }
+    ctx.stroke();
+
+    // Abstand und Nullstellen
+    if (ruhig && w.D >= 0) {
+      const yA = py(0);
+      if (zeigeMitte && w.D > 0) {
+        const off = a > 0 ? -16 : 16;
+        pfeil(px(w.h), px(Math.max(w.x1, w.x2)), yA + off, C.ocker);
+        pfeil(px(w.h), px(Math.min(w.x1, w.x2)), yA + off, C.ocker);
+        etikett('Abstand ' + fmt(w.abst), px((w.h + Math.max(w.x1, w.x2)) / 2), yA + off + (a > 0 ? -8 : 20),
+          C.ocker, C.papier, 'center');
+      }
+      if (zeigeLsg) {
+        const lsg = w.D === 0 ? [w.x1] : [w.x1, w.x2];
+        lsg.forEach((x, i) => {
+          ctx.fillStyle = C.ocker; ctx.strokeStyle = C.papier; ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.arc(px(x), py(0), 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          const name = w.D === 0 ? 'x = ' : (i === 0 ? 'x₁ = ' : 'x₂ = ');
+          etikett(name + fmt(x), px(x), py(0) + (a > 0 ? 28 : -18), C.ocker, C.papier, 'center',
+            '600 14px "Work Sans", Arial, sans-serif');
+        });
+      }
+    }
+    if (ruhig && w.D < 0 && (!state.verdeckt || state.gezeigt >= 3)) {
+      etikett('keine Nullstelle', px(w.h), py(w.k) + (a > 0 ? -18 : 30), C.terra, C.papier, 'center',
+        '600 14px "Work Sans", Arial, sans-serif');
+    }
+
+    // Griffe
+    const gx = px(h), gy = py(k);
+    ctx.fillStyle = C.papier; ctx.strokeStyle = C.blau; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(gx, gy, 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = C.blau; ctx.beginPath(); ctx.arc(gx, gy, 3.5, 0, Math.PI * 2); ctx.fill();
+    const ox = px(h + 1), oy = py(k + a);
+    if (oy > -10 && oy < H + 10) {
+      ctx.fillStyle = C.papier; ctx.strokeStyle = C.hell; ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.arc(ox, oy, 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
+  }
+
+  // ---------- Übergänge ----------
+  function zielBild() { const w = werte(); return { a: w.a, h: w.h, k: w.k }; }
+  function uebergang(sofort) {
+    const ziel = zielBild();
+    if (sofort || reduziert) { Object.assign(bild, ziel); anim = null; zeichne(); return; }
+    const start = { ...bild }, t0 = performance.now(), dauer = 420;
+    const ease = t => 1 - Math.pow(1 - t, 3);
+    anim = true;
+    function schritt(t) {
+      const u = Math.min(1, (t - t0) / dauer), e = ease(u);
+      bild.a = start.a + (ziel.a - start.a) * e;
+      bild.h = start.h + (ziel.h - start.h) * e;
+      bild.k = start.k + (ziel.k - start.k) * e;
+      if (u < 1) { zeichne(); requestAnimationFrame(schritt); }
+      else { anim = null; Object.assign(bild, ziel); zeichne(); }
+    }
+    requestAnimationFrame(schritt);
+  }
+
+  function setze(a, b, c, sofort) {
+    state.a = a; state.b = b; state.c = c;
+    document.querySelectorAll('#beispiele button').forEach(bt => {
+      bt.setAttribute('aria-pressed', String(+bt.dataset.a === a && +bt.dataset.b === b && +bt.dataset.c === c));
+    });
+    rechenweg(); uebergang(sofort);
+  }
+
+  // ---------- Bedienung ----------
+  const grenzen = { a: [-6, 6], b: [-30, 30], c: [-30, 30] };
+  function stufe(name, d) {
+    let v = state[name] + d;
+    if (name === 'a' && v === 0) v += d;
+    v = Math.max(grenzen[name][0], Math.min(grenzen[name][1], v));
+    const n = { a: state.a, b: state.b, c: state.c, [name]: v };
+    setze(n.a, n.b, n.c);
+  }
+  ['a', 'b', 'c'].forEach(n => {
+    $(n + '-minus').addEventListener('click', () => stufe(n, -1));
+    $(n + '-plus').addEventListener('click', () => stufe(n, +1));
+  });
+  document.querySelectorAll('#beispiele button').forEach(bt =>
+    bt.addEventListener('click', () => setze(+bt.dataset.a, +bt.dataset.b, +bt.dataset.c)));
+
+  $('verdecken').addEventListener('change', e => {
+    state.verdeckt = e.target.checked; state.gezeigt = state.verdeckt ? 1 : 5;
+    $('schritte').hidden = !state.verdeckt; rechenweg(); zeichne();
+  });
+  $('weiter').addEventListener('click', () => { state.gezeigt = Math.min(5, state.gezeigt + 1); rechenweg(); zeichne(); });
+  $('zurueck').addEventListener('click', () => { state.gezeigt = Math.max(1, state.gezeigt - 1); rechenweg(); zeichne(); });
+  document.addEventListener('keydown', e => {
+    if (!state.verdeckt || /INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
+    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); $('weiter').click(); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); $('zurueck').click(); }
+  });
+
+  // Ziehen auf der Leinwand
+  let zug = null;
+  function treffer(mx, my) {
+    const { a, h, k } = bild;
+    if (Math.hypot(mx - px(h), my - py(k)) < 20) return 'scheitel';
+    if (Math.hypot(mx - px(h + 1), my - py(k + a)) < 18) return 'oeffnung';
+    return null;
+  }
+  function pos(e) { const r = canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+  canvas.addEventListener('pointerdown', e => {
+    const [mx, my] = pos(e); const t = treffer(mx, my);
+    if (!t) return;
+    zug = t; canvas.setPointerCapture(e.pointerId); canvas.classList.add('zieht');
+  });
+  canvas.addEventListener('pointermove', e => {
+    const [mx, my] = pos(e);
+    if (!zug) { canvas.classList.toggle('greifbar', !!treffer(mx, my)); return; }
+    const a = state.a;
+    if (zug === 'scheitel') {
+      const h = Math.max(X_MIN + 1, Math.min(X_MAX - 1, Math.round(wx(mx))));
+      const k = Math.max(Y_MIN + 1, Math.min(Y_MAX - 1, Math.round(wy(my))));
+      const b = -2 * a * h, c = a * h * h + k;
+      if (b !== state.b || c !== state.c) setze(a, b, c, true);
+    } else {
+      const h = -state.b / (2 * state.a), k = state.c - state.b * state.b / (4 * state.a);
+      let na = Math.round(wy(my) - k);
+      na = Math.max(-6, Math.min(6, na)); if (na === 0) na = a > 0 ? 1 : -1;
+      if (na !== a && Number.isInteger(-2 * na * h) && Number.isInteger(na * h * h + k)) {
+        setze(na, -2 * na * h, na * h * h + k, true);
+      }
+    }
+  });
+  const ende = () => { zug = null; canvas.classList.remove('zieht'); };
+  canvas.addEventListener('pointerup', ende); canvas.addEventListener('pointercancel', ende);
+
+  new ResizeObserver(groesse).observe(box);
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', zeichne);
+  new MutationObserver(zeichne).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(zeichne);
+
+  setze(2, -8, 6, true);
+  groesse();
+})();
+</script>
+
+<script>/* Zurueck-Knopf, nur wenn als Web-App vom Home-Bildschirm geoeffnet */(function(){try{var s=navigator.standalone||window.matchMedia('(display-mode: standalone)').matches;if(!s)return;var a=document.createElement('a');a.href='../../';a.setAttribute('aria-label','Zur Übersicht');a.textContent='‹ Übersicht';a.style.cssText='position:fixed;left:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:2147483647;padding:9px 15px;border-radius:999px;background:rgba(0,139,139,.94);color:#fff;font:600 14px/1 -apple-system,system-ui,sans-serif;text-decoration:none;box-shadow:0 2px 10px rgba(0,0,0,.25)';function add(){if(document.body&&!a.isConnected)document.body.appendChild(a)}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',add);else add();}catch(e){}})();</script>
+</body></html>

@@ -1,0 +1,619 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Volumen-Labor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Ruhige Bühne: links der Körper (frei drehbar), rechts ein Gedanke groß, Rechnung erst auf Klick.
+   Farbwelt: kühles Nebelgrau, Indigo für Würfel, Safran als einziger Akzent, Wasserblau nur im Liter-Modus. */
+:root{
+  --page:#E8EBF1; --stage:#FCFCFE; --rule:#DDE1EB; --soft:#F2F4F9;
+  --ink:#1B2238; --muted:#69718C;
+  --indigo:#6475CC; --indigo-dk:#2B3570; --indigo-soft:#E4E8F8;
+  --saffron:#EBAB2C; --saffron-dk:#875A08; --saffron-soft:#FBF0D6;
+  --water:#4A9FD8; --glass:#8C97B8;
+  --font:'Quicksand',system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --page:#0F1322; --stage:#161B2D; --rule:#2A3150; --soft:#1C2238;
+  --ink:#E7EAF5; --muted:#99A1BE;
+  --indigo:#7486DE; --indigo-dk:#1C2350; --indigo-soft:#252D52;
+  --saffron:#F0B53E; --saffron-dk:#6B4705; --saffron-soft:#3A2E14;
+  --water:#4E9FD6; --glass:#7D88AD; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --page:#0F1322; --stage:#161B2D; --rule:#2A3150; --soft:#1C2238;
+  --ink:#E7EAF5; --muted:#99A1BE;
+  --indigo:#7486DE; --indigo-dk:#1C2350; --indigo-soft:#252D52;
+  --saffron:#F0B53E; --saffron-dk:#6B4705; --saffron-soft:#3A2E14;
+  --water:#4E9FD6; --glass:#7D88AD; color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;font-family:var(--font);color:var(--ink);background:var(--page);
+  display:flex;flex-direction:column;min-height:100%;padding-inline:28px;-webkit-text-size-adjust:100%}
+header{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 28px;padding-block:20px 14px}
+.brand{font-weight:700;color:var(--indigo);letter-spacing:.1em;font-size:11px}
+.brand b{color:var(--ink);font-weight:700}
+.tabs{margin-left:auto;display:flex;gap:26px;flex-wrap:wrap}
+.tab{border:0;background:none;color:var(--muted);font:700 15px var(--font);padding:4px 0 7px;cursor:pointer;border-bottom:2.5px solid transparent;transition:color .2s}
+.tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--saffron)}
+button:focus-visible{outline:2px solid var(--saffron);outline-offset:3px}
+
+.stage{flex:1;min-height:440px;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);
+  background:var(--stage);border-radius:18px;box-shadow:0 1px 0 rgba(0,0,0,.03),0 18px 40px -26px rgba(20,30,70,.35);overflow:hidden}
+.fig{position:relative;min-height:0;cursor:grab}
+.fig.drag{cursor:grabbing}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.fig .tip{position:absolute;left:22px;bottom:18px;font-size:12.5px;font-weight:600;color:var(--muted);pointer-events:none;transition:opacity .4s}
+.side{display:flex;flex-direction:column;justify-content:center;gap:20px;padding:40px 48px 40px 16px;min-width:0}
+.eyebrow{font-size:12.5px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:var(--muted)}
+.big{font-size:46px;font-weight:700;line-height:1.08;font-variant-numeric:tabular-nums;text-wrap:balance}
+.big .s{color:var(--saffron-dk)} .big .i{color:var(--indigo)}
+:root[data-theme="dark"] .big .s{color:var(--saffron)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .big .s{color:var(--saffron)}}
+.sub{font-size:19px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
+.sub b{color:var(--ink)}
+.layers{display:grid;gap:0}
+.layer{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;padding:9px 0;border-bottom:1px solid var(--rule);
+  font-variant-numeric:tabular-nums;transition:opacity .35s,transform .35s}
+.layer:last-child{border-bottom:0}
+.layer.off{opacity:.18}
+.layer .k{font-size:14px;font-weight:700;color:var(--muted);min-width:76px}
+.layer .bar{height:8px;border-radius:99px;background:var(--soft);overflow:hidden}
+.layer .bar i{display:block;height:100%;width:100%;background:var(--indigo);border-radius:99px;transform-origin:left;transition:transform .45s}
+.layer.off .bar i{transform:scaleX(0)}
+.layer .n{font-size:18px;font-weight:700;min-width:96px;text-align:right}
+.calc{display:grid;gap:10px;transition:opacity .35s,transform .35s}
+.calc.off{opacity:0;transform:translateY(6px);pointer-events:none}
+.line{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding-bottom:9px;border-bottom:1px solid var(--rule)}
+.line:last-child{border-bottom:0}
+.line .l{font-size:14px;color:var(--muted);font-weight:600}
+.line .r{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;text-align:right}
+.line.res .r{font-size:28px;color:var(--indigo)}
+.reveal{align-self:flex-start;border:0;background:none;font:700 15px var(--font);color:var(--ink);cursor:pointer;padding:0 0 2px;border-bottom:2px solid var(--saffron)}
+
+footer{display:flex;flex-wrap:wrap;align-items:center;gap:12px 26px;padding-block:16px 24px}
+.ctrl{display:flex;align-items:center;gap:9px;font-size:14px;font-weight:700;color:var(--muted)}
+.ctrl .val{color:var(--ink);font-size:17px;min-width:56px;text-align:center;font-variant-numeric:tabular-nums}
+.pm{width:32px;height:32px;border-radius:50%;border:1.5px solid var(--rule);background:var(--stage);color:var(--ink);font:700 17px var(--font);cursor:pointer;line-height:1}
+.pm:hover:not(:disabled){border-color:var(--indigo)}
+.pm:disabled{opacity:.35;cursor:default}
+.seg{display:inline-flex;border:1.5px solid var(--rule);border-radius:999px;padding:3px;background:var(--stage)}
+.seg button{border:0;background:none;font:700 14px var(--font);color:var(--muted);padding:7px 16px;border-radius:999px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--stage)}
+.btn{border:0;border-radius:999px;padding:10px 20px;font:700 14px var(--font);cursor:pointer;background:var(--ink);color:var(--stage)}
+.btn.ghost{background:var(--stage);color:var(--ink);border:1.5px solid var(--rule)}
+.hint{margin-left:auto;font-size:13px;color:var(--muted);font-weight:600}
+@media (max-width:900px){
+  body{padding-inline:16px}
+  .stage{grid-template-columns:1fr;min-height:0;flex:none}
+  .fig{height:min(92vw,56vh)}
+  .side{padding:6px 22px 26px}
+  .big{font-size:36px}
+  .tabs{margin-left:0;gap:20px}
+  .hint{margin-left:0}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<header>
+  <div class="brand">GRENZENLOS | ONLINESCHULE &nbsp;·&nbsp; <b>VOLUMEN-LABOR</b></div>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" aria-selected="true" data-mode="bau">Schichten</button>
+    <button class="tab" role="tab" aria-selected="false" data-mode="dop">Kante vergrößern</button>
+    <button class="tab" role="tab" aria-selected="false" data-mode="lit">Liter</button>
+  </div>
+</header>
+
+<section class="stage">
+  <div class="fig" id="fig"><canvas id="cv" aria-label="Räumliche Darstellung, mit der Maus oder dem Finger drehbar"></canvas>
+    <div class="tip" id="tip">Ziehen zum Drehen</div></div>
+  <div class="side" id="side"></div>
+</section>
+
+<footer id="foot"></footer>
+
+<script>
+(() => {
+'use strict';
+const cv = document.getElementById('cv'), fig = document.getElementById('fig');
+const ctx = cv.getContext('2d');
+const side = document.getElementById('side'), foot = document.getElementById('foot');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- Farben aus den Tokens ---------- */
+let C = {};
+function readColors(){
+  const cs = getComputedStyle(document.documentElement);
+  for (const k of ['stage','ink','muted','rule','indigo','indigo-dk','saffron','saffron-dk','water','glass','soft'])
+    C[k] = cs.getPropertyValue('--' + k).trim();
+  C.dark = C.stage.toLowerCase() !== '#fcfcfe';
+  dirty = true;
+}
+const hex = h => { if (h.startsWith('rgb')) return h.match(/\d+/g).slice(0,3).map(Number); h = h.replace('#',''); return [0,2,4].map(i => parseInt(h.substr(i,2),16)); };
+const mix = (a, b, t) => { const A = hex(a), B = hex(b); return 'rgb(' + A.map((v,i) => Math.round(v + (B[i]-v)*t)).join(',') + ')'; };
+
+/* ---------- Kamera ---------- */
+const cam = { yaw: -0.62, pitch: 0.56, scale: 30, tScale: 30 };
+let W = 0, H = 0, DPR = 1, CX = 0, CY = 0;
+function resize(){
+  const r = fig.getBoundingClientRect();
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  W = r.width; H = r.height;
+  cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+  dirty = true;
+}
+new ResizeObserver(resize).observe(fig);
+
+let ORG = [0,0,0];
+function rot(x, y, z){
+  x -= ORG[0]; y -= ORG[1]; z -= ORG[2];
+  const c = Math.cos(cam.yaw), s = Math.sin(cam.yaw);
+  return [x*c - y*s, x*s + y*c, z];
+}
+function P(x, y, z){
+  const [xr, yr, zr] = rot(x, y, z);
+  const cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
+  return [CX + xr * cam.scale, CY - (zr*cp + yr*sp) * cam.scale];
+}
+function depth(x, y, z){ const [, yr, zr] = rot(x, y, z); return -yr*Math.cos(cam.pitch) + zr*Math.sin(cam.pitch); }
+function facing(n){
+  const c = Math.cos(cam.yaw), s = Math.sin(cam.yaw);
+  const ny = n[0]*s + n[1]*c;
+  return -ny*Math.cos(cam.pitch) + n[2]*Math.sin(cam.pitch);
+}
+const LIGHT = (() => { const v = [-0.45, -0.75, 0.9]; const l = Math.hypot(...v); return v.map(x => x/l); })();
+
+/* ---------- Quader zeichnen ---------- */
+const FACES = [
+  { n:[0,0,1],  c:(b)=>[[0,0,1],[1,0,1],[1,1,1],[0,1,1]], u:[1,0,0], v:[0,1,0], du:'w', dv:'d' },
+  { n:[0,0,-1], c:(b)=>[[0,0,0],[0,1,0],[1,1,0],[1,0,0]], u:[1,0,0], v:[0,1,0], du:'w', dv:'d' },
+  { n:[0,-1,0], c:(b)=>[[0,0,0],[1,0,0],[1,0,1],[0,0,1]], u:[1,0,0], v:[0,0,1], du:'w', dv:'h' },
+  { n:[0,1,0],  c:(b)=>[[0,1,0],[0,1,1],[1,1,1],[1,1,0]], u:[1,0,0], v:[0,0,1], du:'w', dv:'h' },
+  { n:[-1,0,0], c:(b)=>[[0,0,0],[0,0,1],[0,1,1],[0,1,0]], u:[0,1,0], v:[0,0,1], du:'d', dv:'h' },
+  { n:[1,0,0],  c:(b)=>[[1,0,0],[1,1,0],[1,1,1],[1,0,1]], u:[0,1,0], v:[0,0,1], du:'d', dv:'h' },
+];
+function shade(base, edge, n){
+  const l = n[0]*LIGHT[0] + n[1]*LIGHT[1] + n[2]*LIGHT[2];
+  return l >= 0 ? mix(base, C.dark ? '#d8def5' : '#ffffff', 0.62*l) : mix(base, edge, -0.42*l);
+}
+// b: {x,y,z,w,d,h, base, edge, alpha, grid, skip:Set of face idx, lw}
+function drawBox(b, which){
+  const vis = which || 'front';
+  ctx.globalAlpha = b.alpha == null ? 1 : b.alpha;
+  FACES.forEach((f, idx) => {
+    const fv = facing(f.n);
+    if (vis === 'front' && fv <= 1e-6) return;
+    if (vis === 'back' && fv > 1e-6) return;
+    if (b.skip && b.skip.has(idx)) return;
+    const pts = f.c().map(([i,j,k]) => P(b.x + i*b.w, b.y + j*b.d, b.z + k*b.h));
+    ctx.beginPath(); pts.forEach((p,i) => i ? ctx.lineTo(p[0],p[1]) : ctx.moveTo(p[0],p[1])); ctx.closePath();
+    if (b.fill !== false){ ctx.fillStyle = b.flat ? b.base : shade(b.base, b.edge, f.n); ctx.fill(); }
+    if (b.grid){
+      ctx.save(); ctx.clip();
+      ctx.strokeStyle = b.edge; ctx.globalAlpha = (b.alpha == null ? 1 : b.alpha) * (b.gridA || 0.32); ctx.lineWidth = 1;
+      const o = f.c()[0], U = b[f.du], V = b[f.dv];
+      const at = (u, v) => { const q = [o[0]*b.w, o[1]*b.d, o[2]*b.h]; q[0] += f.u[0]*u + f.v[0]*v; q[1] += f.u[1]*u + f.v[1]*v; q[2] += f.u[2]*u + f.v[2]*v; return P(b.x+q[0], b.y+q[1], b.z+q[2]); };
+      const step = b.gridStep || 1;
+      ctx.beginPath();
+      for (let u = step; u < U - 1e-6; u += step){ const p = at(u,0), q = at(u,V); ctx.moveTo(p[0],p[1]); ctx.lineTo(q[0],q[1]); }
+      for (let v = step; v < V - 1e-6; v += step){ const p = at(0,v), q = at(U,v); ctx.moveTo(p[0],p[1]); ctx.lineTo(q[0],q[1]); }
+      ctx.stroke(); ctx.restore();
+      ctx.globalAlpha = b.alpha == null ? 1 : b.alpha;
+    }
+    if (b.lw !== 0){
+      ctx.beginPath(); pts.forEach((p,i) => i ? ctx.lineTo(p[0],p[1]) : ctx.moveTo(p[0],p[1])); ctx.closePath();
+      ctx.strokeStyle = b.stroke || b.edge; ctx.lineWidth = b.lw || 1.15; ctx.lineJoin = 'round'; ctx.stroke();
+    }
+  });
+  ctx.globalAlpha = 1;
+}
+function sortBoxes(list){
+  return list.map(b => [depth(b.x + b.w/2, b.y + b.d/2, b.z + b.h/2), b]).sort((a, c) => a[0] - c[0]).map(e => e[1]);
+}
+function pill(x, y, text, opt = {}){
+  ctx.font = `700 ${opt.size || 14}px Quicksand, system-ui, sans-serif`;
+  const w = ctx.measureText(text).width + 18, h = (opt.size || 14) + 12;
+  x = Math.max(w/2 + 6, Math.min(W - w/2 - 6, x));
+  ctx.globalAlpha = opt.alpha == null ? 1 : opt.alpha;
+  ctx.fillStyle = opt.bg || C.stage; ctx.strokeStyle = opt.border || C.rule; ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.roundRect(x - w/2, y - h/2, w, h, h/2); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = opt.col || C.ink; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(text, x, y + 0.5); ctx.globalAlpha = 1;
+}
+// Maßkette an einer Kante: wählt die zum Betrachter gewandte Seite
+function dimLabels(L, B, Hh, texts, alpha = 1, o = [0,0,0]){
+  const [x0, y0, z0] = o;
+  // a-Kante (x-Richtung): vordere der beiden Unterkanten
+  const yA = depth(x0 + L/2, y0, z0) > depth(x0 + L/2, y0 + B, z0) ? y0 : y0 + B;
+  const yOut = yA === y0 ? -1 : 1;
+  const xB = depth(x0, y0 + B/2, z0) > depth(x0 + L, y0 + B/2, z0) ? x0 : x0 + L;
+  const xOut = xB === x0 ? -1 : 1;
+  const off = 0.9 * 30 / cam.scale + 0.35;
+  let p = P(x0 + L/2, yA + yOut*off, z0); pill(p[0], p[1] + 6, texts[0], { alpha });
+  p = P(xB + xOut*off, y0 + B/2, z0); pill(p[0], p[1] + 6, texts[1], { alpha });
+  // c-Kante: am weitesten links liegende senkrechte Kante
+  const cs = [[x0,y0],[x0+L,y0],[x0,y0+B],[x0+L,y0+B]].map(([x,y]) => [P(x,y,z0 + Hh/2), x, y]);
+  cs.sort((a,b) => a[0][0] - b[0][0]);
+  const q = cs[0][0];
+  ctx.font = '700 14px Quicksand, system-ui, sans-serif';
+  pill(q[0] - ctx.measureText(texts[2]).width/2 - 24, q[1], texts[2], { alpha });
+}
+
+/* ---------- Animation ---------- */
+let dirty = true, anims = [];
+const now = () => performance.now();
+const easeOut = t => 1 - Math.pow(1 - t, 3);
+const easeIO = t => t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3)/2;
+function tween(obj, key, to, ms, ease = easeIO, done){
+  if (reduce) ms = 1;
+  anims = anims.filter(a => !(a.obj === obj && a.key === key));
+  anims.push({ obj, key, from: obj[key], to, t0: now(), ms, ease, done });
+  dirty = true;
+}
+function loop(){
+  const t = now();
+  if (anims.length){
+    const keep = [];
+    for (const a of anims){
+      const k = Math.min(1, (t - a.t0) / a.ms);
+      a.obj[a.key] = a.from + (a.to - a.from) * a.ease(k);
+      if (k < 1) keep.push(a); else if (a.done) a.done();
+    }
+    anims = keep; dirty = true;
+  }
+  if (Math.abs(cam.scale - cam.tScale) > 0.05){ cam.scale += (cam.tScale - cam.scale) * 0.14; dirty = true; }
+  if (mode.tick && mode.tick(t)) dirty = true;
+  if (dirty && W){ dirty = false; draw(); }
+  requestAnimationFrame(loop);
+}
+function draw(){
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+  CX = W / 2; CY = H / 2 + (mode.dy || 0) * H;
+  mode.draw();
+}
+function fitScale(radius){ return Math.max(8, Math.min(W, H) * 0.43 / radius); }
+
+/* ---------- Drehen ---------- */
+let drag = null;
+const tip = document.getElementById('tip');
+cv.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, yaw: cam.yaw, pitch: cam.pitch }; cv.setPointerCapture(e.pointerId); fig.classList.add('drag'); });
+cv.addEventListener('pointermove', e => {
+  if (!drag) return;
+  cam.yaw = drag.yaw + (e.clientX - drag.x) * 0.008;
+  cam.pitch = Math.max(0.18, Math.min(1.1, drag.pitch + (e.clientY - drag.y) * 0.006));
+  tip.style.opacity = 0; dirty = true;
+});
+const end = () => { drag = null; fig.classList.remove('drag'); };
+cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+
+/* ---------- Hilfen ---------- */
+const fmt = n => n.toLocaleString('de-DE');
+function stepper(id, label, val, unit){
+  return `<div class="ctrl">${label}<button class="pm" data-s="${id}" data-d="-1" aria-label="${label} verkleinern">−</button>
+    <span class="val" id="v-${id}">${val} ${unit}</span><button class="pm" data-s="${id}" data-d="1" aria-label="${label} vergrößern">+</button></div>`;
+}
+
+/* =========================================================
+   Modus 1: Schichten
+   ========================================================= */
+const bau = {
+  a: 4, b: 3, c: 2, start: null, showCalc: false, dy: 0.03,
+  lim: { a:[1,8], b:[1,6], c:[1,6] },
+  enter(){
+    side.innerHTML = `
+      <div class="eyebrow">Schicht für Schicht</div>
+      <div class="big" id="b-big"></div>
+      <div class="layers" id="b-layers"></div>
+      <button class="reveal" id="b-rev">Rechnung zeigen</button>
+      <div class="calc off" id="b-calc"></div>`;
+    foot.innerHTML = stepper('a','Länge a',this.a,'cm') + stepper('b','Breite b',this.b,'cm') + stepper('c','Höhe c',this.c,'cm') +
+      `<button class="btn" id="b-go">Aufbauen</button><span class="hint">Jeder Würfel: 1 cm³</span>`;
+    document.getElementById('b-go').onclick = () => this.build();
+    document.getElementById('b-rev').onclick = () => { this.showCalc = !this.showCalc; this.side(); };
+    foot.querySelectorAll('.pm').forEach(btn => btn.onclick = () => {
+      const k = btn.dataset.s, d = +btn.dataset.d, [lo, hi] = this.lim[k];
+      this[k] = Math.max(lo, Math.min(hi, this[k] + d)); this.start = null; this.refresh();
+    });
+    this.refresh();
+  },
+  refresh(){
+    ['a','b','c'].forEach(k => {
+      document.getElementById('v-' + k).textContent = this[k] + ' cm';
+      foot.querySelector(`[data-s="${k}"][data-d="-1"]`).disabled = this[k] <= this.lim[k][0];
+      foot.querySelector(`[data-s="${k}"][data-d="1"]`).disabled = this[k] >= this.lim[k][1];
+    });
+    ORG = [this.a/2, this.b/2, this.c/2];
+    cam.tScale = fitScale(0.5 * Math.hypot(this.a, this.b, this.c) + 0.9);
+    this.side(); dirty = true;
+  },
+  timing(){
+    const n = this.a * this.b, st = Math.min(110, 2400 / n), drop = 520, slab = 900;
+    return { st, drop, slab, first: n * st + drop };
+  },
+  // Status pro Würfel: Fortschritt 0..1
+  prog(i, j, k, t){
+    if (this.start == null) return 1;
+    const T = this.timing(), el = t - this.start;
+    let t0;
+    if (k === 0) t0 = (j * this.a + i) * T.st;
+    else t0 = T.first + 250 + (k - 1) * T.slab;
+    return Math.max(0, Math.min(1, (el - t0) / T.drop));
+  },
+  layersDone(t){
+    if (this.start == null) return this.c;
+    let n = 0;
+    for (let k = 0; k < this.c; k++){ if (this.prog(this.a - 1, this.b - 1, k, t) >= 1) n++; }
+    return n;
+  },
+  count(t){
+    if (this.start == null) return this.a * this.b * this.c;
+    let n = 0;
+    for (let k = 0; k < this.c; k++) for (let j = 0; j < this.b; j++) for (let i = 0; i < this.a; i++) if (this.prog(i,j,k,t) >= 1) n++;
+    return n;
+  },
+  build(){ this.start = now(); this.showCalc = false; this.lastCount = -1; this.side(); },
+  tick(t){
+    if (this.start == null) return false;
+    const c = this.count(t);
+    if (c !== this.lastCount){ this.lastCount = c; this.side(c); }
+    if (c >= this.a * this.b * this.c){ this.start = null; this.side(); }
+    return true;
+  },
+  side(cnt){
+    const t = now(), n = cnt == null ? this.count(t) : cnt, per = this.a * this.b, done = this.layersDone(t);
+    const big = document.getElementById('b-big'); if (!big) return;
+    big.innerHTML = `<span class="i">${fmt(n)}</span> ${n === 1 ? 'Würfel' : 'Würfel'}<div class="sub">${n === per * this.c ? 'Volumen: <b>' + fmt(n) + ' cm³</b>' : 'werden gezählt …'}</div>`;
+    const L = document.getElementById('b-layers');
+    let h = '';
+    for (let k = this.c - 1; k >= 0; k--){
+      h += `<div class="layer ${k < done ? '' : 'off'}"><span class="k">${k + 1}. Schicht</span><span class="bar"><i></i></span><span class="n">${per} Würfel</span></div>`;
+    }
+    L.innerHTML = h;
+    const calc = document.getElementById('b-calc');
+    calc.className = 'calc' + (this.showCalc ? '' : ' off');
+    document.getElementById('b-rev').textContent = this.showCalc ? 'Rechnung ausblenden' : 'Rechnung zeigen';
+    calc.innerHTML = `
+      <div class="line"><span class="l">1 Schicht: a · b</span><span class="r">${this.a} · ${this.b} = ${per}</span></div>
+      <div class="line"><span class="l">${this.c} Schichten: · c</span><span class="r">${per} · ${this.c} = ${fmt(per * this.c)}</span></div>
+      <div class="line res"><span class="l">V = a · b · c</span><span class="r">${fmt(per * this.c)} cm³</span></div>`;
+  },
+  draw(){
+    const t = now(), A = this.a, B = this.b, Cc = this.c;
+    const settled = new Set(), boxes = [];
+    for (let k = 0; k < Cc; k++) for (let j = 0; j < B; j++) for (let i = 0; i < A; i++){
+      const p = this.prog(i, j, k, t);
+      if (p <= 0) continue;
+      if (p >= 1) settled.add(i + ',' + j + ',' + k);
+      const e = easeOut(p);
+      const fall = (k === 0 ? 2.2 : 2.6) * (1 - e);
+      const hl = this.start != null && k === 0 && p < 1;
+      boxes.push({ x: i, y: j, z: k + fall, w: 1, d: 1, h: 1, i, j, k, p,
+        base: hl ? C.saffron : C.indigo, edge: hl ? C['saffron-dk'] : C['indigo-dk'], alpha: Math.min(1, p * 2.5), lw: 1 });
+    }
+    // Schatten
+    ctx.save(); ctx.globalAlpha = C.dark ? 0.35 : 0.08; ctx.fillStyle = C.dark ? '#000' : C.ink;
+    const sp = 0.25, sh = [[-sp,-sp],[A+sp,-sp],[A+sp,B+sp],[-sp,B+sp]].map(([x,y]) => P(x, y, 0));
+    ctx.beginPath(); sh.forEach((p,i) => i ? ctx.lineTo(...p) : ctx.moveTo(...p)); ctx.closePath(); ctx.fill(); ctx.restore();
+    // Grundriss zeigen, solange gebaut wird
+    if (this.start != null){
+      ctx.save(); ctx.strokeStyle = C.glass; ctx.globalAlpha = .5; ctx.setLineDash([3,4]); ctx.lineWidth = 1;
+      const g = [[0,0],[A,0],[A,B],[0,B]].map(([x,y]) => P(x,y,0));
+      ctx.beginPath(); g.forEach((p,i) => i ? ctx.lineTo(...p) : ctx.moveTo(...p)); ctx.closePath(); ctx.stroke();
+      const gz = [[0,0],[A,0],[A,B],[0,B]].map(([x,y]) => P(x,y,Cc));
+      ctx.beginPath(); gz.forEach((p,i) => i ? ctx.lineTo(...p) : ctx.moveTo(...p)); ctx.closePath(); ctx.stroke();
+      [[0,0],[A,0],[A,B],[0,B]].forEach(([x,y]) => { const a = P(x,y,0), b = P(x,y,Cc); ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(...b); ctx.stroke(); });
+      ctx.restore();
+    }
+    const nb = [[0,0,1],[0,0,-1],[0,-1,0],[0,1,0],[-1,0,0],[1,0,0]];
+    for (const b of sortBoxes(boxes)){
+      if (b.p >= 1){
+        b.skip = new Set();
+        nb.forEach((n, idx) => { if (settled.has((b.i+n[0]) + ',' + (b.j+n[1]) + ',' + (b.k+n[2]))) b.skip.add(idx); });
+      }
+      drawBox(b);
+    }
+    if (this.start == null) dimLabels(A, B, Cc, [`a = ${A} cm`, `b = ${B} cm`, `c = ${Cc} cm`]);
+  }
+};
+
+/* =========================================================
+   Modus 2: Kante vergrößern
+   ========================================================= */
+const dop = {
+  a: 2, f: 2, e: 0, open: false, showCalc: false, dy: 0.02, shown: 0,
+  enter(){
+    side.innerHTML = `
+      <div class="eyebrow" id="d-eye"></div>
+      <div class="big" id="d-big"></div>
+      <div class="sub" id="d-sub"></div>
+      <button class="reveal" id="d-rev">Rechnung zeigen</button>
+      <div class="calc off" id="d-calc"></div>`;
+    foot.innerHTML = stepper('a','Kante a',this.a,'cm') +
+      `<div class="seg" role="group" aria-label="Faktor"><button data-f="2">Kante × 2</button><button data-f="3">Kante × 3</button></div>
+       <button class="btn" id="d-go"></button><span class="hint">Gelb: der Würfel mit Kante a</span>`;
+    foot.querySelectorAll('.pm').forEach(btn => btn.onclick = () => { this.a = Math.max(1, Math.min(this.f === 3 ? 2 : 3, this.a + +btn.dataset.d)); this.refresh(); });
+    foot.querySelectorAll('[data-f]').forEach(btn => btn.onclick = () => { this.f = +btn.dataset.f; if (this.f === 3) this.a = Math.min(this.a, 2); this.refresh(); });
+    document.getElementById('d-go').onclick = () => this.toggle();
+    document.getElementById('d-rev').onclick = () => { this.showCalc = !this.showCalc; this.side(); };
+    this.refresh();
+  },
+  toggle(){
+    this.open = !this.open;
+    tween(this, 'e', this.open ? 1 : 0, 1100, easeIO, () => this.side());
+    this.side();
+  },
+  refresh(){
+    const max = this.f === 3 ? 2 : 3;
+    document.getElementById('v-a').textContent = this.a + ' cm';
+    foot.querySelector('[data-s="a"][data-d="-1"]').disabled = this.a <= 1;
+    foot.querySelector('[data-s="a"][data-d="1"]').disabled = this.a >= max;
+    foot.querySelectorAll('[data-f]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.f === this.f));
+    const L = this.a * this.f;
+    ORG = [L/2, L/2, L/2];
+    cam.tScale = fitScale(0.5 * Math.sqrt(3) * L * 1.42 + 0.6);
+    this.side(); dirty = true;
+  },
+  side(){
+    const a = this.a, f = this.f, L = a * f, n = f ** 3;
+    document.getElementById('d-eye').textContent = `Kantenlänge × ${f}`;
+    document.getElementById('d-go').textContent = this.open ? 'Zusammensetzen' : 'Zerlegen';
+    document.getElementById('d-big').innerHTML = this.open && this.e > 0.98
+      ? `<span class="s">${n}</span> kleine Würfel passen hinein`
+      : `<span style="white-space:nowrap">${a} cm</span> → <span class="i" style="white-space:nowrap">${L} cm</span>`;
+    document.getElementById('d-sub').innerHTML = this.open && this.e > 0.98
+      ? `Die Kante wird ${f}-mal so lang, das Volumen <b>${n}-mal</b> so groß.`
+      : `Wie oft passt der kleine Würfel in den großen?`;
+    const calc = document.getElementById('d-calc');
+    calc.className = 'calc' + (this.showCalc ? '' : ' off');
+    document.getElementById('d-rev').textContent = this.showCalc ? 'Rechnung ausblenden' : 'Rechnung zeigen';
+    calc.innerHTML = `
+      <div class="line"><span class="l">kleiner Würfel</span><span class="r">${a} · ${a} · ${a} = ${fmt(a**3)} cm³</span></div>
+      <div class="line"><span class="l">großer Würfel</span><span class="r">${L} · ${L} · ${L} = ${fmt(L**3)} cm³</span></div>
+      <div class="line res"><span class="l">${fmt(L**3)} : ${fmt(a**3)}</span><span class="r">${n}-mal</span></div>`;
+  },
+  draw(){
+    const a = this.a, f = this.f, L = a * f, e = this.e, gap = (0.42 * a + 0.55) * e;
+    const boxes = [];
+    for (let i = 0; i < f; i++) for (let j = 0; j < f; j++) for (let k = 0; k < f; k++){
+      const c = (f - 1) / 2;
+      const gold = i === 0 && j === f - 1 && k === f - 1;
+      boxes.push({ x: i*a + (i - c)*gap, y: j*a + (j - c)*gap, z: k*a + (k - c)*gap*1.1 + (k > 0 ? 0 : 0), w: a, d: a, h: a,
+        base: gold ? C.saffron : C.indigo, edge: gold ? C['saffron-dk'] : C['indigo-dk'], grid: a > 1, gridA: 0.28, lw: 1.3 });
+    }
+    // Schatten
+    ctx.save(); ctx.globalAlpha = C.dark ? 0.35 : 0.08; ctx.fillStyle = C.dark ? '#000' : C.ink;
+    const lo = -(f-1)/2*gap - 0.3, hi = L + (f-1)/2*gap + 0.3, zb = -(f-1)/2*gap*1.1;
+    const sh = [[lo,lo],[hi,lo],[hi,hi],[lo,hi]].map(([x,y]) => P(x, y, Math.min(0, zb)));
+    ctx.beginPath(); sh.forEach((p,i) => i ? ctx.lineTo(...p) : ctx.moveTo(...p)); ctx.closePath(); ctx.fill(); ctx.restore();
+    for (const b of sortBoxes(boxes)) drawBox(b);
+    if (e < 0.05) dimLabels(L, L, L, [`${L} cm`, `${L} cm`, `${L} cm`], 1 - e * 20);
+    // Zähler beim Zerlegen
+    if (e > 0.6){
+      const al = Math.min(1, (e - 0.6) / 0.4);
+      const g = boxes.find(b => b.base === C.saffron);
+      const p = P(g.x + a/2, g.y + a/2, g.z + a + 0.2);
+      pill(p[0], p[1] - 22, `a = ${a} cm`, { alpha: al, col: C['saffron-dk'], border: C.saffron });
+    }
+  }
+};
+
+/* =========================================================
+   Modus 3: Liter
+   ========================================================= */
+const lit = {
+  h: 7, showCalc: false, dy: 0.04,
+  enter(){
+    side.innerHTML = `
+      <div class="eyebrow">1 Liter = 1 dm³ = 1000 cm³</div>
+      <div class="big" id="l-big"></div>
+      <div class="sub" id="l-sub"></div>
+      <button class="reveal" id="l-rev">Rechnung zeigen</button>
+      <div class="calc off" id="l-calc"></div>`;
+    foot.innerHTML = stepper('h','Füllhöhe',this.h,'cm') +
+      `<button class="btn" id="l-go">Auffüllen</button><button class="btn ghost" id="l-empty">Leeren</button>
+       <span class="hint">Innen 10 cm × 10 cm × 10 cm</span>`;
+    foot.querySelectorAll('.pm').forEach(btn => btn.onclick = () => this.set(Math.max(0, Math.min(10, Math.round(this.h) + +btn.dataset.d)), 450));
+    document.getElementById('l-go').onclick = () => this.set(10, 900 * (10 - this.h) / 2 + 300);
+    document.getElementById('l-empty').onclick = () => this.set(0, 900);
+    document.getElementById('l-rev').onclick = () => { this.showCalc = !this.showCalc; this.side(); };
+    ORG = [6, 5, 5];
+    cam.tScale = fitScale(0.5 * Math.hypot(12, 10, 10) + 0.6);
+    this.side(); this.refresh();
+  },
+  set(v, ms){ tween(this, 'h', v, Math.max(300, ms), v > this.h ? (t => t) : easeIO); },
+  refresh(){
+    const v = Math.round(this.h);
+    document.getElementById('v-h').textContent = v + ' cm';
+    foot.querySelector('[data-s="h"][data-d="-1"]').disabled = v <= 0;
+    foot.querySelector('[data-s="h"][data-d="1"]').disabled = v >= 10;
+  },
+  tick(){
+    const v = Math.round(this.h * 10) / 10;
+    if (v !== this.last){ this.last = v; this.side(); this.refresh(); }
+    return false;
+  },
+  side(){
+    const hs = Math.floor(this.h + 1e-6), vol = Math.round(this.h * 100);
+    const lit = (vol / 1000).toLocaleString('de-DE', { maximumFractionDigits: 2 });
+    document.getElementById('l-big').innerHTML = `<span class="i">${fmt(vol)} cm³</span><br>= <span class="s">${lit} ${vol === 1000 ? 'Liter' : 'Liter'}</span>`;
+    document.getElementById('l-sub').innerHTML = hs === 0 ? 'Der Würfel ist leer.' : `<b>${hs}</b> ${hs === 1 ? 'Schicht' : 'Schichten'} mit je 100 cm³`;
+    const calc = document.getElementById('l-calc');
+    calc.className = 'calc' + (this.showCalc ? '' : ' off');
+    document.getElementById('l-rev').textContent = this.showCalc ? 'Rechnung ausblenden' : 'Rechnung zeigen';
+    calc.innerHTML = `
+      <div class="line"><span class="l">1 Schicht</span><span class="r">10 · 10 · 1 = 100 cm³</span></div>
+      <div class="line"><span class="l">10 Schichten</span><span class="r">10 · 100 = 1000 cm³</span></div>
+      <div class="line res"><span class="l">1000 cm³ = 1 dm³</span><span class="r">1 Liter</span></div>`;
+  },
+  draw(){
+    const N = 10, h = this.h;
+    // Schatten
+    ctx.save(); ctx.globalAlpha = C.dark ? 0.35 : 0.07; ctx.fillStyle = C.dark ? '#000' : C.ink;
+    const sh = [[-0.4,-0.4],[13.2,-0.4],[13.2,10.4],[-0.4,10.4]].map(([x,y]) => P(x, y, 0));
+    ctx.beginPath(); sh.forEach((p,i) => i ? ctx.lineTo(...p) : ctx.moveTo(...p)); ctx.closePath(); ctx.fill(); ctx.restore();
+    const glass = { x:0, y:0, z:0, w:N, d:N, h:N, base: C.glass, edge: C.glass, alpha: 0.10, lw: 1.2, flat: true };
+    const sugar = { x:11.4, y:8.4, z:0, w:1, d:1, h:1, base: C.saffron, edge: C['saffron-dk'], lw: 1.1 };
+    const sugarFirst = depth(11.9, 8.9, 0.5) < depth(5, 5, 5);
+    if (sugarFirst) drawBox(sugar);
+    // Rückwände
+    drawBox(glass, 'back');
+    // Boden-Raster
+    ctx.save(); ctx.strokeStyle = C.glass; ctx.globalAlpha = 0.45; ctx.lineWidth = 0.9; ctx.beginPath();
+    for (let u = 0; u <= N; u++){ let p = P(u,0,0.001), q = P(u,N,0.001); ctx.moveTo(...p); ctx.lineTo(...q); p = P(0,u,0.001); q = P(N,u,0.001); ctx.moveTo(...p); ctx.lineTo(...q); }
+    ctx.stroke(); ctx.restore();
+    // Wasser
+    if (h > 0.01){
+      const w = { x:0.02, y:0.02, z:0, w:N-0.04, d:N-0.04, h:h, base: C.water, edge: mix(C.water, '#0b2a44', 0.5), alpha: 0.78, lw: 1 };
+      drawBox(w);
+      // Schichtlinien
+      ctx.save(); ctx.strokeStyle = '#ffffff'; ctx.globalAlpha = 0.55; ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (let k = 1; k < h - 0.02; k++){
+        const corners = [[0,0],[N,0],[N,N],[0,N]];
+        for (let s = 0; s < 4; s++){
+          const [x1,y1] = corners[s], [x2,y2] = corners[(s+1)%4];
+          const n = [y2 - y1 === 0 ? 0 : (y2 > y1 ? 1 : -1), 0, 0];
+          const nn = s === 0 ? [0,-1,0] : s === 1 ? [1,0,0] : s === 2 ? [0,1,0] : [-1,0,0];
+          if (facing(nn) <= 0) continue;
+          const p = P(x1,y1,k), q = P(x2,y2,k); ctx.moveTo(...p); ctx.lineTo(...q);
+        }
+      }
+      ctx.stroke(); ctx.restore();
+    }
+    // Vorderwände
+    drawBox({ ...glass, alpha: 0.07 }, 'front');
+    ctx.save(); ctx.globalAlpha = 1; drawBox({ ...glass, fill: false, alpha: 0.9, stroke: C.glass, lw: 1.6 }, 'front'); ctx.restore();
+    if (!sugarFirst) drawBox(sugar);
+    const sp = P(11.9, 8.9, 1); pill(sp[0], sp[1] - 24, '1 cm³', { col: C['saffron-dk'], border: C.saffron, size: 13 });
+    dimLabels(N, N, N, ['10 cm', '10 cm', '10 cm']);
+  }
+};
+
+/* ---------- Moduswechsel ---------- */
+const MODES = { bau, dop, lit };
+let mode = bau;
+function setMode(k){
+  mode = MODES[k];
+  document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', t.dataset.mode === k));
+  anims = [];
+  mode.enter(); dirty = true;
+  try { localStorage.setItem('vol-lab-mode', k); } catch (e) {}
+}
+document.querySelectorAll('.tab').forEach(t => t.onclick = () => setMode(t.dataset.mode));
+
+readColors();
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', readColors);
+new MutationObserver(readColors).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+if (document.fonts) document.fonts.ready.then(() => dirty = true);
+let start = 'bau';
+const hsh = location.hash.replace('#','');
+if (MODES[hsh]) start = hsh; else { try { const s = localStorage.getItem('vol-lab-mode'); if (MODES[s]) start = s; } catch (e) {} }
+resize(); setMode(start); cam.scale = cam.tScale;
+requestAnimationFrame(loop);
+})();
+</script>
+
+<script>/* Zurueck-Knopf, nur wenn als Web-App vom Home-Bildschirm geoeffnet */(function(){try{var s=navigator.standalone||window.matchMedia('(display-mode: standalone)').matches;if(!s)return;var a=document.createElement('a');a.href='../../';a.setAttribute('aria-label','Zur Übersicht');a.textContent='‹ Übersicht';a.style.cssText='position:fixed;left:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:2147483647;padding:9px 15px;border-radius:999px;background:rgba(0,139,139,.94);color:#fff;font:600 14px/1 -apple-system,system-ui,sans-serif;text-decoration:none;box-shadow:0 2px 10px rgba(0,0,0,.25)';function add(){if(document.body&&!a.isConnected)document.body.appendChild(a)}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',add);else add();}catch(e){}})();</script>
+</body></html>

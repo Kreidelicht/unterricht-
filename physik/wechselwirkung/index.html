@@ -1,0 +1,391 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Wechselwirkungs-Labor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<style>
+/* Layout: eine Versuchsbühne wie ein Laborpult – Bühne oben, Regler darunter, Messkurve + Protokoll als Laborheft. */
+:root {
+  --paper: #ECEAE3; --paper-hi: #F6F4EE; --ink: #2A2A28; --ink-2: #5E5C57; --ink-3: #8E8A81; --hair: #D6D1C6;
+  --teal: #2E7F7A; --teal-l: #DCEBE8; --coral: #C4573A; --ochre: #A0703A;
+  --serif: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+  --sans: 'Inter', 'Helvetica Neue', Arial, sans-serif;
+  --mono: 'IBM Plex Mono', ui-monospace, Menlo, monospace;
+  color-scheme: light;
+}
+html, body { background: var(--paper); color: var(--ink); }
+body { font-family: var(--sans); font-size: 15px; line-height: 1.5; padding-inline: 16px; padding-block: 28px 48px; }
+.wrap { max-width: 1180px; margin-inline: auto; display: grid; gap: 22px; }
+header { display: grid; gap: 4px; }
+.eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: .22em; text-transform: uppercase; color: var(--teal); font-weight: 500; }
+h1 { margin: 0; font-family: var(--serif); font-weight: 400; font-size: clamp(40px, 6vw, 64px); line-height: 1; letter-spacing: -.01em; text-wrap: balance; }
+.sub { font-family: var(--serif); font-style: italic; color: var(--ochre); font-size: clamp(20px, 2.4vw, 26px); }
+.modes { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+.modes button { font-family: var(--sans); font-size: 14px; font-weight: 500; color: var(--ink-2); background: transparent; border: 1px solid var(--hair); border-radius: 999px; padding: 6px 14px; cursor: pointer; }
+.modes button[aria-pressed="true"] { background: var(--ink); color: var(--paper-hi); border-color: var(--ink); }
+.stage { position: relative; border: 1px solid var(--hair); background: var(--paper-hi); }
+.stage canvas { display: block; width: 100%; height: auto; aspect-ratio: 16 / 7.4; max-width: 100%; }
+.tag { position: absolute; left: 14px; top: 12px; font-family: var(--mono); font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: var(--ink-3); }
+.note { min-height: 3.2em; font-size: 16px; color: var(--ink); max-width: 70ch; }
+.note em { font-family: var(--serif); font-size: 19px; color: var(--ochre); }
+.controls { display: flex; flex-wrap: wrap; gap: 14px 28px; align-items: end; padding-block: 4px 2px; border-top: 1px solid var(--hair); padding-top: 16px; }
+.ctl { display: grid; gap: 4px; min-width: 190px; flex: 1 1 190px; }
+.ctl label { font-family: var(--mono); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-2); display: flex; justify-content: space-between; gap: 10px; }
+.ctl output { color: var(--ink); font-variant-numeric: tabular-nums; letter-spacing: 0; }
+input[type=range] { width: 100%; accent-color: var(--teal); }
+.btns { display: flex; gap: 8px; flex-wrap: wrap; }
+.btn { font-family: var(--sans); font-weight: 600; font-size: 15px; border-radius: 4px; padding: 10px 18px; cursor: pointer; border: 1px solid var(--ink); background: var(--ink); color: var(--paper-hi); }
+.btn.ghost { background: transparent; color: var(--ink); }
+.btn:disabled { opacity: .4; cursor: default; }
+.btn:focus-visible, .modes button:focus-visible, input:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+.check { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--ink-2); cursor: pointer; }
+.lower { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 28px; }
+.lower h2 { margin: 0 0 6px; font-family: var(--serif); font-weight: 400; font-size: 28px; }
+.lower .h-sub { font-family: var(--serif); font-style: italic; color: var(--ochre); font-size: 17px; margin: -4px 0 10px; }
+.plotbox canvas { width: 100%; height: auto; aspect-ratio: 16 / 9; display: block; border: 1px solid var(--hair); background: var(--paper-hi); }
+.legend { display: flex; gap: 18px; font-size: 13px; color: var(--ink-2); margin-top: 6px; flex-wrap: wrap; }
+.legend i { display: inline-block; width: 18px; height: 3px; vertical-align: middle; margin-right: 6px; }
+.tablewrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 14px; }
+th { font-family: var(--mono); font-weight: 500; font-size: 11.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-2); text-align: right; padding: 6px 8px; border-bottom: 1px solid var(--ink); white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; }
+td { text-align: right; padding: 7px 8px; border-bottom: 1px dotted var(--hair); white-space: nowrap; }
+td.eq { color: var(--teal); font-weight: 600; }
+.empty { color: var(--ink-3); font-style: italic; font-family: var(--serif); font-size: 18px; padding: 14px 0; }
+.rule { font-size: 15px; border-left: 3px solid var(--teal); padding: 6px 0 6px 14px; margin-top: 14px; }
+math { font-size: 1.05em; }
+[hidden] { display: none !important; }
+@media (max-width: 760px) { .lower { grid-template-columns: minmax(0, 1fr); } .stage canvas { aspect-ratio: 16 / 10; } }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Physik · MSA-Kurs · Simulation</div>
+    <h1>Wechselwirkung</h1>
+    <div class="sub">Kraft und Gegenkraft im Versuch</div>
+    <div class="modes" role="group" aria-label="Versuch wählen">
+      <button id="m-cart" aria-pressed="true">Versuch 1 · Zwei Wagen</button>
+      <button id="m-lamp" aria-pressed="false">Versuch 2 · Lampe am Kabel</button>
+    </div>
+  </header>
+
+  <div class="stage"><canvas id="stage" width="1600" height="740" aria-label="Versuchsbühne"></canvas><div class="tag" id="stagetag">Versuch 01</div></div>
+  <div class="note" id="note"></div>
+
+  <section class="controls" id="cart-controls" aria-label="Regler Wagenversuch">
+    <div class="ctl"><label for="mA">Masse Wagen A <output id="oA">0,50 kg</output></label><input id="mA" type="range" min="0.5" max="2" step="0.25" value="0.5"></div>
+    <div class="ctl"><label for="mB">Masse Wagen B <output id="oB">0,50 kg</output></label><input id="mB" type="range" min="0.5" max="2" step="0.25" value="0.5"></div>
+    <div class="ctl"><label for="sp">Federspannung <output id="oS">4,0 cm</output></label><input id="sp" type="range" min="2" max="5" step="0.5" value="4"></div>
+    <div class="btns"><button class="btn" id="go">Feder auslösen</button><button class="btn ghost" id="reset">Zurücksetzen</button></div>
+  </section>
+
+  <section class="controls" id="lamp-controls" aria-label="Regler Lampenversuch" hidden>
+    <div class="ctl"><label for="mL">Masse der Lampe <output id="oL">1,50 kg</output></label><input id="mL" type="range" min="0.5" max="5" step="0.25" value="1.5"></div>
+    <label class="check"><input type="checkbox" id="cut"> Körper gedanklich trennen (freischneiden)</label>
+  </section>
+
+  <div class="lower" id="lower">
+    <div class="plotbox">
+      <h2>Kraftsensoren</h2>
+      <div class="h-sub">Messkurve während des Abstoßens</div>
+      <canvas id="plot" width="800" height="450" aria-label="Kraft-Zeit-Diagramm"></canvas>
+      <div class="legend"><span><i style="background:var(--teal)"></i>Sensor an Wagen A</span><span><i style="background:var(--coral)"></i>Sensor an Wagen B</span></div>
+    </div>
+    <div>
+      <h2>Messprotokoll</h2>
+      <div class="h-sub">jeder Versuch eine Zeile</div>
+      <div class="tablewrap"><table id="tab">
+        <thead><tr><th>Nr.</th><th>m<sub>A</sub></th><th>m<sub>B</sub></th><th>F max A</th><th>F max B</th><th>v<sub>A</sub></th><th>v<sub>B</sub></th></tr></thead>
+        <tbody id="rows"></tbody></table></div>
+      <div class="empty" id="empty">Noch keine Messung. Stell die Massen ein und löse die Feder aus.</div>
+      <div class="rule" id="rule"></div>
+      <div class="btns" style="margin-top:12px"><button class="btn ghost" id="clear">Protokoll leeren</button></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const css = getComputedStyle(document.documentElement);
+  const V = (n) => css.getPropertyValue(n).trim();
+  const COL = { paper: V('--paper-hi'), ink: V('--ink'), ink2: V('--ink-2'), ink3: V('--ink-3'), hair: V('--hair'), teal: V('--teal'), tealL: V('--teal-l'), coral: V('--coral'), ochre: V('--ochre') };
+  const SERIF = "'Instrument Serif', Georgia, serif", SANS = "'Inter', Arial, sans-serif", MONO = "'IBM Plex Mono', monospace";
+  const fmt = (v, d = 2) => (Math.abs(v) < 5e-4 ? 0 : v).toFixed(d).replace('.', ',');
+  const tex = (s, plain) => { try { return katex.renderToString(s, { output: 'mathml', throwOnError: false }); } catch (e) { return plain || s; } };
+
+  // ---------------------------------------------------------------- Bühne
+  const cv = document.getElementById('stage'), g = cv.getContext('2d');
+  const SW = 1600, SH = 740;
+  function txt(s, x, y, o = {}) {
+    g.font = `${o.style || ''} ${o.w || 400} ${o.size || 22}px ${o.f || SANS}`; g.fillStyle = o.c || COL.ink;
+    g.textAlign = o.al || 'left'; g.textBaseline = o.bl || 'alphabetic'; g.fillText(s, x, y); return g.measureText(s).width;
+  }
+  function rr(x, y, w, h, r) { g.beginPath(); g.roundRect(x, y, w, h, r); }
+  function line(x1, y1, x2, y2, c, w = 2, dash) { g.strokeStyle = c; g.lineWidth = w; g.setLineDash(dash || []); g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); g.setLineDash([]); }
+  function arrow(x, y, dx, dy, L, c, w = 6) {
+    if (L < 4) return; const n = Math.hypot(dx, dy); dx /= n; dy /= n;
+    const hl = Math.min(24, L * .45), hw = 12, ex = x + dx * L, ey = y + dy * L, bx = ex - dx * hl, by = ey - dy * hl;
+    g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(x, y); g.lineTo(bx, by); g.stroke();
+    g.fillStyle = c; g.beginPath(); g.moveTo(ex, ey); g.lineTo(bx - dy * hw, by + dx * hw); g.lineTo(bx + dy * hw, by - dx * hw); g.closePath(); g.fill();
+    g.beginPath(); g.arc(x, y, w * .85, 0, 7); g.fill();
+  }
+  function paperBg() {
+    g.fillStyle = COL.paper; g.fillRect(0, 0, SW, SH);
+    const rg = g.createRadialGradient(SW / 2, SH / 2, 300, SW / 2, SH / 2, 1000);
+    rg.addColorStop(0, 'rgba(120,110,95,0)'); rg.addColorStop(1, 'rgba(120,110,95,.12)'); g.fillStyle = rg; g.fillRect(0, 0, SW, SH);
+  }
+
+  // ---------------------------------------------------------------- Versuch 1: Wagen
+  const K = 150;                       // Federkonstante in N/m
+  const L0 = 0.07, CW = 0.18;          // Federlänge, Wagenbreite (m)
+  const TRACK = 1.7;                   // m
+  const PX = 860;                      // px pro m
+  const X0 = SW / 2;                   // Bühnenmitte = 0 m
+  const TY = 520;                      // Fahrbahnhöhe
+  let S = {};
+  function resetCart() {
+    const mA = +el.mA.value, mB = +el.mB.value, c0 = +el.sp.value / 100;
+    const gap = L0 - c0;
+    S = { mA, mB, c0, xA: -CW - gap / 2, xB: gap / 2, vA: 0, vB: 0, phase: 'ready', t: 0, scale: 1, curve: [], Fmax: 0, sepT: null, logged: false };
+  }
+  function stepCart(dtReal) {
+    if (S.phase === 'ready') return;
+    const slow = S.phase === 'push' ? 1 / 30 : S.scale;
+    let dt = dtReal * slow; const h = 0.0002;
+    while (dt > 1e-9) {
+      const st = Math.min(h, dt); dt -= st;
+      const c = L0 - (S.xB - (S.xA + CW));
+      const F = c > 0 ? K * c : 0;
+      S.vA += -F / S.mA * st; S.vB += F / S.mB * st;
+      S.xA += S.vA * st; S.xB += S.vB * st; S.t += st;
+      if (S.phase === 'push') {
+        if (S.curve.length === 0 || S.t - S.curve[S.curve.length - 1][0] > 0.0008) S.curve.push([S.t, F]);
+        S.Fmax = Math.max(S.Fmax, F);
+        if (F === 0 && S.t > 0.002) { S.phase = 'roll'; S.sepT = performance.now(); S.curve.push([S.t, 0]); S.vA0 = Math.abs(S.vA); S.vB0 = Math.abs(S.vB); logRun(); }
+      }
+      // Endanschläge
+      if (S.xA < -TRACK / 2 + .02) { S.xA = -TRACK / 2 + .02; S.vA = 0; }
+      if (S.xB + CW > TRACK / 2 - .02) { S.xB = TRACK / 2 - .02 - CW; S.vB = 0; }
+    }
+    if (S.phase === 'roll') S.scale = Math.min(1, .05 + (performance.now() - S.sepT) / 900);
+  }
+  function cartShape(x, label, m, hl) {
+    const w = CW * PX, h = 70, r = 19, top = TY - 2 * r - 10 - h;
+    if (hl) { g.strokeStyle = hl; g.lineWidth = 3; rr(x - 8, top - 8, w + 16, h + 2 * r + 24, 14); g.stroke(); }
+    g.fillStyle = '#FBFAF6'; rr(x, top, w, h, 10); g.fill(); g.strokeStyle = COL.ink; g.lineWidth = 2.2; g.stroke();
+    g.fillStyle = COL.ink; g.fillRect(x + 6, TY - 2 * r - 12, w - 12, 7);
+    for (const cx of [x + 36, x + w - 36]) { g.fillStyle = '#fff'; g.beginPath(); g.arc(cx, TY - r, r, 0, 7); g.fill(); g.stroke(); g.fillStyle = COL.ink; g.beginPath(); g.arc(cx, TY - r, 4, 0, 7); g.fill(); }
+    txt(label, x + w / 2, top + h / 2 + 12, { f: SERIF, size: 40, al: 'center' });
+    const n = Math.round((m - .5) / .25);
+    for (let k = 0; k < n; k++) { g.fillStyle = '#D9C08A'; rr(x + w / 2 - 42, top - 20 - k * 21, 84, 18, 3); g.fill(); g.strokeStyle = '#7C6230'; g.lineWidth = 1.4; g.stroke(); }
+    txt(fmt(m) + ' kg', x + w / 2, TY + 84, { f: MONO, size: 20, c: COL.ink2, al: 'center' });
+    return { top: top - n * 21, mid: top + h / 2, w };
+  }
+  function spring(x1, x2, y, n, amp) {
+    g.strokeStyle = COL.ink2; g.lineWidth = 2; g.beginPath(); g.moveTo(x1, y);
+    const L = x2 - x1; for (let i = 0; i <= n * 10; i++) { const u = i / (n * 10); g.lineTo(x1 + u * L, y + Math.sin(u * n * Math.PI * 2) * amp); } g.stroke();
+  }
+  function sensorBox(x, y, val, c, label) {
+    g.fillStyle = '#fff'; rr(x - 72, y - 30, 144, 44, 5); g.fill(); g.strokeStyle = c; g.lineWidth = 2; g.stroke();
+    txt(val, x, y + 1, { f: MONO, size: 22, c, al: 'center', w: 500 });
+    txt(label, x, y - 42, { f: MONO, size: 14, c: COL.ink3, al: 'center' });
+  }
+  function drawCart() {
+    paperBg();
+    // Fahrbahn
+    const x1 = X0 - TRACK / 2 * PX, x2 = X0 + TRACK / 2 * PX;
+    g.fillStyle = '#E4E0D7'; rr(x1, TY, x2 - x1, 12, 3); g.fill(); g.strokeStyle = COL.ink; g.lineWidth = 2; g.stroke();
+    for (let i = 0; i <= TRACK * 20; i++) { const x = x1 + i * PX / 20; line(x, TY + 12, x, TY + (i % 10 === 0 ? 30 : i % 2 ? 18 : 23), COL.ink3, 1.2); if (i % 10 === 0) txt(fmt(i / 20 - TRACK / 2, 1).replace('-', '−') + ' m', x, TY + 52, { f: MONO, size: 15, c: COL.ink3, al: 'center' }); }
+    g.fillStyle = COL.ink; g.fillRect(x1 - 4, TY - 26, 12, 38); g.fillRect(x2 - 8, TY - 26, 12, 38);
+    const xa = X0 + S.xA * PX, xb = X0 + S.xB * PX;
+    const c = L0 - (S.xB - (S.xA + CW)), F = c > 0 ? K * c : 0;
+    const A = cartShape(xa, 'A', S.mA), B = cartShape(xb, 'B', S.mB);
+    const sx1 = xa + CW * PX, sx2 = Math.min(xb, sx1 + L0 * PX);
+    spring(sx1, sx2, A.mid, 6, c > .005 ? 13 : 10);
+    if (S.phase === 'ready') { line(sx1 - 30, A.mid - 30, xb + 30, A.mid - 30, COL.coral, 2); txt('Faden', (sx1 + xb) / 2, A.mid - 42, { f: MONO, size: 15, c: COL.coral, al: 'center' }); }
+    // Sensoren
+    const live = S.phase === 'push' ? F : (S.phase === 'ready' ? K * S.c0 : 0);
+    const shown = S.phase === 'roll' ? 'max ' + fmt(S.Fmax, 1) + ' N' : fmt(live, 1) + ' N';
+    sensorBox(xa + CW * PX / 2, 120, shown, COL.teal, 'SENSOR A');
+    sensorBox(xb + CW * PX / 2, 120, shown, COL.coral, 'SENSOR B');
+    // Kraftpfeile an der Kontaktstelle
+    const Fd = S.phase === 'roll' ? 0 : live;
+    if (Fd > .05) {
+      const ay = Math.min(A.top, B.top) - 46, k = 26;
+      line(sx1, A.mid - 10, sx1, ay + 10, COL.ink3, 1.2, [4, 5]);
+      arrow(sx2, ay, 1, 0, Fd * k, COL.coral, 6); arrow(sx1, ay, -1, 0, Fd * k, COL.teal, 6);
+      txt('Kraft auf B', sx2 + Fd * k + 12, ay + 7, { c: COL.coral, w: 600, size: 20 });
+      txt('Kraft auf A', sx1 - Fd * k - 12, ay + 7, { c: COL.teal, w: 600, size: 20, al: 'right' });
+    }
+    if (S.phase === 'push') txt('Zeitlupe × 30', SW - 40, 46, { f: MONO, size: 16, c: COL.ochre, al: 'right' });
+    // Geschwindigkeiten
+    if (S.phase === 'roll') {
+      const k = 260;
+      if (Math.abs(S.vA) > .002) { arrow(xa + CW * PX / 2, A.top - 34, -1, 0, Math.abs(S.vA) * k + 10, COL.ink2, 3); }
+      if (Math.abs(S.vB) > .002) { arrow(xb + CW * PX / 2, B.top - 34, 1, 0, Math.abs(S.vB) * k + 10, COL.ink2, 3); }
+      txt(Math.abs(S.vA) > .002 ? 'v = ' + fmt(S.vA0) + ' m/s' : 'Endanschlag', xa + CW * PX / 2, A.top - 52, { f: MONO, size: 18, c: COL.ink, al: 'center' });
+      txt(Math.abs(S.vB) > .002 ? 'v = ' + fmt(S.vB0) + ' m/s' : 'Endanschlag', xb + CW * PX / 2, B.top - 52, { f: MONO, size: 18, c: COL.ink, al: 'center' });
+    }
+  }
+
+  // ---------------------------------------------------------------- Versuch 2: Lampe
+  let cutT = 0;
+  function lampShape(cx, lt) {
+    g.fillStyle = COL.ink; g.fillRect(cx - 9, lt, 18, 18);
+    g.fillStyle = '#FBFAF6'; g.strokeStyle = COL.ink; g.lineWidth = 2.2;
+    g.beginPath(); g.moveTo(cx - 12, lt + 18); g.bezierCurveTo(cx - 70, lt + 26, cx - 104, lt + 60, cx - 112, lt + 96); g.lineTo(cx + 112, lt + 96);
+    g.bezierCurveTo(cx + 104, lt + 60, cx + 70, lt + 26, cx + 12, lt + 18); g.closePath(); g.fill(); g.stroke();
+    g.beginPath(); g.arc(cx, lt + 100, 13, 0, Math.PI); g.fillStyle = '#F6E7B8'; g.fill(); g.stroke();
+  }
+  function drawLamp() {
+    paperBg();
+    const m = +el.mL.value, FG = m * 9.81, s = cutT, k = Math.min(16, 150 / Math.max(FG, 1)) * 1.0;
+    const L = Math.min(170, 8 + FG * 6.5);
+    const cx = 640, ceil = 90, cableTop = ceil, lt = 330 + 90 * s, cableEnd = 330 - 70 * s;
+    // Decke
+    g.fillStyle = '#E4E0D7'; g.fillRect(cx - 220, ceil - 34, 440, 34); line(cx - 220, ceil, cx + 220, ceil, COL.ink, 2);
+    for (let x = cx - 220; x < cx + 220; x += 26) line(x, ceil - 34, x + 18, ceil - 4, COL.hair, 1.2);
+    line(cx, cableTop, cx, cableEnd, COL.ink, 3);
+    lampShape(cx, lt);
+    // Erde (Ausschnitt)
+    const ey = 700 + 20 * s;
+    g.fillStyle = '#E2E6DF'; g.beginPath(); g.arc(cx, ey + 3000, 3000, 0, 7); g.fill(); line(cx - 520, ey + 4, cx + 520, ey + 4, COL.ink2, 1.6);
+    txt('Erde', cx + 470, ey - 12, { f: MONO, size: 16, c: COL.ink3, al: 'right' });
+    txt('Decke', cx + 236, ceil - 12, { f: MONO, size: 16, c: COL.ink3 }); txt('Kabel', cx + 16, 210, { f: MONO, size: 16, c: COL.ink3 });
+    const lc = lt + 58;
+    // Kräfte an der Lampe (immer)
+    g.fillStyle = COL.ink; g.beginPath(); g.arc(cx, lc, 6, 0, 7); g.fill();
+    if (s < .5) { arrow(cx - 30, lc, 0, -1, L, COL.coral, 6); txt('Kabel zieht Lampe', cx - 46, lc - L + 18, { c: COL.coral, w: 600, size: 20, al: 'right' }); txt(fmt(FG, 1) + ' N', cx - 46, lc - L + 44, { f: MONO, size: 18, c: COL.coral, al: 'right' }); }
+    arrow(cx + 30, lc, 0, 1, L, COL.ink2, 6); txt('Erde zieht Lampe', cx + 46, lc + L - 8, { c: COL.ink2, w: 600, size: 20 }); txt(fmt(FG, 1) + ' N', cx + 46, lc + L + 18, { f: MONO, size: 18, c: COL.ink2 });
+    // Gegenkräfte (nur freigeschnitten)
+    if (s > .05) {
+      g.save(); g.globalAlpha = Math.min(1, (s - .05) / .6);
+      g.setLineDash([6, 6]); g.strokeStyle = COL.ink3; g.lineWidth = 1.4;
+      g.beginPath(); g.arc(cx, (cableEnd + lt) / 2, 92, 0, 7); g.stroke(); g.beginPath(); g.arc(cx, ey, 50, Math.PI, 0); g.stroke(); g.setLineDash([]);
+      const La = Math.min(L, 70);
+      g.fillStyle = COL.ink; g.beginPath(); g.arc(cx, lt, 5, 0, 7); g.fill(); g.beginPath(); g.arc(cx, cableEnd, 5, 0, 7); g.fill();
+      arrow(cx, lt, 0, -1, La, COL.coral, 5); txt('Kabel zieht Lampe', cx - 18, lt - 30, { c: COL.coral, w: 600, size: 18, al: 'right' });
+      arrow(cx, cableEnd, 0, 1, La, COL.teal, 5); txt('Lampe zieht Kabel', cx + 18, cableEnd + 40, { c: COL.teal, w: 600, size: 18 });
+      arrow(cx - 14, ey - 4, 0, -1, Math.min(L, 90), COL.ink2, 5); txt('Lampe zieht Erde', cx - 30, ey - 60, { c: COL.ink2, w: 600, size: 18, al: 'right' });
+      g.restore();
+    }
+    // Einordnung rechts
+    const rx = 1060;
+    txt(s > .5 ? 'Wechselwirkung' : 'Gleichgewicht', rx, 200, { f: SERIF, size: 54 });
+    txt(s > .5 ? 'Kraftpaare an zwei Körpern' : 'zwei Kräfte an einem Körper', rx + 2, 240, { f: SERIF, size: 26, style: 'italic', c: COL.ochre });
+    const rows = s > .5
+      ? [['Kabel zieht Lampe', 'Lampe zieht Kabel', COL.teal], ['Erde zieht Lampe', 'Lampe zieht Erde', COL.ink2]]
+      : [['Kabel zieht Lampe', 'nach oben', COL.coral], ['Erde zieht Lampe', 'nach unten', COL.ink2]];
+    rows.forEach((r, i) => {
+      const y = 320 + i * 80;
+      line(rx, y + 26, rx + 460, y + 26, COL.hair, 1.2, [3, 5]);
+      txt(r[0], rx, y, { w: 600, size: 22, c: r[2] }); txt(s > .5 ? '↔  ' + r[1] : r[1], rx + 250, y, { size: 22, c: COL.ink });
+    });
+    txt('Masse ' + fmt(m) + ' kg · Gewichtskraft ' + fmt(FG, 1) + ' N', rx, 520, { f: MONO, size: 17, c: COL.ink2 });
+  }
+
+  // ---------------------------------------------------------------- Messkurve
+  const pc = document.getElementById('plot'), p = pc.getContext('2d');
+  function drawPlot() {
+    const W = 800, H = 450, x0 = 70, y0 = 390, w = 690, h = 330;
+    p.fillStyle = COL.paper; p.fillRect(0, 0, W, H);
+    const tmax = 0.12, fmax = 8;
+    p.font = `400 15px ${MONO}`; p.fillStyle = COL.ink3; p.textAlign = 'center';
+    for (let i = 0; i <= 6; i++) { const x = x0 + i / 6 * w; p.strokeStyle = COL.hair; p.lineWidth = 1; p.beginPath(); p.moveTo(x, y0); p.lineTo(x, y0 - h); p.stroke(); p.fillText(String(i * 20), x, y0 + 24); }
+    p.textAlign = 'right';
+    for (let j = 0; j <= 8; j += 2) { const y = y0 - j / fmax * h; p.beginPath(); p.moveTo(x0, y); p.lineTo(x0 + w, y); p.stroke(); p.fillText(String(j), x0 - 10, y + 5); }
+    p.strokeStyle = COL.ink; p.lineWidth = 1.6; p.beginPath(); p.moveTo(x0, y0 - h - 6); p.lineTo(x0, y0); p.lineTo(x0 + w + 6, y0); p.stroke();
+    p.fillStyle = COL.ink2; p.font = `500 15px ${SANS}`; p.textAlign = 'left'; p.fillText('Kraft in N', x0 - 4, y0 - h - 16);
+    p.textAlign = 'right'; p.fillText('Zeit nach dem Auslösen in ms', x0 + w, y0 + 50);
+    if (!S.curve || !S.curve.length) return;
+    const pts = S.curve.map(([t, F]) => [x0 + Math.min(t, tmax) / tmax * w, y0 - Math.min(F, fmax) / fmax * h]);
+    p.lineWidth = 7; p.strokeStyle = COL.coral; p.globalAlpha = .55; p.beginPath(); pts.forEach(([x, y], i) => i ? p.lineTo(x, y) : p.moveTo(x, y)); p.stroke();
+    p.globalAlpha = 1; p.lineWidth = 2.6; p.strokeStyle = COL.teal; p.beginPath(); pts.forEach(([x, y], i) => i ? p.lineTo(x, y) : p.moveTo(x, y)); p.stroke();
+    if (S.phase === 'roll') { p.fillStyle = COL.ink; p.font = `italic 400 22px ${SERIF}`; p.textAlign = 'right'; p.fillText('Beide Kurven liegen genau übereinander.', x0 + w, y0 - h + 26); }
+  }
+
+  // ---------------------------------------------------------------- Protokoll
+  const runs = [];
+  function logRun() {
+    if (S.logged) return; S.logged = true;
+    runs.unshift({ mA: S.mA, mB: S.mB, F: S.Fmax, vA: S.vA0, vB: S.vB0 });
+    if (runs.length > 8) runs.pop();
+    renderTable();
+  }
+  function renderTable() {
+    const tb = document.getElementById('rows'); tb.innerHTML = '';
+    runs.forEach((r, i) => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td>${r.ex ? 'Bsp.' : runs.filter(x => !x.ex).length - i}</td><td>${fmt(r.mA)} kg</td><td>${fmt(r.mB)} kg</td><td class="eq">${fmt(r.F, 1)} N</td><td class="eq">${fmt(r.F, 1)} N</td><td>${fmt(r.vA)} m/s</td><td>${fmt(r.vB)} m/s</td>`;
+      tb.appendChild(tr);
+    });
+    document.getElementById('empty').hidden = runs.length > 0;
+  }
+
+  // ---------------------------------------------------------------- Texte
+  function note() {
+    const n = document.getElementById('note');
+    if (mode === 'lamp') {
+      n.innerHTML = el.cut.checked
+        ? 'Freigeschnitten sieht man die <b>Kraftpaare</b>: Das Kabel zieht an der Lampe, die Lampe zieht am Kabel. Diese Kräfte wirken auf <b>zwei verschiedene</b> Körper und heben sich nie auf.'
+        : 'Auf die Lampe wirken zwei Kräfte: Die Erde zieht sie nach unten, das Kabel nach oben. Beide wirken auf <b>dieselbe</b> Lampe. Sie sind gleich groß und heben sich auf: <em>Gleichgewicht</em>.';
+      return;
+    }
+    if (S.phase === 'ready') n.innerHTML = 'Ein Faden hält die Feder gespannt. Stell die Massen ein und löse die Feder aus. <em>Was zeigen die beiden Sensoren?</em>';
+    else if (S.phase === 'push') n.innerHTML = 'Die Feder drückt Wagen B nach rechts – und Wagen A genauso stark nach links.';
+    else {
+      const same = Math.abs(S.mA - S.mB) < 1e-6;
+      n.innerHTML = same
+        ? 'Gleiche Massen: Beide Wagen rollen gleich schnell auseinander. Die Kräfte waren in jedem Moment gleich groß.'
+        : `Die Kräfte waren gleich groß, aber der schwerere Wagen rollt langsamer. Rechne nach: ${tex('m_A \\cdot v_A = ' + fmt(S.mA * S.vA0).replace(',', '{,}'), 'm<sub>A</sub> · v<sub>A</sub> = ' + fmt(S.mA * S.vA0))} und ${tex('m_B \\cdot v_B = ' + fmt(S.mB * S.vB0).replace(',', '{,}'), 'm<sub>B</sub> · v<sub>B</sub> = ' + fmt(S.mB * S.vB0))} – gleich groß.`;
+    }
+  }
+
+  // ---------------------------------------------------------------- Steuerung
+  const el = { mA: q('mA'), mB: q('mB'), sp: q('sp'), mL: q('mL'), cut: q('cut') };
+  function q(id) { return document.getElementById(id); }
+  let mode = 'cart';
+  function syncOut() {
+    q('oA').textContent = fmt(+el.mA.value) + ' kg'; q('oB').textContent = fmt(+el.mB.value) + ' kg';
+    q('oS').textContent = fmt(+el.sp.value, 1) + ' cm'; q('oL').textContent = fmt(+el.mL.value) + ' kg';
+  }
+  ['mA', 'mB', 'sp'].forEach(k => el[k].addEventListener('input', () => { syncOut(); resetCart(); q('go').disabled = false; note(); }));
+  el.mL.addEventListener('input', syncOut);
+  q('go').addEventListener('click', () => { if (S.phase !== 'ready') resetCart(); S.phase = 'push'; q('go').disabled = true; note(); });
+  q('reset').addEventListener('click', () => { resetCart(); q('go').disabled = false; note(); });
+  q('clear').addEventListener('click', () => { runs.length = 0; renderTable(); });
+  el.cut.addEventListener('change', note);
+  function setMode(m) {
+    mode = m;
+    q('m-cart').setAttribute('aria-pressed', m === 'cart'); q('m-lamp').setAttribute('aria-pressed', m === 'lamp');
+    q('cart-controls').hidden = m !== 'cart'; q('lamp-controls').hidden = m !== 'lamp'; q('lower').hidden = m !== 'cart';
+    q('stagetag').textContent = m === 'cart' ? 'Versuch 01' : 'Versuch 02';
+    note();
+  }
+  q('m-cart').addEventListener('click', () => setMode('cart'));
+  q('m-lamp').addEventListener('click', () => setMode('lamp'));
+  q('rule').innerHTML = `Kraft und Gegenkraft sind immer gleich groß: ${tex('F_{A} = F_{B}', 'F<sub>A</sub> = F<sub>B</sub>')}. Gleiche Kraft, doppelte Masse: halbe Geschwindigkeit.`;
+
+  let last = performance.now(), prevPhase = '';
+  function frame(now) {
+    const dt = Math.min(.05, (now - last) / 1000); last = now;
+    if (mode === 'cart') {
+      stepCart(dt);
+      if (S.phase !== prevPhase) { prevPhase = S.phase; note(); if (S.phase === 'roll') q('go').disabled = false; }
+      drawCart(); drawPlot();
+    } else {
+      const target = el.cut.checked ? 1 : 0; cutT += (target - cutT) * Math.min(1, dt * 5);
+      drawLamp();
+    }
+    requestAnimationFrame(frame);
+  }
+  syncOut(); resetCart(); note(); renderTable();
+  // Beispielzeile, damit das Protokoll nicht leer startet
+  runs.push({ mA: .5, mB: 1, F: 6.0, vA: .57, vB: .28, ex: true }); renderTable();
+  document.fonts.ready.then(() => requestAnimationFrame(frame));
+})();
+</script>
+
+<script>/* Zurueck-Knopf, nur wenn als Web-App vom Home-Bildschirm geoeffnet */(function(){try{var s=navigator.standalone||window.matchMedia('(display-mode: standalone)').matches;if(!s)return;var a=document.createElement('a');a.href='../../';a.setAttribute('aria-label','Zur Übersicht');a.textContent='‹ Übersicht';a.style.cssText='position:fixed;left:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:2147483647;padding:9px 15px;border-radius:999px;background:rgba(0,139,139,.94);color:#fff;font:600 14px/1 -apple-system,system-ui,sans-serif;text-decoration:none;box-shadow:0 2px 10px rgba(0,0,0,.25)';function add(){if(document.body&&!a.isConnected)document.body.appendChild(a)}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',add);else add();}catch(e){}})();</script>
+</body></html>

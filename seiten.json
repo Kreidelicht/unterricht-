@@ -1,0 +1,688 @@
+[
+ {
+  "fach": "physik",
+  "gruppe": "Mechanik",
+  "pfad": "physik/gleichfoermige-bewegung/",
+  "titel": "Gleichförmige Bewegung",
+  "text": "Wagen auf der Fahrbahn mit Lichtschranken und s-t-Diagramm."
+ },
+ {
+  "fach": "physik",
+  "gruppe": "Mechanik",
+  "pfad": "physik/beschleunigte-bewegung/",
+  "titel": "Beschleunigte Bewegung",
+  "text": "Wagen, von Massestücken gezogen: v-t- und s-t-Diagramm, F = m·a."
+ },
+ {
+  "fach": "physik",
+  "gruppe": "Mechanik",
+  "pfad": "physik/freier-fall/",
+  "titel": "Freier Fall",
+  "text": "Fallversuch mit Messwerten und Diagramm."
+ },
+ {
+  "fach": "physik",
+  "gruppe": "Mechanik",
+  "pfad": "physik/beschleunigungs-labor/",
+  "titel": "Beschleunigungs-Labor",
+  "text": "Anfahren, Bremsen, freier Fall und Anhalteweg mit Stroboskop."
+ },
+ {
+  "fach": "physik",
+  "gruppe": "Mechanik",
+  "pfad": "physik/anhalteweg/",
+  "titel": "Anhalteweg",
+  "text": "Reaktions- und Bremsweg in der Stadt: trocken, nass, mit Handy."
+ },
+ {
+  "fach": "physik",
+  "gruppe": "Mechanik",
+  "pfad": "physik/anhalteweg-labor/",
+  "titel": "Anhalteweg-Labor",
+  "text": "Reaktionsweg, Bremsweg und Bremskraft in zwei Niveaus."
+ },
+ {
+  "fach": "physik",
+  "gruppe": "Mechanik",
+  "pfad": "physik/mechanik-stationen/",
+  "titel": "Mechanik in acht Stationen",
+  "text": "Kinematik und Dynamik: Geschwindigkeit bis Aufprall."
+ },
+ {
+  "fach": "physik",
+  "gruppe": "Mechanik",
+  "pfad": "physik/kraefte-als-pfeile/",
+  "titel": "Kräfte als Pfeile",
+  "text": "Kräfte zeichnen, addieren und zerlegen."
+ },
+ {
+  "fach": "physik",
+  "gruppe": "Mechanik",
+  "pfad": "physik/kraefte-labor/",
+  "titel": "Kräfte-Labor",
+  "text": "Schieben mit Reibung, Tauziehen, Gewichtskraft auf Mond und Mars."
+ },
+ {
+  "fach": "physik",
+  "gruppe": "Mechanik",
+  "pfad": "physik/wechselwirkung/",
+  "titel": "Wechselwirkungs-Labor",
+  "text": "Kraft und Gegenkraft: zwei Wagen mit Feder und Kraftsensoren."
+ },
+ {
+  "fach": "physik",
+  "gruppe": "Mechanik",
+  "pfad": "physik/masse-und-gewichtskraft/",
+  "titel": "Masse und Gewichtskraft",
+  "text": "Masse wiegen, Gewichtskraft messen, Ortsfaktor vergleichen."
+ },
+ {
+  "fach": "physik",
+  "gruppe": "Mechanik",
+  "pfad": "physik/kraftmesser-labor/",
+  "titel": "Kraftmesser-Labor",
+  "text": "Federkraftmesser mit Wägestücken, Erde, Mond und Jupiter."
+ },
+ {
+  "fach": "physik",
+  "gruppe": "Mechanik",
+  "pfad": "physik/hookesches-gesetz/",
+  "titel": "Hookesches Gesetz",
+  "text": "Schraubenfeder am Stativ, Messreihe und F-s-Diagramm."
+ },
+ {
+  "fach": "physik",
+  "gruppe": "Mechanik",
+  "pfad": "physik/reibung/",
+  "titel": "Reibung am Kraftmesser",
+  "text": "Haften, Losreißen, Gleiten, Rollen mit Live-Diagramm."
+ },
+ {
+  "fach": "physik",
+  "gruppe": "Mechanik",
+  "pfad": "physik/schiefe-ebene/",
+  "titel": "Schiefe Ebene",
+  "text": "Brett anheben, Kräfte zerlegen, Rutschwinkel messen."
+ },
+ {
+  "fach": "physik",
+  "gruppe": "Mechanik",
+  "pfad": "physik/hebel/",
+  "titel": "Der Hebel",
+  "text": "Hebelgesetz am Balken ausprobieren."
+ },
+ {
+  "fach": "physik",
+  "gruppe": "Mechanik",
+  "pfad": "physik/flaschenzug/",
+  "titel": "Der Flaschenzug",
+  "text": "Lose und feste Rollen, Kraft und Seillänge."
+ },
+ {
+  "fach": "physik",
+  "gruppe": "Mechanik",
+  "pfad": "physik/mechanische-arbeit/",
+  "titel": "Mechanische Arbeit",
+  "text": "Kiste ziehen und heben: Rampe, Flaschenzug, Arbeit oder nicht?"
+ },
+ {
+  "fach": "physik",
+  "gruppe": "Mechanik",
+  "pfad": "physik/hubarbeit-und-leistung/",
+  "titel": "Hubarbeit und Leistung",
+  "text": "W = m·g·h und P = W/t am Kran."
+ },
+ {
+  "fach": "physik",
+  "gruppe": "Mechanik",
+  "pfad": "physik/dichte/",
+  "titel": "Dichte",
+  "text": "Masse und Volumen verschiedener Stoffe vergleichen."
+ },
+ {
+  "fach": "physik",
+  "gruppe": "Mechanik",
+  "pfad": "physik/auftrieb/",
+  "titel": "Auftrieb",
+  "text": "Körper am Kraftmesser im Überlaufgefäß."
+ },
+ {
+  "fach": "physik",
+  "gruppe": "Mechanik",
+  "pfad": "physik/fadenpendel/",
+  "titel": "Fadenpendel",
+  "text": "Schwingungsdauer messen: Länge, Masse, Auslenkung."
+ },
+ {
+  "fach": "physik",
+  "gruppe": "Mechanik",
+  "pfad": "physik/pendellabor/",
+  "titel": "Pendellabor",
+  "text": "Pendel zu Hause messen, Werte gemeinsam auswerten."
+ },
+ {
+  "fach": "physik",
+  "gruppe": "Energie",
+  "pfad": "physik/energiebahn/",
+  "titel": "Energiebahn",
+  "text": "3D-Achterbahn mit Energiesäulen, Reibung und drei Kameras."
+ },
+ {
+  "fach": "physik",
+  "gruppe": "Energie",
+  "pfad": "physik/energie-labor/",
+  "titel": "Energie-Labor",
+  "text": "Energieumwandlung an Pendel, Halfpipe und Federkatapult."
+ },
+ {
+  "fach": "physik",
+  "gruppe": "Energie",
+  "pfad": "physik/bungee-bruecke/",
+  "titel": "Bungee-Brücke",
+  "text": "Lage-, Spann- und Bewegungsenergie beim Bungee-Sprung."
+ },
+ {
+  "fach": "physik",
+  "gruppe": "Energie",
+  "pfad": "physik/wirkungsgrad/",
+  "titel": "Wirkungsgrad",
+  "text": "Motor hebt Massestücke: zugeführte Energie, Nutzen, Wärme."
+ },
+ {
+  "fach": "physik",
+  "gruppe": "Energie",
+  "pfad": "physik/solarzelle/",
+  "titel": "Solarzelle",
+  "text": "Leistung und Einfallswinkel, Tagesertrag einer Dachanlage."
+ },
+ {
+  "fach": "physik",
+  "gruppe": "Elektrizität",
+  "pfad": "physik/stromkreis-reihe-parallel/",
+  "titel": "Stromkreis: Reihe und parallel",
+  "text": "Steckbrett mit Netzgerät, zwei Multimetern und Schaltplan."
+ },
+ {
+  "fach": "physik",
+  "gruppe": "Elektrizität",
+  "pfad": "physik/ohmsches-gesetz/",
+  "titel": "Ohmsches Gesetz",
+  "text": "Spannung, Stromstärke und Widerstand messen."
+ },
+ {
+  "fach": "physik",
+  "gruppe": "Elektrizität",
+  "pfad": "physik/wirkungen-des-stroms/",
+  "titel": "Wirkungen des Stroms",
+  "text": "Wärme-, Licht-, magnetische und chemische Wirkung."
+ },
+ {
+  "fach": "physik",
+  "gruppe": "Elektrizität",
+  "pfad": "physik/leiter-oder-isolator/",
+  "titel": "Prüfstrecke: Leiter oder Isolator?",
+  "text": "Gegenstände in den Stromkreis legen und testen."
+ },
+ {
+  "fach": "physik",
+  "gruppe": "Elektrizität",
+  "pfad": "physik/strom-im-haushalt/",
+  "titel": "Strom im Haushalt",
+  "text": "Geräte, Leistung und Stromkosten."
+ },
+ {
+  "fach": "physik",
+  "gruppe": "Elektrizität",
+  "pfad": "physik/elektromotor/",
+  "titel": "Elektromotor",
+  "text": "Leiterschaukel im Hufeisenmagneten und Motor mit Kommutator."
+ },
+ {
+  "fach": "physik",
+  "gruppe": "Elektrizität",
+  "pfad": "physik/induktion-und-generator/",
+  "titel": "Induktion und Generator",
+  "text": "Magnet und Spule mit Messgerät, Generator mit Wechselspannung."
+ },
+ {
+  "fach": "physik",
+  "gruppe": "Elektrizität",
+  "pfad": "physik/transformator/",
+  "titel": "Transformator",
+  "text": "Spannung und Stromstärke über Windungszahlen übersetzen."
+ },
+ {
+  "fach": "physik",
+  "gruppe": "Wärme",
+  "pfad": "physik/aggregatzustaende/",
+  "titel": "Aggregatzustände",
+  "text": "Eis erhitzen: Schmelz- und Siedekurve mit Teilchenmodell."
+ },
+ {
+  "fach": "physik",
+  "gruppe": "Wärme",
+  "pfad": "physik/waermeausdehnung/",
+  "titel": "Wärmeausdehnung",
+  "text": "Metallrohr mit Zeiger und Bimetallschalter."
+ },
+ {
+  "fach": "physik",
+  "gruppe": "Wärme",
+  "pfad": "physik/waerme-wasser-und-oel/",
+  "titel": "Wärme: Wasser und Öl",
+  "text": "Spezifische Wärmekapazität, Q = m·c·ΔT."
+ },
+ {
+  "fach": "physik",
+  "gruppe": "Wärme",
+  "pfad": "physik/waermedaemmung/",
+  "titel": "Wärmedämmung",
+  "text": "Drei Dosen, Abkühlkurven und Wärmebildkamera."
+ },
+ {
+  "fach": "physik",
+  "gruppe": "Wärme",
+  "pfad": "physik/treibhauseffekt/",
+  "titel": "Treibhauseffekt 3D",
+  "text": "Sonnenlicht, Wärmestrahlung und Treibhausgase an der Erde."
+ },
+ {
+  "fach": "physik",
+  "gruppe": "Optik",
+  "pfad": "physik/reflexion-am-spiegel/",
+  "titel": "Reflexion am Spiegel",
+  "text": "Reflexionsgesetz, Spiegelbild und Winkel."
+ },
+ {
+  "fach": "physik",
+  "gruppe": "Optik",
+  "pfad": "physik/brechung-des-lichts/",
+  "titel": "Brechung des Lichts",
+  "text": "Brechung, Totalreflexion, scheinbarer Ort, Strohhalm."
+ },
+ {
+  "fach": "physik",
+  "gruppe": "Optik",
+  "pfad": "physik/brechung-und-totalreflexion/",
+  "titel": "Brechung und Totalreflexion",
+  "text": "Halbzylinder, Grenzwinkel und Lichtleiter."
+ },
+ {
+  "fach": "physik",
+  "gruppe": "Optik",
+  "pfad": "physik/sammellinse/",
+  "titel": "Sammellinse",
+  "text": "Bildentstehung an der Sammellinse."
+ },
+ {
+  "fach": "physik",
+  "gruppe": "Optik",
+  "pfad": "physik/linsen-und-auge/",
+  "titel": "Linsen und das Auge",
+  "text": "Wie das Auge ein Bild erzeugt, Kurz- und Weitsichtigkeit."
+ },
+ {
+  "fach": "physik",
+  "gruppe": "Optik",
+  "pfad": "physik/farblabor/",
+  "titel": "Farblabor",
+  "text": "Prisma, Regenbogen, Körperfarben und Farbmischung."
+ },
+ {
+  "fach": "physik",
+  "gruppe": "Optik",
+  "pfad": "physik/spektrum-des-lichts/",
+  "titel": "Spektrum des Lichts",
+  "text": "Weißes Licht zerlegen, Spektren vergleichen."
+ },
+ {
+  "fach": "physik",
+  "gruppe": "Optik",
+  "pfad": "physik/finsternis-labor/",
+  "titel": "Finsternis-Labor",
+  "text": "Kern- und Halbschatten, Sonnen- und Mondfinsternis."
+ },
+ {
+  "fach": "physik",
+  "gruppe": "Akustik",
+  "pfad": "physik/schall/",
+  "titel": "Schall",
+  "text": "Tongenerator, Lautsprecher, Oszilloskop, Schallgeschwindigkeit."
+ },
+ {
+  "fach": "physik",
+  "gruppe": "Atom- und Kernphysik",
+  "pfad": "physik/radioaktivitaet/",
+  "titel": "Radioaktivität",
+  "text": "Strahlung, Zählrohr und Abschirmung."
+ },
+ {
+  "fach": "physik",
+  "gruppe": "Atom- und Kernphysik",
+  "pfad": "physik/alpha-beta-gamma/",
+  "titel": "Alpha-, Beta- und Gammazerfall",
+  "text": "Was im Kern beim Zerfall passiert."
+ },
+ {
+  "fach": "physik",
+  "gruppe": "Atom- und Kernphysik",
+  "pfad": "physik/drei-strahlungsarten/",
+  "titel": "Drei Strahlungsarten",
+  "text": "Reichweite und Abschirmung von α, β und γ."
+ },
+ {
+  "fach": "physik",
+  "gruppe": "Atom- und Kernphysik",
+  "pfad": "physik/halbwertszeit/",
+  "titel": "Halbwertszeit",
+  "text": "Zerfall über die Zeit und Halbwertszeit ablesen."
+ },
+ {
+  "fach": "physik",
+  "gruppe": "Atom- und Kernphysik",
+  "pfad": "physik/radioaktive-uhren/",
+  "titel": "Radioaktive Uhren",
+  "text": "Altersbestimmung mit radioaktiven Stoffen."
+ },
+ {
+  "fach": "physik",
+  "gruppe": "Atom- und Kernphysik",
+  "pfad": "physik/kernspaltung/",
+  "titel": "Kernspaltung",
+  "text": "Spaltung, Kettenreaktion und Kernkraftwerk."
+ },
+ {
+  "fach": "physik",
+  "gruppe": "Astronomie",
+  "pfad": "physik/gravitationslabor/",
+  "titel": "Gravitationslabor",
+  "text": "Planeten, Monde und Gravitation in 3D."
+ },
+ {
+  "fach": "physik",
+  "gruppe": "Astronomie",
+  "pfad": "physik/schwarzes-loch/",
+  "titel": "Schwarzes-Loch-Labor",
+  "text": "Was in der Nähe eines Schwarzen Lochs passiert."
+ },
+ {
+  "fach": "physik",
+  "gruppe": "Astronomie",
+  "pfad": "physik/gravastern/",
+  "titel": "Gravastern-Labor",
+  "text": "Ein hypothetischer Gegenentwurf zum Schwarzen Loch."
+ },
+ {
+  "fach": "physik",
+  "gruppe": "MSA-Prüfung",
+  "pfad": "physik/pruefungslabor/",
+  "titel": "Prüfungslabor Physik",
+  "text": "Erklärungen, Formelsammlung, Simulationen und Probeprüfungen."
+ },
+ {
+  "fach": "physik",
+  "gruppe": "MSA-Prüfung",
+  "pfad": "physik/muendliche-pruefung/",
+  "titel": "Mündliche MSA-Prüfung Physik",
+  "text": "Aufgabe ziehen, vorbereiten, Vortrag und Prüfungsgespräch üben."
+ },
+ {
+  "fach": "mathe",
+  "gruppe": "Klasse 4",
+  "pfad": "mathe/additions-buehne/",
+  "titel": "Additions-Bühne",
+  "text": "Schriftliches Addieren mit Übertrag, Schritt für Schritt."
+ },
+ {
+  "fach": "mathe",
+  "gruppe": "Klasse 4",
+  "pfad": "mathe/subtraktions-buehne/",
+  "titel": "Subtraktions-Bühne",
+  "text": "Schriftliches Subtrahieren mit Tauschen und Probe."
+ },
+ {
+  "fach": "mathe",
+  "gruppe": "Klasse 4",
+  "pfad": "mathe/einmaleins-buehne/",
+  "titel": "Einmaleins-Bühne",
+  "text": "Punktfelder, Rechentricks und Blitzrunde."
+ },
+ {
+  "fach": "mathe",
+  "gruppe": "Klasse 4",
+  "pfad": "mathe/plus-oder-minus/",
+  "titel": "Plus oder Minus?",
+  "text": "Fischmarkt-Geschichten lesen und die passende Rechnung wählen."
+ },
+ {
+  "fach": "mathe",
+  "gruppe": "Klasse 4",
+  "pfad": "mathe/seilbahn/",
+  "titel": "Die Seilbahn",
+  "text": "Dividieren mit Rest."
+ },
+ {
+  "fach": "mathe",
+  "gruppe": "Klasse 4",
+  "pfad": "mathe/eier-packstrasse/",
+  "titel": "Die Eier-Packstraße",
+  "text": "Große Zahlen teilen."
+ },
+ {
+  "fach": "mathe",
+  "gruppe": "Klasse 4",
+  "pfad": "mathe/ziffern-gluecksrad/",
+  "titel": "Das Ziffern-Glücksrad",
+  "text": "Drehen, Ziffern setzen, Sterne sammeln."
+ },
+ {
+  "fach": "mathe",
+  "gruppe": "Klasse 4",
+  "pfad": "mathe/herbst-quizshow/",
+  "titel": "Die Herbst-Quizshow",
+  "text": "Ratewand, Joker und Schätzfinale."
+ },
+ {
+  "fach": "mathe",
+  "gruppe": "Klasse 4",
+  "pfad": "mathe/ferien-tresor/",
+  "titel": "Der Ferien-Tresor",
+  "text": "Schlösser knacken mit Rechenaufgaben."
+ },
+ {
+  "fach": "mathe",
+  "gruppe": "Klasse 4",
+  "pfad": "mathe/geburtstags-party/",
+  "titel": "Die Geburtstags-Party",
+  "text": "Fünf Spiele, zehn Kerzen, eine Torte."
+ },
+ {
+  "fach": "mathe",
+  "gruppe": "Klasse 6",
+  "pfad": "mathe/volumen-labor/",
+  "titel": "Volumen-Labor",
+  "text": "Quader Schicht für Schicht aufbauen, 1 Liter = 1000 cm³."
+ },
+ {
+  "fach": "mathe",
+  "gruppe": "Klasse 7",
+  "pfad": "mathe/dreisatz-rush/",
+  "titel": "Dreisatz-Rush",
+  "text": "Erst der Preis für 1, dann die Bestellung, gegen die Uhr."
+ },
+ {
+  "fach": "mathe",
+  "gruppe": "Klasse 7",
+  "pfad": "mathe/eiscafe/",
+  "titel": "Das Eiscafé",
+  "text": "Dreisatz an der Eistheke mit wachsender Tabelle."
+ },
+ {
+  "fach": "mathe",
+  "gruppe": "Klasse 7",
+  "pfad": "mathe/baeckertheke/",
+  "titel": "Die Bäckertheke",
+  "text": "Proportionale Zuordnungen: Tabelle und Graph."
+ },
+ {
+  "fach": "mathe",
+  "gruppe": "Klasse 7",
+  "pfad": "mathe/verdopplungs-test/",
+  "titel": "Der Verdopplungs-Test",
+  "text": "Ist die Zuordnung proportional?"
+ },
+ {
+  "fach": "mathe",
+  "gruppe": "Klasse 7",
+  "pfad": "mathe/rabatt-gluecksrad/",
+  "titel": "Das Rabatt-Glücksrad",
+  "text": "Alter Preis minus Rabatt gleich neuer Preis."
+ },
+ {
+  "fach": "mathe",
+  "gruppe": "Klasse 7",
+  "pfad": "mathe/rueckwaerts-kasse/",
+  "titel": "Die Rückwärts-Kasse",
+  "text": "Vom neuen Preis zurück zum Grundwert."
+ },
+ {
+  "fach": "mathe",
+  "gruppe": "Klasse 7",
+  "pfad": "mathe/ein-prozent-kasse/",
+  "titel": "Die 1-Prozent-Kasse",
+  "text": "Prozentrechnung über 1 Prozent."
+ },
+ {
+  "fach": "mathe",
+  "gruppe": "Klasse 7",
+  "pfad": "mathe/samstag-in-anteilen/",
+  "titel": "Ein Samstag in Anteilen",
+  "text": "Warm-up zu Brüchen und Anteilen."
+ },
+ {
+  "fach": "mathe",
+  "gruppe": "Klasse 7",
+  "pfad": "mathe/wie-heisst-das-dreieck/",
+  "titel": "Wie heißt das Dreieck?",
+  "text": "Ecken ziehen, Dreiecksart nach Seiten und Winkeln erkennen."
+ },
+ {
+  "fach": "mathe",
+  "gruppe": "Klasse 7",
+  "pfad": "mathe/ecken-experiment/",
+  "titel": "Das Ecken-Experiment",
+  "text": "Winkelsumme im Dreieck: Ecken abreißen, 180° legen."
+ },
+ {
+  "fach": "mathe",
+  "gruppe": "Klasse 7",
+  "pfad": "mathe/viereck-experiment/",
+  "titel": "Das Viereck-Experiment",
+  "text": "Winkelsumme im Viereck: 360°."
+ },
+ {
+  "fach": "mathe",
+  "gruppe": "Klasse 7",
+  "pfad": "mathe/winkel-schaetzduell/",
+  "titel": "Winkel-Schätzduell",
+  "text": "Teams schätzen Winkel, der Winkelmesser entscheidet."
+ },
+ {
+  "fach": "mathe",
+  "gruppe": "Klasse 7",
+  "pfad": "mathe/gossis-herbst-quiz/",
+  "titel": "Gossis Herbst-Quiz",
+  "text": "25 Fragen im Jeopardy-Stil mit Teams und Finale."
+ },
+ {
+  "fach": "mathe",
+  "gruppe": "Klasse 7",
+  "pfad": "mathe/villa-herbstwind/",
+  "titel": "Die Villa Herbstwind",
+  "text": "Escape Room: Winkel, Kreis und Dreisatz."
+ },
+ {
+  "fach": "mathe",
+  "gruppe": "Klasse 7",
+  "pfad": "mathe/operation-herbstferien/",
+  "titel": "Operation Herbstferien",
+  "text": "Escape Room im nächtlichen Museum."
+ },
+ {
+  "fach": "mathe",
+  "gruppe": "Klasse 7",
+  "pfad": "mathe/fluchtpunkt/",
+  "titel": "Fluchtpunkt",
+  "text": "Escape Room mit Sauerstoff-Countdown."
+ },
+ {
+  "fach": "mathe",
+  "gruppe": "Klasse 7",
+  "pfad": "mathe/winterkirmes/",
+  "titel": "Die Winterkirmes",
+  "text": "Adventskalender mit Rechenaufgaben auf der Kirmes."
+ },
+ {
+  "fach": "mathe",
+  "gruppe": "Klasse 9",
+  "pfad": "mathe/abc-formel/",
+  "titel": "Die abc-Formel",
+  "text": "Parabel mit mitlaufendem Rechenweg."
+ },
+ {
+  "fach": "mathe",
+  "gruppe": "Klasse 9",
+  "pfad": "mathe/zylinder-labor/",
+  "titel": "Zylinder-Labor",
+  "text": "Füllen, schneiden, Netz und Umfüll-Experiment."
+ },
+ {
+  "fach": "mathe",
+  "gruppe": "Klasse 9",
+  "pfad": "mathe/zylinder-volumenlabor/",
+  "titel": "Zylinder: Volumenlabor",
+  "text": "Volumen in vier Schritten, 3D."
+ },
+ {
+  "fach": "mathe",
+  "gruppe": "Klasse 9",
+  "pfad": "mathe/kreisausschnitt-labor/",
+  "titel": "Kreisausschnitt-Labor",
+  "text": "Pizza, Minutenzeiger und Kreisdiagramm."
+ },
+ {
+  "fach": "mathe",
+  "gruppe": "Klasse 9",
+  "pfad": "mathe/ring-labor/",
+  "titel": "Ring-Labor",
+  "text": "Kreisring berechnen, aufschneiden, Knobelaufgabe."
+ },
+ {
+  "fach": "mathe",
+  "gruppe": "Klasse 9",
+  "pfad": "mathe/ferienkoffer/",
+  "titel": "Der Ferienkoffer",
+  "text": "Escape Room: Volumen, Pythagoras, Kreis und Zylinder."
+ },
+ {
+  "fach": "mathe",
+  "gruppe": "Für alle Klassen",
+  "pfad": "mathe/zielzahl/",
+  "titel": "Zielzahl",
+  "text": "Mit sechs Zahlen möglichst nah an die Zielzahl rechnen."
+ },
+ {
+  "fach": "mathe",
+  "gruppe": "Für alle Klassen",
+  "pfad": "mathe/adventsberg/",
+  "titel": "Der Adventsberg",
+  "text": "Adventskalender mit Codes und Ruhmeshalle."
+ },
+ {
+  "fach": "mathe",
+  "gruppe": "Für alle Klassen",
+  "pfad": "mathe/trau-deinen-augen-nicht/",
+  "titel": "Trau deinen Augen nicht",
+  "text": "Optische Täuschungen als Einstieg mit Abstimmung."
+ }
+]

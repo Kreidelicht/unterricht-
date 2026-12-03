@@ -1,0 +1,419 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Zylinder-Labor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout wie Kreisausschnitt-Labor: ruhige Bühne, links der Zylinder, rechts ein Gedanke groß, Rechnung erst auf Klick. */
+:root{
+  --page:#F3F4F1; --stage:#FFFFFF; --rule:#E2E7E5; --soft:#F6F8F7;
+  --teal:#008B8B; --teal-dark:#006B6B; --teal-soft:#DCEFEE;
+  --orange:#E8734A; --gold:#B67C05;
+  --ink:#24302F; --muted:#76837F;
+  --font:'Quicksand',system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;font-family:var(--font);color:var(--ink);background:var(--page);
+  display:flex;flex-direction:column;min-height:100%;padding-inline:28px;-webkit-text-size-adjust:100%}
+header{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 28px;padding-block:20px 14px}
+.brand{font-weight:700;color:var(--teal);letter-spacing:.1em;font-size:11px}
+.brand span{color:var(--orange)}
+.tabs{margin-left:auto;display:flex;gap:26px}
+.tab{border:0;background:none;color:var(--muted);font:700 15px var(--font);padding:4px 0 7px;cursor:pointer;border-bottom:2.5px solid transparent;transition:color .2s}
+.tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--teal)}
+button:focus-visible{outline:2px solid var(--orange);outline-offset:3px}
+
+.stage{flex:1;min-height:420px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);
+  background:var(--stage);border-radius:18px;box-shadow:0 1px 0 rgba(0,0,0,.03),0 18px 40px -24px rgba(20,50,50,.25);overflow:hidden}
+.fig{position:relative;min-height:0}
+.fig svg{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.side{display:flex;flex-direction:column;justify-content:center;gap:22px;padding:40px 48px 40px 20px;min-width:0}
+.eyebrow{font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.big{font-size:44px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
+.big .g{color:var(--gold)} .big .t{color:var(--teal)}
+.eq{display:flex;align-items:center;gap:16px;font-size:44px;font-weight:700;font-variant-numeric:tabular-nums}
+.frac{display:inline-flex;flex-direction:column;align-items:center;line-height:1}
+.frac span{padding:0 6px}
+.frac span:first-child{border-bottom:3.5px solid currentColor;padding-bottom:4px;margin-bottom:5px}
+.frac.t{color:var(--teal)}
+.seg{display:inline-flex;border:1.5px solid var(--rule);border-radius:999px;padding:3px;align-self:flex-start}
+.seg button{border:0;background:none;font:700 14px var(--font);color:var(--muted);padding:7px 16px;border-radius:999px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.calc{display:grid;gap:10px;transition:opacity .35s, transform .35s}
+.calc.off{opacity:0;transform:translateY(6px);pointer-events:none}
+.line{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding-bottom:10px;border-bottom:1px solid var(--rule)}
+.line:last-child{border-bottom:0}
+.line .l{font-size:14px;color:var(--muted);font-weight:600;white-space:nowrap}
+.line .r{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;text-align:right}
+.line .r small{font-size:14px;color:var(--muted)}
+.line.res .r{font-size:30px}
+.a{color:var(--teal)} .o{color:var(--orange)}
+.reveal{align-self:flex-start;border:0;background:none;font:700 15px var(--font);color:var(--teal-dark);cursor:pointer;padding:0;border-bottom:2px solid var(--teal)}
+
+.rows{display:grid;gap:4px}
+.row{display:grid;grid-template-columns:14px 1fr auto auto;gap:14px;align-items:center;padding:8px 0;border-bottom:1px solid var(--rule)}
+.row .sw{width:14px;height:14px;border-radius:4px}
+.row .n{font-size:18px;font-weight:700;outline:none;min-width:0}
+.row .ctl{display:flex;align-items:center;gap:8px}
+.pm{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--rule);background:#fff;color:var(--ink);font:700 16px var(--font);cursor:pointer;line-height:1}
+.pm:hover{border-color:var(--teal)}
+.cnt{min-width:22px;text-align:center;font-weight:700;font-size:18px;font-variant-numeric:tabular-nums}
+.ang{min-width:66px;text-align:right;font-size:20px;font-weight:700;color:var(--teal);font-variant-numeric:tabular-nums;transition:opacity .3s}
+.ang.off{opacity:0}
+.foot{font-size:14px;color:var(--muted);font-weight:600}
+
+footer{display:flex;flex-wrap:wrap;align-items:center;gap:12px 28px;padding-block:16px 24px}
+.ctrl{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:700;color:var(--muted)}
+.ctrl .val{color:var(--ink);font-size:17px;min-width:64px;text-align:center;font-variant-numeric:tabular-nums}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1.5px solid var(--rule);background:#fff;color:var(--ink);border-radius:999px;padding:6px 13px;font:700 14px var(--font);cursor:pointer;font-variant-numeric:tabular-nums}
+.chip.on{border-color:var(--teal);color:var(--teal-dark);background:var(--teal-soft)}
+.btn{border:0;border-radius:999px;padding:9px 18px;font:700 14px var(--font);cursor:pointer;background:var(--ink);color:#fff}
+.btn.ghost{background:#fff;color:var(--ink);border:1.5px solid var(--rule)}
+.hint{margin-left:auto;font-size:13px;color:var(--muted)}
+[hidden]{display:none!important}
+
+@media (max-width:900px){
+  body{padding-inline:16px}
+  .stage{grid-template-columns:1fr;min-height:0;flex:none}
+  .fig{height:min(88vw,60vh)}
+  .side{padding:8px 22px 26px}
+  .big,.eq{font-size:34px}
+  .tabs{margin-left:0}
+  .hint{margin-left:0}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.tally{display:flex;gap:10px;min-height:44px;align-items:center}
+.tally span{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:18px;color:#fff;background:var(--teal);transform:scale(.6);opacity:0;transition:transform .3s,opacity .3s}
+.tally span.on{transform:scale(1);opacity:1}
+.note{font-size:17px;line-height:1.5;color:var(--ink);font-weight:600;max-width:30ch;transition:opacity .4s}
+.note.off{opacity:0}
+</style>
+
+<header>
+  <div class="brand">GRENZENLOS <span>|</span> ONLINESCHULE &nbsp;·&nbsp; KLASSE 9</div>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" aria-selected="true" data-mode="vol">Volumen</button>
+    <button class="tab" role="tab" aria-selected="false" data-mode="sch">Schichten</button>
+    <button class="tab" role="tab" aria-selected="false" data-mode="abr">Aufschneiden</button>
+    <button class="tab" role="tab" aria-selected="false" data-mode="dop">Verdoppeln</button>
+  </div>
+</header>
+
+<section class="stage">
+  <div class="fig"><svg id="svg" viewBox="0 0 600 600" preserveAspectRatio="xMidYMid meet" aria-label="Zylinder"></svg></div>
+  <div class="side" id="side"></div>
+</section>
+
+<footer id="foot"></footer>
+
+<script>
+(function(){
+  const NS='http://www.w3.org/2000/svg', $=id=>document.getElementById(id);
+  const svg=$('svg'), side=$('side'), foot=$('foot');
+  const PI=Math.PI, reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const C={teal:'#008B8B',tealD:'#006B6B',orange:'#E8734A',gold:'#B67C05',ink:'#24302F',muted:'#76837F',rule:'#E2E7E5',glass:'#9FB7B5'};
+  const PRE={dose:{r:3.2,h:10.3,n:'Dose'},glas:{r:4,h:20,n:'Glas'},kerze:{r:3,h:15,n:'Kerze'},tonne:{r:30,h:90,n:'Regentonne'}};
+  const S={mode:'vol',r:3.2,h:10.3,pre:'dose',show:false,level:1,dop:'r',pour:0,pouring:false};
+  const f2=n=>n.toFixed(2).replace('.',','), fr=n=>(Math.round(n*100)/100).toString().replace('.',',');
+  const fint=n=>Math.round(n).toLocaleString('de-DE');
+  const el=(n,a,p)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e};
+  const tx=(s,a,p)=>{const e=el('text',Object.assign({'font-family':'Quicksand, sans-serif','font-weight':700},a),p);e.textContent=s;return e};
+  const ease=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;
+
+  function defs(){
+    const d=el('defs',{});
+    const g=el('linearGradient',{id:'glass',x1:0,x2:1,y1:0,y2:0},d);
+    [['0','#EEF4F3',.9],['.35','#FFFFFF',.6],['.75','#E6EEED',.85],['1','#D3DFDD',.95]].forEach(([o,c,a])=>el('stop',{offset:o,'stop-color':c,'stop-opacity':a},g));
+    const w=el('linearGradient',{id:'water',x1:0,x2:1,y1:0,y2:0},d);
+    [['0','#5FB9C9'],['.35','#8FD3DD'],['.8','#4AA3B6'],['1','#3A8EA2']].forEach(([o,c])=>el('stop',{offset:o,'stop-color':c},w));
+    const wt=el('linearGradient',{id:'wtop',x1:0,x2:1,y1:0,y2:1},d);
+    [['0','#BFE8EE'],['1','#8DD0DB']].forEach(([o,c])=>el('stop',{offset:o,'stop-color':c},wt));
+    const f=el('filter',{id:'sh',x:'-30%',y:'-30%',width:'160%',height:'160%'},d);
+    el('feDropShadow',{dx:0,dy:8,stdDeviation:10,'flood-color':'#1d3b3a','flood-opacity':.15},f);
+  }
+  const body=(cx,yb,rx,ry,h)=>`M ${cx-rx} ${yb-h} L ${cx-rx} ${yb} A ${rx} ${ry} 0 0 0 ${cx+rx} ${yb} L ${cx+rx} ${yb-h} A ${rx} ${ry} 0 0 1 ${cx-rx} ${yb-h} Z`;
+  // Zylinder als Glas mit Wasserstand (0..1)
+  function glassCyl(g,cx,yb,rx,h,level,opt={}){
+    const ry=rx*.28, wh=h*level;
+    el('ellipse',{cx,cy:yb+6,rx:rx*1.08,ry:ry*1.1,fill:'#000',opacity:.07},g);
+    el('path',{d:body(cx,yb,rx,ry,h),fill:'url(#glass)'},g);
+    // hintere Bodenkante
+    el('path',{d:`M ${cx-rx} ${yb} A ${rx} ${ry} 0 0 1 ${cx+rx} ${yb}`,fill:'none',stroke:C.glass,'stroke-width':1.2,'stroke-dasharray':'4 5'},g);
+    if(wh>0.5){
+      el('path',{d:body(cx,yb,rx-2,ry*(rx-2)/rx,wh),fill:'url(#water)',opacity:.92},g);
+      el('ellipse',{cx,cy:yb-wh,rx:rx-2,ry:ry*(rx-2)/rx,fill:'url(#wtop)'},g);
+      el('ellipse',{cx,cy:yb-wh,rx:rx-2,ry:ry*(rx-2)/rx,fill:'none',stroke:'#fff','stroke-width':1.2,opacity:.7},g);
+    }
+    // Schichtlinien
+    if(opt.layers){const n=opt.layers.n, every=opt.layers.every;
+      for(let k=1;k<n;k++){ if(k%every)continue; const y=yb-h*k/n;
+        el('path',{d:`M ${cx-rx} ${y} A ${rx} ${ry} 0 0 0 ${cx+rx} ${y}`,fill:'none',stroke:C.tealD,'stroke-width':1,opacity:y>yb-wh?.35:.18},g);}}
+    // Umriss
+    el('path',{d:`M ${cx-rx} ${yb-h} L ${cx-rx} ${yb} A ${rx} ${ry} 0 0 0 ${cx+rx} ${yb} L ${cx+rx} ${yb-h}`,fill:'none',stroke:C.glass,'stroke-width':2},g);
+    el('ellipse',{cx,cy:yb-h,rx,ry,fill:'rgba(255,255,255,.35)',stroke:C.glass,'stroke-width':2},g);
+    // Glanz
+    el('path',{d:`M ${cx-rx*.62} ${yb-h+ry+6} L ${cx-rx*.62} ${yb-6}`,stroke:'#fff','stroke-width':Math.max(3,rx*.07),'stroke-linecap':'round',opacity:.7},g);
+    return ry;
+  }
+  function dimV(x,y0,y1,label,col){
+    el('line',{x1:x,y1:y0,x2:x,y2:y1,stroke:col,'stroke-width':2});
+    [y0,y1].forEach(y=>el('line',{x1:x-7,y1:y,x2:x+7,y2:y,stroke:col,'stroke-width':2}));
+    const t=tx(label,{x:x+14,y:(y0+y1)/2+7,fill:col,'font-size':21});
+  }
+
+  // ====================================== Volumen
+  let fillRaf=null;
+  function drawVol(){
+    defs();
+    const s=Math.min(200/S.r,400/S.h), rx=S.r*s, h=S.h*s, cx=300, yb=300+h/2+rx*.14;
+    const g=el('g',{});
+    const n=Math.round(S.h), every=n>40?10:(n>20?2:1);
+    const ry=glassCyl(g,cx,yb,rx,h,S.level,{layers:{n:Math.max(1,Math.round(S.h)),every}});
+    // Grundflaeche markieren
+    el('ellipse',{cx,cy:yb,rx,ry,fill:'none',stroke:C.teal,'stroke-width':3,'stroke-dasharray':S.level>0.02?'0':'0'});
+    // Radius oben
+    el('line',{x1:cx,y1:yb-h,x2:cx+rx,y2:yb-h,stroke:C.orange,'stroke-width':3,'stroke-linecap':'round'});
+    el('circle',{cx,cy:yb-h,r:4,fill:C.ink});
+    tx('r = '+fr(S.r)+' cm',{x:cx+rx/2,y:yb-h-ry-14,fill:C.orange,'font-size':20,'text-anchor':'middle'});
+    dimV(cx+rx+30,yb,yb-h,'h = '+fr(S.h)+' cm',C.gold);
+  }
+  function sideVol(){
+    const G=+(PI*S.r*S.r).toFixed(2), V=G*S.h, L=V/1000;
+    const lit = L>=1 ? `${fr(Math.round(L*100)/100)} Liter` : `${fint(V)} ml`;
+    side.innerHTML=`
+      <div class="eyebrow">Volumen</div>
+      <div class="eq"><span style="color:var(--teal)">G</span><span>·</span><span style="color:var(--gold)">h</span></div>
+      <div class="foot">Grundfläche mal Höhe</div>
+      <div class="calc ${S.show?'':'off'}">
+        <div class="line"><span class="l">1 · Grundfläche</span><span class="r">π · ${fr(S.r)}² ≈ <span class="a">${f2(G)}</span> <small>cm²</small></span></div>
+        <div class="line"><span class="l">2 · mal Höhe</span><span class="r">${f2(G)} · ${fr(S.h)} ≈ ${f2(V)} <small>cm³</small></span></div>
+        <div class="line res"><span class="l">in Liter</span><span class="r o">≈ ${lit}</span></div>
+      </div>
+      <button class="reveal" id="rv">${S.show?'Rechnung ausblenden':'Rechnung zeigen'}</button>`;
+    $('rv').onclick=()=>{S.show=!S.show;render()};
+  }
+  function footVol(){
+    foot.innerHTML=`
+      <button class="btn" id="fill">${S.level>=1?'Leeren':'Füllen'}</button>
+      <div class="ctrl">Radius <button class="pm" id="rm">−</button><span class="val">${fr(S.r)} cm</span><button class="pm" id="rp">+</button></div>
+      <div class="ctrl">Höhe <button class="pm" id="hm">−</button><span class="val">${fr(S.h)} cm</span><button class="pm" id="hp">+</button></div>
+      <div class="chips">${Object.entries(PRE).map(([k,p])=>`<button class="chip ${S.pre===k?'on':''}" data-p="${k}">${p.n}</button>`).join('')}</div>`;
+    $('fill').onclick=()=>animLevel(S.level>=1?0:1);
+    const st=S.r>=10?5:0.5, sh=S.h>=30?10:1;
+    $('rm').onclick=()=>{S.r=Math.max(0.5,+(S.r-st).toFixed(2));S.pre='';render()};
+    $('rp').onclick=()=>{S.r=Math.min(60,+(S.r+st).toFixed(2));S.pre='';render()};
+    $('hm').onclick=()=>{S.h=Math.max(1,+(S.h-sh).toFixed(2));S.pre='';render()};
+    $('hp').onclick=()=>{S.h=Math.min(200,+(S.h+sh).toFixed(2));S.pre='';render()};
+    foot.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const p=PRE[b.dataset.p];S.r=p.r;S.h=p.h;S.pre=b.dataset.p;S.level=0;render();animLevel(1)});
+  }
+  function animLevel(t){
+    cancelAnimationFrame(fillRaf);
+    if(reduce){S.level=t;render();return;}
+    const s0=S.level,t0=performance.now(),dur=1800*Math.abs(t-s0)+100;
+    const st=now=>{const k=Math.min(1,(now-t0)/dur);S.level=s0+(t-s0)*ease(k);render();if(k<1)fillRaf=requestAnimationFrame(st)};
+    fillRaf=requestAnimationFrame(st);
+  }
+
+  // ====================================== Verdoppeln
+  const B={r:3,h:6}; let pourRaf=null;
+  function dims(){return S.dop==='r'?{r2:B.r*2,h2:B.h,k:4}:{r2:B.r,h2:B.h*2,k:2}}
+  function drawDop(){
+    defs();
+    const {r2,h2,k}=dims(), s=20;
+    const yb=470;
+    // klein links
+    const g1=el('g',{}), cx1=150, rx1=B.r*s, h1=B.h*s;
+    const lvl1 = S.pouring ? S.small : 1;
+    glassCyl(g1,cx1,yb,rx1,h1,lvl1);
+    tx('A',{x:cx1,y:yb+58,fill:C.ink,'font-size':22,'text-anchor':'middle'});
+    tx('r = '+B.r+' · h = '+B.h,{x:cx1,y:yb+84,fill:C.muted,'font-size':16,'font-weight':600,'text-anchor':'middle'});
+    // gross rechts
+    const g2=el('g',{}), cx2=410, rx2=r2*s, hh2=h2*s;
+    glassCyl(g2,cx2,yb,rx2,hh2,S.pour/k,{layers:{n:k,every:1}});
+    tx('B',{x:cx2,y:yb+58,fill:C.ink,'font-size':22,'text-anchor':'middle'});
+    tx('r = '+r2+' · h = '+h2,{x:cx2,y:yb+84,fill:C.muted,'font-size':16,'font-weight':600,'text-anchor':'middle'});
+    // Strahl beim Umfüllen
+    if(S.stream>0){
+      const x0=cx1+rx1-4, y0=yb-h1, x1=cx2-rx2*0.3, y1=yb-hh2*(S.pour/k)-6;
+      el('path',{d:`M ${x0} ${y0} C ${x0+40} ${y0-30}, ${x1} ${y0-20}, ${x1} ${y1}`,fill:'none',stroke:'#6FC2D0','stroke-width':6*S.stream,'stroke-linecap':'round',opacity:.85});
+    }
+  }
+  function sideDop(){
+    const {k}=dims(), done=S.pour>=k-0.001;
+    const full=Math.floor(S.pour+0.001);
+    side.innerHTML=`
+      <div class="eyebrow">Verdoppeln</div>
+      <div class="seg" role="group"><button id="dr" aria-pressed="${S.dop==='r'}">Radius × 2</button><button id="dh" aria-pressed="${S.dop==='h'}">Höhe × 2</button></div>
+      <div class="foot">Wie oft passt A in B?</div>
+      <div class="tally">${Array.from({length:k},(_,i)=>`<span class="${i<full?'on':''}">${i+1}</span>`).join('')}</div>
+      <div class="big ${done?'':'muted'}" style="opacity:${done?1:.0};transition:opacity .4s">${k}-mal so viel</div>
+      <div class="note ${done?'':'off'}">${S.dop==='r'
+        ?'Der Radius kommt in der Grundfläche zweimal vor: r · r. Doppelter Radius heißt vierfache Grundfläche.'
+        :'Die Höhe kommt nur einmal vor. Doppelte Höhe heißt doppeltes Volumen.'}</div>`;
+    $('dr').onclick=()=>{S.dop='r';resetPour();};$('dh').onclick=()=>{S.dop='h';resetPour();};
+  }
+  function footDop(){
+    foot.innerHTML=`<button class="btn" id="pour">${S.pour>0?'Noch einmal':'Umfüllen'}</button><div class="hint">A wird so lange in B gegossen, bis B voll ist.</div>`;
+    $('pour').onclick=()=>{resetPour();startPour();};
+  }
+  function resetPour(){cancelAnimationFrame(pourRaf);S.pour=0;S.small=1;S.stream=0;S.pouring=false;render();}
+  function startPour(){
+    const {k}=dims(); S.pouring=true; const per=1500, gap=450; const t0=performance.now();
+    const st=now=>{
+      const t=now-t0, cyc=per+gap, i=Math.floor(t/cyc), lt=t-i*cyc;
+      if(i>=k){S.pour=k;S.small=1;S.stream=0;S.pouring=false;render();return;}
+      if(lt<per){const p=ease(lt/per);S.small=1-p;S.pour=i+p;S.stream=Math.sin(Math.min(1,lt/per)*PI);}
+      else{S.small=Math.min(1,(lt-per)/gap);S.pour=i+1;S.stream=0;}
+      render(); pourRaf=requestAnimationFrame(st);
+    };
+    if(reduce){S.pour=k;S.pouring=false;render();return;}
+    pourRaf=requestAnimationFrame(st);
+  }
+
+  // ====================================== Schichten
+  const SL={n:6,r:3}; let slRaf=null; S.split=0;
+  function solidCyl(cx,yb,rx,h,light,dark,top,edge){
+    const ry=rx*.28, id='g'+Math.random().toString(36).slice(2,7);
+    const d=svg.querySelector('defs'); const g=el('linearGradient',{id,x1:0,x2:1,y1:0,y2:0},d);
+    [['0',light],['.35','#FFFFFF'],['.8',dark],['1',dark]].forEach(([o,c],i)=>el('stop',{offset:o,'stop-color':c,'stop-opacity':i===1?.55:1},g));
+    el('path',{d:body(cx,yb,rx,ry,h),fill:light});
+    el('path',{d:body(cx,yb,rx,ry,h),fill:`url(#${id})`});
+    el('ellipse',{cx,cy:yb-h,rx,ry,fill:top,stroke:edge,'stroke-width':1.2});
+    el('path',{d:`M ${cx-rx} ${yb-h} L ${cx-rx} ${yb} A ${rx} ${ry} 0 0 0 ${cx+rx} ${yb} L ${cx+rx} ${yb-h}`,fill:'none',stroke:edge,'stroke-width':1.2});
+  }
+  function drawSch(){
+    defs();
+    const s=34, rx=SL.r*s, sh=s, cx=270, yb=520, e=S.split, gap=26*e;
+    el('ellipse',{cx,cy:yb+6,rx:rx*1.08,ry:rx*.3,fill:'#000',opacity:.07});
+    for(let k=0;k<SL.n;k++){
+      const y=yb-k*(sh+gap);
+      solidCyl(cx,y,rx,sh-(e>0.05?0:0),'#BFE6E3','#7FC3BE','#D6F0EE','#5E9F9B');
+      if(e>0.6){tx('G',{x:cx-rx-26,y:y-sh/2+7,fill:'#006B6B','font-size':20,'text-anchor':'middle',opacity:(e-.6)/.4});}
+    }
+    const top=yb-SL.n*(sh+gap)+gap;
+    if(e>0.6){ const x=cx+rx+34, op=(e-.6)/.4;
+      el('line',{x1:x,y1:yb,x2:x,y2:yb-sh,stroke:C.gold,'stroke-width':2,opacity:op});
+      [yb,yb-sh].forEach(y=>el('line',{x1:x-6,y1:y,x2:x+6,y2:y,stroke:C.gold,'stroke-width':2,opacity:op}));
+      tx('1 cm',{x:x+12,y:yb-sh/2+7,fill:C.gold,'font-size':19,opacity:op});
+    } else {
+      dimV(cx+rx+34,yb,yb-SL.n*sh,'h = 6 cm',C.gold);
+    }
+  }
+  function sideSch(){
+    const G=+(PI*SL.r*SL.r).toFixed(2);
+    side.innerHTML=`
+      <div class="eyebrow">In Scheiben schneiden</div>
+      <div class="big">${SL.n} Scheiben</div>
+      <div class="foot">jede 1 cm hoch, jede mit der Grundfläche <span style="color:var(--teal)">G</span></div>
+      <div class="eq" style="font-size:38px"><span>V =</span><span style="color:var(--teal)">G</span><span>·</span><span style="color:var(--gold)">${SL.n}</span></div>
+      <div class="calc ${S.show?'':'off'}">
+        <div class="line"><span class="l">eine Scheibe</span><span class="r">π · ${SL.r}² ≈ <span class="a">${f2(G)}</span> <small>cm³</small></span></div>
+        <div class="line res"><span class="l">${SL.n} Scheiben</span><span class="r">${f2(G)} · ${SL.n} ≈ <span class="o">${f2(G*SL.n)}</span> <small>cm³</small></span></div>
+      </div>
+      <button class="reveal" id="rv">${S.show?'Rechnung ausblenden':'Rechnung zeigen'}</button>`;
+    $('rv').onclick=()=>{S.show=!S.show;render()};
+  }
+  function footSch(){
+    foot.innerHTML=`<button class="btn" id="cut">${S.split>0.5?'Zusammensetzen':'In Scheiben schneiden'}</button>
+      <div class="ctrl">Höhe <button class="pm" id="nm">−</button><span class="val">${SL.n} cm</span><button class="pm" id="np">+</button></div>
+      <div class="hint">Jede Scheibe hat dasselbe Volumen: G mal 1 cm.</div>`;
+    $('cut').onclick=()=>animSplit(S.split>0.5?0:1);
+    $('nm').onclick=()=>{SL.n=Math.max(1,SL.n-1);render()}; $('np').onclick=()=>{SL.n=Math.min(9,SL.n+1);render()};
+  }
+  function animSplit(t){
+    cancelAnimationFrame(slRaf); if(reduce){S.split=t;render();return;}
+    const s0=S.split,t0=performance.now(),dur=1100;
+    const st=now=>{const k=Math.min(1,(now-t0)/dur);S.split=s0+(t-s0)*ease(k);render();if(k<1)slRaf=requestAnimationFrame(st)};
+    slRaf=requestAnimationFrame(st);
+  }
+
+  // ====================================== Aufschneiden (Netz)
+  const AB={r:3,h:6}; let abRaf=null; S.ab=0;   // 0..2 : 0-1 Deckel aufklappen, 1-2 Mantel abrollen
+  function drawAbr(){
+    defs();
+    const R=66, H=AB.h/AB.r*R, L=2*PI*R, cx=300, yT=300-H/2, yB=300+H/2, q=.28;
+    const t1=ease(Math.min(1,S.ab)), t2=ease(Math.max(0,Math.min(1,S.ab-1)));
+    // Mantel als Streifen von Saeulen
+    const N=200, rho=t2<1?R/(1-t2*0.999):1e9;
+    const cols=[];
+    for(let j=0;j<N;j++){
+      const s1=-L/2+L*j/N, s2=-L/2+L*(j+1)/N, sm=(s1+s2)/2;
+      const pt=s=>{const ph=s/rho;return [cx+rho*Math.sin(ph),(R-rho)+rho*Math.cos(ph)]};
+      const a=pt(s1),b=pt(s2),m=pt(sm);
+      const ph=sm/rho, nz=Math.cos(ph), nx=Math.sin(ph);
+      cols.push({a,b,z:m[1],nz,nx});
+    }
+    cols.sort((u,v)=>u.z-v.z);
+    for(const c of cols){
+      const pts=[[c.a[0],yT+c.a[1]*q],[c.b[0],yT+c.b[1]*q],[c.b[0],yB+c.b[1]*q],[c.a[0],yB+c.a[1]*q]];
+      const inside=c.nz<0;
+      const lit=inside?0.70+0.12*(-c.nz):0.80+0.20*c.nz-0.10*Math.max(0,c.nx);
+      const k2=Math.max(0,Math.min(1,(lit-0.55)/0.45)), A=[95,178,172], Bc=[214,239,237];
+      const col=`rgb(${A.map((v,i)=>Math.round(v+(Bc[i]-v)*k2)).join(',')})`;
+      el('polygon',{points:pts.map(p=>p.map(v=>v.toFixed(1)).join(',')).join(' '),fill:col,stroke:col,'stroke-width':.6});
+    }
+    // Kanten oben/unten
+    ['T','B'].forEach(k=>{let d='';for(let j=0;j<=N;j++){const s=-L/2+L*j/N,ph=s/rho,x=cx+rho*Math.sin(ph),z=(R-rho)+rho*Math.cos(ph);
+      d+=(j?'L':'M')+x.toFixed(1)+' '+((k==='T'?yT:yB)+z*q).toFixed(1)+' ';} el('path',{d,fill:'none',stroke:'#4E8F8B','stroke-width':1.6})});
+    // Deckel und Boden: Ellipse -> Kreis
+    const ryL=R*q+(R-R*q)*t1;
+    const cyT=yT+R*q - (R*q+ryL)*t1 + (t1<1?0:0), cyB=yB+R*q*0 + (R*q*0) ;
+    const topC=[cx, yT + R*q*(1-t1) - ryL*t1 + R*q*t1*0];
+    const ty=(yT+R*q)-ryL;            // Kreis haengt an der vorderen Kante
+    const by=(yB+R*q)+ryL;
+    const topY = t1<0.001? yT : ty, botY = t1<0.001? yB : by;
+    el('ellipse',{cx,cy:botY,rx:R,ry:ryL,fill:'#9FD3D0',stroke:'#4E8F8B','stroke-width':1.6});
+    el('ellipse',{cx,cy:topY,rx:R,ry:ryL,fill:'#BFE6E3',stroke:'#4E8F8B','stroke-width':1.6});
+    if(t1<0.02){ // Boden-Rueckseite gestrichelt
+      el('path',{d:`M ${cx-R} ${yB} A ${R} ${R*q} 0 0 1 ${cx+R} ${yB}`,fill:'none',stroke:'#4E8F8B','stroke-width':1,'stroke-dasharray':'4 5'});}
+    // Beschriftung am Ende
+    if(t2>0.98){
+      const x0=cx-L/2, x1=cx+L/2, yb2=yB+R*q;
+      el('line',{x1:x0,y1:yb2+R*2+24,x2:x1,y2:yb2+R*2+24,stroke:C.orange,'stroke-width':2});
+      [x0,x1].forEach(x=>el('line',{x1:x,y1:yb2+R*2+17,x2:x,y2:yb2+R*2+31,stroke:C.orange,'stroke-width':2}));
+      tx('Umfang  u = 2 · π · r',{x:cx,y:yb2+R*2+52,fill:C.orange,'font-size':19,'text-anchor':'middle'});
+      const xr=x1+16; el('line',{x1:xr,y1:yT+R*q,x2:xr,y2:yB+R*q,stroke:C.gold,'stroke-width':2});
+      tx('h',{x:xr+10,y:(yT+yB)/2+R*q+7,fill:C.gold,'font-size':22});
+      el('line',{x1:cx,y1:topY,x2:cx+R,y2:topY,stroke:C.ink,'stroke-width':2});tx('r',{x:cx+R/2,y:topY-8,fill:C.ink,'font-size':18,'text-anchor':'middle'});
+    }
+  }
+  function sideAbr(){
+    const ph=S.ab<0.5?0:(S.ab<1.5?1:2);
+    const txt=[['Ein Zylinder','besteht aus drei Teilen.'],['2 Kreise','Deckel und Boden'],['+ 1 Rechteck','so lang wie der Umfang des Kreises']][ph];
+    side.innerHTML=`
+      <div class="eyebrow">Aufschneiden</div>
+      <div class="big">${txt[0]}</div>
+      <div class="note">${txt[1]}</div>
+      <div class="note ${S.ab>1.98?'':'off'}">Das ist das <span style="color:var(--teal)">Netz</span> des Zylinders. Daraus berechnen wir in der nächsten Stunde die Oberfläche.</div>`;
+  }
+  function footAbr(){
+    foot.innerHTML=`<button class="btn" id="go">${S.ab>1?'Zusammenrollen':'Aufschneiden'}</button>
+      <div class="hint">Deckel und Boden klappen ab, der Mantel rollt sich zu einem Rechteck ab.</div>`;
+    $('go').onclick=()=>animAb(S.ab>1?0:2);
+  }
+  function animAb(t){
+    cancelAnimationFrame(abRaf); if(reduce){S.ab=t;render();return;}
+    const s0=S.ab,t0=performance.now(),dur=1500*Math.abs(t-s0);
+    const st=now=>{const k=Math.min(1,(now-t0)/dur);S.ab=s0+(t-s0)*k;render();if(k<1)abRaf=requestAnimationFrame(st)};
+    abRaf=requestAnimationFrame(st);
+  }
+
+  // ====================================== Render
+  function render(){
+    while(svg.firstChild)svg.removeChild(svg.firstChild);
+    if(S.mode==='vol'){drawVol();sideVol();footVol();}
+    else if(S.mode==='sch'){drawSch();sideSch();footSch();}
+    else if(S.mode==='abr'){drawAbr();sideAbr();footAbr();}
+    else{drawDop();sideDop();footDop();}
+  }
+  document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{S.mode=t.dataset.mode;S.show=false;cancelAnimationFrame(fillRaf);cancelAnimationFrame(slRaf);cancelAnimationFrame(abRaf);resetPour();
+    document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected',String(x===t)));render();});
+  S.small=1;S.stream=0;
+  render();
+})();
+</script>
+
+<script>/* Zurueck-Knopf, nur wenn als Web-App vom Home-Bildschirm geoeffnet */(function(){try{var s=navigator.standalone||window.matchMedia('(display-mode: standalone)').matches;if(!s)return;var a=document.createElement('a');a.href='../../';a.setAttribute('aria-label','Zur Übersicht');a.textContent='‹ Übersicht';a.style.cssText='position:fixed;left:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:2147483647;padding:9px 15px;border-radius:999px;background:rgba(0,139,139,.94);color:#fff;font:600 14px/1 -apple-system,system-ui,sans-serif;text-decoration:none;box-shadow:0 2px 10px rgba(0,0,0,.25)';function add(){if(document.body&&!a.isConnected)document.body.appendChild(a)}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',add);else add();}catch(e){}})();</script>
+</body></html>

@@ -1,0 +1,768 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Die Bäckertheke</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Quicksand:wght@500;600;700&display=swap">
+<style>
+/* Eine große Theke in Draufsicht: links Preisschild, Korb und Kassenbon, Mitte das Backblech, rechts der Notizblock mit Wertetabelle und Graph */
+:root {
+  --desk: #F1ECE4;
+  --ink: #23302F;
+  --ink-soft: #5C6B6A;
+  --teal: #008B8B;
+  --teal-deep: #0B4747;
+  --orange: #E8734A;
+  --gold: #EDB021;
+  --paper: #FFFFFF;
+  --chip: #F4F8F8;
+  --font-ui: "Quicksand", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  color-scheme: light;
+}
+html, body { height: 100%; }
+body { margin: 0; background: var(--desk); color: var(--ink); font-family: var(--font-ui); -webkit-font-smoothing: antialiased; }
+.app { height: 100%; display: flex; flex-direction: column; padding-inline: clamp(12px, 1.6vw, 28px); padding-block: 10px 12px; box-sizing: border-box; gap: 6px; }
+header { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.title { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+.eyebrow { font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--teal); }
+h1 { margin: 0; font-weight: 700; font-size: clamp(20px, 2vw, 28px); }
+.hint { font-size: clamp(15px, 1.35vw, 19px); color: var(--teal-deep); font-weight: 700; min-height: 1.3em; }
+.stage { position: relative; flex: 1; min-height: 300px; }
+canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+.bar { display: flex; align-items: center; justify-content: center; gap: 10px 18px; flex-wrap: wrap; }
+.group { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+button {
+  font-family: var(--font-ui); font-weight: 700; font-size: 16px;
+  border: 2px solid var(--teal); background: var(--paper); color: var(--teal-deep);
+  padding: 9px 18px; border-radius: 999px; cursor: pointer; transition: background .2s, color .2s, transform .1s;
+}
+button:hover { background: var(--chip); }
+button:active { transform: translateY(1px); }
+button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+button.primary { background: var(--orange); border-color: var(--orange); color: var(--paper); font-size: 18px; padding: 11px 26px; }
+button.primary:hover { background: #D9623A; }
+button.chip { font-size: 14px; padding: 7px 13px; border-width: 1.5px; }
+button.round { width: 46px; height: 46px; padding: 0; font-size: 26px; line-height: 1; display: inline-grid; place-items: center; }
+.seg { display: inline-flex; border: 2px solid var(--teal-deep); border-radius: 999px; overflow: hidden; }
+.seg button { border: 0; border-radius: 0; padding: 9px 18px; }
+.seg button[aria-pressed="true"], button.chip[aria-pressed="true"] { background: var(--teal-deep); color: var(--paper); border-color: var(--teal-deep); }
+button:disabled { opacity: .4; cursor: default; }
+[hidden] { display: none !important; }
+</style>
+
+<div class="app">
+  <header>
+    <div class="title">
+      <div class="eyebrow">GOS · Mathe 7</div>
+      <h1>Die Bäckertheke</h1>
+    </div>
+    <div class="hint" id="hint" aria-live="polite"></div>
+  </header>
+  <div class="stage" id="stage"><canvas id="cv" aria-label="Eine Bäckertheke von oben: Korb, Backblech, Kassenbon und ein Notizblock mit Wertetabelle und Graph."></canvas></div>
+  <div class="bar">
+    <div class="seg" role="group" aria-label="Modus">
+      <button id="mTheke" aria-pressed="true">Theke</button>
+      <button id="mRaetsel" aria-pressed="false">Rätsel</button>
+    </div>
+    <div class="group" id="prods">
+      <button class="chip" data-p="broetchen" aria-pressed="true">Brötchen 0,50 €</button>
+      <button class="chip" data-p="brezel" aria-pressed="false">Brezel 0,80 €</button>
+      <button class="chip" data-p="angebot" aria-pressed="false">6er-Angebot</button>
+      <button class="chip" data-p="tuete" aria-pressed="false">mit Tüte</button>
+    </div>
+    <div class="group">
+      <button class="round" id="bMinus" aria-label="Ein Stück weniger">−</button>
+      <button class="round" id="bPlus" aria-label="Ein Stück mehr">+</button>
+    </div>
+    <div class="group" id="thekeBtns">
+      <button class="primary" id="bDouble">× 2 Verdoppeln</button>
+      <button id="bNote">Notieren</button>
+      <button class="chip" id="bNew">Neu</button>
+    </div>
+    <div class="group" id="raetselBtns" hidden>
+      <button class="primary" id="bStep">Nächster Schritt</button>
+      <button class="chip" id="bNext">Neues Rätsel</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const W = 1600, H = 900;
+  const UI = 'Quicksand, "Avenir Next", system-ui, sans-serif';
+  const HAND = 'Caveat, "Bradley Hand", cursive';
+  const C = { ink: '#23302F', soft: '#5C6B6A', teal: '#008B8B', tealD: '#0B4747', tealL: '#E0F5F5', mint: '#5FBFBF',
+              orange: '#E8734A', orangeD: '#C4532B', orangeL: '#FFF0EB', gold: '#EDB021', goldChalk: '#F6CD5C',
+              green: '#1E9E5A', grid: '#E4ECEB' };
+
+  // ---------- Produkte (Preise in Cent) ----------
+  const PROD = {
+    broetchen: { one: 'Brötchen', many: 'Brötchen', item: 'b', price: n => 50 * n, prop: true, ymax: 6, ystep: 1 },
+    brezel:    { one: 'Brezel', many: 'Brezeln', item: 'p', price: n => 80 * n, prop: true, ymax: 10, ystep: 2 },
+    angebot:   { one: 'Brötchen', many: 'Brötchen', item: 'b', price: n => Math.floor(n / 6) * 250 + (n % 6) * 50, prop: false, ymax: 6, ystep: 1 },
+    tuete:     { one: 'Brötchen', many: 'Brötchen', item: 'b', price: n => n ? 20 + 50 * n : 0, prop: false, ymax: 7, ystep: 1 }
+  };
+  const PUZZLES = [
+    { p: 'broetchen', path: [2, 6] }, { p: 'broetchen', path: [6, 3] }, { p: 'brezel', path: [3, 6] },
+    { p: 'broetchen', path: [4, 2, 6] }, { p: 'brezel', path: [2, 8] }, { p: 'broetchen', path: [10, 5] },
+    { p: 'brezel', path: [4, 2, 6] }, { p: 'broetchen', path: [6, 2, 8] }
+  ];
+
+  // ---------- Bühne ----------
+  const SIGN = { x: 40, y: 34, w: 300, h: 218 };
+  const BASKET = { x: 190, y: 400, r: 118 };
+  const BON = { x: 54, y: 566, w: 272 };
+  const TRAY = { x: 380, y: 46, w: 540, h: 392 };
+  const PAD = { x: 975, y: 30, w: 592, h: 846 };
+  const MAXN = 12;
+
+  const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+  const stage = document.getElementById('stage'), hint = document.getElementById('hint');
+  const $ = id => document.getElementById(id);
+  const prodBtns = [...document.querySelectorAll('#prods button')];
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const D = ms => reduce ? 1 : ms;
+
+  let mode = 'theke', prod = 'broetchen';
+  let tray = [];          // {slot, t0, dup, fromX, fromY}
+  let flyers = [];        // Brötchen, die zurück in den Korb fliegen
+  let notes = [];         // notierte Anzahlen (Reihenfolge des Notierens)
+  let noteT = {};         // Anzahl -> Zeitpunkt (für Einblenden/Aufleuchten)
+  let test = null;        // {a, b, ok, t0}
+  let busy = false;       // läuft gerade eine Verdopplung?
+  let lineT0 = 0;
+  let pz = null;          // Rätsel: {i, step, t0}
+  let pzOrder = [], pzPos = 0;
+  let hoverBasket = false, hoverTray = false;
+
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  const outBack = t => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); };
+  const fmt = c => (c / 100).toFixed(2).replace('.', ',');
+  const eur = c => fmt(c) + ' €';
+  const P = () => PROD[prod];
+  const word = (n, pr = P()) => n === 1 ? pr.one : pr.many;
+  const n = () => tray.length;
+
+  function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  const R = rng(7);
+  const GRAIN = Array.from({ length: 70 }, () => ({ y: R() * H, a: R() * 14 + 4, f: R() * 0.01 + 0.004, p: R() * 6, w: R() * 1.6 + 0.6, o: R() * 0.07 + 0.04 }));
+  const SLOT_ROT = Array.from({ length: MAXN }, () => (R() - .5) * 0.5);
+  const PILE = [[-48, -30, .4], [10, -50, -.3], [52, -12, .9], [-30, 26, -.8], [28, 40, .2], [-62, 18, 1.4], [-6, -4, -.1]];
+
+  function slotPos(i) { const c = i % 4, r = Math.floor(i / 4); return { x: TRAY.x + 20 + (c + .5) * 125, y: TRAY.y + 20 + (r + .5) * 117 }; }
+
+  // ---------- Zeichen-Helfer ----------
+  let scale = 1, ox = 0, oy = 0, dpr = 1;
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    const w = stage.clientWidth, h = stage.clientHeight;
+    cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+    scale = Math.min(w / W, h / H);
+    ox = (w - W * scale) / 2; oy = (h - H * scale) / 2;
+  }
+  function text(str, x, y, size, color, weight = 700, align = 'center', font = UI, alpha = 1, mw = 0) {
+    ctx.save(); ctx.globalAlpha *= alpha; ctx.fillStyle = color; ctx.font = weight + ' ' + size + 'px ' + font;
+    ctx.textAlign = align; ctx.textBaseline = 'middle'; mw ? ctx.fillText(str, x, y, mw) : ctx.fillText(str, x, y); ctx.restore();
+  }
+  function rich(parts, cx, y, size, font = UI, weight = 700, mw = 0) {
+    ctx.save(); ctx.font = weight + ' ' + size + 'px ' + font; ctx.textBaseline = 'middle';
+    let tw = parts.reduce((s, p) => s + ctx.measureText(p.t).width, 0);
+    if (mw && tw > mw) { size = size * mw / tw; ctx.font = weight + ' ' + size + 'px ' + font; tw = parts.reduce((s, p) => s + ctx.measureText(p.t).width, 0); }
+    let x = cx - tw / 2;
+    parts.forEach(p => { ctx.fillStyle = p.c; ctx.fillText(p.t, x, y); x += ctx.measureText(p.t).width; });
+    ctx.restore();
+  }
+  function rrect(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+  function shadow(blur, oyy, a = .28) { ctx.shadowColor = `rgba(70,45,20,${a})`; ctx.shadowBlur = blur; ctx.shadowOffsetY = oyy; ctx.shadowOffsetX = 0; }
+  function noShadow() { ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0; }
+  function check(x, y, s, col) { ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = s * .2; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(x - s * .38, y + s * .02); ctx.lineTo(x - s * .1, y + s * .3); ctx.lineTo(x + s * .42, y - s * .3); ctx.stroke(); ctx.restore(); }
+  function cross(x, y, s, col) { ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = s * .2; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x - s * .3, y - s * .3); ctx.lineTo(x + s * .3, y + s * .3); ctx.moveTo(x + s * .3, y - s * .3); ctx.lineTo(x - s * .3, y + s * .3); ctx.stroke(); ctx.restore(); }
+
+  // ---------- Gebäck ----------
+  function broetchen(x, y, rot = 0, s = 1) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s);
+    shadow(12, 6, .32);
+    const g = ctx.createRadialGradient(-12, -12, 4, 0, 0, 46);
+    g.addColorStop(0, '#F6D296'); g.addColorStop(.55, '#DFA04A'); g.addColorStop(1, '#B06A26');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(0, 0, 41, 30, 0, 0, Math.PI * 2); ctx.fill();
+    noShadow();
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = '#FBE3B4'; ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(-25, 3); ctx.quadraticCurveTo(0, -9, 25, 3); ctx.stroke();
+    ctx.strokeStyle = 'rgba(150,85,30,.55)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-22, 5); ctx.quadraticCurveTo(0, -5, 22, 5); ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,.22)'; ctx.beginPath(); ctx.ellipse(-14, -13, 13, 5, -.2, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+  const PRETZEL = new Path2D('M -14 26 C -6 14 4 -2 14 -16 C 22 -28 40 -24 40 -6 C 40 10 34 24 18 30 C 6 34 -6 34 -18 30 C -34 24 -40 10 -40 -6 C -40 -24 -22 -28 -14 -16 C -4 -2 6 14 14 26');
+  const SALT = [[-30, -14], [-22, -22], [28, -20], [36, 2], [-36, 6], [0, 31], [-10, 30], [12, 31], [6, 4], [-6, 6], [24, 26], [-26, 24]];
+  function brezel(x, y, rot = 0, s = 1) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s * 1.05, s * 1.05); ctx.translate(0, -3);
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    shadow(10, 5, .32); ctx.strokeStyle = '#7A3F15'; ctx.lineWidth = 15; ctx.stroke(PRETZEL); noShadow();
+    ctx.strokeStyle = '#A85A22'; ctx.lineWidth = 11; ctx.stroke(PRETZEL);
+    ctx.save(); ctx.translate(-1.2, -1.6); ctx.strokeStyle = 'rgba(232,160,90,.75)'; ctx.lineWidth = 3.5; ctx.stroke(PRETZEL); ctx.restore();
+    ctx.fillStyle = '#FFFFFF';
+    SALT.forEach(([a, b], k) => { ctx.save(); ctx.translate(a, b); ctx.rotate(k); ctx.fillRect(-1.8, -1.4, 3.6, 2.8); ctx.restore(); });
+    ctx.restore();
+  }
+  function gebaeck(x, y, rot, s, pr = P()) { (pr.item === 'p' ? brezel : broetchen)(x, y, rot, s); }
+
+  // ---------- Hintergrund ----------
+  function drawDesk() {
+    ctx.save();
+    rrect(0, 0, W, H, 30); ctx.clip();
+    const g = ctx.createLinearGradient(0, 0, W, H);
+    g.addColorStop(0, '#EBD8B8'); g.addColorStop(1, '#E1C8A2');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    GRAIN.forEach(l => {
+      ctx.strokeStyle = `rgba(140,92,45,${l.o})`; ctx.lineWidth = l.w; ctx.beginPath();
+      for (let x = 0; x <= W; x += 40) { const yy = l.y + Math.sin(x * l.f + l.p) * l.a; x ? ctx.lineTo(x, yy) : ctx.moveTo(x, yy); }
+      ctx.stroke();
+    });
+    ctx.restore();
+  }
+
+  // ---------- Preisschild (Tafel) ----------
+  function drawSign() {
+    const { x, y, w, h } = SIGN;
+    ctx.save(); shadow(18, 8, .3);
+    rrect(x, y, w, h, 14); ctx.fillStyle = '#B98B57'; ctx.fill(); noShadow();
+    rrect(x + 12, y + 12, w - 24, h - 24, 8);
+    const g = ctx.createLinearGradient(x, y, x + w, y + h); g.addColorStop(0, '#34413F'); g.addColorStop(1, '#273331');
+    ctx.fillStyle = g; ctx.fill();
+    ctx.globalAlpha = .07; ctx.strokeStyle = '#fff'; ctx.lineWidth = 18;
+    ctx.beginPath(); ctx.moveTo(x + 40, y + h - 40); ctx.quadraticCurveTo(x + 140, y + h - 70, x + w - 40, y + h - 50); ctx.stroke();
+    ctx.globalAlpha = 1;
+    const cx = x + w / 2;
+    if (mode === 'raetsel' && pz) {
+      const q = PUZZLES[pz.i], pr = PROD[q.p], a = q.path[0], b = q.path[q.path.length - 1];
+      text('Rätsel', cx, y + 46, 30, '#CFE9E6', 700, 'center', HAND, 1, SIGN.w - 44);
+      text(`${a} ${word(a, pr)} kosten`, cx, y + 92, 36, '#FFFFFF', 700, 'center', HAND, 1, SIGN.w - 44);
+      text(eur(pr.price(a)) + '.', cx, y + 132, 40, C.goldChalk, 700, 'center', HAND, 1, SIGN.w - 44);
+      text(`Was kosten ${b} ${word(b, pr)}?`, cx, y + 178, 34, '#FFFFFF', 700, 'center', HAND, 1, SIGN.w - 44);
+    } else {
+      const pr = P();
+      text('Heute frisch:', cx, y + 44, 28, '#CFE9E6', 700, 'center', HAND, 1, SIGN.w - 44);
+      text('1 ' + pr.one, cx, y + 86, 42, '#FFFFFF', 700, 'center', HAND, 1, SIGN.w - 44);
+      if (prod === 'angebot') {
+        text(eur(50), cx, y + 128, 44, C.goldChalk, 700, 'center', HAND, 1, SIGN.w - 44);
+        text('6 Stück nur 2,50 €!', cx, y + 174, 34, '#FFB394', 700, 'center', HAND, 1, SIGN.w - 44);
+      } else if (prod === 'tuete') {
+        text(eur(50), cx, y + 128, 44, C.goldChalk, 700, 'center', HAND, 1, SIGN.w - 44);
+        text('+ Tüte 0,20 €', cx, y + 174, 34, '#FFB394', 700, 'center', HAND, 1, SIGN.w - 44);
+      } else {
+        text(eur(pr.price(1)), cx, y + 146, 60, C.goldChalk, 700, 'center', HAND, 1, SIGN.w - 44);
+      }
+    }
+    ctx.restore();
+  }
+
+  // ---------- Korb ----------
+  function drawBasket(now) {
+    const { x, y, r } = BASKET;
+    ctx.save(); shadow(22, 10, .35);
+    ctx.fillStyle = '#A9763F'; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); noShadow();
+    for (let k = 0; k < 4; k++) { ctx.strokeStyle = k % 2 ? '#8E5F2F' : '#C28F55'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(x, y, r - 3 - k * 4.5, 0, Math.PI * 2); ctx.stroke(); }
+    ctx.fillStyle = '#7E5228'; ctx.beginPath(); ctx.arc(x, y, r - 20, 0, Math.PI * 2); ctx.fill();
+    // Geschirrtuch, kariert
+    ctx.save(); ctx.beginPath(); ctx.arc(x, y, r - 22, 0, Math.PI * 2); ctx.clip();
+    ctx.translate(x, y); ctx.rotate(.26);
+    ctx.fillStyle = '#F4FBFB'; ctx.fillRect(-r, -r, 2 * r, 2 * r);
+    ctx.fillStyle = 'rgba(0,139,139,.38)';
+    for (let i = -6; i < 6; i++) { ctx.fillRect(i * 22, -r, 11, 2 * r); ctx.fillRect(-r, i * 22, 2 * r, 11); }
+    ctx.restore();
+    ctx.strokeStyle = 'rgba(60,35,10,.25)'; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(x, y, r - 22, 0, Math.PI * 2); ctx.stroke();
+    const bob = hoverBasket ? Math.sin(now / 180) * 2 : 0;
+    PILE.forEach(([dx, dy, rot], k) => { if (P().item === 'p' && k > 4) return; gebaeck(x + dx * (P().item === 'p' ? .8 : .95), y + dy * (P().item === 'p' ? .8 : .95) + (k === 4 ? bob : 0), rot, P().item === 'p' ? .78 : .82); });
+    if (hoverBasket && mode === 'theke' || hoverBasket && mode === 'raetsel') {
+      ctx.strokeStyle = 'rgba(232,115,74,.85)'; ctx.lineWidth = 4; ctx.setLineDash([10, 8]);
+      ctx.beginPath(); ctx.arc(x, y, r + 10, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+    }
+    ctx.restore();
+    text('Klick auf den Korb: 1 mehr', x, y + r + 26, 26, '#6B4A26', 700, 'center', HAND);
+  }
+
+  // ---------- Kassenbon ----------
+  function bonLines() {
+    const k = n(), pr = P();
+    if (!k) return [];
+    if (prod === 'angebot') {
+      const s = Math.floor(k / 6), rest = k % 6, L = [];
+      if (s) L.push([`${s} × 6er-Angebot`, eur(s * 250)]);
+      if (rest) L.push([`${rest} × Brötchen`, eur(rest * 50)]);
+      return L;
+    }
+    if (prod === 'tuete') return [[`${k} × Brötchen`, eur(k * 50)], ['1 × Tüte', eur(20)]];
+    return [[`${k} × ${pr.one}`, eur(pr.price(k))]];
+  }
+  function drawBon() {
+    const L = bonLines();
+    const { x, y, w } = BON;
+    const h = 150 + Math.max(L.length, 1) * 30;
+    ctx.save(); ctx.translate(x + w / 2, y + h / 2); ctx.rotate(-.025); ctx.translate(-(x + w / 2), -(y + h / 2));
+    shadow(14, 6, .25);
+    ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + w, y); ctx.lineTo(x + w, y + h);
+    const teeth = 17, tw = w / teeth;
+    for (let i = teeth; i > 0; i--) { ctx.lineTo(x + (i - .5) * tw, y + h - 9); ctx.lineTo(x + (i - 1) * tw, y + h); }
+    ctx.closePath(); ctx.fill(); noShadow();
+    text('BÄCKEREI · GOS', x + w / 2, y + 28, 17, C.tealD, 700);
+    text('Kassenbon', x + w / 2, y + 50, 14, C.soft, 600);
+    const dash = yy => { ctx.strokeStyle = '#B7C3C2'; ctx.lineWidth = 1.5; ctx.setLineDash([5, 5]); ctx.beginPath(); ctx.moveTo(x + 16, yy); ctx.lineTo(x + w - 16, yy); ctx.stroke(); ctx.setLineDash([]); };
+    dash(y + 68);
+    if (!L.length) text('noch leer …', x + w / 2, y + 92, 17, C.soft, 600);
+    L.forEach(([a, b], i) => { text(a, x + 18, y + 92 + i * 30, 17, C.ink, 600, 'left'); text(b, x + w - 18, y + 92 + i * 30, 17, C.ink, 700, 'right'); });
+    const yy = y + 80 + Math.max(L.length, 1) * 30;
+    dash(yy);
+    text('SUMME', x + 18, yy + 34, 18, C.ink, 700, 'left');
+    text(eur(P().price(n())), x + w - 18, yy + 34, 30, C.orangeD, 700, 'right');
+    ctx.restore();
+  }
+
+  // ---------- Backblech ----------
+  function drawTray(now) {
+    const { x, y, w, h } = TRAY;
+    ctx.save(); shadow(22, 10, .3);
+    rrect(x, y, w, h, 20);
+    const g = ctx.createLinearGradient(x, y, x + w, y + h); g.addColorStop(0, '#D4DADC'); g.addColorStop(1, '#A9B2B6');
+    ctx.fillStyle = g; ctx.fill(); noShadow();
+    rrect(x + 10, y + 10, w - 20, h - 20, 12); ctx.fillStyle = '#9CA5A9'; ctx.fill();
+    rrect(x + 16, y + 16, w - 32, h - 32, 8); ctx.fillStyle = '#F7EFDD'; ctx.fill();
+    ctx.strokeStyle = 'rgba(180,150,100,.18)'; ctx.lineWidth = 1;
+    for (let k = 1; k < 9; k++) { ctx.beginPath(); ctx.moveTo(x + 16 + k * 58, y + 16); ctx.lineTo(x + 6 + k * 58, y + h - 16); ctx.stroke(); }
+    for (let i = 0; i < MAXN; i++) {
+      const p = slotPos(i);
+      ctx.strokeStyle = 'rgba(150,120,80,.28)'; ctx.lineWidth = 2; ctx.setLineDash([6, 7]);
+      ctx.beginPath(); ctx.ellipse(p.x, p.y, 42, 31, 0, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+    }
+    if (hoverTray) { rrect(x - 6, y - 6, w + 12, h + 12, 24); ctx.strokeStyle = 'rgba(232,115,74,.6)'; ctx.lineWidth = 3; ctx.setLineDash([10, 8]); ctx.stroke(); ctx.setLineDash([]); }
+    // Doppel-Markierung unter den neuen Brötchen
+    tray.forEach(it => {
+      if (!it.dup) return;
+      const p = slotPos(it.slot), f = clamp((now - it.t0 - 520) / 300, 0, 1);
+      ctx.fillStyle = `rgba(232,115,74,${.22 * f})`; ctx.beginPath(); ctx.ellipse(p.x, p.y, 54, 44, 0, 0, Math.PI * 2); ctx.fill();
+    });
+    // Brötchen
+    tray.forEach(it => {
+      const p = slotPos(it.slot), dur = D(520), t = clamp((now - it.t0) / dur, 0, 1);
+      if (now < it.t0) return;
+      if (t >= 1) { const land = clamp((now - it.t0 - dur) / D(260), 0, 1); const sq = 1 + Math.sin(land * Math.PI) * .07; gebaeck(p.x, p.y, SLOT_ROT[it.slot], sq); return; }
+      const e = ease(t), fx = it.fromX, fy = it.fromY;
+      const cx = (fx + p.x) / 2, cy = Math.min(fy, p.y) - 150;
+      const bx = (1 - e) * (1 - e) * fx + 2 * (1 - e) * e * cx + e * e * p.x;
+      const by = (1 - e) * (1 - e) * fy + 2 * (1 - e) * e * cy + e * e * p.y;
+      gebaeck(bx, by, SLOT_ROT[it.slot] * e + (1 - e) * .8, .82 + .18 * e + Math.sin(e * Math.PI) * .25);
+    });
+    flyers = flyers.filter(f => now - f.t0 < D(440));
+    flyers.forEach(f => {
+      const e = ease(clamp((now - f.t0) / D(440), 0, 1));
+      const cx = (f.x + BASKET.x) / 2, cy = Math.min(f.y, BASKET.y) - 130;
+      const bx = (1 - e) * (1 - e) * f.x + 2 * (1 - e) * e * cx + e * e * BASKET.x;
+      const by = (1 - e) * (1 - e) * f.y + 2 * (1 - e) * e * cy + e * e * BASKET.y;
+      ctx.save(); ctx.globalAlpha = 1 - e * .6; gebaeck(bx, by, f.rot, 1 - e * .2, PROD[f.p]); ctx.restore();
+    });
+    // Anzahl-Plakette
+    const bx = x + w - 8, by = y + 8;
+    ctx.save(); shadow(10, 4, .3); ctx.fillStyle = C.teal; ctx.beginPath(); ctx.arc(bx, by, 34, 0, Math.PI * 2); ctx.fill(); noShadow();
+    ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(bx, by, 28, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+    text(String(n()), bx, by + 1, 30, '#FFFFFF', 700);
+    ctx.restore();
+  }
+
+  // ---------- Satz + Stempel ----------
+  function drawSentence() {
+    const k = n(), pr = P(), cx = TRAY.x + TRAY.w / 2, y = TRAY.y + TRAY.h + 62;
+    if (!k) { text('Leg etwas aufs Blech!', cx, y, 52, '#8A6A45', 700, 'center', HAND); return; }
+    rich([{ t: `${k} ${word(k)} `, c: C.tealD }, { t: k === 1 ? 'kostet ' : 'kosten ', c: C.ink }, { t: eur(pr.price(k)), c: C.orangeD }, { t: '.', c: C.ink }], cx, y, 60, HAND, 700, 560);
+  }
+  function drawStamp(now) {
+    const cx = TRAY.x + TRAY.w / 2, cy = 680, w = 500, h = 156;
+    if (mode === 'raetsel') {
+      const q = PUZZLES[pz.i], b = q.path[q.path.length - 1];
+      ctx.save(); rrect(cx - w / 2, cy - h / 2 + 20, w, h - 40, 18); ctx.setLineDash([8, 8]); ctx.strokeStyle = 'rgba(107,74,38,.4)'; ctx.lineWidth = 2.5; ctx.stroke(); ctx.restore();
+      if (n() === b) {
+        ctx.save(); rrect(cx - w / 2, cy - h / 2 + 20, w, h - 40, 18); ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.fill(); ctx.strokeStyle = C.green; ctx.lineWidth = 4; ctx.stroke(); ctx.restore();
+        ctx.fillStyle = C.green; ctx.beginPath(); ctx.arc(cx - 190, cy, 20, 0, Math.PI * 2); ctx.fill(); check(cx - 190, cy, 26, '#FFFFFF');
+        text(`Der Bon zeigt ${eur(PROD[q.p].price(b))}.`, cx - 156, cy - 14, 24, C.green, 700, 'left');
+        text(pz.step >= q.path.length - 1 ? 'Genau wie gerechnet!' : 'Und was sagen die Pfeile?', cx - 156, cy + 18, 19, C.ink, 600, 'left');
+        return;
+      }
+      text('Prüfen an der Theke:', cx, cy - 14, 22, '#6B4A26', 700);
+      text(`Leg ${b} ${word(b, PROD[q.p])} aufs Blech und schau auf den Bon.`, cx, cy + 20, 19, '#6B4A26', 600);
+      return;
+    }
+    if (!test) {
+      ctx.save(); rrect(cx - w / 2, cy - h / 2 + 20, w, h - 40, 18); ctx.setLineDash([8, 8]); ctx.strokeStyle = 'rgba(107,74,38,.4)'; ctx.lineWidth = 2.5; ctx.stroke(); ctx.restore();
+      text('Verdopplungs-Test', cx, cy - 14, 22, '#6B4A26', 700);
+      text('Drück × 2: Wird es auch doppelt so teuer?', cx, cy + 20, 19, '#6B4A26', 600);
+      return;
+    }
+    const t = clamp((now - test.t0) / D(420), 0, 1); if (t <= 0) return;
+    const sc = 1.5 - .5 * outBack(t), col = test.ok ? C.green : C.orangeD;
+    ctx.save(); ctx.globalAlpha = t; ctx.translate(cx, cy); ctx.rotate(-.05); ctx.scale(sc, sc);
+    rrect(-w / 2, -h / 2, w, h, 18); ctx.fillStyle = 'rgba(255,255,255,.88)'; ctx.fill();
+    ctx.strokeStyle = col; ctx.lineWidth = 5; ctx.stroke();
+    rrect(-w / 2 + 9, -h / 2 + 9, w - 18, h - 18, 12); ctx.lineWidth = 1.5; ctx.stroke();
+    const pr = P(), pa = pr.price(test.a), pb = pr.price(test.b);
+    text('VERDOPPLUNGS-TEST', 0, -h / 2 + 32, 15, col, 700);
+    text(`${test.a} → ${test.b} ${word(test.b)}     ${eur(pa)} → ${eur(pb)}`, 0, -6, 24, C.ink, 700);
+    const msg = test.ok ? 'doppelt so teuer' : 'nicht doppelt so teuer';
+    ctx.font = '700 30px ' + UI; const mw = ctx.measureText(msg).width;
+    const ix = -(mw + 44) / 2;
+    ctx.fillStyle = col; ctx.beginPath(); ctx.arc(ix + 16, 40, 17, 0, Math.PI * 2); ctx.fill();
+    (test.ok ? check : cross)(ix + 16, 40, 22, '#FFFFFF');
+    text(msg, ix + 44, 40, 30, col, 700, 'left');
+    ctx.restore();
+  }
+
+  // ---------- Notizblock ----------
+  function arc(x1, x2, yb, up, label, col, f = 1) {
+    if (f <= 0) return;
+    const s = up ? -1 : 1, hgt = 34 + Math.min(Math.abs(x2 - x1), 300) * .1;
+    const ax = x1 + 6, bx = x2 - 6, mx = (ax + bx) / 2, my = yb + s * hgt * 1.3;
+    ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = 3; ctx.lineCap = 'round';
+    ctx.beginPath();
+    const N = 24; for (let i = 0; i <= N * f; i++) { const t = i / N; const px = (1 - t) * (1 - t) * ax + 2 * (1 - t) * t * mx + t * t * bx; const py = (1 - t) * (1 - t) * yb + 2 * (1 - t) * t * my + t * t * yb; i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); }
+    ctx.stroke();
+    if (f >= 1) {
+      const ang = Math.atan2(yb - my, bx - mx);
+      ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(bx, yb);
+      ctx.lineTo(bx - 14 * Math.cos(ang - .45), yb - 14 * Math.sin(ang - .45)); ctx.lineTo(bx - 14 * Math.cos(ang + .45), yb - 14 * Math.sin(ang + .45)); ctx.closePath(); ctx.fill();
+      const ly = yb + s * hgt * .68;
+      ctx.font = '700 21px ' + UI; const lw = ctx.measureText(label).width + 18;
+      rrect(mx - lw / 2, ly - 15, lw, 30, 15); ctx.fillStyle = '#FFFFFF'; ctx.fill(); ctx.lineWidth = 2; ctx.stroke();
+      text(label, mx, ly + 1, 21, col, 700);
+    }
+    ctx.restore();
+  }
+  function padBase(title) {
+    const { x, y, w, h } = PAD;
+    ctx.save(); shadow(24, 10, .3);
+    rrect(x, y, w, h, 12); ctx.fillStyle = '#FFFFFF'; ctx.fill(); noShadow();
+    ctx.save(); rrect(x, y, w, h, 12); ctx.clip();
+    ctx.strokeStyle = C.grid; ctx.lineWidth = 1;
+    for (let gx = x + 12; gx < x + w; gx += 24) { ctx.beginPath(); ctx.moveTo(gx, y + 50); ctx.lineTo(gx, y + h); ctx.stroke(); }
+    for (let gy = y + 50; gy < y + h; gy += 24) { ctx.beginPath(); ctx.moveTo(x, gy); ctx.lineTo(x + w, gy); ctx.stroke(); }
+    ctx.fillStyle = C.tealD; ctx.fillRect(x, y, w, 40);
+    ctx.restore();
+    for (let i = 0; i < 13; i++) {
+      const rx = x + 34 + i * 44;
+      ctx.fillStyle = '#E5DCCD'; ctx.beginPath(); ctx.arc(rx, y + 22, 7, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#8D969A'; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(rx, y + 10, 12, Math.PI * .15, Math.PI * .85, true); ctx.stroke();
+    }
+    ctx.restore();
+    text(title, x + 32, y + 84, 44, C.tealD, 700, 'left', HAND);
+  }
+
+  function drawTable(now, cols, x0, y0, kopfW, colW, rowH, getPrice, opts = {}) {
+    const fs = opts.fs || 22;
+    // Kopfspalte
+    rrect(x0, y0, kopfW, rowH * 2, 10); ctx.fillStyle = C.teal; ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,.6)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x0 + 8, y0 + rowH); ctx.lineTo(x0 + kopfW - 8, y0 + rowH); ctx.stroke();
+    text(opts.k1 || 'Anzahl', x0 + kopfW / 2, y0 + rowH / 2, fs - 2, '#FFFFFF', 700);
+    text(opts.k2 || 'Preis in €', x0 + kopfW / 2, y0 + rowH * 1.5, fs - 2, '#FFFFFF', 700);
+    cols.forEach((c, i) => {
+      const cx = x0 + kopfW + 6 + i * colW, mid = cx + colW / 2 - 3;
+      rrect(cx, y0, colW - 6, rowH * 2, 10); ctx.fillStyle = '#FFFFFF'; ctx.fill();
+      ctx.fillStyle = C.tealL; ctx.fillRect(cx, y0 + rowH, colW - 6, rowH - 10); rrect(cx, y0 + rowH, colW - 6, rowH, 10); ctx.fill();
+      rrect(cx, y0, colW - 6, rowH * 2, 10);
+      ctx.strokeStyle = c && c.hl ? C.orange : '#BFD6D4'; ctx.lineWidth = c && c.hl ? 3 : 1.5;
+      if (!c) ctx.setLineDash([4, 5]);
+      ctx.stroke(); ctx.setLineDash([]);
+      if (!c) { text('…', mid, y0 + rowH / 2, fs, '#B5C4C3', 700); text('…', mid, y0 + rowH * 1.5, fs, '#B5C4C3', 700); return; }
+      const a = c.t0 ? clamp((now - c.t0) / D(380), 0, 1) : 1;
+      text(c.top, mid, y0 + rowH / 2, fs, C.ink, 700, 'center', UI, a);
+      text(c.bot, mid, y0 + rowH * 1.5, fs, c.botCol || C.ink, 700, 'center', UI, a);
+    });
+  }
+
+  function sortedNotes() { return [...notes].sort((a, b) => a - b); }
+
+  function drawPadTheke(now) {
+    padBase('Unsere Wertetabelle');
+    const pr = P(), x0 = PAD.x + 26, y0 = PAD.y + 176, kopfW = 114, colW = 72, rowH = 56;
+    const S = sortedNotes();
+    const cols = Array.from({ length: 6 }, (_, i) => S[i] === undefined ? null : { top: String(S[i]), bot: fmt(pr.price(S[i])), hl: S[i] === n(), t0: noteT[S[i]] });
+    drawTable(now, cols, x0, y0, kopfW, colW, rowH);
+    if (!S.length) text('Leg etwas aufs Blech und drück „Notieren“.', PAD.x + PAD.w / 2, y0 + rowH * 2 + 34, 18, C.soft, 600);
+    // Pfeile des Verdopplungs-Tests
+    if (test) {
+      const ia = S.indexOf(test.a), ib = S.indexOf(test.b);
+      if (ia >= 0 && ib >= 0) {
+        const xc = i => x0 + kopfW + 6 + i * colW + colW / 2 - 3;
+        const f = clamp((now - test.t0 + 200) / D(600), 0, 1);
+        arc(xc(ia), xc(ib), y0 - 4, true, '· 2', C.orange, f);
+        arc(xc(ia), xc(ib), y0 + rowH * 2 + 4, false, test.ok ? '· 2' : 'nicht · 2', test.ok ? C.orange : C.orangeD, f);
+      }
+    }
+    drawGraph(now, S);
+  }
+
+  function drawGraph(now, S) {
+    const pr = P();
+    const gx0 = PAD.x + 96, gy0 = PAD.y + 792, gw = 456, gh = 330;
+    const ux = gw / 12, uy = gh / pr.ymax;
+    const X = v => gx0 + v * ux, Y = c => gy0 - c / 100 * uy;
+    text('Der Graph', PAD.x + 32, PAD.y + 392, 38, C.tealD, 700, 'left', HAND);
+    ctx.save();
+    ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.fillRect(gx0 - 6, gy0 - gh - 10, gw + 16, gh + 16);
+    ctx.strokeStyle = '#D5E3E2'; ctx.lineWidth = 1;
+    for (let i = 1; i <= 12; i++) { ctx.beginPath(); ctx.moveTo(X(i), gy0); ctx.lineTo(X(i), gy0 - gh); ctx.stroke(); }
+    for (let v = pr.ystep; v <= pr.ymax; v += pr.ystep) { ctx.beginPath(); ctx.moveTo(gx0, Y(v * 100)); ctx.lineTo(gx0 + gw, Y(v * 100)); ctx.stroke(); }
+    ctx.strokeStyle = C.ink; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(gx0, gy0 - gh - 16); ctx.lineTo(gx0, gy0); ctx.lineTo(gx0 + gw + 18, gy0); ctx.stroke();
+    ctx.fillStyle = C.ink;
+    ctx.beginPath(); ctx.moveTo(gx0, gy0 - gh - 24); ctx.lineTo(gx0 - 7, gy0 - gh - 10); ctx.lineTo(gx0 + 7, gy0 - gh - 10); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(gx0 + gw + 26, gy0); ctx.lineTo(gx0 + gw + 12, gy0 - 7); ctx.lineTo(gx0 + gw + 12, gy0 + 7); ctx.fill();
+    for (let i = 0; i <= 12; i++) text(String(i), X(i), gy0 + 18, 16, C.soft, 700);
+    for (let v = pr.ystep; v <= pr.ymax; v += pr.ystep) text(String(v), gx0 - 14, Y(v * 100), 16, C.soft, 700, 'right');
+    text('Anzahl', gx0 + gw + 10, gy0 + 42, 17, C.ink, 700, 'right');
+    text('Preis in €', gx0 + 16, gy0 - gh - 20, 17, C.ink, 700, 'left');
+    // Linie (ab zwei Punkten)
+    if (S.length >= 2) {
+      const f = ease(clamp((now - lineT0) / D(900), 0, 1));
+      ctx.save(); ctx.beginPath(); ctx.rect(gx0 - 10, gy0 - gh - 20, (gw + 30) * f, gh + 30); ctx.clip();
+      ctx.lineWidth = 3; ctx.setLineDash([10, 8]);
+      if (pr.prop) {
+        ctx.strokeStyle = C.teal; ctx.beginPath(); ctx.moveTo(X(0), Y(0)); ctx.lineTo(X(12), Y(pr.price(12))); ctx.stroke();
+      } else if (prod === 'tuete') {
+        ctx.strokeStyle = C.orange; ctx.beginPath(); ctx.moveTo(X(0), Y(20)); ctx.lineTo(X(12), Y(pr.price(12))); ctx.stroke();
+      } else {
+        ctx.strokeStyle = C.orange; ctx.beginPath(); for (let i = 0; i <= 12; i++) { i ? ctx.lineTo(X(i), Y(pr.price(i))) : ctx.moveTo(X(0), Y(0)); } ctx.stroke();
+      }
+      ctx.restore();
+      if (f >= 1) {
+        const ok = pr.prop, msg = ok ? 'Gerade durch den Nullpunkt' : prod === 'tuete' ? 'startet nicht im Nullpunkt' : 'keine Gerade – Knick bei 6';
+        ctx.font = '700 18px ' + UI; const mw = ctx.measureText(msg).width + 56;
+        const tx = gx0 + 130, ty = gy0 - gh - 38;
+        rrect(tx, ty, mw, 38, 19); ctx.fillStyle = ok ? '#E6F6EC' : C.orangeL; ctx.fill();
+        ctx.strokeStyle = ok ? C.green : C.orange; ctx.lineWidth = 2; ctx.stroke();
+        ctx.fillStyle = ok ? C.green : C.orangeD; ctx.beginPath(); ctx.arc(tx + 20, ty + 19, 12, 0, Math.PI * 2); ctx.fill();
+        (ok ? check : cross)(tx + 20, ty + 19, 15, '#FFFFFF');
+        text(msg, tx + 40, ty + 20, 18, ok ? C.green : C.orangeD, 700, 'left');
+      }
+    }
+    // aktueller Wert: Ablese-Hilfe
+    const k = n(), cxp = X(k), cyp = Y(pr.price(k));
+    ctx.strokeStyle = 'rgba(232,115,74,.75)'; ctx.lineWidth = 2; ctx.setLineDash([5, 5]);
+    ctx.beginPath(); ctx.moveTo(cxp, gy0); ctx.lineTo(cxp, cyp); ctx.lineTo(gx0, cyp); ctx.stroke(); ctx.setLineDash([]);
+    // notierte Punkte
+    S.forEach(v => {
+      const a = noteT[v] ? clamp((now - noteT[v]) / D(380), 0, 1) : 1;
+      const r = 8 * outBack(a);
+      ctx.fillStyle = C.teal; ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(X(v), Y(pr.price(v)), Math.max(r, 0), 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    });
+    ctx.strokeStyle = C.orange; ctx.lineWidth = 3.5; ctx.beginPath(); ctx.arc(cxp, cyp, 12, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawPadRaetsel(now) {
+    padBase('Rechnen mit Pfeilen');
+    const q = PUZZLES[pz.i], pr = PROD[q.p], path = q.path, last = path.length - 1;
+    const kopfW = 164, colW = 126, rowH = 66;
+    const tw = kopfW + 6 + path.length * colW;
+    const x0 = PAD.x + (PAD.w - tw) / 2, y0 = PAD.y + 240;
+    const cols = path.map((v, i) => {
+      const shown = i === 0 || pz.step >= i, isQ = i === last;
+      return { top: (shown || isQ) ? String(v) : '?', bot: shown ? fmt(pr.price(v)) : '?',
+               botCol: shown ? (isQ ? C.orangeD : C.ink) : C.orange, hl: isQ, t0: shown && i > 0 ? pz.t0 : 0 };
+    });
+    drawTable(now, cols, x0, y0, kopfW, colW, rowH, null, { fs: 28 });
+    const xc = i => x0 + kopfW + 6 + i * colW + colW / 2 - 3;
+    const opLab = (a, b) => b > a ? '· ' + (b / a) : ': ' + (a / b);
+    for (let i = 0; i < last; i++) {
+      if (pz.step < i + 1) continue;
+      const f = i + 1 === pz.step ? clamp((now - pz.t0) / D(600), 0, 1) : 1;
+      arc(xc(i), xc(i + 1), y0 - 4, true, opLab(path[i], path[i + 1]), C.orange, f);
+      arc(xc(i), xc(i + 1), y0 + rowH * 2 + 4, false, opLab(path[i], path[i + 1]), C.orange, f);
+    }
+    // Rechenweg
+    let ly = y0 + rowH * 2 + 140;
+    text('So rechnest du:', PAD.x + 40, ly, 34, C.tealD, 700, 'left', HAND); ly += 50;
+    text(`${path[0]} ${word(path[0], pr)} kosten ${eur(pr.price(path[0]))}.`, PAD.x + 48, ly, 24, C.ink, 700, 'left'); ly += 46;
+    for (let i = 0; i < last; i++) {
+      if (pz.step < i + 1) { text('…', PAD.x + 48, ly, 24, '#B5C4C3', 700, 'left'); ly += 46; continue; }
+      const op = opLab(path[i], path[i + 1]);
+      rich([{ t: op + ' ', c: C.orange }, { t: `→  ${path[i + 1]} ${word(path[i + 1], pr)} kosten `, c: C.ink }, { t: eur(pr.price(path[i + 1])), c: i + 1 === last ? C.orangeD : C.ink }],
+           PAD.x + PAD.w / 2, ly, 24);
+      ly += 46;
+    }
+    if (pz.step >= last) {
+      const a = clamp((now - pz.t0 - 500) / D(400), 0, 1);
+      ctx.save(); ctx.globalAlpha = a;
+      const by = PAD.y + PAD.h - 150;
+      rrect(PAD.x + 30, by, PAD.w - 60, 104, 18); ctx.fillStyle = C.tealL; ctx.fill(); ctx.strokeStyle = C.teal; ctx.lineWidth = 3; ctx.stroke();
+      text('Antwort', PAD.x + 54, by + 26, 16, C.teal, 700, 'left');
+      const b = path[last];
+      rich([{ t: `${b} ${word(b, pr)} kosten `, c: C.tealD }, { t: eur(pr.price(b)), c: C.orangeD }, { t: '.', c: C.tealD }], PAD.x + PAD.w / 2, by + 64, 46, HAND);
+      ctx.restore();
+    } else {
+      text('Tipp: Oben und unten passiert immer das Gleiche!', PAD.x + PAD.w / 2, PAD.y + PAD.h - 80, 19, C.soft, 600);
+    }
+  }
+
+  // ---------- Hauptschleife ----------
+  function draw(now) {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    ctx.setTransform(dpr * scale, 0, 0, dpr * scale, dpr * ox, dpr * oy);
+    drawDesk();
+    drawSign();
+    drawBasket(now);
+    drawBon();
+    drawTray(now);
+    drawSentence();
+    drawStamp(now);
+    if (mode === 'raetsel') drawPadRaetsel(now); else drawPadTheke(now);
+    requestAnimationFrame(draw);
+  }
+
+  // ---------- Aktionen ----------
+  function say(t) { hint.textContent = t; }
+  function syncButtons() {
+    $('bMinus').disabled = busy || n() === 0;
+    $('bPlus').disabled = busy || n() >= MAXN;
+    $('bDouble').disabled = busy;
+    $('bNote').disabled = busy;
+  }
+  function add(count = 1, dup = false, stagger = 90) {
+    const now = performance.now();
+    for (let i = 0; i < count && tray.length < MAXN; i++) {
+      const a = Math.random() * Math.PI * 2;
+      tray.push({ slot: tray.length, t0: now + i * D(stagger), dup, fromX: BASKET.x + Math.cos(a) * 40, fromY: BASKET.y + Math.sin(a) * 40 });
+    }
+    syncButtons();
+  }
+  function userAdd() {
+    if (busy) return;
+    if (n() >= MAXN) { say('Das Blech ist voll – 12 Plätze.'); return; }
+    clearTest(); add(1);
+    if (mode === 'theke') say(`${n()} ${word(n())} – drück „Notieren“, dann kommt es in die Tabelle.`);
+  }
+  function userRemove() {
+    if (busy || !n()) return;
+    clearTest();
+    const it = tray.pop(), p = slotPos(it.slot);
+    flyers.push({ x: p.x, y: p.y, rot: SLOT_ROT[it.slot], t0: performance.now(), p: prod });
+    syncButtons();
+  }
+  function clearTest() { if (test) { test = null; } tray.forEach(it => it.dup = false); }
+  function note(v = n(), quiet = false) {
+    const now = performance.now();
+    if (!notes.includes(v)) {
+      notes.push(v);
+      if (notes.length > 6) { const drop = notes.find(x => x !== v); notes.splice(notes.indexOf(drop), 1); }
+      if (notes.length === 2) lineT0 = now;
+    }
+    noteT[v] = now;
+    if (!quiet) say(`Notiert: ${v} ${word(v)} → ${eur(P().price(v))}.`);
+  }
+  function doubleIt() {
+    if (busy || mode !== 'theke') return;
+    const a = n();
+    if (!a) { say('Leg erst etwas aufs Blech!'); return; }
+    if (2 * a > MAXN) { say('Das Blech hat nur 12 Plätze – nimm höchstens 6 Stück.'); return; }
+    clearTest(); busy = true; syncButtons();
+    note(a, true);
+    add(a, true, 110);
+    const wait = D(110 * (a - 1) + 760);
+    setTimeout(() => {
+      const b = 2 * a, pr = P(), ok = pr.price(b) === 2 * pr.price(a);
+      note(b, true);
+      test = { a, b, ok, t0: performance.now() };
+      busy = false; syncButtons();
+      if (ok && pr.prop) say(`Doppelt so viele ${pr.many} – doppelt so teuer. Das ist proportional!`);
+      else if (ok) say(`Diesmal passt es noch … Probier mal 3 Brötchen × 2!`);
+      else if (prod === 'tuete') say('Die Tüte bezahlt man nur einmal – darum nicht doppelt so teuer. Nicht proportional!');
+      else say(`${b} Brötchen kosten nur ${eur(pr.price(b))} statt ${eur(2 * pr.price(a))} – das Angebot. Nicht proportional!`);
+    }, wait);
+  }
+  function setTray(k) { tray = []; flyers = []; add(k, false, 70); }
+  function setProd(p) {
+    if (busy) return;
+    prod = p; notes = []; noteT = {}; test = null; tray.forEach(it => it.dup = false);
+    prodBtns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.p === p)));
+    const msg = { broetchen: 'Ein Brötchen kostet 0,50 €. Leg Brötchen aufs Blech!', brezel: 'Eine Brezel kostet 0,80 €. Was kosten 2, 3, 4 …?',
+                  angebot: 'Achtung, Angebot: 6 Stück nur 2,50 €. Ist das noch proportional?', tuete: 'Jetzt kommt eine Tüte dazu (0,20 €). Ist das noch proportional?' }[p];
+    say(msg);
+  }
+  function newPuzzle() {
+    if (!pzOrder.length || pzPos >= pzOrder.length) { pzOrder = PUZZLES.map((_, i) => i).sort(() => Math.random() - .5); pzPos = 0; }
+    let i = pzOrder[pzPos++]; if (pz && i === pz.i && PUZZLES.length > 1) i = pzOrder[pzPos++ % pzOrder.length];
+    pz = { i, step: 0, t0: performance.now() };
+    const q = PUZZLES[i]; prod = q.p; test = null;
+    setTray(q.path[0]);
+    $('bStep').textContent = 'Nächster Schritt'; $('bNext').hidden = false; cv.dataset.pz = i;
+    say('Rechne mit Pfeilen: Was oben passiert, passiert auch unten.');
+  }
+  function stepPuzzle() {
+    if (!pz) return;
+    const q = PUZZLES[pz.i], last = q.path.length - 1;
+    if (pz.step >= last) { newPuzzle(); return; }
+    pz.step++; pz.t0 = performance.now();
+    if (pz.step >= last) {
+      const b = q.path[last];
+      $('bStep').textContent = 'Neues Rätsel'; $('bNext').hidden = true;
+      say(`Fertig! Prüf es: Leg ${b} ${word(b, PROD[q.p])} aufs Blech.`);
+    }
+  }
+  function setMode(m) {
+    if (busy || m === mode) return;
+    mode = m;
+    $('mTheke').setAttribute('aria-pressed', String(m === 'theke'));
+    $('mRaetsel').setAttribute('aria-pressed', String(m === 'raetsel'));
+    $('prods').hidden = m !== 'theke'; $('thekeBtns').hidden = m !== 'theke'; $('raetselBtns').hidden = m !== 'raetsel';
+    if (m === 'raetsel') newPuzzle();
+    else { pz = null; setProd(prod === 'brezel' ? 'brezel' : 'broetchen'); setTray(0); }
+  }
+
+  // ---------- Eingaben ----------
+  $('bPlus').addEventListener('click', userAdd);
+  $('bMinus').addEventListener('click', userRemove);
+  $('bDouble').addEventListener('click', doubleIt);
+  $('bNote').addEventListener('click', () => { if (!busy) note(); });
+  $('bNew').addEventListener('click', () => { if (busy) return; notes = []; noteT = {}; test = null; setTray(0); say('Alles neu – leg los!'); });
+  $('bStep').addEventListener('click', stepPuzzle);
+  $('bNext').addEventListener('click', newPuzzle);
+  $('mTheke').addEventListener('click', () => setMode('theke'));
+  $('mRaetsel').addEventListener('click', () => setMode('raetsel'));
+  prodBtns.forEach(b => b.addEventListener('click', () => setProd(b.dataset.p)));
+
+  function toStage(e) { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left - ox) / scale, y: (e.clientY - r.top - oy) / scale }; }
+  const inBasket = p => Math.hypot(p.x - BASKET.x, p.y - BASKET.y) < BASKET.r + 8;
+  const inTray = p => p.x > TRAY.x && p.x < TRAY.x + TRAY.w && p.y > TRAY.y && p.y < TRAY.y + TRAY.h;
+  cv.addEventListener('pointerdown', e => {
+    const p = toStage(e);
+    if (inBasket(p)) { userAdd(); return; }
+    if (inTray(p)) {
+      const hit = tray.some(it => { const s = slotPos(it.slot); return Math.hypot(p.x - s.x, p.y - s.y) < 48; });
+      if (hit) userRemove(); else userAdd();
+    }
+  });
+  cv.addEventListener('pointermove', e => {
+    const p = toStage(e);
+    hoverBasket = inBasket(p); hoverTray = !hoverBasket && inTray(p);
+    cv.style.cursor = hoverBasket || hoverTray ? 'pointer' : 'default';
+  });
+  cv.addEventListener('pointerleave', () => { hoverBasket = hoverTray = false; });
+  window.addEventListener('keydown', e => {
+    if (e.target.tagName === 'BUTTON' && (e.key === ' ' || e.key === 'Enter')) return;
+    const k = e.key.toLowerCase();
+    if (k === '+' || k === '=' || k === 'arrowup') { userAdd(); e.preventDefault(); }
+    else if (k === '-' || k === 'arrowdown') { userRemove(); e.preventDefault(); }
+    else if (k === 'd' && mode === 'theke') doubleIt();
+    else if (k === 'n' && mode === 'theke' && !busy) note();
+    else if (k === ' ' && mode === 'raetsel') { stepPuzzle(); e.preventDefault(); }
+    else if (k === 'r') setMode(mode === 'theke' ? 'raetsel' : 'theke');
+  });
+
+  new ResizeObserver(resize).observe(stage);
+  resize();
+  setProd('broetchen');
+  say('Klick auf den Korb: Brötchen aufs Blech legen. Dann „Notieren“!');
+  setTray(2);
+  syncButtons();
+  requestAnimationFrame(draw);
+})();
+</script>
+
+<script>/* Zurueck-Knopf, nur wenn als Web-App vom Home-Bildschirm geoeffnet */(function(){try{var s=navigator.standalone||window.matchMedia('(display-mode: standalone)').matches;if(!s)return;var a=document.createElement('a');a.href='../../';a.setAttribute('aria-label','Zur Übersicht');a.textContent='‹ Übersicht';a.style.cssText='position:fixed;left:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:2147483647;padding:9px 15px;border-radius:999px;background:rgba(0,139,139,.94);color:#fff;font:600 14px/1 -apple-system,system-ui,sans-serif;text-decoration:none;box-shadow:0 2px 10px rgba(0,0,0,.25)';function add(){if(document.body&&!a.isConnected)document.body.appendChild(a)}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',add);else add();}catch(e){}})();</script>
+</body></html>

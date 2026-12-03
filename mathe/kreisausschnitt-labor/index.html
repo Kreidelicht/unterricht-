@@ -1,0 +1,309 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Kreisausschnitt-Labor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: eine ruhige Bühne. Links die Figur, rechts nur der eine Gedanke in großer Schrift. Bedienung schlicht darunter. */
+:root{
+  --page:#F3F4F1; --stage:#FFFFFF; --rule:#E2E7E5; --soft:#F6F8F7;
+  --teal:#008B8B; --teal-dark:#006B6B; --teal-soft:#DCEFEE;
+  --orange:#E8734A; --gold:#B67C05;
+  --ink:#24302F; --muted:#76837F;
+  --font:'Quicksand',system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;font-family:var(--font);color:var(--ink);background:var(--page);
+  display:flex;flex-direction:column;min-height:100%;padding-inline:28px;-webkit-text-size-adjust:100%}
+header{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 28px;padding-block:20px 14px}
+.brand{font-weight:700;color:var(--teal);letter-spacing:.1em;font-size:11px}
+.brand span{color:var(--orange)}
+.tabs{margin-left:auto;display:flex;gap:26px}
+.tab{border:0;background:none;color:var(--muted);font:700 15px var(--font);padding:4px 0 7px;cursor:pointer;border-bottom:2.5px solid transparent;transition:color .2s}
+.tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--teal)}
+button:focus-visible{outline:2px solid var(--orange);outline-offset:3px}
+
+.stage{flex:1;min-height:420px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);
+  background:var(--stage);border-radius:18px;box-shadow:0 1px 0 rgba(0,0,0,.03),0 18px 40px -24px rgba(20,50,50,.25);overflow:hidden}
+.fig{position:relative;min-height:0}
+.fig svg{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.side{display:flex;flex-direction:column;justify-content:center;gap:22px;padding:40px 48px 40px 20px;min-width:0}
+.eyebrow{font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.big{font-size:44px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
+.big .g{color:var(--gold)} .big .t{color:var(--teal)}
+.eq{display:flex;align-items:center;gap:16px;font-size:44px;font-weight:700;font-variant-numeric:tabular-nums}
+.frac{display:inline-flex;flex-direction:column;align-items:center;line-height:1}
+.frac span{padding:0 6px}
+.frac span:first-child{border-bottom:3.5px solid currentColor;padding-bottom:4px;margin-bottom:5px}
+.frac.t{color:var(--teal)}
+.seg{display:inline-flex;border:1.5px solid var(--rule);border-radius:999px;padding:3px;align-self:flex-start}
+.seg button{border:0;background:none;font:700 14px var(--font);color:var(--muted);padding:7px 16px;border-radius:999px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.calc{display:grid;gap:10px;transition:opacity .35s, transform .35s}
+.calc.off{opacity:0;transform:translateY(6px);pointer-events:none}
+.line{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding-bottom:10px;border-bottom:1px solid var(--rule)}
+.line:last-child{border-bottom:0}
+.line .l{font-size:14px;color:var(--muted);font-weight:600;white-space:nowrap}
+.line .r{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;text-align:right}
+.line .r small{font-size:14px;color:var(--muted)}
+.line.res .r{font-size:30px}
+.a{color:var(--teal)} .o{color:var(--orange)}
+.reveal{align-self:flex-start;border:0;background:none;font:700 15px var(--font);color:var(--teal-dark);cursor:pointer;padding:0;border-bottom:2px solid var(--teal)}
+
+.rows{display:grid;gap:4px}
+.row{display:grid;grid-template-columns:14px 1fr auto auto;gap:14px;align-items:center;padding:8px 0;border-bottom:1px solid var(--rule)}
+.row .sw{width:14px;height:14px;border-radius:4px}
+.row .n{font-size:18px;font-weight:700;outline:none;min-width:0}
+.row .ctl{display:flex;align-items:center;gap:8px}
+.pm{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--rule);background:#fff;color:var(--ink);font:700 16px var(--font);cursor:pointer;line-height:1}
+.pm:hover{border-color:var(--teal)}
+.cnt{min-width:22px;text-align:center;font-weight:700;font-size:18px;font-variant-numeric:tabular-nums}
+.ang{min-width:66px;text-align:right;font-size:20px;font-weight:700;color:var(--teal);font-variant-numeric:tabular-nums;transition:opacity .3s}
+.ang.off{opacity:0}
+.foot{font-size:14px;color:var(--muted);font-weight:600}
+
+footer{display:flex;flex-wrap:wrap;align-items:center;gap:12px 28px;padding-block:16px 24px}
+.ctrl{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:700;color:var(--muted)}
+.ctrl .val{color:var(--ink);font-size:17px;min-width:64px;text-align:center;font-variant-numeric:tabular-nums}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1.5px solid var(--rule);background:#fff;color:var(--ink);border-radius:999px;padding:6px 13px;font:700 14px var(--font);cursor:pointer;font-variant-numeric:tabular-nums}
+.chip.on{border-color:var(--teal);color:var(--teal-dark);background:var(--teal-soft)}
+.btn{border:0;border-radius:999px;padding:9px 18px;font:700 14px var(--font);cursor:pointer;background:var(--ink);color:#fff}
+.btn.ghost{background:#fff;color:var(--ink);border:1.5px solid var(--rule)}
+.hint{margin-left:auto;font-size:13px;color:var(--muted)}
+[hidden]{display:none!important}
+
+@media (max-width:900px){
+  body{padding-inline:16px}
+  .stage{grid-template-columns:1fr;min-height:0;flex:none}
+  .fig{height:min(88vw,60vh)}
+  .side{padding:8px 22px 26px}
+  .big,.eq{font-size:34px}
+  .tabs{margin-left:0}
+  .hint{margin-left:0}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<header>
+  <div class="brand">GRENZENLOS <span>|</span> ONLINESCHULE &nbsp;·&nbsp; KLASSE 9</div>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" aria-selected="true" data-mode="stueck">Kreisausschnitt</button>
+    <button class="tab" role="tab" aria-selected="false" data-mode="uhr">Uhr</button>
+    <button class="tab" role="tab" aria-selected="false" data-mode="dia">Kreisdiagramm</button>
+  </div>
+</header>
+
+<section class="stage">
+  <div class="fig"><svg id="svg" viewBox="0 0 600 600" preserveAspectRatio="xMidYMid meet" aria-label="Figur"></svg></div>
+  <div class="side" id="side"></div>
+</section>
+
+<footer id="foot"></footer>
+
+<script>
+(function(){
+  const NS='http://www.w3.org/2000/svg', $=id=>document.getElementById(id);
+  const svg=$('svg'), side=$('side'), foot=$('foot');
+  const C={teal:'#008B8B',tealD:'#006B6B',orange:'#E8734A',gold:'#B67C05',goldS:'#EDB021',mint:'#7CCBC8',ink:'#24302F',muted:'#76837F',rule:'#E2E7E5',
+    crust:'#D7A060',crust2:'#E8BC72',cheese:'#F5D98C',salami:'#C4553F',salami2:'#A3432F'};
+  const PI=Math.PI, reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const S={mode:'stueck',r:16,a:45,view:'A',show:false,min:20,z:12,showU:false,showD:true,
+    cats:[{n:'Fahrrad',v:8,c:C.teal},{n:'Bus',v:7,c:C.orange},{n:'zu Fuß',v:3,c:C.goldS},{n:'Auto',v:2,c:C.mint}]};
+  const f2=n=>n.toFixed(2).replace('.',','), fr=n=>(Math.round(n*100)/100).toString().replace('.',',');
+  const gcd=(a,b)=>b?gcd(b,a%b):a;
+  const el=(n,a,p)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e};
+  const tx=(s,a,p)=>{const e=el('text',Object.assign({'font-family':'Quicksand, sans-serif','font-weight':700},a),p);e.textContent=s;return e};
+  const P=(cx,cy,r,d)=>{const t=(d-90)*PI/180;return [cx+r*Math.cos(t),cy+r*Math.sin(t)]};
+  const sec=(cx,cy,r,a0,a1)=>{if(a1-a0>=359.99)return `M ${cx-r} ${cy} a ${r} ${r} 0 1 0 ${2*r} 0 a ${r} ${r} 0 1 0 ${-2*r} 0 Z`;
+    const [x0,y0]=P(cx,cy,r,a0),[x1,y1]=P(cx,cy,r,a1);return `M ${cx} ${cy} L ${x0} ${y0} A ${r} ${r} 0 ${a1-a0>180?1:0} 1 ${x1} ${y1} Z`};
+  const arcD=(cx,cy,r,a0,a1)=>{if(a1-a0>=359.99)a1=a0+359.9;const [x0,y0]=P(cx,cy,r,a0),[x1,y1]=P(cx,cy,r,a1);return `M ${x0} ${y0} A ${r} ${r} 0 ${a1-a0>180?1:0} 1 ${x1} ${y1}`};
+  const frac=(z,n,cls)=>`<span class="frac ${cls||''}"><span>${z}</span><span>${n}</span></span>`;
+  const red=(z,n)=>{const g=gcd(z,n);return [z/g,n/g]};
+  function defs(){
+    const d=el('defs',{});
+    const f=el('filter',{id:'sh',x:'-20%',y:'-20%',width:'140%',height:'140%'},d);
+    el('feDropShadow',{dx:0,dy:6,stdDeviation:8,'flood-color':'#1d3b3a','flood-opacity':.18},f);
+  }
+  function pizza(cx,cy,R,a0,a1,g,seed){
+    el('path',{d:sec(cx,cy,R,a0,a1),fill:C.crust},g);
+    el('path',{d:sec(cx,cy,R*0.89,a0,a1),fill:C.crust2},g);
+    el('path',{d:sec(cx,cy,R*0.85,a0,a1),fill:C.cheese},g);
+    let s=seed;const rnd=()=>{s=(s*9301+49297)%233280;return s/233280};
+    for(let k=0;k<30;k++){const ang=rnd()*360, rr=(0.2+rnd()*0.58)*R;
+      if(ang<a0+4||ang>a1-4)continue;const [x,y]=P(cx,cy,rr,ang);
+      el('circle',{cx:x,cy:y,r:R*0.072,fill:C.salami},g);el('circle',{cx:x+R*.018,cy:y-R*.018,r:R*.016,fill:C.salami2},g);}
+  }
+
+  // ======================================== Kreisausschnitt
+  const SC={cx:300,cy:300,R:225};
+  function drawStueck(){
+    const {cx,cy,R}=SC, a=S.a;
+    defs();
+    el('circle',{cx,cy,r:R+10,fill:'#F1EEE6'});
+    const rest=el('g',{opacity:.3}); pizza(cx,cy,R,a,360,rest,7);
+    const n=360/a, nice=Number.isInteger(n)&&n>1&&n<=24;
+    if(nice) for(let k=1;k<n;k++){const [x,y]=P(cx,cy,R*0.89,k*a);el('line',{x1:cx,y1:cy,x2:x,y2:y,stroke:'#C99A57','stroke-width':1.5,opacity:.5});}
+    const off=a<360?14:0, [ox,oy]=P(0,0,off,a/2);
+    const g=el('g',{transform:`translate(${ox} ${oy})`,filter:'url(#sh)'});
+    pizza(cx,cy,R,0,a,g,7);
+    const cx2=cx+ox, cy2=cy+oy;
+    if(S.view==='b') el('path',{d:arcD(cx2,cy2,R,0,a),fill:'none',stroke:C.orange,'stroke-width':9,'stroke-linecap':'round'});
+    else el('path',{d:sec(cx2,cy2,R,0,a),fill:'none',stroke:C.teal,'stroke-width':3.5,'stroke-linejoin':'round'});
+    if(a<360){
+      el('path',{d:arcD(cx2,cy2,44,0,a),fill:'none',stroke:C.ink,'stroke-width':2.5});
+      const [lx,ly]=P(cx2,cy2,74,a/2);
+      tx(a+'°',{x:lx,y:ly+8,fill:C.ink,'font-size':24,'text-anchor':'middle',stroke:'#F5D98C','stroke-width':6,'paint-order':'stroke'});
+    }
+    const [hx,hy]=P(cx2,cy2,R,a);
+    el('circle',{cx:hx,cy:hy,r:13,fill:'#fff',stroke:C.ink,'stroke-width':3,style:'cursor:grab'});
+  }
+  function sideStueck(){
+    const [z,n]=red(S.a,360), nice=n<=12;
+    const A=+(PI*S.r*S.r).toFixed(2), U=+(2*PI*S.r).toFixed(2);
+    const part = nice ? (z===1?`: ${n}`:`· ${z} : ${n}`) : `· ${S.a} : 360`;
+    const lab = nice ? `davon ${z}/${n}` : `davon ${S.a}/360`;
+    const isA=S.view==='A', base=isA?A:U, res=nice?base*z/n:base*S.a/360, unit=isA?'cm²':'cm';
+    side.innerHTML=`
+      <div class="eyebrow">Anteil vom Kreis</div>
+      <div class="eq"><span><span class="g" style="color:var(--gold)">${S.a}°</span> von 360°</span><span>=</span>${nice?frac(z,n,'t'):`<span class="a">≈ ${fr(S.a/360)}</span>`}</div>
+      <div class="seg" role="group"><button id="vA" aria-pressed="${isA}">Fläche</button><button id="vB" aria-pressed="${!isA}">Rand</button></div>
+      <div class="calc ${S.show?'':'off'}">
+        <div class="line"><span class="l">${isA?'ganzer Kreis':'ganzer Umfang'}</span><span class="r">${isA?`π · ${fr(S.r)}²`:`2 · π · ${fr(S.r)}`} ≈ ${f2(base)} <small>${unit}</small></span></div>
+        <div class="line res"><span class="l">${lab}</span><span class="r"><small style="font-size:18px;color:var(--ink)">${f2(base)} ${part} ≈</small> <span class="${isA?'a':'o'}">${f2(res)}</span> <small>${unit}</small></span></div>
+      </div>
+      <button class="reveal" id="rv">${S.show?'Rechnung ausblenden':'Rechnung zeigen'}</button>`;
+    $('vA').onclick=()=>{S.view='A';render()}; $('vB').onclick=()=>{S.view='b';render()};
+    $('rv').onclick=()=>{S.show=!S.show;render()};
+  }
+  function footStueck(){
+    foot.innerHTML=`
+      <div class="ctrl">Radius <button class="pm" id="rm">−</button><span class="val">${fr(S.r)} cm</span><button class="pm" id="rp">+</button></div>
+      <div class="chips">${[30,45,60,90,120,180,360].map(v=>`<button class="chip ${S.a===v?'on':''}" data-a="${v}">${v}°</button>`).join('')}</div>
+      <div class="hint">Den Punkt am Rand ziehen.</div>`;
+    $('rm').onclick=()=>{S.r=Math.max(1,S.r-1);render()}; $('rp').onclick=()=>{S.r=Math.min(40,S.r+1);render()};
+    foot.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>animA(+b.dataset.a));
+  }
+  let raf=null;
+  function animA(t){
+    cancelAnimationFrame(raf); if(reduce){S.a=t;render();return;}
+    const s0=S.a,t0=performance.now(),dur=500;
+    const st=now=>{const k=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-k,3);S.a=Math.round(s0+(t-s0)*e);render();if(k<1)raf=requestAnimationFrame(st);};
+    raf=requestAnimationFrame(st);
+  }
+
+  // ======================================== Uhr
+  const UC={cx:300,cy:300,R:250};
+  function drawUhr(){
+    const {cx,cy,R}=UC, a=S.min*6; defs();
+    el('circle',{cx,cy,r:R,fill:'#FDFCF8',stroke:'#164C4B','stroke-width':7,filter:'url(#sh)'});
+    for(let k=0;k<60;k++){const big=k%5===0,[x1,y1]=P(cx,cy,R*(big?.85:.89),k*6),[x2,y2]=P(cx,cy,R*.94,k*6);
+      el('line',{x1,y1,x2,y2,stroke:'#164C4B','stroke-width':big?4.5:1.5,'stroke-linecap':'round'});}
+    for(let k=1;k<=12;k++){const [x,y]=P(cx,cy,R*.72,k*30);tx(String(k),{x,y:y+11,fill:C.ink,'font-size':32,'font-weight':600,'text-anchor':'middle'});}
+    const rr=R*.6;
+    if(a>0){el('path',{d:sec(cx,cy,rr,0,a),fill:'rgba(232,115,74,.13)'});
+      el('path',{d:arcD(cx,cy,rr,0,a),fill:'none',stroke:C.orange,'stroke-width':9,'stroke-linecap':'round'});}
+    const [hx,hy]=P(cx,cy,R*.36,90+a/12);
+    el('line',{x1:cx,y1:cy,x2:hx,y2:hy,stroke:C.ink,'stroke-width':13,'stroke-linecap':'round'});
+    const [mx,my]=P(cx,cy,rr,a);
+    el('line',{x1:cx,y1:cy,x2:mx,y2:my,stroke:C.ink,'stroke-width':7,'stroke-linecap':'round'});
+    el('circle',{cx:mx,cy:my,r:12,fill:C.orange,stroke:'#fff','stroke-width':3.5,style:'cursor:grab'});
+    el('circle',{cx,cy,r:11,fill:C.ink});
+  }
+  function sideUhr(){
+    const m=S.min,[z,n]=red(m||60,60), U=+(2*PI*S.z).toFixed(2);
+    const share = m===0?'<span class="a">0</span>':(m===60?'<span class="a">1</span>':frac(z,n,'t'));
+    const res = m===60?U:(m===0?0:U*z/n), lab = m===60?'ganze Runde':(m===0?'—':`davon ${z}/${n}`), op = (m===0||m===60)?'':`${f2(U)} ${z===1?`: ${n}`:`· ${z} : ${n}`} ≈`;
+    side.innerHTML=`
+      <div class="eyebrow">Minutenzeiger · ${fr(S.z)} cm lang</div>
+      <div class="big">${m} Minuten</div>
+      <div class="eq">${share}<span style="font-size:24px;color:var(--muted)">Umdrehung</span><span>=</span><span style="color:var(--gold)">${m*6}°</span></div>
+      <div class="calc ${S.showU?'':'off'}">
+        <div class="line"><span class="l">ganzer Umfang</span><span class="r">2 · π · ${fr(S.z)} ≈ ${f2(U)} <small>cm</small></span></div>
+        <div class="line res"><span class="l">${lab}</span><span class="r"><small style="font-size:18px;color:var(--ink)">${op}</small> <span class="o">${f2(res)}</span> <small>cm</small></span></div>
+      </div>
+      <button class="reveal" id="rv">${S.showU?'Rechnung ausblenden':'Weg der Spitze berechnen'}</button>`;
+    $('rv').onclick=()=>{S.showU=!S.showU;render()};
+  }
+  let play=false, praf=null;
+  function footUhr(){
+    foot.innerHTML=`
+      <button class="btn" id="pl">${play?'Anhalten':'Uhr laufen lassen'}</button>
+      <div class="chips">${[15,20,30,45].map(v=>`<button class="chip ${S.min===v?'on':''}" data-m="${v}">${v} min</button>`).join('')}</div>
+      <div class="ctrl">Zeigerlänge <button class="pm" id="zm">−</button><span class="val">${fr(S.z)} cm</span><button class="pm" id="zp">+</button></div>
+      <div class="hint">Die Zeigerspitze lässt sich ziehen.</div>`;
+    $('pl').onclick=togglePlay;
+    $('zm').onclick=()=>{S.z=Math.max(2,S.z-1);render()}; $('zp').onclick=()=>{S.z=Math.min(30,S.z+1);render()};
+    foot.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{stopPlay();S.min=+b.dataset.m;render()});
+  }
+  function stopPlay(){play=false;cancelAnimationFrame(praf)}
+  function togglePlay(){
+    if(play){stopPlay();render();return;}
+    if(S.min>=60)S.min=0; play=true; let last=performance.now(),acc=0;
+    const st=now=>{if(!play)return;acc+=now-last;last=now;if(acc>160){acc=0;S.min++;render();if(S.min>=60){stopPlay();render();return;}}praf=requestAnimationFrame(st)};
+    praf=requestAnimationFrame(st); render();
+  }
+
+  // ======================================== Kreisdiagramm
+  const DC={cx:300,cy:300,R:230};
+  function drawDia(){
+    const {cx,cy,R}=DC, tot=S.cats.reduce((s,c)=>s+c.v,0); defs();
+    if(!tot){el('circle',{cx,cy,r:R,fill:'#FAFAF7',stroke:C.rule,'stroke-width':2,'stroke-dasharray':'8 7'});
+      tx('Stimmen mit + eintragen',{x:cx,y:cy+8,fill:C.muted,'font-size':22,'text-anchor':'middle'});return;}
+    const g=el('g',{filter:'url(#sh)'}); let a=0;
+    S.cats.forEach(c=>{if(!c.v)return;const ang=c.v/tot*360;
+      el('path',{d:sec(cx,cy,R,a,a+ang),fill:c.c,stroke:'#fff','stroke-width':3,'stroke-linejoin':'round'},g);
+      if(S.showD&&ang>16){const [x,y]=P(cx,cy,R*.64,a+ang/2);
+        tx(fr(Math.round(ang*10)/10)+'°',{x,y:y+8,fill:(c.c===C.teal||c.c===C.orange)?'#fff':C.ink,'font-size':23,'text-anchor':'middle'});}
+      a+=ang;});
+  }
+  function sideDia(){
+    const tot=S.cats.reduce((s,c)=>s+c.v,0);
+    side.innerHTML=`
+      <div class="eyebrow">Umfrage · ${tot} ${tot===1?'Stimme':'Stimmen'}</div>
+      <div class="rows">${S.cats.map((c,i)=>`
+        <div class="row"><span class="sw" style="background:${c.c}"></span>
+          <span class="n" contenteditable="true" spellcheck="false" data-i="${i}">${c.n}</span>
+          <span class="ctl"><button class="pm" data-i="${i}" data-d="-1" aria-label="weniger">−</button><span class="cnt">${c.v}</span><button class="pm" data-i="${i}" data-d="1" aria-label="mehr">+</button></span>
+          <span class="ang ${S.showD?'':'off'}">${tot?fr(Math.round(c.v/tot*3600)/10)+'°':'—'}</span></div>`).join('')}</div>
+      <div class="foot">${tot?`1 Stimme = 360° : ${tot} = ${fr(Math.round(360/tot*100)/100)}°`:'Antworten lassen sich umbenennen.'}</div>`;
+    side.querySelectorAll('.pm').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;S.cats[i].v=Math.max(0,S.cats[i].v+ +b.dataset.d);render()});
+    side.querySelectorAll('.n').forEach(n=>n.addEventListener('input',()=>{S.cats[+n.dataset.i].n=n.textContent;}));
+  }
+  function footDia(){
+    foot.innerHTML=`
+      <button class="btn ghost" id="sw">${S.showD?'Winkel verdecken':'Winkel zeigen'}</button>
+      <div class="chips"><button class="chip" id="ps">Beispiel Schulweg</button><button class="chip" id="pn">Neue Umfrage</button></div>
+      <div class="hint">Antworten anklicken zum Umbenennen.</div>`;
+    $('sw').onclick=()=>{S.showD=!S.showD;render()};
+    $('ps').onclick=()=>{S.cats=[{n:'Fahrrad',v:8,c:C.teal},{n:'Bus',v:7,c:C.orange},{n:'zu Fuß',v:3,c:C.goldS},{n:'Auto',v:2,c:C.mint}];render()};
+    $('pn').onclick=()=>{S.cats=[{n:'Antwort A',v:0,c:C.teal},{n:'Antwort B',v:0,c:C.orange},{n:'Antwort C',v:0,c:C.goldS},{n:'Antwort D',v:0,c:C.mint}];S.showD=false;render()};
+  }
+
+  // ======================================== Render, Ziehen
+  function render(){
+    while(svg.firstChild)svg.removeChild(svg.firstChild);
+    if(S.mode==='stueck'){drawStueck();sideStueck();footStueck();}
+    else if(S.mode==='uhr'){drawUhr();sideUhr();footUhr();}
+    else {drawDia();sideDia();footDia();}
+  }
+  document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{S.mode=t.dataset.mode;stopPlay();
+    document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected',String(x===t)));render();});
+  let drag=false;
+  const pt=e=>{const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())};
+  const ang=(q,cx,cy)=>{let d=Math.atan2(q.y-cy,q.x-cx)*180/PI+90;return d<0?d+360:d};
+  svg.addEventListener('pointerdown',e=>{if(S.mode==='dia')return;const q=pt(e),c=S.mode==='stueck'?SC:UC;
+    if(Math.hypot(q.x-c.cx,q.y-c.cy)>c.R+30)return;drag=true;stopPlay();svg.setPointerCapture(e.pointerId);mv(e);});
+  function mv(e){if(!drag)return;const q=pt(e);
+    if(S.mode==='stueck'){let d=Math.round(ang(q,SC.cx,SC.cy)/5)*5;if(S.a>300&&d<60)d=360;if(S.a<60&&d>300)d=5;S.a=Math.max(5,Math.min(360,d||5));}
+    else {let m=Math.round(ang(q,UC.cx,UC.cy)/6);if(S.min>50&&m<10)m=60;if(S.min<10&&m>50)m=0;S.min=Math.max(0,Math.min(60,m));}
+    render();}
+  svg.addEventListener('pointermove',mv);
+  svg.addEventListener('pointerup',()=>drag=false);svg.addEventListener('pointercancel',()=>drag=false);
+  render();
+})();
+</script>
+
+<script>/* Zurueck-Knopf, nur wenn als Web-App vom Home-Bildschirm geoeffnet */(function(){try{var s=navigator.standalone||window.matchMedia('(display-mode: standalone)').matches;if(!s)return;var a=document.createElement('a');a.href='../../';a.setAttribute('aria-label','Zur Übersicht');a.textContent='‹ Übersicht';a.style.cssText='position:fixed;left:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:2147483647;padding:9px 15px;border-radius:999px;background:rgba(0,139,139,.94);color:#fff;font:600 14px/1 -apple-system,system-ui,sans-serif;text-decoration:none;box-shadow:0 2px 10px rgba(0,0,0,.25)';function add(){if(document.body&&!a.isConnected)document.body.appendChild(a)}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',add);else add();}catch(e){}})();</script>
+</body></html>

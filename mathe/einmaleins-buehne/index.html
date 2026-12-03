@@ -1,0 +1,298 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Einmaleins-Bühne</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap">
+<style>
+:root{
+  --ground:#F3FAFA; --stage:#FFFFFF; --stage-edge:#CFE6E6;
+  --ink:#2D3436; --ink-soft:#5F7373; --ink-faint:#A9BEBE;
+  --teal:#008B8B; --teal-deep:#0B4747; --teal-mint:#5FBFBF; --teal-wash:#E0F5F5;
+  --orange:#E8734A; --orange-wash:#FFF0EB; --gold:#EDB021;
+  --cell:#FFFFFF; --cell-line:#BFD4D4; --cell-focus:#FFF0EB;
+  --bubble:#FFFFFF; --shadow:0 10px 30px rgba(11,71,71,.10);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --ground:#0B2F2F; --stage:#10403F; --stage-edge:#1E5655;
+    --ink:#EAF6F6; --ink-soft:#9FC4C4; --ink-faint:#4F7B7B;
+    --teal:#2FB5B5; --teal-deep:#5FBFBF; --teal-mint:#5FBFBF; --teal-wash:#144B4A;
+    --orange:#F08A64; --orange-wash:#4A2E24; --gold:#EDB021;
+    --cell:#0F3A39; --cell-line:#2E6B6A; --cell-focus:#4A2E24;
+    --bubble:#144B4A; --shadow:0 10px 30px rgba(0,0,0,.35);
+  }
+}
+:root[data-theme="dark"]{
+  --ground:#0B2F2F; --stage:#10403F; --stage-edge:#1E5655;
+  --ink:#EAF6F6; --ink-soft:#9FC4C4; --ink-faint:#4F7B7B;
+  --teal:#2FB5B5; --teal-deep:#5FBFBF; --teal-mint:#5FBFBF; --teal-wash:#144B4A;
+  --orange:#F08A64; --orange-wash:#4A2E24; --gold:#EDB021;
+  --cell:#0F3A39; --cell-line:#2E6B6A; --cell-focus:#4A2E24;
+  --bubble:#144B4A; --shadow:0 10px 30px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--ink);font-family:Quicksand,"Avenir Next",Avenir,"Segoe UI",sans-serif;font-weight:600;min-height:100vh;padding:0 16px 24px}
+.top{max-width:1120px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;padding:14px 4px 10px;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;color:var(--teal);font-weight:700;letter-spacing:.06em;font-size:13px;text-transform:uppercase}
+.brand .dot{width:26px;height:26px;border-radius:50%;background:var(--orange);display:grid;place-items:center}
+.brand .dot svg{width:16px;height:16px}
+h1{font-size:clamp(20px,3vw,28px);margin:0;font-weight:700;color:var(--teal-deep);text-wrap:balance}
+.klasse{font-size:12px;color:var(--orange);background:var(--orange-wash);padding:5px 10px;border-radius:999px;font-weight:700;letter-spacing:.04em}
+
+.stage{max-width:1120px;margin:0 auto;background:var(--stage);border:1px solid var(--stage-edge);border-radius:24px;box-shadow:var(--shadow);padding:clamp(16px,3vw,36px);display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.9fr);gap:clamp(16px,3vw,40px);align-items:center}
+@media (max-width:820px){.stage{grid-template-columns:1fr}}
+
+/* Sprechblase */
+.side{display:flex;flex-direction:column;gap:18px}
+.bubble{position:relative;background:var(--bubble);border:2px solid var(--teal);border-radius:20px;padding:20px 22px;min-height:150px;display:flex;flex-direction:column;justify-content:center;gap:8px}
+.bubble:before{content:"";position:absolute;left:-14px;top:38px;width:22px;height:22px;background:var(--bubble);border-left:2px solid var(--teal);border-bottom:2px solid var(--teal);transform:rotate(45deg)}
+@media (max-width:820px){.bubble:before{left:38px;top:-13px;transform:rotate(135deg)}}
+.bubble .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--teal);font-weight:700}
+.bubble .say{font-size:clamp(20px,2.6vw,28px);line-height:1.3;font-weight:700;color:var(--ink)}
+.bubble .say em{font-style:normal;color:var(--orange)}
+.bubble .say b{color:var(--teal)}
+.bubble .sum{font-size:clamp(26px,3.6vw,40px);color:var(--teal-deep);font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.bubble .sum em{font-style:normal;color:var(--orange)}
+.gossi{display:flex;align-items:center;gap:10px;color:var(--ink-soft);font-size:13px;font-weight:700}
+.gossi svg{width:34px;height:34px}
+
+.dots{display:flex;gap:6px;flex-wrap:wrap}
+.dots i{width:10px;height:10px;border-radius:50%;background:var(--cell-line);display:block;transition:background .3s,transform .3s}
+.dots i.done{background:var(--teal)}
+.dots i.now{background:var(--orange);transform:scale(1.35)}
+
+.ctrl{display:flex;gap:10px;flex-wrap:wrap}
+button{font:inherit;font-weight:700;border:0;border-radius:14px;padding:12px 18px;cursor:pointer;transition:transform .12s,background .2s,box-shadow .2s;color:var(--ink)}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button:active{transform:scale(.97)}
+.primary{background:var(--teal);color:#fff;font-size:17px;padding:14px 26px;box-shadow:0 6px 16px rgba(0,139,139,.28)}
+.primary:hover{background:var(--teal-deep)}
+.ghost{background:var(--teal-wash);color:var(--teal-deep)}
+.ghost:hover{background:var(--cell-line)}
+.toggle{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--ink-soft);cursor:pointer;user-select:none}
+.toggle input{appearance:none;width:42px;height:24px;border-radius:999px;background:var(--cell-line);position:relative;transition:background .2s;margin:0;cursor:pointer}
+.toggle input:after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:left .2s}
+.toggle input:checked{background:var(--orange)}
+.toggle input:checked:after{left:21px}
+.toggle input:focus-visible{outline:3px solid var(--gold)}
+
+.keys{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.keys button{padding:10px 0;font-size:20px;background:var(--orange-wash);color:var(--orange)}
+.keys button.right{background:var(--teal);color:#fff}
+.keys button.wrong{background:var(--cell-line);color:var(--ink-faint)}
+
+/* Aufgabenwahl */
+.picker{max-width:1120px;margin:16px auto 0;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.picker .lbl{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);font-weight:700;margin-right:4px}
+.chip{background:var(--stage);border:1px solid var(--stage-edge);color:var(--teal-deep);padding:9px 14px;border-radius:999px;font-size:14px}
+.chip.on{background:var(--teal-deep);color:#fff;border-color:var(--teal-deep)}
+.own{display:flex;gap:6px;align-items:center;margin-left:auto;flex-wrap:wrap}
+.own input{font:inherit;font-weight:700;width:96px;padding:9px 10px;border-radius:12px;border:1px solid var(--stage-edge);background:var(--stage);color:var(--ink);font-variant-numeric:tabular-nums}
+.own input:focus{outline:3px solid var(--gold);border-color:transparent}
+.own span{color:var(--orange);font-size:18px}
+.hint{max-width:1120px;margin:10px auto 0;font-size:13px;color:var(--ink-soft);font-weight:500}
+@media (prefers-reduced-motion:reduce){.flyer{transition:none}.cell.pop{animation:none}}
+.stage{align-items:start}
+.modes{max-width:1120px;margin:0 auto 12px;display:flex;gap:8px}
+.modes button{background:var(--stage);border:1px solid var(--stage-edge);color:var(--teal-deep);padding:9px 16px;border-radius:999px;font-size:14px}
+.modes button.on{background:var(--teal-deep);color:#fff;border-color:var(--teal-deep)}
+.feld{background:var(--teal-wash);border-radius:20px;min-height:420px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:26px 18px;position:relative;overflow:hidden}
+.grid{display:grid;gap:var(--g);transition:transform .6s cubic-bezier(.3,1.2,.4,1)}
+.pt{width:var(--d);height:var(--d);border-radius:50%;background:var(--teal);position:relative;transition:background .45s,transform .45s,opacity .45s}
+.pt:after{content:"";position:absolute;left:18%;top:16%;width:30%;height:30%;border-radius:50%;background:rgba(255,255,255,.35)}
+.pt.b{background:var(--orange)} .pt.c{background:var(--gold)} .pt.m{background:var(--teal-mint)}
+.pt.pop{animation:pp .35s ease-out}
+@keyframes pp{0%{transform:scale(.2);opacity:0}100%{transform:scale(1);opacity:1}}
+.axis{position:absolute;font-weight:700;color:var(--ink-soft);font-size:13px;letter-spacing:.06em}
+.axis.top{top:10px;left:0;right:0;text-align:center}
+.axis.left{left:10px;top:50%;transform:translateY(-50%) rotate(-90deg);transform-origin:left center;white-space:nowrap}
+.step{display:flex;align-items:center;gap:10px}
+.step span{font-size:13px;color:var(--ink-soft);min-width:78px}
+.step b{font-size:26px;color:var(--teal-deep);min-width:34px;text-align:center;font-variant-numeric:tabular-nums}
+.step button{width:40px;height:40px;padding:0;border-radius:12px;background:var(--teal-wash);color:var(--teal-deep);font-size:22px}
+.steps{display:flex;gap:22px;flex-wrap:wrap}
+.tricks{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tricks button{padding:12px 6px;border-radius:14px;color:#fff;font-size:15px}
+.t1{background:var(--teal)} .t2{background:var(--orange)} .t3{background:var(--gold);color:var(--teal-deep)!important}
+.big{font-size:clamp(44px,7vw,84px);font-weight:700;color:var(--teal-deep);font-variant-numeric:tabular-nums;letter-spacing:.02em;text-align:center}
+.big em{font-style:normal;color:var(--orange)}
+.blitzopt{display:flex;gap:8px;flex-wrap:wrap}
+.blitzopt button{background:var(--stage);border:1px solid var(--stage-edge);color:var(--teal-deep);padding:8px 12px;border-radius:999px;font-size:13px}
+.blitzopt button.on{background:var(--orange);border-color:var(--orange);color:#fff}
+.hidden{display:none!important}
+.mini{margin-top:18px}
+.bubble .sum b{color:var(--teal)} .bubble .sum i{font-style:normal;color:var(--orange)} .bubble .sum u{text-decoration:none;color:#B67C05}
+@media (prefers-reduced-motion:reduce){.grid,.pt{transition:none}.pt.pop{animation:none}}
+</style>
+
+<header class="top">
+  <div class="brand"><span class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="10" r="2.2"/><circle cx="15" cy="10" r="2.2"/><path d="M12 13.5l-1.5 2h3z" fill="#fff" stroke="none"/><path d="M5 8c0-3 3-5 7-5s7 2 7 5v6c0 4-3 6-7 6s-7-2-7-6z"/></svg></span>Grenzenlos | Onlineschule</div>
+  <h1>Einmaleins-Bühne · Punktfelder und Tricks</h1>
+  <span class="klasse">Klasse 4 – Mathematik</span>
+</header>
+
+<nav class="modes"><button id="mExplore" class="on">Entdecken</button><button id="mBlitz">Blitzrunde</button></nav>
+
+<main class="stage">
+  <section>
+    <div class="feld" id="feld">
+      <div class="axis top" id="axTop">je 8</div>
+      <div class="axis left" id="axLeft">6 Reihen</div>
+      <div class="grid" id="grid"></div>
+      <div class="big hidden" id="blitzQ"></div>
+    </div>
+  </section>
+
+  <aside class="side">
+    <div class="bubble" aria-live="polite">
+      <div class="eyebrow" id="eyebrow">Punktfeld</div>
+      <div class="say" id="say">Reihen mal Punkte pro Reihe.</div>
+      <div class="sum" id="sum"></div>
+    </div>
+
+    <div id="exploreCtl">
+      <div class="steps">
+        <div class="step"><span>Reihen</span><button id="rMinus" aria-label="Eine Reihe weniger">–</button><b id="rVal">6</b><button id="rPlus" aria-label="Eine Reihe mehr">+</button></div>
+        <div class="step"><span>je Reihe</span><button id="cMinus" aria-label="Ein Punkt weniger pro Reihe">–</button><b id="cVal">8</b><button id="cPlus" aria-label="Ein Punkt mehr pro Reihe">+</button></div>
+      </div>
+      <div class="tricks mini">
+        <button class="t1" id="bTausch">Tauschen</button>
+        <button class="t2" id="bNachbar">Nachbar</button>
+        <button class="t3" id="bDoppel">Verdoppeln</button>
+      </div>
+    </div>
+
+    <div id="blitzCtl" class="hidden">
+      <div class="blitzopt" id="blitzOpt">
+        <button data-f="kern">Kernaufgaben</button>
+        <button data-f="schwer" class="on">Schwierige</button>
+        <button data-f="alle">Alle</button>
+        <button data-f="zehner">Zehnerzahlen</button>
+      </div>
+      <div class="ctrl mini">
+        <button class="primary" id="bShow">Lösung zeigen</button>
+        <button class="ghost" id="bNext">Nächste Aufgabe →</button>
+      </div>
+      <div class="score mini" style="display:flex;justify-content:space-between;color:var(--ink-soft);font-size:14px"><span>Aufgabe <b id="bCount" style="color:var(--teal-deep)">1</b></span><span>Leertaste = weiter</span></div>
+    </div>
+
+    <div class="gossi"><svg viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="19" fill="var(--orange)"/><path d="M11 15c0-5 4-8 9-8s9 3 9 8v9c0 6-4 9-9 9s-9-3-9-9z" fill="#fff"/><circle cx="16" cy="18" r="3.2" fill="var(--teal-deep)"/><circle cx="24" cy="18" r="3.2" fill="var(--teal-deep)"/><circle cx="17" cy="17" r="1" fill="#fff"/><circle cx="25" cy="17" r="1" fill="#fff"/><path d="M20 22l-2 3h4z" fill="var(--orange)"/><path d="M13 9l2 3M27 9l-2 3" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg><span id="gossiTip">Tipp: Stell die Aufgabe ein und probiere einen Trick.</span></div>
+  </aside>
+</main>
+<p class="hint">Entdecken: Punktfeld einstellen, dann einen Trick wählen – Gossi zerlegt die Aufgabe in leichte Teile. Blitzrunde: Aufgabe zeigen, die Klasse ruft das Ergebnis, dann „Lösung zeigen“ – mit Punktfeld und passendem Trick.</p>
+
+<script>
+(function(){
+  const $=id=>document.getElementById(id);
+  const grid=$('grid');
+  let R=6,C=8,mode='explore',trick=null,filter='schwer',task=null,count=1;
+  const fmt=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,' ');
+
+  function size(r,c){
+    const f=$('feld').getBoundingClientRect();
+    const maxW=f.width-90,maxH=Math.max(260,f.height-90);
+    const d=Math.max(12,Math.min(40,maxW/(c*1.32),maxH/(r*1.32)));
+    grid.style.setProperty('--d',d+'px');grid.style.setProperty('--g',(d*0.32)+'px');
+  }
+  function draw(r,c,cls,animate){
+    size(r,c);
+    grid.style.gridTemplateColumns='repeat('+c+',var(--d))';
+    grid.innerHTML='';
+    for(let i=0;i<r;i++)for(let k=0;k<c;k++){
+      const d=document.createElement('div');d.className='pt '+(cls?cls(i,k):'');
+      if(animate){d.classList.add('pop');d.style.animationDelay=(i*c+k)*6+'ms';}
+      grid.appendChild(d);
+    }
+    $('axTop').textContent='je '+c;$('axLeft').textContent=r+(r===1?' Reihe':' Reihen');
+  }
+  function talk(eb,say,sum){$('eyebrow').textContent=eb;$('say').innerHTML=say;$('sum').innerHTML=sum||'';}
+
+  function plain(animate){
+    trick=null;grid.style.transform='';
+    draw(R,C,null,animate);
+    talk('Punktfeld',R+' Reihen mit je '+C+' Punkten.',R+' · '+C+' = <b>'+(R*C)+'</b>');
+  }
+  function kern(n){return [1,2,5,10].includes(n);}
+  function nachbar(){
+    // nächste Kernaufgabe für die Reihenzahl
+    let base=[1,2,5,10].reduce((a,b)=>Math.abs(b-R)<Math.abs(a-R)?b:a,1);
+    if(base===R){talk('Nachbar',R+' · '+C+' ist schon eine <b>Kernaufgabe</b>. Stell eine andere Reihenzahl ein, z. B. 6, 4 oder 9.',R+' · '+C+' = <b>'+R*C+'</b>');draw(R,C,null,false);return;}
+    if(base<R){
+      draw(R,C,(i)=>i>=base?'b':'',false);
+      const extra=R-base;
+      talk('Nachbar: mehr Reihen','Die '+base+' türkisen Reihen sind leicht. Die <em>'+extra+' orange</em> Reihe'+(extra>1?'n kommen':' kommt')+' dazu.',
+        '<b>'+base+' · '+C+' = '+base*C+'</b><br><i>+ '+extra+' · '+C+' = '+extra*C+'</i><br>'+R+' · '+C+' = '+R*C);
+    }else{
+      const R2=base;
+      draw(R2,C,(i)=>i>=R?'b faded':'',false);
+      [...grid.children].forEach((d,idx)=>{if(Math.floor(idx/C)>=R){d.style.opacity=.28;}});
+      const less=R2-R;
+      talk('Nachbar: weniger Reihen',R2+' · '+C+' ist leicht. Dann nimm die <em>'+less+' blasse'+(less>1?'n Reihen':' Reihe')+'</em> wieder weg.',
+        '<b>'+R2+' · '+C+' = '+R2*C+'</b><br><i>– '+less+' · '+C+' = '+less*C+'</i><br>'+R+' · '+C+' = '+R*C);
+    }
+  }
+  function tausch(){
+    grid.style.transform='rotate(90deg) scale(.9)';
+    setTimeout(()=>{grid.style.transition='none';grid.style.transform='';const t=R;R=C;C=t;$('rVal').textContent=R;$('cVal').textContent=C;
+      draw(R,C,()=> 'm',false);void grid.offsetWidth;grid.style.transition='';
+      talk('Tauschen','Das Feld wurde nur gedreht – es sind <b>gleich viele Punkte</b>.',C+' · '+R+' = '+R+' · '+C+' = <b>'+R*C+'</b>');},620);
+  }
+  function doppel(){
+    if(R%2){talk('Verdoppeln','Verdoppeln geht, wenn die Reihenzahl <b>gerade</b> ist (2, 4, 6, 8, 10). Stell eine gerade Zahl ein.','');draw(R,C,null,false);return;}
+    const h=R/2;draw(R,C,(i)=>i>=h?'c':'',false);
+    talk('Verdoppeln','Zwei <u>gleiche Hälften</u>: oben '+h+' · '+C+', unten noch einmal.',
+      '<b>'+h+' · '+C+' = '+h*C+'</b><br><u>+ '+h+' · '+C+' = '+h*C+'</u><br>'+R+' · '+C+' = '+R*C);
+  }
+  function setRC(r,c){R=Math.max(1,Math.min(10,r));C=Math.max(1,Math.min(10,c));$('rVal').textContent=R;$('cVal').textContent=C;plain(true);}
+
+  $('rMinus').onclick=()=>setRC(R-1,C);$('rPlus').onclick=()=>setRC(R+1,C);
+  $('cMinus').onclick=()=>setRC(R,C-1);$('cPlus').onclick=()=>setRC(R,C+1);
+  $('bTausch').onclick=tausch;$('bNachbar').onclick=nachbar;$('bDoppel').onclick=doppel;
+
+  // ---------- Blitzrunde
+  const HARD=[[3,6],[3,7],[3,8],[3,9],[4,6],[4,7],[4,8],[4,9],[6,6],[6,7],[6,8],[6,9],[7,7],[7,8],[7,9],[8,8],[8,9],[9,9],[3,3],[4,4]];
+  function newTask(){
+    let a,b,z=1;
+    if(filter==='kern'){a=[1,2,5,10][Math.floor(Math.random()*4)];b=1+Math.floor(Math.random()*10);}
+    else if(filter==='schwer'){[a,b]=HARD[Math.floor(Math.random()*HARD.length)];}
+    else if(filter==='alle'){a=1+Math.floor(Math.random()*10);b=1+Math.floor(Math.random()*10);}
+    else{[a,b]=HARD.concat([[2,4],[5,6],[3,4]])[Math.floor(Math.random()*23)];z=[10,100,1000][Math.floor(Math.random()*3)];}
+    if(Math.random()<.5)[a,b]=[b,a];
+    task={a,b,z};
+    const bz=b*z;
+    $('blitzQ').innerHTML=a+' · '+fmt(bz)+' = <em>?</em>';
+    $('blitzQ').classList.remove('hidden');grid.classList.add('hidden');
+    $('axTop').textContent='';$('axLeft').textContent='';
+    talk('Blitzrunde','Wer weiß es? Ergebnis in den Chat oder laut rufen.','');
+    $('bCount').textContent=count;
+  }
+  function show(){
+    if(!task)return;const {a,b,z}=task;
+    $('blitzQ').innerHTML=a+' · '+fmt(b*z)+' = <em>'+fmt(a*b*z)+'</em>';
+    let tip='';
+    if(z>1)tip='Erst <b>'+a+' · '+b+' = '+a*b+'</b>, dann die Nullen anhängen.';
+    else if(kern(a)||kern(b))tip='Eine <b>Kernaufgabe</b> – die sitzt!';
+    else if(a===b)tip='Eine <b>Quadratzahl</b> – lohnt sich zum Auswendiglernen.';
+    else{const m=Math.max(a,b),n=Math.min(a,b);
+      if(n>=6){tip='Nachbar: <b>5 · '+m+' = '+5*m+'</b>, dann + '+(n-5)+' · '+m+'.';}
+      else if(n%2===0){tip='Verdoppeln: <b>'+(n/2)+' · '+m+' = '+(n/2)*m+'</b>, zweimal genommen.';}
+      else tip='Nachbar: <b>2 · '+m+' = '+2*m+'</b>, dann + '+(n-2)+' · '+m+'.';}
+    talk('Lösung',tip,'');
+    if(z===1){grid.classList.remove('hidden');draw(a,b,null,true);}
+  }
+  $('bShow').onclick=show;$('bNext').onclick=()=>{count++;newTask();};
+  document.querySelectorAll('#blitzOpt button').forEach(b=>b.onclick=()=>{filter=b.dataset.f;document.querySelectorAll('#blitzOpt button').forEach(x=>x.classList.toggle('on',x===b));count=1;newTask();});
+
+  function setMode(m){
+    mode=m;$('mExplore').classList.toggle('on',m==='explore');$('mBlitz').classList.toggle('on',m==='blitz');
+    $('exploreCtl').classList.toggle('hidden',m!=='explore');$('blitzCtl').classList.toggle('hidden',m!=='blitz');
+    if(m==='explore'){$('blitzQ').classList.add('hidden');grid.classList.remove('hidden');$('gossiTip').textContent='Tipp: Stell die Aufgabe ein und probiere einen Trick.';plain(true);}
+    else{$('gossiTip').textContent='Erst die Klasse antworten lassen, dann die Lösung zeigen.';newTask();}
+  }
+  $('mExplore').onclick=()=>setMode('explore');$('mBlitz').onclick=()=>setMode('blitz');
+  document.addEventListener('keydown',e=>{if(mode!=='blitz')return;if(e.key===' '||e.key==='ArrowRight'){e.preventDefault();if($('blitzQ').innerHTML.includes('?'))show();else{count++;newTask();}}});
+  window.addEventListener('resize',()=>{if(!grid.classList.contains('hidden'))size(mode==='blitz'&&task?task.a:R,mode==='blitz'&&task?task.b:C);});
+  plain(true);
+})();
+</script>
+
+<script>/* Zurueck-Knopf, nur wenn als Web-App vom Home-Bildschirm geoeffnet */(function(){try{var s=navigator.standalone||window.matchMedia('(display-mode: standalone)').matches;if(!s)return;var a=document.createElement('a');a.href='../../';a.setAttribute('aria-label','Zur Übersicht');a.textContent='‹ Übersicht';a.style.cssText='position:fixed;left:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:2147483647;padding:9px 15px;border-radius:999px;background:rgba(0,139,139,.94);color:#fff;font:600 14px/1 -apple-system,system-ui,sans-serif;text-decoration:none;box-shadow:0 2px 10px rgba(0,0,0,.25)';function add(){if(document.body&&!a.isConnected)document.body.appendChild(a)}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',add);else add();}catch(e){}})();</script>
+</body></html>

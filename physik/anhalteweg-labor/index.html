@@ -1,0 +1,649 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Anhalteweg-Labor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&family=DM+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --ground:#EEF3F2; --surface:#FFFFFF; --ink:#15302F; --muted:#5E7372; --line:#D3DFDE;
+  --teal:#0E7C7B; --deep:#0B4747; --orange:#D2552B; --soft:#E3F0EF;
+  --sky1:#F3F8F8; --sky2:#E4EFEE; --road:#56636A; --roadline:#E9EFEF; --walk:#C9D5D4;
+  --car:#0E7C7B; --glass:#D9EEEE; --far:#A9B7B7; --build:#DCE6E5;
+  --chip:#F1F6F5;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --ground:#0E1817; --surface:#132221; --ink:#E3EEED; --muted:#93AAA8; --line:#2A3D3C;
+    --teal:#3DB2AF; --deep:#7FD1CE; --orange:#F07A4F; --soft:#1A302F;
+    --sky1:#132422; --sky2:#0F1D1C; --road:#3A4548; --roadline:#8C9B9B; --walk:#2C3A3A;
+    --car:#34A6A3; --glass:#1E3B3A; --far:#3E5050; --build:#172928; --chip:#182A29;
+  }
+}
+:root[data-theme="dark"]{
+  --ground:#0E1817; --surface:#132221; --ink:#E3EEED; --muted:#93AAA8; --line:#2A3D3C;
+  --teal:#3DB2AF; --deep:#7FD1CE; --orange:#F07A4F; --soft:#1A302F;
+  --sky1:#132422; --sky2:#0F1D1C; --road:#3A4548; --roadline:#8C9B9B; --walk:#2C3A3A;
+  --car:#34A6A3; --glass:#1E3B3A; --far:#3E5050; --build:#172928; --chip:#182A29;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--ground);color:var(--ink);
+  font-family:"Quicksand",system-ui,-apple-system,"Segoe UI",sans-serif;font-weight:500;
+  padding-inline:16px;padding-block:18px}
+.frame{max-width:1180px;margin:0 auto;background:var(--surface);border:1px solid var(--line);
+  border-radius:18px;overflow:hidden}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;
+  padding:16px 22px 12px}
+.brand{display:flex;flex-direction:column;gap:2px}
+.brand small{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.brand h1{margin:0;font-size:22px;font-weight:700;letter-spacing:-.01em;text-wrap:balance}
+.seg{display:inline-flex;background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:3px}
+.seg button{font:inherit;font-weight:700;font-size:13px;border:0;background:transparent;color:var(--muted);
+  padding:7px 16px;border-radius:999px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--teal);color:#fff}
+.stage{position:relative;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+canvas{display:block;width:100%;height:auto}
+.formulas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:1px solid var(--line)}
+.formulas.msa{grid-template-columns:repeat(4,minmax(0,1fr))}
+.fx{padding:14px 18px 16px;border-right:1px solid var(--line);min-width:0}
+.fx:last-child{border-right:0}
+.fx .lab{font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--muted);margin-bottom:4px}
+.fx .words{font-size:13px;color:var(--muted);margin-bottom:6px}
+.fx .tex{font-size:15px;color:var(--ink);overflow-x:auto;overflow-y:hidden;padding-bottom:2px;min-height:34px}
+.fx .verdict{margin-top:6px;font-size:13px;font-weight:700}
+.fx.r .lab{color:var(--teal)} .fx.b .lab{color:var(--orange)}
+.conv{padding:10px 22px;font-size:13px;color:var(--muted);border-bottom:1px solid var(--line);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.conv .tex{color:var(--ink);font-size:14px}
+.controls{display:flex;flex-wrap:wrap;gap:18px 28px;padding:16px 22px 18px;align-items:flex-end}
+.ctl{display:flex;flex-direction:column;gap:7px;min-width:0}
+.ctl label,.ctl .cap{font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--muted);display:flex;justify-content:space-between;gap:14px}
+.ctl output{font-family:"DM Mono",ui-monospace,monospace;letter-spacing:0;text-transform:none;color:var(--ink);font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{font:inherit;font-weight:700;font-size:13px;border:1px solid var(--line);background:var(--chip);color:var(--ink);
+  padding:6px 11px;border-radius:9px;cursor:pointer}
+.chips button[aria-pressed="true"]{background:var(--deep);border-color:var(--deep);color:var(--surface)}
+input[type=range]{width:200px;max-width:100%;accent-color:var(--teal)}
+.actions{margin-left:auto;display:flex;gap:8px}
+.btn{font:inherit;font-weight:700;font-size:13px;border:1px solid var(--line);background:var(--surface);color:var(--ink);
+  padding:8px 14px;border-radius:10px;cursor:pointer}
+.btn.primary{background:var(--teal);border-color:var(--teal);color:#fff}
+button:focus-visible,input:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+@media (max-width:760px){
+  .formulas,.formulas.msa{grid-template-columns:1fr}
+  .fx{border-right:0;border-bottom:1px solid var(--line)}
+  .fx:last-child{border-bottom:0}
+  .actions{margin-left:0}
+  header{padding:14px 16px 10px}
+  .controls{padding:14px 16px}
+}
+</style>
+
+<div class="frame">
+  <header>
+    <div class="brand">
+      <small>GOS · MSA Physik · Mechanik</small>
+      <h1>Anhalteweg-Labor</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Niveau">
+      <button id="lvBasis" aria-pressed="true">Basis</button>
+      <button id="lvMsa" aria-pressed="false">MSA</button>
+    </div>
+  </header>
+
+  <div class="stage" id="stage"><canvas id="cv" aria-label="Simulation: Auto bremst vor einem Kind"></canvas></div>
+
+  <div class="conv" id="conv"><span>Tempo umrechnen</span><span class="tex" id="fxConv"></span></div>
+
+  <div class="formulas" id="formulas">
+    <div class="fx r"><div class="lab">Reaktionsweg</div><div class="words" id="wR">Tempo · Reaktionszeit – hier bremst noch nichts</div><div class="tex" id="fxR"></div></div>
+    <div class="fx b"><div class="lab">Bremsweg</div><div class="words" id="wB">Tempo mal Tempo, geteilt durch 2 · a</div><div class="tex" id="fxB"></div></div>
+    <div class="fx"><div class="lab">Anhalteweg</div><div class="words" id="wA">Reaktionsweg + Bremsweg</div><div class="tex" id="fxA"></div><div class="verdict" id="verdict"></div></div>
+    <div class="fx" id="colF" hidden><div class="lab">Bremskraft aufs Auto</div><div class="words">Kraft = Masse · Bremsverzögerung</div><div class="tex" id="fxF"></div></div>
+  </div>
+
+  <div class="controls">
+    <div class="ctl" id="ctlTempoChips">
+      <span class="cap">Tempo</span>
+      <div class="chips" id="tempoChips"></div>
+    </div>
+    <div class="ctl" id="ctlTempoRange" hidden>
+      <label for="tempo">Tempo <output id="oTempo"></output></label>
+      <input type="range" id="tempo" min="20" max="130" step="1" value="54">
+    </div>
+    <div class="ctl" id="ctlReakChips">
+      <span class="cap">Reaktion</span>
+      <div class="chips" id="reakChips"></div>
+    </div>
+    <div class="ctl" id="ctlReakRange" hidden>
+      <label for="reak">Reaktionszeit <output id="oReak"></output></label>
+      <input type="range" id="reak" min="0.5" max="2.5" step="0.1" value="1">
+    </div>
+    <div class="ctl">
+      <span class="cap">Straße</span>
+      <div class="chips" id="roadChips"></div>
+    </div>
+    <div class="ctl">
+      <label for="dist">Abstand zum Kind <output id="oDist"></output></label>
+      <input type="range" id="dist" min="10" max="80" step="5" value="25">
+    </div>
+    <div class="ctl" id="ctlMass" hidden>
+      <label for="mass">Masse Auto <output id="oMass"></output></label>
+      <input type="range" id="mass" min="800" max="2500" step="50" value="1200">
+    </div>
+    <div class="actions">
+      <button class="btn" id="restart">Neu starten</button>
+      <button class="btn primary" id="play">Pause</button>
+    </div>
+  </div>
+</div>
+
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['\\(', '\\)']] },
+  svg: { fontCache: 'global' },
+  startup: { typeset: false }
+};
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.js" async id="mjx"></script>
+
+<script>
+(() => {
+  // ---------------------------------------------------------------- Zustand
+  const ROADS = {
+    trocken: { a: 5,   label: 'trocken' },
+    nass:    { a: 2.5, label: 'nass' },
+    schnee:  { a: 1,   label: 'Schnee' }
+  };
+  const TEMPO_BASIS = [18, 36, 54, 72, 90];
+  const REAK_BASIS = [[1, 'aufmerksam · 1 s'], [2, 'Handy · 2 s']];
+  const S = {
+    level: 'basis', kmh: 36, tR: 1, road: 'trocken', d: 25, m: 1200,
+    t: 0, run: true, hold: 0, impact: null, ghost: null, last: null, rain: []
+  };
+  const APPROACH = 1.0;           // s Fahrt vor dem Erkennen
+
+  // ---------------------------------------------------------------- Hilfen
+  const $ = id => document.getElementById(id);
+  const nf = (x, n = 1) => x.toLocaleString('de-DE', { minimumFractionDigits: n, maximumFractionDigits: n });
+  const tx = (x, n = 1) => nf(x, n).replace(',', '{,}').replace(/\./g, '\\,');
+  const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  let C = {};
+  function readColors() {
+    ['--ink','--muted','--line','--teal','--deep','--orange','--soft','--sky1','--sky2','--road','--roadline',
+     '--walk','--car','--glass','--far','--build','--surface'].forEach(k => C[k.slice(2)] = css(k));
+  }
+
+  function phys() {
+    const v = S.kmh / 3.6, a = ROADS[S.road].a;
+    const sR = v * S.tR, tB = v / a, sB = v * v / (2 * a), sA = sR + sB;
+    let vImp = null;
+    if (sA > S.d) vImp = S.d <= sR ? v : Math.sqrt(Math.max(0, v * v - 2 * a * (S.d - sR)));
+    return { v, a, sR, sB, sA, tB, vImp };
+  }
+  function timeScale(P) {
+    const total = APPROACH + S.tR + P.tB;
+    return total > 9 ? total / 9 : 1;
+  }
+  function state(t, P) {
+    if (t < APPROACH) return { x: -P.v * (APPROACH - t), v: P.v, ph: 'fahrt' };
+    const t1 = t - APPROACH;
+    if (t1 < S.tR) return { x: P.v * t1, v: P.v, ph: 'reaktion' };
+    const tau = t1 - S.tR;
+    if (tau < P.tB) return { x: P.sR + P.v * tau - 0.5 * P.a * tau * tau, v: P.v - P.a * tau, ph: 'bremsen' };
+    return { x: P.sA, v: 0, ph: 'steht' };
+  }
+
+  // ---------------------------------------------------------------- Canvas
+  const cv = $('cv'), ctx = cv.getContext('2d');
+  let W = 800, H = 380, DPR = 1;
+  function resize() {
+    const w = $('stage').clientWidth;
+    W = w; H = Math.round(Math.max(300, Math.min(460, w * 0.42)));
+    DPR = Math.min(2, window.devicePixelRatio || 1);
+    cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+    cv.style.height = H + 'px';
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    draw();
+  }
+
+  function rr(x, y, w, h, r) {
+    ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+  }
+
+  function drawCar(xf, yg, L, braking, spin, col, alpha = 1) {
+    const h = L * 0.34;
+    ctx.save(); ctx.globalAlpha = alpha;
+    // Schatten
+    ctx.fillStyle = 'rgba(0,0,0,.16)';
+    ctx.beginPath(); ctx.ellipse(xf - L / 2, yg + 1, L * 0.52, 3.2, 0, 0, Math.PI * 2); ctx.fill();
+    // Karosserie
+    ctx.fillStyle = col;
+    rr(xf - L, yg - h * 0.72, L, h * 0.5, h * 0.18); ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(xf - L * 0.78, yg - h * 0.66);
+    ctx.lineTo(xf - L * 0.62, yg - h * 1.08);
+    ctx.quadraticCurveTo(xf - L * 0.58, yg - h * 1.14, xf - L * 0.5, yg - h * 1.14);
+    ctx.lineTo(xf - L * 0.3, yg - h * 1.14);
+    ctx.quadraticCurveTo(xf - L * 0.24, yg - h * 1.12, xf - L * 0.2, yg - h * 1.02);
+    ctx.lineTo(xf - L * 0.1, yg - h * 0.66);
+    ctx.closePath(); ctx.fill();
+    // Fenster
+    ctx.fillStyle = C.glass;
+    ctx.beginPath();
+    ctx.moveTo(xf - L * 0.71, yg - h * 0.7); ctx.lineTo(xf - L * 0.6, yg - h * 1.02);
+    ctx.lineTo(xf - L * 0.43, yg - h * 1.02); ctx.lineTo(xf - L * 0.43, yg - h * 0.7); ctx.closePath(); ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(xf - L * 0.4, yg - h * 0.7); ctx.lineTo(xf - L * 0.4, yg - h * 1.02);
+    ctx.lineTo(xf - L * 0.27, yg - h * 1.02); ctx.lineTo(xf - L * 0.17, yg - h * 0.7); ctx.closePath(); ctx.fill();
+    // Licht vorne
+    ctx.fillStyle = '#F2C14E'; rr(xf - 4, yg - h * 0.6, 3.4, 4, 1.5); ctx.fill();
+    // Bremslicht
+    if (braking) {
+      const g = ctx.createRadialGradient(xf - L + 1, yg - h * 0.55, 0, xf - L + 1, yg - h * 0.55, 16);
+      g.addColorStop(0, 'rgba(230,60,40,.75)'); g.addColorStop(1, 'rgba(230,60,40,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(xf - L + 1, yg - h * 0.55, 16, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.fillStyle = braking ? '#E5402A' : '#8C3A2B'; rr(xf - L, yg - h * 0.62, 3.4, 5, 1.5); ctx.fill();
+    // Räder
+    for (const wx of [xf - L * 0.76, xf - L * 0.22]) {
+      ctx.fillStyle = '#1D2526'; ctx.beginPath(); ctx.arc(wx, yg - h * 0.2, h * 0.24, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#C7D0D0'; ctx.beginPath(); ctx.arc(wx, yg - h * 0.2, h * 0.1, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#6B7677'; ctx.lineWidth = 1.2;
+      for (let k = 0; k < 3; k++) {
+        const an = spin + k * 2.094;
+        ctx.beginPath(); ctx.moveTo(wx, yg - h * 0.2);
+        ctx.lineTo(wx + Math.cos(an) * h * 0.18, yg - h * 0.2 + Math.sin(an) * h * 0.18); ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
+
+  function drawChild(x, yg, s, alpha, col) {
+    ctx.save(); ctx.globalAlpha = alpha; ctx.fillStyle = col; ctx.strokeStyle = col; ctx.lineCap = 'round';
+    ctx.lineWidth = 4.2 * s;
+    ctx.beginPath(); ctx.moveTo(x - 2 * s, yg - 13 * s); ctx.lineTo(x - 6 * s, yg); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x + 1 * s, yg - 13 * s); ctx.lineTo(x + 5 * s, yg - 1 * s); ctx.stroke();
+    rr(x - 5 * s, yg - 27 * s, 10 * s, 15 * s, 4 * s); ctx.fill();
+    ctx.lineWidth = 3.4 * s;
+    ctx.beginPath(); ctx.moveTo(x - 3 * s, yg - 24 * s); ctx.lineTo(x - 10 * s, yg - 17 * s); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x + 3 * s, yg - 24 * s); ctx.lineTo(x + 9 * s, yg - 29 * s); ctx.stroke();
+    ctx.beginPath(); ctx.arc(x, yg - 32 * s, 5 * s, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+
+  function niceStep(range) {
+    const raw = range / 8; const p = Math.pow(10, Math.floor(Math.log10(raw)));
+    for (const m of [1, 2, 5, 10]) if (raw <= m * p) return m * p;
+    return 10 * p;
+  }
+
+  function draw() {
+    if (!C.ink) readColors();
+    const P = phys();
+    const k = timeScale(P);
+    const st = state(S.t, P);
+    ctx.clearRect(0, 0, W, H);
+
+    // ---- Kamera
+    const padL = 64, padR = 40;
+    const approach = P.v * APPROACH;
+    const xmin = -approach - 3, xmax = Math.max(S.d, P.sA, S.ghost ? S.ghost.sA : 0) * 1.06 + 4;
+    const sc = (W - padL - padR) / (xmax - xmin);
+    const X = m => padL + (m - xmin) * sc;
+
+    // ---- Himmel und Hintergrund
+    const roadTop = H * 0.50, roadH = H * 0.17, roadBot = roadTop + roadH;
+    const g = ctx.createLinearGradient(0, 0, 0, roadTop);
+    g.addColorStop(0, C.sky1); g.addColorStop(1, C.sky2);
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, roadTop);
+    // Schulgebäude, Bäume (ruhige Silhouetten)
+    ctx.fillStyle = C.build;
+    const bx = W * 0.58, bw = W * 0.30, bh = roadTop * 0.42;
+    ctx.fillRect(bx, roadTop - 14 - bh, bw, bh);
+    ctx.beginPath(); ctx.moveTo(bx - 8, roadTop - 14 - bh); ctx.lineTo(bx + bw / 2, roadTop - 14 - bh - 22); ctx.lineTo(bx + bw + 8, roadTop - 14 - bh); ctx.fill();
+    ctx.fillStyle = C.sky1;
+    for (let i = 0; i < 6; i++) for (let j = 0; j < 2; j++)
+      ctx.fillRect(bx + 14 + i * (bw - 28) / 6, roadTop - 14 - bh + 14 + j * bh * 0.42, (bw - 28) / 6 - 10, bh * 0.22);
+    ctx.fillStyle = C.build;
+    for (const tx0 of [W * 0.14, W * 0.24, W * 0.92]) {
+      ctx.beginPath(); ctx.arc(tx0, roadTop - 44, 20, 0, Math.PI * 2); ctx.fill();
+      ctx.fillRect(tx0 - 2.5, roadTop - 30, 5, 18);
+    }
+    // Gehweg
+    ctx.fillStyle = C.walk; ctx.fillRect(0, roadTop - 14, W, 14);
+    // Straße
+    ctx.fillStyle = C.road; ctx.fillRect(0, roadTop, W, roadH);
+    if (S.road === 'nass') {
+      ctx.fillStyle = 'rgba(160,200,215,.14)'; ctx.fillRect(0, roadTop, W, roadH);
+    } else if (S.road === 'schnee') {
+      ctx.fillStyle = 'rgba(240,248,250,.35)'; ctx.fillRect(0, roadTop, W, roadH);
+    }
+    ctx.strokeStyle = C.roadline; ctx.lineWidth = 2; ctx.setLineDash([16, 14]);
+    ctx.beginPath(); ctx.moveTo(0, roadTop + roadH * 0.38); ctx.lineTo(W, roadTop + roadH * 0.38); ctx.stroke();
+    ctx.setLineDash([]);
+
+    const yFar = roadTop + roadH * 0.30, yNear = roadTop + roadH * 0.86;
+    const Lcar = Math.max(58, Math.min(92, W * 0.075));
+    // parkende Autos (Gegenseite) links und rechts vom Kind
+    const xc = X(S.d);
+    drawCar(xc - 18, yFar, Lcar * 0.72, false, 0, C.far, 0.9);
+    drawCar(xc + Lcar * 0.9, yFar, Lcar * 0.72, false, 0, C.far, 0.9);
+
+    // Bremsspuren
+    if (st.ph === 'bremsen' || st.ph === 'steht') {
+      const x0 = X(P.sR), x1 = X(st.x);
+      ctx.strokeStyle = 'rgba(20,20,20,.35)'; ctx.lineWidth = 3;
+      for (const dx of [-Lcar * 0.76, -Lcar * 0.22]) {
+        ctx.beginPath(); ctx.moveTo(x0 + dx, yNear - 1); ctx.lineTo(x1 + dx, yNear - 1); ctx.stroke();
+      }
+    }
+
+    // Kind und Ball
+    const hit = S.impact !== null;
+    drawChild(xc + 4, yNear, Math.max(0.9, H / 400), hit ? 0.28 : 1, C.deep);
+    if (!hit) { ctx.fillStyle = C.orange; ctx.beginPath(); ctx.arc(xc - 16, yNear - 5, 5, 0, Math.PI * 2); ctx.fill(); }
+
+    // Gefahrenpunkt
+    const xg = X(0);
+    ctx.strokeStyle = C.line; ctx.lineWidth = 1; ctx.setLineDash([3, 4]);
+    ctx.beginPath(); ctx.moveTo(xg, roadTop - 40); ctx.lineTo(xg, roadBot + 12); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = C.muted; ctx.font = `600 11px Quicksand, sans-serif`; ctx.textAlign = 'center';
+    ctx.fillText('Kind gesehen', xg, roadTop - 46);
+
+    // Auto
+    const spin = st.x / 0.35;
+    drawCar(X(st.x), yNear, Lcar, st.ph === 'bremsen', spin, C.car);
+
+    // Aufprall-Markierung
+    if (hit) {
+      ctx.strokeStyle = C.orange; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(xc + 4, yNear - 18, 22, 0, Math.PI * 2); ctx.stroke();
+    }
+
+    // Wetter
+    if (S.road === 'nass') {
+      ctx.strokeStyle = 'rgba(120,160,175,.45)'; ctx.lineWidth = 1;
+      for (const r of S.rain) { ctx.beginPath(); ctx.moveTo(r.x * W, r.y * H); ctx.lineTo(r.x * W - 3, r.y * H + 10); ctx.stroke(); }
+    } else if (S.road === 'schnee') {
+      ctx.fillStyle = 'rgba(255,255,255,.85)';
+      for (const r of S.rain) { ctx.beginPath(); ctx.arc(r.x * W, r.y * H, 1.8, 0, Math.PI * 2); ctx.fill(); }
+    }
+
+    // ---- Messband
+    const yb = roadBot + 26, bh2 = 12;
+    const step = niceStep(xmax - xmin);
+    ctx.strokeStyle = C.line; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(X(0), yb + bh2 + 8); ctx.lineTo(X(xmax - 2), yb + bh2 + 8); ctx.stroke();
+    ctx.fillStyle = C.muted; ctx.font = `500 11px "DM Mono", monospace`; ctx.textAlign = 'center';
+    for (let m = 0; m <= xmax - 2; m += step) {
+      ctx.beginPath(); ctx.moveTo(X(m), yb + bh2 + 8); ctx.lineTo(X(m), yb + bh2 + 13); ctx.stroke();
+      ctx.fillText(nf(m, 0), X(m), yb + bh2 + 26);
+    }
+    ctx.textAlign = 'left'; ctx.fillText('m', X(xmax - 2) + 6, yb + bh2 + 26);
+    const cur = Math.max(0, st.x);
+    const rEnd = Math.min(cur, P.sR);
+    if (rEnd > 0) { ctx.fillStyle = C.teal; rr(X(0), yb, X(rEnd) - X(0), bh2, 3); ctx.fill(); }
+    if (cur > P.sR) { ctx.fillStyle = C.orange; rr(X(P.sR), yb, X(cur) - X(P.sR), bh2, 3); ctx.fill(); }
+    // Kind-Linie
+    ctx.strokeStyle = C.deep; ctx.lineWidth = 1.4; ctx.setLineDash([4, 3]);
+    ctx.beginPath(); ctx.moveTo(xc, roadBot + 4); ctx.lineTo(xc, yb + bh2 + 8); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = C.deep; ctx.font = `700 11px Quicksand, sans-serif`; ctx.textAlign = 'center';
+    ctx.fillText('Kind · ' + nf(S.d, 0) + ' m', xc, yb - 5);
+    // Bandbeschriftung nach Abschluss der Phasen
+    ctx.font = `700 12px Quicksand, sans-serif`;
+    if (cur >= P.sR && X(P.sR) - X(0) > 70) {
+      ctx.fillStyle = C.teal; ctx.textAlign = 'center';
+      ctx.fillText('Reaktionsweg ' + nf(P.sR) + ' m', (X(0) + X(P.sR)) / 2, yb + bh2 + 42);
+    }
+    if (st.ph === 'steht' && X(P.sA) - X(P.sR) > 70) {
+      ctx.fillStyle = C.orange; ctx.textAlign = 'center';
+      ctx.fillText('Bremsweg ' + nf(P.sB) + ' m', (X(P.sR) + X(P.sA)) / 2, yb + bh2 + 42);
+    }
+    // Geist des letzten Versuchs
+    if (S.ghost) {
+      const gx = X(S.ghost.sA);
+      ctx.strokeStyle = C.muted; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(gx, yb - 4); ctx.lineTo(gx, yb + bh2 + 4); ctx.stroke();
+      ctx.fillStyle = C.muted; ctx.font = `600 11px Quicksand, sans-serif`; ctx.textAlign = gx > W - 120 ? 'right' : 'left';
+      let t = 'vorher ' + S.ghost.kmh + ' km/h: ' + nf(S.ghost.sA) + ' m';
+      if (S.ghost.a === P.a && S.ghost.sB > 0) t += '  ·  Bremsweg jetzt ×' + nf(P.sB / S.ghost.sB);
+      ctx.fillText(t, gx + (ctx.textAlign === 'left' ? 6 : -6), yb + bh2 + 58);
+    }
+
+    // ---- Anzeige oben links
+    ctx.textAlign = 'left';
+    ctx.fillStyle = C.ink; ctx.font = `500 30px "DM Mono", monospace`;
+    ctx.fillText(nf(st.v * 3.6, 0), 22, 44);
+    const wNum = ctx.measureText(nf(st.v * 3.6, 0)).width;
+    ctx.font = `600 13px Quicksand, sans-serif`; ctx.fillStyle = C.muted;
+    ctx.fillText('km/h', 28 + wNum, 44);
+    const phTxt = { fahrt: 'fährt', reaktion: 'Schrecksekunde – bremst noch nicht', bremsen: 'bremst', steht: 'steht' }[st.ph];
+    ctx.fillStyle = st.ph === 'reaktion' ? C.teal : st.ph === 'bremsen' ? C.orange : C.muted;
+    ctx.font = `700 12px Quicksand, sans-serif`;
+    ctx.fillText(phTxt.toUpperCase(), 22, 64);
+    if (k > 1) { ctx.fillStyle = C.muted; ctx.font = `600 11px Quicksand, sans-serif`; ctx.fillText('Zeitraffer ×' + nf(k, 1), 22, 82); }
+
+    // ---- Ergebnis
+    if (st.ph === 'steht' || hit) {
+      ctx.textAlign = 'center';
+      const tx0 = Math.min(Math.max(W * 0.5, 180), W - 180);
+      let txt, col;
+      if (P.vImp === null) { txt = 'Steht ' + nf(S.d - P.sA) + ' m vor dem Kind'; col = C.teal; }
+      else { txt = P.vImp >= P.v - 1e-9 ? 'Erreicht das Kind ungebremst mit ' + nf(P.vImp * 3.6, 0) + ' km/h'
+                                         : 'Erreicht das Kind noch mit ' + nf(P.vImp * 3.6, 0) + ' km/h'; col = C.orange; }
+      if (st.ph === 'steht' || hit) {
+        ctx.font = `700 15px Quicksand, sans-serif`;
+        const w = ctx.measureText(txt).width + 28;
+        ctx.fillStyle = C.surface; ctx.globalAlpha = 0.94; rr(tx0 - w / 2, 18, w, 32, 9); ctx.fill(); ctx.globalAlpha = 1;
+        ctx.strokeStyle = col; ctx.lineWidth = 1.4; rr(tx0 - w / 2, 18, w, 32, 9); ctx.stroke();
+        ctx.fillStyle = col; ctx.fillText(txt, tx0, 39);
+      }
+    }
+
+    // ---- v-t-Diagramm (MSA)
+    if (S.level === 'msa') drawVt(P, st);
+  }
+
+  function drawVt(P, st) {
+    const w = Math.min(270, W * 0.30), h = Math.min(128, H * 0.30);
+    const x0 = W - w - 18, y0 = 70;
+    if (W < 560) return;
+    ctx.fillStyle = C.surface; ctx.globalAlpha = 0.92; rr(x0 - 10, y0 - 24, w + 20, h + 46, 10); ctx.fill(); ctx.globalAlpha = 1;
+    ctx.strokeStyle = C.line; ctx.lineWidth = 1; rr(x0 - 10, y0 - 24, w + 20, h + 46, 10); ctx.stroke();
+    const tMax = (S.tR + P.tB) * 1.08, vMax = P.v * 1.15;
+    const px = t => x0 + 24 + t / tMax * (w - 34), py = v => y0 + h - v / vMax * h;
+    // Flächen
+    ctx.fillStyle = C.teal; ctx.globalAlpha = 0.18;
+    ctx.fillRect(px(0), py(P.v), px(S.tR) - px(0), py(0) - py(P.v));
+    ctx.fillStyle = C.orange;
+    ctx.beginPath(); ctx.moveTo(px(S.tR), py(0)); ctx.lineTo(px(S.tR), py(P.v)); ctx.lineTo(px(S.tR + P.tB), py(0)); ctx.fill();
+    ctx.globalAlpha = 1;
+    // Achsen
+    ctx.strokeStyle = C.muted; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(px(0), y0 - 6); ctx.lineTo(px(0), py(0)); ctx.lineTo(x0 + w, py(0)); ctx.stroke();
+    // Kurve
+    ctx.strokeStyle = C.ink; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(px(0), py(P.v)); ctx.lineTo(px(S.tR), py(P.v)); ctx.lineTo(px(S.tR + P.tB), py(0)); ctx.stroke();
+    // Cursor
+    const tc = Math.max(0, S.t - APPROACH);
+    if (S.t >= APPROACH) {
+      ctx.fillStyle = st.ph === 'reaktion' ? C.teal : C.orange;
+      ctx.beginPath(); ctx.arc(px(Math.min(tc, S.tR + P.tB)), py(st.v), 4, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.fillStyle = C.muted; ctx.font = `600 10px Quicksand, sans-serif`; ctx.textAlign = 'left';
+    ctx.fillText('v in m/s', x0 - 2, y0 - 10);
+    ctx.textAlign = 'right'; ctx.fillText('t in s', x0 + w, py(0) + 28);
+    ctx.font = `500 10px "DM Mono", monospace`; ctx.textAlign = 'right';
+    ctx.fillText(nf(P.v), px(0) - 4, py(P.v) + 3);
+    ctx.textAlign = 'center'; ctx.fillText(nf(S.tR), px(S.tR), py(0) + 14);
+    ctx.fillText(nf(S.tR + P.tB), px(S.tR + P.tB), py(0) + 14);
+    ctx.font = `700 11px Quicksand, sans-serif`;
+    if (px(S.tR) - px(0) > 22) { ctx.fillStyle = C.teal; ctx.fillText('s', (px(0) + px(S.tR)) / 2 - 3, py(P.v / 2) + 4);
+      ctx.font = `700 8px Quicksand, sans-serif`; ctx.fillText('R', (px(0) + px(S.tR)) / 2 + 4, py(P.v / 2) + 7); }
+    ctx.font = `700 11px Quicksand, sans-serif`; ctx.fillStyle = C.orange;
+    ctx.fillText('s', px(S.tR) + (px(S.tR + P.tB) - px(S.tR)) * 0.3 - 3, py(P.v * 0.33) + 4);
+    ctx.font = `700 8px Quicksand, sans-serif`;
+    ctx.fillText('B', px(S.tR) + (px(S.tR + P.tB) - px(S.tR)) * 0.3 + 4, py(P.v * 0.33) + 7);
+  }
+
+  // ---------------------------------------------------------------- Formeln
+  let mjReady = false;
+  function setTex(el, tex, plain) {
+    if (mjReady) {
+      el.innerHTML = '\\(' + tex + '\\)';
+      MathJax.typesetClear([el]);
+      MathJax.typesetPromise([el]).catch(() => { el.textContent = plain; });
+    } else el.textContent = plain;
+  }
+  function updateFormulas() {
+    const P = phys(), msa = S.level === 'msa';
+    const u = '\\,\\tfrac{\\text{m}}{\\text{s}}', u2 = '\\,\\tfrac{\\text{m}}{\\text{s}^2}';
+    const n = msa ? 1 : 1;
+    setTex($('fxConv'), `${S.kmh}\\,\\tfrac{\\text{km}}{\\text{h}} : 3{,}6 = ${tx(P.v, msa ? 2 : 1)}${u}`,
+      `${S.kmh} km/h : 3,6 = ${nf(P.v, msa ? 2 : 1)} m/s`);
+    const a = P.a;
+    if (!msa) {
+      setTex($('fxR'), `s_R = ${tx(P.v)}${u} \\cdot ${tx(S.tR, 0)}\\,\\text{s} = ${tx(P.sR)}\\,\\text{m}`,
+        `${nf(P.v)} m/s · ${S.tR} s = ${nf(P.sR)} m`);
+      setTex($('fxB'), `s_B = \\frac{${tx(P.v)} \\cdot ${tx(P.v)}}{2 \\cdot ${tx(a, a % 1 ? 1 : 0)}} = ${tx(P.sB)}\\,\\text{m}`,
+        `${nf(P.v)} · ${nf(P.v)} : (2 · ${nf(a, a % 1 ? 1 : 0)}) = ${nf(P.sB)} m`);
+      setTex($('fxA'), `${tx(P.sR)}\\,\\text{m} + ${tx(P.sB)}\\,\\text{m} = ${tx(P.sA)}\\,\\text{m}`,
+        `${nf(P.sR)} m + ${nf(P.sB)} m = ${nf(P.sA)} m`);
+    } else {
+      setTex($('fxR'), `s_R = v \\cdot t_R = ${tx(P.v, 2)}${u} \\cdot ${tx(S.tR)}\\,\\text{s} = ${tx(P.sR)}\\,\\text{m}`,
+        `s_R = v · t_R = ${nf(P.sR)} m`);
+      setTex($('fxB'), `s_B = \\frac{v^2}{2a} = \\frac{(${tx(P.v, 2)}\\,\\text{m/s})^2}{2 \\cdot ${tx(a, a % 1 ? 1 : 0)}\\,\\text{m/s}^2} = ${tx(P.sB)}\\,\\text{m}`,
+        `s_B = v²/(2a) = ${nf(P.sB)} m`);
+      let tA = `s = s_R + s_B = ${tx(P.sA)}\\,\\text{m}`;
+      if (P.vImp !== null && S.d > P.sR)
+        tA += `\\\\[4pt] v_{\\text{Kind}} = \\sqrt{v^2 - 2a\\,(d - s_R)} = ${tx(P.vImp)}${u}`;
+      setTex($('fxA'), msa && P.vImp !== null && S.d > P.sR ? `\\begin{gathered}${tA}\\end{gathered}` : tA,
+        `s = ${nf(P.sA)} m`);
+      setTex($('fxF'), `F = m \\cdot a = ${S.m.toLocaleString('de-DE').replace('.', '\\,')}\\,\\text{kg} \\cdot ${tx(a, a % 1 ? 1 : 0)}${u2} = ${Math.round(S.m * a).toLocaleString('de-DE').replace('.', '\\,')}\\,\\text{N}`,
+        `F = ${S.m} kg · ${nf(a, 1)} m/s² = ${Math.round(S.m * a)} N`);
+    }
+    const vd = $('verdict');
+    if (P.vImp === null) { vd.textContent = `Das Kind ist ${nf(S.d, 0)} m entfernt – es bleiben ${nf(S.d - P.sA)} m.`; vd.style.color = 'var(--teal)'; }
+    else { vd.textContent = `Das Kind ist ${nf(S.d, 0)} m entfernt – es fehlen ${nf(P.sA - S.d)} m.`; vd.style.color = 'var(--orange)'; }
+    $('wR').textContent = msa ? 'gleichförmige Bewegung während der Reaktionszeit' : 'Tempo · Reaktionszeit – hier bremst noch nichts';
+    $('wB').textContent = msa ? 'gleichmäßig verzögerte Bewegung bis v = 0' : 'Tempo mal Tempo, geteilt durch 2 · a';
+    $('wA').textContent = msa ? 'Vergleich mit dem Abstand d zum Kind' : 'Reaktionsweg + Bremsweg';
+  }
+  let fxTimer = null;
+  const scheduleFx = () => { clearTimeout(fxTimer); fxTimer = setTimeout(updateFormulas, 90); };
+
+  // ---------------------------------------------------------------- Steuerung
+  function softReset(keepGhost = true) {
+    if (keepGhost && S.last) S.ghost = S.last;
+    S.t = 0; S.hold = 0; S.impact = null;
+    scheduleFx();
+  }
+  function snapshot() {
+    const P = phys();
+    return { kmh: S.kmh, sA: P.sA, sB: P.sB, a: P.a };
+  }
+  function changed(fn) { S.last = snapshot(); fn(); softReset(true); }
+
+  function chipRow(el, items, get, set) {
+    el.innerHTML = '';
+    items.forEach(([val, lab]) => {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = lab;
+      b.setAttribute('aria-pressed', String(get() === val));
+      b.addEventListener('click', () => { if (get() === val) return; changed(() => set(val)); syncUI(); });
+      el.appendChild(b);
+    });
+  }
+  function syncUI() {
+    const msa = S.level === 'msa';
+    $('lvBasis').setAttribute('aria-pressed', String(!msa));
+    $('lvMsa').setAttribute('aria-pressed', String(msa));
+    $('ctlTempoChips').hidden = msa; $('ctlTempoRange').hidden = !msa;
+    $('ctlReakChips').hidden = msa; $('ctlReakRange').hidden = !msa;
+    $('ctlMass').hidden = !msa; $('colF').hidden = !msa;
+    $('formulas').classList.toggle('msa', msa);
+    chipRow($('tempoChips'), TEMPO_BASIS.map(v => [v, v + ' km/h']), () => S.kmh, v => S.kmh = v);
+    chipRow($('reakChips'), REAK_BASIS, () => S.tR, v => S.tR = v);
+    chipRow($('roadChips'), Object.entries(ROADS).map(([k, r]) => [k, msa ? `${r.label} · a = ${nf(r.a, r.a % 1 ? 1 : 0)}` : r.label]),
+      () => S.road, v => S.road = v);
+    $('tempo').value = S.kmh; $('oTempo').textContent = S.kmh + ' km/h';
+    $('reak').value = S.tR; $('oReak').textContent = nf(S.tR) + ' s';
+    $('dist').step = msa ? 1 : 5; $('dist').value = S.d; $('oDist').textContent = S.d + ' m';
+    $('mass').value = S.m; $('oMass').textContent = S.m.toLocaleString('de-DE') + ' kg';
+    $('play').textContent = S.run ? 'Pause' : 'Weiter';
+  }
+  function setLevel(lv) {
+    if (S.level === lv) return;
+    S.level = lv;
+    if (lv === 'basis') {
+      S.kmh = TEMPO_BASIS.reduce((b, v) => Math.abs(v - S.kmh) < Math.abs(b - S.kmh) ? v : b, TEMPO_BASIS[0]);
+      S.tR = S.tR >= 1.5 ? 2 : 1; S.d = Math.round(S.d / 5) * 5;
+    }
+    S.ghost = null; S.last = null;
+    syncUI(); softReset(false);
+  }
+  $('lvBasis').addEventListener('click', () => setLevel('basis'));
+  $('lvMsa').addEventListener('click', () => setLevel('msa'));
+  $('tempo').addEventListener('input', e => { S.kmh = +e.target.value; $('oTempo').textContent = S.kmh + ' km/h'; softReset(false); });
+  $('tempo').addEventListener('pointerdown', () => { S.last = snapshot(); });
+  $('tempo').addEventListener('change', () => { S.ghost = S.last; });
+  $('reak').addEventListener('input', e => { S.tR = +e.target.value; $('oReak').textContent = nf(S.tR) + ' s'; softReset(false); });
+  $('dist').addEventListener('input', e => { S.d = +e.target.value; $('oDist').textContent = S.d + ' m'; softReset(false); });
+  $('mass').addEventListener('input', e => { S.m = +e.target.value; $('oMass').textContent = S.m.toLocaleString('de-DE') + ' kg'; scheduleFx(); });
+  $('restart').addEventListener('click', () => { S.ghost = null; S.last = null; softReset(false); S.run = true; syncUI(); });
+  $('play').addEventListener('click', () => { S.run = !S.run; syncUI(); });
+
+  // ---------------------------------------------------------------- Schleife
+  for (let i = 0; i < 70; i++) S.rain.push({ x: Math.random(), y: Math.random() * 0.66 });
+  let tPrev = performance.now();
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function frame(now) {
+    const dt = Math.min(0.05, (now - tPrev) / 1000); tPrev = now;
+    if (S.run) {
+      const P = phys(), k = timeScale(P);
+      if (S.hold > 0) {
+        S.hold -= dt; if (S.hold <= 0) { S.t = 0; S.impact = null; }
+      } else {
+        const tEnd = APPROACH + S.tR + P.tB;
+        const tPrevSim = S.t;
+        S.t += dt * k;
+        if (S.impact === null && P.vImp !== null) {
+          const a = state(tPrevSim, P).x, b = state(S.t, P).x;
+          if (a < S.d && b >= S.d) S.impact = P.vImp;
+        }
+        if (S.t >= tEnd) { S.t = tEnd; S.hold = 2.6; }
+      }
+      if (!reduce) for (const r of S.rain) {
+        r.y += dt * (S.road === 'schnee' ? 0.08 : 0.9); r.x -= dt * (S.road === 'schnee' ? 0.01 : 0.12);
+        if (r.y > 0.68) { r.y = 0; r.x = Math.random() * 1.1; }
+        if (r.x < 0) r.x += 1;
+      }
+    }
+    draw();
+    requestAnimationFrame(frame);
+  }
+
+  // Theme-Wechsel
+  const mq = window.matchMedia('(prefers-color-scheme: dark)');
+  const retheme = () => { readColors(); draw(); };
+  mq.addEventListener ? mq.addEventListener('change', retheme) : mq.addListener(retheme);
+  new MutationObserver(retheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+  // MathJax
+  const mj = document.getElementById('mjx');
+  const onMj = () => {
+    if (window.MathJax && MathJax.startup && MathJax.startup.promise)
+      MathJax.startup.promise.then(() => { mjReady = true; updateFormulas(); });
+  };
+  if (window.MathJax && MathJax.typesetPromise) onMj(); else mj.addEventListener('load', onMj);
+
+  new ResizeObserver(resize).observe($('stage'));
+  document.fonts && document.fonts.ready.then(() => draw());
+  readColors(); syncUI(); updateFormulas(); resize();
+  requestAnimationFrame(frame);
+})();
+</script>
+
+<script>/* Zurueck-Knopf, nur wenn als Web-App vom Home-Bildschirm geoeffnet */(function(){try{var s=navigator.standalone||window.matchMedia('(display-mode: standalone)').matches;if(!s)return;var a=document.createElement('a');a.href='../../';a.setAttribute('aria-label','Zur Übersicht');a.textContent='‹ Übersicht';a.style.cssText='position:fixed;left:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:2147483647;padding:9px 15px;border-radius:999px;background:rgba(0,139,139,.94);color:#fff;font:600 14px/1 -apple-system,system-ui,sans-serif;text-decoration:none;box-shadow:0 2px 10px rgba(0,0,0,.25)';function add(){if(document.body&&!a.isConnected)document.body.appendChild(a)}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',add);else add();}catch(e){}})();</script>
+</body></html>

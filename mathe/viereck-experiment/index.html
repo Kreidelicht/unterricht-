@@ -1,0 +1,583 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Das Viereck-Experiment</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&family=Caveat:wght@600;700&display=swap">
+<style>
+/* Layout: der Tisch ist die Bühne – links das Papierviereck, rechts Notizblock und Zielpunkt für den Vollkreis; schmale Kopfzeile, Werkzeugleiste unten */
+:root {
+  --desk: #E4ECEB;
+  --ink: #23302F;
+  --ink-soft: #5C6B6A;
+  --teal: #008B8B;
+  --teal-deep: #0B4747;
+  --orange: #E8734A;
+  --gold: #EDB021;
+  --paper: #FFFFFF;
+  --chip: #F4F8F8;
+  --font-ui: "Quicksand", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  color-scheme: light;
+}
+html, body { height: 100%; }
+body { margin: 0; background: var(--desk); color: var(--ink); font-family: var(--font-ui); -webkit-font-smoothing: antialiased; }
+.app { height: 100%; display: flex; flex-direction: column; padding-inline: clamp(12px, 1.6vw, 28px); padding-block: 10px 12px; box-sizing: border-box; gap: 6px; }
+header { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.title { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+.eyebrow { font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--teal); }
+h1 { margin: 0; font-weight: 700; font-size: clamp(20px, 2vw, 28px); }
+.hint { font-size: clamp(15px, 1.35vw, 19px); color: var(--teal-deep); font-weight: 700; min-height: 1.3em; }
+.stage { position: relative; flex: 1; min-height: 300px; }
+canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+.bar { display: flex; align-items: center; justify-content: center; gap: 10px 18px; flex-wrap: wrap; }
+.group { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.label { font-size: 13px; font-weight: 700; color: var(--ink-soft); letter-spacing: .06em; text-transform: uppercase; margin-right: 2px; }
+button {
+  font-family: var(--font-ui); font-weight: 700; font-size: 16px;
+  border: 2px solid var(--teal); background: var(--paper); color: var(--teal-deep);
+  padding: 9px 18px; border-radius: 999px; cursor: pointer; transition: background .2s, color .2s, transform .1s;
+}
+button:hover { background: var(--chip); }
+button:active { transform: translateY(1px); }
+button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+button.primary { background: var(--orange); border-color: var(--orange); color: var(--paper); font-size: 18px; padding: 11px 26px; min-width: 190px; }
+button.primary:hover { background: #D9623A; }
+button.chip { font-size: 14px; padding: 7px 13px; border-width: 1.5px; }
+.seg { display: inline-flex; border: 2px solid var(--teal-deep); border-radius: 999px; overflow: hidden; }
+.seg button { border: 0; border-radius: 0; padding: 9px 18px; }
+.seg button[aria-pressed="true"], button.chip[aria-pressed="true"] { background: var(--teal-deep); color: var(--paper); border-color: var(--teal-deep); }
+button:disabled { opacity: .4; cursor: default; }
+@media (max-width: 700px) { button.primary { min-width: 0; } .label { display: none; } }
+</style>
+
+<div class="app">
+  <header>
+    <div class="title">
+      <div class="eyebrow">GOS · Mathe 7</div>
+      <h1>Das Viereck-Experiment</h1>
+    </div>
+    <div class="hint" id="hint" aria-live="polite"></div>
+  </header>
+  <div class="stage" id="stage"><canvas id="cv" aria-label="Papierviereck auf einem Tisch. Die vier Ecken werden abgerissen und um einen Punkt zu einem vollen Kreis zusammengelegt."></canvas></div>
+  <div class="bar">
+    <div class="seg" role="group" aria-label="Modus">
+      <button id="mExp" aria-pressed="true">Experiment</button>
+      <button id="mRat" aria-pressed="false">Rätsel</button>
+    </div>
+    <button class="primary" id="btnMain">Ecken abreißen</button>
+    <button class="chip" id="btnDiag" aria-pressed="false">Diagonale</button>
+    <div class="group" id="presets">
+      <span class="label">Viereck</span>
+      <button class="chip" data-p="rechteck">Rechteck</button>
+      <button class="chip" data-p="trapez">Trapez</button>
+      <button class="chip" data-p="parallel">Parallelogramm</button>
+      <button class="chip" data-p="drachen">Drachen</button>
+      <button class="chip" data-p="zufall">zufällig</button>
+    </div>
+    <div class="group">
+      <button class="chip" id="btnVals" aria-pressed="false">Winkel anzeigen</button>
+      <button class="chip" id="btnClear">Block leeren</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  // ---------- Bühne ----------
+  const W = 1600, H = 860;
+  const BOX = { x: 60, y: 60, w: 880, h: 730 };          // Bereich des Vierecks
+  const CIRC = { x: 1290, y: 585 };                       // Zielpunkt für den Vollkreis
+  const PAD = { x: 1060, y: 26, w: 460, h: 300, rot: -0.022 };
+  const N = 4;
+  const COLORS = ['#008B8B', '#E8734A', '#EDB021', '#5E6FA8'];
+  const DEEP = ['#00605F', '#B8461F', '#9A6C00', '#3F4F86'];
+  const GREEK = ['α', 'β', 'γ', 'δ'];
+  const NAMES = 'ABCD';
+  const UI = 'Quicksand, "Avenir Next", system-ui, sans-serif';
+  const HAND = 'Caveat, "Bradley Hand", "Segoe Print", cursive';
+
+  const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+  const stage = document.getElementById('stage'), hint = document.getElementById('hint');
+  const btnMain = document.getElementById('btnMain'), btnVals = document.getElementById('btnVals');
+  const btnClear = document.getElementById('btnClear'), btnDiag = document.getElementById('btnDiag');
+  const mExp = document.getElementById('mExp'), mRat = document.getElementById('mRat');
+  const presetBtns = [...document.querySelectorAll('#presets button')];
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const DUR = reduce ? 1 : 1500, GAP = reduce ? 0 : 450, TOTAL = reduce ? 20 : 1500 + 3 * 450 + 120;
+
+  let V = [];
+  let mode = 'exp';              // exp | rat
+  let state = 'intact';          // intact | tearing | done | returning
+  let showVals = false, diag = false, diagT0 = 0;
+  let t0 = 0, drag = -1, hover = -1, morph = null, noiseSeed = 11;
+  let hidden = 3, fixedVals = null, log = [], afterReturn = null;
+
+  // ---------- Mathe ----------
+  const dist = (a, b) => Math.hypot(b.x - a.x, b.y - a.y);
+  const ang = (a, b) => Math.atan2(b.y - a.y, b.x - a.x);
+  const norm = a => { while (a <= -Math.PI) a += 2 * Math.PI; while (a > Math.PI) a -= 2 * Math.PI; return a; };
+  const deg = r => r * 180 / Math.PI, rad = d => d * Math.PI / 180;
+  const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const rng = seed => { let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; };
+
+  // Viereck aus Innenwinkeln (gegen den Uhrzeigersinn, Grundseite unten), ausgewogene Seitenlängen
+  function quadFromAngles(w) {
+    const [a, b, g, d] = w;
+    const dirs = [0, 180 - b, 360 - b - g, 540 - b - g - d].map(rad);
+    const u = dirs.map(x => [Math.cos(x), Math.sin(x)]);
+    let best = null;
+    for (let s1 = 0.45; s1 < 1.65; s1 += 0.025) {
+      const rx = -(u[0][0] + s1 * u[1][0]), ry = -(u[0][1] + s1 * u[1][1]);
+      const det = u[2][0] * u[3][1] - u[3][0] * u[2][1];
+      if (Math.abs(det) < 1e-9) continue;
+      const s2 = (rx * u[3][1] - u[3][0] * ry) / det, s3 = (u[2][0] * ry - rx * u[2][1]) / det;
+      if (s2 <= .3 || s3 <= .3) continue;
+      const L = [1, s1, s2, s3], score = Math.max(...L) / Math.min(...L);
+      if (!best || score < best[0]) best = [score, L];
+    }
+    const L = best[1], P = [[0, 0]];
+    for (let k = 0; k < 3; k++) P.push([P[k][0] + L[k] * u[k][0], P[k][1] + L[k] * u[k][1]]);
+    return P;
+  }
+
+  function fit(P) {
+    // mathematische Koordinaten (y nach oben) -> Bühne, so groß wie möglich
+    const xs = P.map(p => p[0]), ys = P.map(p => p[1]);
+    const w = Math.max(...xs) - Math.min(...xs), h = Math.max(...ys) - Math.min(...ys);
+    const s = Math.min((BOX.w - 90) / w, (BOX.h - 110) / h);
+    const cx = BOX.x + BOX.w / 2 - (Math.max(...xs) + Math.min(...xs)) / 2 * s;
+    const cy = BOX.y + BOX.h / 2 + (Math.max(...ys) + Math.min(...ys)) / 2 * s;
+    return P.map(p => ({ x: cx + p[0] * s, y: cy - p[1] * s }));
+  }
+
+  function geometry() {
+    const e = V.map((p, i) => dist(p, V[(i + 1) % N]));
+    const r = clamp(Math.min(...e) * 0.3, 70, 150);
+    const rand = rng(noiseSeed);
+    const pieces = V.map((P, i) => {
+      const a1 = ang(P, V[(i + 1) % N]), a2 = ang(P, V[(i + N - 1) % N]);
+      const d = norm(a2 - a1);
+      let s0, ext;
+      if (d < 0) { s0 = a1; ext = -d; } else { s0 = a2; ext = d; }
+      const M = Math.max(10, Math.round(deg(ext) / 3.5));
+      const tear = [];
+      for (let k = 0; k <= M; k++) {
+        const nz = (k === 0 || k === M) ? 0 : (rand() - .5) * 0.13 + (k % 2 ? .025 : -.02);
+        tear.push({ off: -ext * k / M, rr: r * (1 + nz) });
+      }
+      return { i, P, s0, ext, tear, r, startsAtNext: d < 0 };
+    });
+    return { pieces, r };
+  }
+
+  function values(g) {
+    if (fixedVals) return fixedVals;
+    const raw = g.pieces.map(p => deg(p.ext)).map(Math.round);
+    return [raw[0], raw[1], raw[2], 360 - raw[0] - raw[1] - raw[2]];
+  }
+
+  function targetPose(p, pieces) {
+    let before = 0;
+    for (let j = 0; j < p.i; j++) before += pieces[j].ext;
+    return { x: CIRC.x, y: CIRC.y, rot: -before };
+  }
+
+  function poseAt(p, pieces, now) {
+    const start = { x: p.P.x, y: p.P.y, rot: p.s0 };
+    const tgt = targetPose(p, pieces);
+    if (state === 'done') return { ...tgt, lift: 0 };
+    const el = now - t0 - (state === 'tearing' ? p.i : (N - 1 - p.i)) * GAP;
+    let t = clamp(el / DUR, 0, 1);
+    if (state === 'returning') t = 1 - t;
+    const bis = p.s0 - p.ext / 2;
+    const push = Math.sin(clamp(t / .16, 0, 1) * Math.PI / 2) * (1 - clamp((t - .16) / .3, 0, 1)) * 20;
+    const f = ease(clamp((t - .12) / .88, 0, 1));
+    const dr = norm(tgt.rot - start.rot);
+    return {
+      x: start.x + (tgt.x - start.x) * f + Math.cos(bis) * push,
+      y: start.y + (tgt.y - start.y) * f + Math.sin(bis) * push - Math.sin(f * Math.PI) * 110,
+      rot: start.rot + dr * f, lift: Math.sin(f * Math.PI)
+    };
+  }
+
+  // ---------- Zeichnen ----------
+  let scale = 1, ox = 0, oy = 0, dpr = 1;
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    const w = stage.clientWidth, h = stage.clientHeight;
+    cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+    scale = Math.min(w / W, h / H);
+    ox = (w - W * scale) / 2; oy = (h - H * scale) / 2;
+  }
+
+  function polyPath(T) { ctx.beginPath(); T.forEach((q, k) => k ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y)); ctx.closePath(); }
+
+  function paperFill(pathFn) {
+    ctx.save(); pathFn(); ctx.clip();
+    ctx.fillStyle = '#FFFFFF'; ctx.fillRect(-100, -100, W + 200, H + 200);
+    ctx.strokeStyle = 'rgba(0,139,139,0.12)'; ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    for (let x = 0; x < W; x += 24) { ctx.moveTo(x, 0); ctx.lineTo(x, H); }
+    for (let y = 0; y < H; y += 24) { ctx.moveTo(0, y); ctx.lineTo(W, y); }
+    ctx.stroke(); ctx.restore();
+  }
+
+  function bodyPath(pieces) {
+    ctx.beginPath();
+    const pts = [];
+    pieces.forEach(p => {
+      const seq = p.tear.map(tp => ({ x: p.P.x + Math.cos(p.s0 + tp.off) * tp.rr, y: p.P.y + Math.sin(p.s0 + tp.off) * tp.rr }));
+      pts.push(...(p.startsAtNext ? seq.slice().reverse() : seq));
+    });
+    pts.forEach((q, k) => k ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y));
+    ctx.closePath();
+  }
+
+  function piecePath(p, pose) {
+    ctx.beginPath(); ctx.moveTo(pose.x, pose.y);
+    p.tear.forEach(tp => ctx.lineTo(pose.x + Math.cos(pose.rot + tp.off) * tp.rr, pose.y + Math.sin(pose.rot + tp.off) * tp.rr));
+    ctx.closePath();
+  }
+
+  function text(str, x, y, size, color, weight = 700, align = 'center', font = UI, alpha = 1) {
+    ctx.save(); ctx.globalAlpha = alpha; ctx.fillStyle = color; ctx.font = weight + ' ' + size + 'px ' + font;
+    ctx.textAlign = align; ctx.textBaseline = 'middle'; ctx.fillText(str, x, y); ctx.restore();
+  }
+
+  function rightMark(p, pose) {
+    if (Math.abs(deg(p.ext) - 90) > 0.6) return;
+    const s = p.r * 0.24, a = pose.rot, b = pose.rot - p.ext;
+    const p1 = { x: pose.x + Math.cos(a) * s, y: pose.y + Math.sin(a) * s };
+    const p3 = { x: pose.x + Math.cos(b) * s, y: pose.y + Math.sin(b) * s };
+    const p2 = { x: p1.x + Math.cos(b) * s, y: p1.y + Math.sin(b) * s };
+    ctx.save(); ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.lineTo(p3.x, p3.y); ctx.stroke();
+    const m = { x: pose.x + Math.cos(a - p.ext / 2) * s * 0.7, y: pose.y + Math.sin(a - p.ext / 2) * s * 0.7 };
+    ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.arc(m.x, m.y, 3.5, 0, 7); ctx.fill(); ctx.restore();
+  }
+
+  function pieceLabel(p, pose) {
+    const mid = pose.rot - p.ext / 2, lr = p.r * (p.ext < 0.8 ? 0.66 : 0.58);
+    text(GREEK[p.i], pose.x + Math.cos(mid) * lr, pose.y + Math.sin(mid) * lr, Math.round(clamp(p.r * 0.3, 26, 44)), '#FFFFFF');
+  }
+
+  function drawPiece(p, pose) {
+    ctx.save();
+    ctx.shadowColor = 'rgba(20,50,50,' + (0.2 + pose.lift * 0.16) + ')';
+    ctx.shadowBlur = 8 + pose.lift * 30; ctx.shadowOffsetY = 3 + pose.lift * 22;
+    piecePath(p, pose); ctx.fillStyle = '#FFFFFF'; ctx.fill(); ctx.restore();
+    paperFill(() => piecePath(p, pose));
+    ctx.save(); piecePath(p, pose); ctx.globalAlpha = .86; ctx.fillStyle = COLORS[p.i]; ctx.fill(); ctx.restore();
+    ctx.save(); ctx.beginPath();
+    p.tear.forEach((tp, k) => {
+      const x = pose.x + Math.cos(pose.rot + tp.off) * tp.rr, y = pose.y + Math.sin(pose.rot + tp.off) * tp.rr;
+      k ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+    });
+    ctx.strokeStyle = 'rgba(255,255,255,.96)'; ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.stroke(); ctx.restore();
+    // feine Schnittkanten, damit benachbarte Stücke im Kreis unterscheidbar bleiben
+    ctx.save(); ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(pose.x, pose.y); ctx.lineTo(pose.x + Math.cos(pose.rot) * p.tear[0].rr, pose.y + Math.sin(pose.rot) * p.tear[0].rr); ctx.stroke();
+    ctx.restore();
+    rightMark(p, pose); pieceLabel(p, pose);
+  }
+
+  function drawPad() {
+    ctx.save();
+    ctx.translate(PAD.x + PAD.w / 2, PAD.y + PAD.h / 2); ctx.rotate(PAD.rot);
+    const x = -PAD.w / 2, y = -PAD.h / 2;
+    ctx.shadowColor = 'rgba(20,50,50,.18)'; ctx.shadowBlur = 18; ctx.shadowOffsetY = 8;
+    ctx.fillStyle = '#FFFDF6'; ctx.fillRect(x, y, PAD.w, PAD.h);
+    ctx.shadowColor = 'transparent';
+    ctx.strokeStyle = 'rgba(0,139,139,.18)'; ctx.lineWidth = 1.4;
+    for (let yy = y + 96; yy < y + PAD.h - 10; yy += 42) { ctx.beginPath(); ctx.moveTo(x + 18, yy); ctx.lineTo(x + PAD.w - 18, yy); ctx.stroke(); }
+    ctx.strokeStyle = 'rgba(232,115,74,.45)'; ctx.beginPath(); ctx.moveTo(x + 52, y + 30); ctx.lineTo(x + 52, y + PAD.h); ctx.stroke();
+    ctx.fillStyle = '#0B4747'; ctx.fillRect(x, y, PAD.w, 18);
+    for (let k = 0; k < 13; k++) {
+      const cx = x + 26 + k * ((PAD.w - 52) / 12);
+      ctx.beginPath(); ctx.arc(cx, y + 18, 5.5, 0, 7); ctx.fillStyle = '#E4ECEB'; ctx.fill();
+      ctx.strokeStyle = '#9FB3B1'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(cx, y + 10, 9, Math.PI * 0.15, Math.PI * 0.85, true); ctx.stroke();
+    }
+    text('Unsere Vierecke', x + 64, y + 60, 36, '#0B4747', 700, 'left', HAND);
+    const rows = log.slice(-4), first = log.length - rows.length;
+    if (!rows.length) {
+      text('Jedes getestete Viereck', x + 64, y + 117, 27, '#8FA3A1', 600, 'left', HAND);
+      text('wird hier notiert.', x + 64, y + 159, 27, '#8FA3A1', 600, 'left', HAND);
+    }
+    rows.forEach((r, k) => {
+      const yy = y + 117 + k * 42;
+      text(String(first + k + 1) + '.', x + 30, yy, 24, '#8FA3A1', 600, 'center', HAND);
+      ctx.save(); ctx.font = '700 28px ' + HAND; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+      let xx = x + 64;
+      const parts = [];
+      r.forEach((v, j) => { parts.push([v + '°', DEEP[j]]); parts.push([j < 3 ? ' + ' : ' = 360°', '#23302F']); });
+      parts.forEach(q => { ctx.fillStyle = q[1]; ctx.fillText(q[0], xx, yy); xx += ctx.measureText(q[0]).width; });
+      ctx.strokeStyle = '#008B8B'; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      ctx.beginPath(); ctx.moveTo(xx + 12, yy); ctx.lineTo(xx + 20, yy + 8); ctx.lineTo(xx + 35, yy - 10); ctx.stroke();
+      ctx.restore();
+    });
+    // Bleistift auf dem Block
+    ctx.translate(PAD.w / 2 - 40, PAD.h / 2 - 26); ctx.rotate(-0.1);
+    ctx.shadowColor = 'rgba(20,50,50,.2)'; ctx.shadowBlur = 8; ctx.shadowOffsetY = 4;
+    ctx.fillStyle = '#EDB021'; ctx.fillRect(-190, -9, 170, 18);
+    ctx.shadowColor = 'transparent';
+    ctx.fillStyle = 'rgba(0,0,0,.08)'; ctx.fillRect(-190, 1, 170, 8);
+    ctx.fillStyle = '#E8734A'; ctx.fillRect(-214, -9, 18, 18);
+    ctx.fillStyle = '#C9CFCF'; ctx.fillRect(-198, -9, 10, 18);
+    ctx.fillStyle = '#F2D7B0'; ctx.beginPath(); ctx.moveTo(-20, -9); ctx.lineTo(18, 0); ctx.lineTo(-20, 9); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#23302F'; ctx.beginPath(); ctx.moveTo(6, -3); ctx.lineTo(18, 0); ctx.lineTo(6, 3); ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+
+  function draw(now) {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    ctx.setTransform(dpr * scale, 0, 0, dpr * scale, dpr * ox, dpr * oy);
+
+    if (morph) {
+      const f = ease(clamp((now - morph.start) / (reduce ? 1 : 750), 0, 1));
+      V = morph.from.map((a, k) => ({ x: a.x + (morph.to[k].x - a.x) * f, y: a.y + (morph.to[k].y - a.y) * f }));
+      if (f >= 1) morph = null;
+    }
+    const g = geometry(), vals = values(g);
+    const moving = state !== 'intact';
+
+    drawPad();
+
+    // Zielmarke: gestrichelter Kreis
+    if (!moving) {
+      ctx.save(); ctx.strokeStyle = 'rgba(35,48,47,.22)'; ctx.lineWidth = 3; ctx.setLineDash([6, 10]);
+      ctx.beginPath(); ctx.arc(CIRC.x, CIRC.y, 120, 0, 7); ctx.stroke(); ctx.restore();
+      ctx.save(); ctx.fillStyle = 'rgba(35,48,47,.3)'; ctx.beginPath(); ctx.arc(CIRC.x, CIRC.y, 6, 0, 7); ctx.fill(); ctx.restore();
+      text('Hier kommen die Ecken hin', CIRC.x, CIRC.y + 160, 22, 'rgba(35,48,47,.4)', 600);
+    }
+
+    // Papier
+    ctx.save(); ctx.shadowColor = 'rgba(20,50,50,.22)'; ctx.shadowBlur = 22; ctx.shadowOffsetY = 9;
+    moving ? bodyPath(g.pieces) : polyPath(V); ctx.fillStyle = '#FFFFFF'; ctx.fill(); ctx.restore();
+    paperFill(() => moving ? bodyPath(g.pieces) : polyPath(V));
+
+    // Diagonale: zwei Dreiecke
+    if (diag && !moving) {
+      const f = ease(clamp((now - diagT0) / (reduce ? 1 : 900), 0, 1));
+      const tris = [[V[0], V[1], V[2]], [V[0], V[2], V[3]]], tint = ['rgba(0,139,139,.13)', 'rgba(232,115,74,.13)'];
+      tris.forEach((T, k) => {
+        ctx.save(); ctx.globalAlpha = f; polyPath(T); ctx.fillStyle = tint[k]; ctx.fill(); ctx.restore();
+      });
+      ctx.save(); ctx.strokeStyle = '#D2552B'; ctx.lineWidth = 4; ctx.setLineDash([12, 9]); ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(V[0].x, V[0].y);
+      ctx.lineTo(V[0].x + (V[2].x - V[0].x) * f, V[0].y + (V[2].y - V[0].y) * f); ctx.stroke(); ctx.restore();
+      tris.forEach((T, k) => {
+        const mx = (V[0].x + V[2].x) / 2, my = (V[0].y + V[2].y) / 2, O = T[1 + (k ? 1 : 0)];
+        const opp = k ? V[3] : V[1];
+        const cx = mx + (opp.x - mx) * 0.3, cy = my + (opp.y - my) * 0.3;
+        const fa = clamp((f - .5) * 2, 0, 1);
+        ctx.save(); ctx.globalAlpha = fa; ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath(); ctx.ellipse(cx, cy, 62, 30, 0, 0, 7); ctx.fill(); ctx.restore();
+        text('180°', cx, cy + 1, 40, k ? '#B8461F' : '#00605F', 700, 'center', UI, fa);
+      });
+    }
+
+    ctx.save(); polyPath(V);
+    if (moving) { ctx.setLineDash([8, 9]); ctx.strokeStyle = 'rgba(35,48,47,.32)'; ctx.lineWidth = 2.5; }
+    else { ctx.strokeStyle = '#23302F'; ctx.lineWidth = 4; ctx.lineJoin = 'round'; }
+    ctx.stroke(); ctx.restore();
+
+    if (!moving) g.pieces.forEach(p => {
+      const pose = { x: p.P.x, y: p.P.y, rot: p.s0, lift: 0 };
+      ctx.save(); piecePath(p, pose); ctx.globalAlpha = .86; ctx.fillStyle = COLORS[p.i]; ctx.fill(); ctx.restore();
+      rightMark(p, pose); pieceLabel(p, pose);
+      const mid = p.s0 - p.ext / 2, lv = p.r + 48;
+      const vx = p.P.x + Math.cos(mid) * lv, vy = p.P.y + Math.sin(mid) * lv;
+      if (mode === 'rat') {
+        if (p.i === hidden) {
+          ctx.save(); ctx.fillStyle = '#E8734A'; ctx.beginPath(); ctx.arc(vx, vy, 30, 0, 7); ctx.fill(); ctx.restore();
+          text('?', vx, vy + 1, 38, '#FFFFFF');
+        } else text(vals[p.i] + '°', vx, vy, 36, DEEP[p.i]);
+      } else if (showVals && !diag) text(vals[p.i] + '°', vx, vy, 34, DEEP[p.i]);
+    });
+    if (moving) {
+      g.pieces.map(p => ({ p, pose: poseAt(p, g.pieces, now) }))
+        .sort((a, b) => a.pose.lift - b.pose.lift).forEach(o => drawPiece(o.p, o.pose));
+    }
+
+    const cx = V.reduce((s, q) => s + q.x, 0) / N, cy = V.reduce((s, q) => s + q.y, 0) / N;
+    V.forEach((q, k) => {
+      const a = ang({ x: cx, y: cy }, q);
+      text(NAMES[k], q.x + Math.cos(a) * 38, q.y + Math.sin(a) * 38, 32, '#23302F');
+      if (!moving && mode === 'exp') {
+        ctx.save(); ctx.beginPath(); ctx.arc(q.x, q.y, (hover === k || drag === k) ? 16 : 11, 0, 7);
+        ctx.fillStyle = '#FFFFFF'; ctx.fill(); ctx.lineWidth = 4;
+        ctx.strokeStyle = (hover === k || drag === k) ? '#E8734A' : '#0B4747'; ctx.stroke(); ctx.restore();
+      }
+    });
+
+    if (state === 'done') {
+      ctx.save(); ctx.strokeStyle = '#0B4747'; ctx.lineWidth = 3; ctx.setLineDash([5, 8]);
+      ctx.beginPath(); ctx.arc(CIRC.x, CIRC.y, g.r + 22, 0, 7); ctx.stroke(); ctx.restore();
+      text('360°', CIRC.x + g.r + 40, CIRC.y - g.r * 0.78, 36, '#0B4747', 700, 'left');
+      const parts = [];
+      vals.forEach((v, j) => { parts.push([v + '°', DEEP[j], j]); parts.push([j < 3 ? ' + ' : '  =  360°', '#23302F']); });
+      ctx.save(); ctx.font = '700 40px ' + UI; ctx.textBaseline = 'middle';
+      const tw = parts.reduce((s, q) => s + ctx.measureText(q[0]).width, 0);
+      let x = CIRC.x - tw / 2; const y = Math.min(CIRC.y + g.r + 68, H - 26);
+      parts.forEach(q => {
+        const w = ctx.measureText(q[0]).width;
+        if (mode === 'rat' && q[2] === hidden) {
+          ctx.fillStyle = 'rgba(232,115,74,.18)'; ctx.beginPath();
+          ctx.roundRect ? ctx.roundRect(x - 8, y - 28, w + 16, 56, 12) : ctx.rect(x - 8, y - 28, w + 16, 56); ctx.fill();
+        }
+        ctx.fillStyle = q[1]; ctx.textAlign = 'left'; ctx.fillText(q[0], x, y); x += w;
+      });
+      ctx.restore();
+    }
+
+    if ((state === 'tearing' || state === 'returning') && now - t0 > TOTAL) {
+      if (state === 'tearing') { state = 'done'; log.push(values(geometry()).slice()); }
+      else { state = 'intact'; noiseSeed++; if (afterReturn) { const f = afterReturn; afterReturn = null; f(); } }
+      updateUI();
+    }
+    requestAnimationFrame(draw);
+  }
+
+  // ---------- Steuerung ----------
+  function setShape(P, vals) {
+    noiseSeed++;
+    fixedVals = vals || null;
+    const to = fit(P);
+    if (!V.length) { V = to; return; }
+    morph = { from: V.map(q => ({ ...q })), to, start: performance.now() };
+  }
+
+  function r5(lo, hi) { return 5 * Math.round((lo + Math.random() * (hi - lo)) / 5); }
+
+  function randomAngles() {
+    for (let k = 0; k < 500; k++) {
+      const a = r5(55, 130), b = r5(55, 130), c = r5(55, 130), d = 360 - a - b - c;
+      if (d >= 55 && d <= 130) return [a, b, c, d];
+    }
+    return [80, 110, 70, 100];
+  }
+
+  function preset(name) {
+    let w;
+    if (name === 'rechteck') { setShape([[0, 0], [1.6, 0], [1.6, 1], [0, 1]], [90, 90, 90, 90]); return; }
+    if (name === 'trapez') { const a = r5(55, 75); w = [a, a, 180 - a, 180 - a]; }
+    else if (name === 'parallel') { const a = r5(55, 75); setShape([[0, 0], [1.25, 0], [1.25 + Math.cos(rad(a)) * 0.85, Math.sin(rad(a)) * 0.85], [Math.cos(rad(a)) * 0.85, Math.sin(rad(a)) * 0.85]], [a, 180 - a, a, 180 - a]); return; }
+    else if (name === 'drachen') {
+      // oben spitz (60°), unten 90°, Seiten je 105°: B rechts, C oben, D links, A unten
+      const top = 60, bot = 90, side = (360 - top - bot) / 2;
+      const ty = 1 / (1 + Math.tan(rad(top / 2)) / Math.tan(rad(bot / 2)));
+      const sx = ty * Math.tan(rad(top / 2));
+      setShape([[0, 0], [sx, 1 - ty], [0, 1], [-sx, 1 - ty]], [bot, side, top, side]); return;
+    }
+    else w = randomAngles();
+    setShape(quadFromAngles(w), w);
+  }
+
+  function newRiddle() {
+    const w = randomAngles();
+    hidden = Math.floor(Math.random() * 4);
+    setShape(quadFromAngles(w), w);
+  }
+
+  function main() {
+    if (morph) return;
+    if (state === 'intact') { diag = false; btnDiag.setAttribute('aria-pressed', 'false'); state = 'tearing'; t0 = performance.now(); }
+    else if (state === 'done') { state = 'returning'; t0 = performance.now(); if (mode === 'rat') afterReturn = newRiddle; }
+    updateUI();
+  }
+
+  function setMode(m) {
+    if (state === 'tearing' || state === 'returning') return;
+    mode = m;
+    mExp.setAttribute('aria-pressed', String(m === 'exp'));
+    mRat.setAttribute('aria-pressed', String(m === 'rat'));
+    const go = () => { if (m === 'rat') newRiddle(); updateUI(); };
+    if (state === 'done') { state = 'returning'; t0 = performance.now(); afterReturn = go; updateUI(); }
+    else go();
+  }
+
+  function updateUI() {
+    const busy = state === 'tearing' || state === 'returning';
+    btnMain.disabled = busy;
+    if (mode === 'exp') btnMain.textContent = state === 'done' ? 'Zurücklegen' : 'Ecken abreißen';
+    else btnMain.textContent = state === 'done' ? 'Nächstes Rätsel' : 'Auflösen';
+    presetBtns.forEach(b => b.disabled = state !== 'intact' || mode === 'rat');
+    btnVals.disabled = mode === 'rat';
+    btnDiag.disabled = state !== 'intact';
+    const g = V.length ? geometry() : null, vals = g ? values(g) : [0, 0, 0, 0];
+    let msg;
+    if (diag && state === 'intact') msg = 'Die Diagonale schneidet das Viereck in zwei Dreiecke: 180° + 180° = 360°.';
+    else if (mode === 'exp') msg = {
+      intact: 'Zieh an A, B, C oder D – oder wähle unten ein Viereck.',
+      tearing: 'Die vier Ecken werden abgerissen und um einen Punkt gelegt …',
+      done: 'Keine Lücke, keine Überlappung: ein ganzer Kreis. Das sind 360°.',
+      returning: 'Die Ecken wandern zurück …'
+    }[state];
+    else msg = {
+      intact: 'Wie groß ist ' + GREEK[hidden] + '? Rechnet zuerst – dann auflösen.',
+      tearing: 'Wir prüfen mit dem Ecken-Experiment …',
+      done: GREEK[hidden] + ' = 360° − ' + vals.filter((_, k) => k !== hidden).join('° − ') + '° = ' + vals[hidden] + '°',
+      returning: 'Neues Rätsel kommt …'
+    }[state];
+    hint.textContent = msg;
+  }
+
+  // Ziehen
+  function toStage(e) { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left - ox) / scale, y: (e.clientY - r.top - oy) / scale }; }
+  function nearest(pt) { let best = -1, bd = 42; V.forEach((q, k) => { const d = dist(q, pt); if (d < bd) { bd = d; best = k; } }); return best; }
+  function validMove(k, pt) {
+    const T = V.slice(); T[k] = pt;
+    for (let i = 0; i < N; i++) {
+      if (dist(T[i], T[(i + 1) % N]) < 200) return false;
+      // konvex und jeder Innenwinkel zwischen 20° und 160°
+      const a = T[(i + N - 1) % N], b = T[i], c = T[(i + 1) % N];
+      const cross = (b.x - a.x) * (c.y - b.y) - (b.y - a.y) * (c.x - b.x);
+      if (cross >= 0) return false;              // Bildschirm: gegen den Uhrzeigersinn => negatives Kreuzprodukt
+      const ia = deg(Math.abs(norm(ang(b, a) - ang(b, c))));
+      if (ia < 20 || ia > 160) return false;
+    }
+    return true;
+  }
+  cv.addEventListener('pointerdown', e => {
+    if (state !== 'intact' || morph || mode !== 'exp') return;
+    const k = nearest(toStage(e));
+    if (k >= 0) { drag = k; fixedVals = null; cv.setPointerCapture(e.pointerId); cv.style.cursor = 'grabbing'; }
+  });
+  cv.addEventListener('pointermove', e => {
+    const pt = toStage(e);
+    if (drag >= 0) {
+      const q = { x: clamp(pt.x, BOX.x + 30, BOX.x + BOX.w - 30), y: clamp(pt.y, BOX.y + 30, BOX.y + BOX.h - 30) };
+      if (validMove(drag, q)) V[drag] = q;
+      return;
+    }
+    hover = (state === 'intact' && mode === 'exp') ? nearest(pt) : -1;
+    cv.style.cursor = hover >= 0 ? 'grab' : 'default';
+  });
+  const end = () => { drag = -1; cv.style.cursor = hover >= 0 ? 'grab' : 'default'; };
+  cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+
+  btnMain.addEventListener('click', main);
+  mExp.addEventListener('click', () => setMode('exp'));
+  mRat.addEventListener('click', () => setMode('rat'));
+  presetBtns.forEach(b => b.addEventListener('click', () => { if (state === 'intact' && !morph) preset(b.dataset.p); }));
+  btnVals.addEventListener('click', () => { showVals = !showVals; btnVals.setAttribute('aria-pressed', String(showVals)); });
+  btnDiag.addEventListener('click', () => {
+    if (state !== 'intact') return;
+    diag = !diag; diagT0 = performance.now(); btnDiag.setAttribute('aria-pressed', String(diag)); updateUI();
+  });
+  btnClear.addEventListener('click', () => { log = []; });
+  window.addEventListener('keydown', e => {
+    if (e.code === 'Space' && (e.target === document.body || e.target === cv)) { e.preventDefault(); main(); }
+  });
+
+  new ResizeObserver(resize).observe(stage);
+  resize();
+  setShape(quadFromAngles([80, 110, 70, 100]), [80, 110, 70, 100]);
+  updateUI();
+  requestAnimationFrame(draw);
+})();
+</script>
+
+<script>/* Zurueck-Knopf, nur wenn als Web-App vom Home-Bildschirm geoeffnet */(function(){try{var s=navigator.standalone||window.matchMedia('(display-mode: standalone)').matches;if(!s)return;var a=document.createElement('a');a.href='../../';a.setAttribute('aria-label','Zur Übersicht');a.textContent='‹ Übersicht';a.style.cssText='position:fixed;left:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:2147483647;padding:9px 15px;border-radius:999px;background:rgba(0,139,139,.94);color:#fff;font:600 14px/1 -apple-system,system-ui,sans-serif;text-decoration:none;box-shadow:0 2px 10px rgba(0,0,0,.25)';function add(){if(document.body&&!a.isConnected)document.body.appendChild(a)}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',add);else add();}catch(e){}})();</script>
+</body></html>

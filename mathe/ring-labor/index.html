@@ -1,0 +1,458 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Ring-Labor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: Karopapier-Bühne wie eine Heftseite, rechts der Rechenweg, darunter schlichte Regler */
+:root{
+  --paper:#F6F7F4; --sheet:#FFFFFF; --grid:#E3EAE8; --rule:#D3DCDA;
+  --teal:#008B8B; --teal-dark:#006B6B; --orange:#E8734A; --gold:#B67C05;
+  --ink:#2D3436; --muted:#6B7A79;
+  --font:'Quicksand',system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;font-family:var(--font);color:var(--ink);background:var(--paper);
+  display:flex;flex-direction:column;min-height:100%;padding-inline:24px;-webkit-text-size-adjust:100%}
+header{display:flex;align-items:baseline;flex-wrap:wrap;gap:8px 22px;padding-block:18px 12px;border-bottom:1px solid var(--rule);margin-bottom:16px}
+.brand{font-weight:700;color:var(--teal);letter-spacing:.08em;font-size:11.5px}
+.brand span{color:var(--orange)}
+h1{margin:0;font-size:22px;font-weight:700;color:var(--ink)}
+.tabs{margin-left:auto;display:flex;gap:22px}
+.tab{border:0;background:none;color:var(--muted);font:700 15px var(--font);padding:4px 0 6px;cursor:pointer;border-bottom:3px solid transparent}
+.tab[aria-selected="true"]{color:var(--teal-dark);border-bottom-color:var(--teal)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+
+main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:28px;min-height:0}
+.stagewrap{display:flex;flex-direction:column;min-width:0;min-height:0}
+.stage{position:relative;flex:1;min-height:380px;border:1px solid var(--rule);border-radius:4px;overflow:hidden;
+  background-color:var(--sheet);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:22px 22px;background-position:-1px -1px}
+.stage svg{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.caption{font-size:13px;color:var(--muted);padding-top:8px}
+
+.calc{display:flex;flex-direction:column;gap:14px;min-width:0;padding-top:2px}
+.calc h2{margin:0 0 2px;font-size:15px;font-weight:700;color:var(--ink);padding-bottom:8px;border-bottom:2px solid var(--teal)}
+.step{display:grid;grid-template-columns:18px 1fr;gap:2px 8px;align-items:baseline;transition:opacity .35s}
+.step.dim{opacity:.25}
+.num{font-weight:700;font-size:15px;color:var(--teal)}
+.num.o{color:var(--orange)} .num.g{color:var(--gold)}
+.step .t{font-size:13.5px;color:var(--muted);font-weight:600}
+.step .v{grid-column:2;font-size:21px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.3}
+.step .v small{font-size:14px;color:var(--muted);font-weight:600}
+.v .a{color:var(--teal)} .v .b{color:var(--orange)} .v .c{color:var(--gold)}
+.sep{height:1px;background:var(--rule)}
+.result{font-size:27px}
+.q{display:inline-block;min-width:46px;text-align:center;border:1.5px dashed var(--muted);border-radius:4px;color:var(--muted);cursor:pointer;padding:0 8px;font-size:18px}
+.note{font-size:13.5px;line-height:1.55;color:var(--muted)}
+.note b{color:var(--ink)}
+.warn{border-left:3px solid var(--orange);padding-left:10px}
+.ok{border-left:3px solid var(--gold);padding-left:10px}
+.formula{margin-top:auto;font-size:13px;color:var(--muted);border-top:1px solid var(--rule);padding-top:10px}
+.formula b{color:var(--teal-dark)}
+
+footer{padding-block:14px 22px}
+.rail{display:flex;flex-wrap:wrap;gap:16px 30px;align-items:center;border-top:1px solid var(--rule);padding-top:14px}
+.slider{display:flex;flex-direction:column;gap:2px;flex:1 1 200px;min-width:0;max-width:340px}
+.slider .row{display:flex;justify-content:space-between;align-items:baseline}
+.slider label{font-weight:700;font-size:14px}
+.slider output{font-weight:700;font-variant-numeric:tabular-nums;font-size:17px}
+.slider.a output{color:var(--teal)} .slider.i output{color:var(--orange)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:30px;background:transparent;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:3px;border-radius:2px;background:var(--rule)}
+input[type=range]::-moz-range-track{height:3px;border-radius:2px;background:var(--rule)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;margin-top:-8.5px;border-radius:50%;background:#fff;border:3px solid var(--teal)}
+input[type=range]::-moz-range-thumb{width:15px;height:15px;border-radius:50%;background:#fff;border:3px solid var(--teal)}
+.slider.i input[type=range]::-webkit-slider-thumb{border-color:var(--orange)}
+.slider.i input[type=range]::-moz-range-thumb{border-color:var(--orange)}
+.group{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.presets{gap:4px}
+.presets .lbl{font-size:13px;color:var(--muted);font-weight:600;margin-right:4px}
+.chip{border:0;background:none;color:var(--ink);padding:6px 8px;font:600 14px var(--font);cursor:pointer;border-bottom:2px solid transparent}
+.chip.active{color:var(--teal-dark);border-bottom-color:var(--teal)}
+.btn{border:1.5px solid var(--teal);border-radius:4px;padding:8px 14px;cursor:pointer;font:700 14px var(--font);color:#fff;background:var(--teal)}
+.btn.orange{background:var(--orange);border-color:var(--orange)}
+.btn.gold{background:#fff;color:var(--gold);border-color:var(--gold)}
+.btn.ghost{background:#fff;color:var(--ink);border-color:var(--rule)}
+.toggle{display:flex;align-items:center;gap:7px;font-size:14px;font-weight:600;color:var(--ink);cursor:pointer;user-select:none}
+.toggle input{width:17px;height:17px;accent-color:var(--teal)}
+[hidden]{display:none!important}
+
+@media (max-width:900px){
+  main{grid-template-columns:1fr;flex:none}
+  .stage{min-height:260px;aspect-ratio:5/3;flex:none}
+  .tabs{margin-left:0}
+  body{padding-inline:16px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<header>
+  <div class="brand">GRENZENLOS <span>|</span> ONLINESCHULE</div>
+  <h1>Ring-Labor</h1>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" id="tab1" aria-selected="true" data-mode="ring">Kreisring</button>
+    <button class="tab" role="tab" id="tab2" aria-selected="false" data-mode="roll">Aufschneiden</button>
+    <button class="tab" role="tab" id="tab3" aria-selected="false" data-mode="puzzle">Rätsel</button>
+  </div>
+</header>
+
+<main>
+  <div class="stagewrap">
+    <div class="stage">
+      <svg id="svg" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid meet" aria-label="Kreisring"></svg>
+    </div>
+    <div class="caption" id="hint"></div>
+  </div>
+  <aside class="calc" id="calc" aria-live="polite"></aside>
+</main>
+
+<footer>
+  <div class="rail">
+    <div class="slider a" id="sA">
+      <div class="row"><label for="ra">Außenradius r<sub>a</sub></label><output id="oa"></output></div>
+      <input type="range" id="ra" min="0.5" max="6" step="0.25" value="4.5">
+    </div>
+    <div class="slider i" id="sI">
+      <div class="row"><label for="ri">Innenradius r<sub>i</sub></label><output id="oi"></output></div>
+      <input type="range" id="ri" min="0.25" max="6" step="0.25" value="3">
+    </div>
+    <div class="group presets" id="gPresets"><span class="lbl">Beispiele:</span>
+      <button class="chip" data-p="brunnen">Brunnen</button>
+      <button class="chip" data-p="cd">CD</button>
+      <button class="chip" data-p="scheibe">Unterlegscheibe</button>
+      <button class="chip" data-p="donut">Donut</button>
+    </div>
+    <div class="group" id="gRing">
+      <button class="btn" id="bStep">Schritt für Schritt</button>
+      <label class="toggle"><input type="checkbox" id="cErr"> Breite als Radius</label>
+      <label class="toggle"><input type="checkbox" id="cHide"> Ergebnisse verdecken</label>
+    </div>
+    <div class="group" id="gRoll" hidden>
+      <button class="btn orange" id="bRoll">Aufschneiden</button>
+      <button class="btn ghost" id="bBack">Zurück</button>
+      <div class="slider" style="flex:0 1 180px"><div class="row"><label for="rt">Fortschritt</label><output id="ot">0 %</output></div>
+        <input type="range" id="rt" min="0" max="100" step="1" value="0"></div>
+    </div>
+    <div class="group" id="gPuzzle" hidden>
+      <button class="btn" id="bAuto">Radien verändern</button>
+      <label class="toggle"><input type="checkbox" id="cTri"> Dreieck zeigen</label>
+      <button class="btn gold" id="bWhy">Warum?</button>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  const NS='http://www.w3.org/2000/svg';
+  const svg=document.getElementById('svg'), calc=document.getElementById('calc'), hint=document.getElementById('hint');
+  const ra=document.getElementById('ra'), ri=document.getElementById('ri'), oa=document.getElementById('oa'), oi=document.getElementById('oi');
+  const cErr=document.getElementById('cErr'), cHide=document.getElementById('cHide'), cTri=document.getElementById('cTri');
+  const rt=document.getElementById('rt'), ot=document.getElementById('ot');
+  const C={teal:'#008B8B',tealMid:'#006B6B',tealDark:'#5DB7B4',fill:'#3AA9A6',orange:'#E8734A',gold:'#B67C05',goldFill:'rgba(237,176,33,.18)',ink:'#2D3436',muted:'#6B7A79',line:'#D3DCDA',stage:'#FFFFFF'};
+  const PRESETS={
+    brunnen:{a:4.5,i:3,u:'m',max:6,step:0.25},
+    cd:{a:6,i:0.75,u:'cm',max:7,step:0.25},
+    scheibe:{a:12,i:5,u:'mm',max:15,step:0.5},
+    donut:{a:5,i:1.75,u:'cm',max:6,step:0.25}
+  };
+  const S={mode:'ring',a:4.5,i:3,u:'m',max:6,preset:'brunnen',step:3,revealed:{},t:0,pi:4,why:false,auto:false};
+  const PI=Math.PI;
+  const f2=n=>n.toFixed(2).replace('.',',');
+  const fr=n=>(Math.round(n*100)/100).toString().replace('.',',');
+  const el=(n,a,p)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e};
+  const txt=(s,a,p)=>{const e=el('text',Object.assign({'font-family':'Quicksand, sans-serif','font-weight':700},a),p);e.textContent=s;return e};
+  const tsub=(b,sb,a,p)=>{const e=txt('',a,p);const t1=document.createElementNS(NS,'tspan');t1.textContent=b;e.appendChild(t1);
+    const t2=document.createElementNS(NS,'tspan');t2.textContent=sb;t2.setAttribute('font-size',Math.round((+a['font-size']||20)*0.62));t2.setAttribute('dy','6');e.appendChild(t2);return e};
+  const clear=()=>{while(svg.firstChild)svg.removeChild(svg.firstChild)};
+  const reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function ringPath(cx,cy,R,r){
+    const c=(rr)=>`M ${cx-rr} ${cy} a ${rr} ${rr} 0 1 0 ${2*rr} 0 a ${rr} ${rr} 0 1 0 ${-2*rr} 0 Z`;
+    return c(R)+' '+c(r);
+  }
+  function val(key,html){
+    if(!cHide.checked||S.revealed[key]) return html;
+    return `<span class="q" data-k="${key}" title="Aufdecken">?</span>`;
+  }
+  calc.addEventListener('click',e=>{const q=e.target.closest('.q');if(q){S.revealed[q.dataset.k]=true;render();}});
+
+  // ------------------------------------------------ Modus 1: Kreisring
+  function drawRing(){
+    const err=cErr.checked;
+    const cx=err?360:500, cy=300, sc=235/S.max;
+    const R=S.a*sc, r=S.i*sc, st=S.step;
+    // Hilfsraster
+    if(st>=1){
+      if(st>=3){
+        el('path',{d:ringPath(cx,cy,R,r),fill:C.fill,'fill-rule':'evenodd',opacity:.9});
+        el('circle',{cx,cy,r,fill:'none',stroke:C.orange,'stroke-width':2,'stroke-dasharray':'6 6'});
+      } else {
+        el('circle',{cx,cy,r:R,fill:C.fill,opacity:.9});
+      }
+      if(st===2) el('circle',{cx,cy,r,fill:C.orange,opacity:.9});
+    }
+    el('circle',{cx,cy,r:R,fill:'none',stroke:C.tealMid,'stroke-width':2.5});
+    el('circle',{cx,cy,r,fill:'none',stroke:C.orange,'stroke-width':st>=3?0:2});
+    // Radien
+    const a1=-35*PI/180, a2=200*PI/180;
+    el('line',{x1:cx,y1:cy,x2:cx+R*Math.cos(a1),y2:cy+R*Math.sin(a1),stroke:C.ink,'stroke-width':3,'stroke-linecap':'round'});
+    el('line',{x1:cx,y1:cy,x2:cx+r*Math.cos(a2),y2:cy+r*Math.sin(a2),stroke:C.orange,'stroke-width':3,'stroke-linecap':'round'});
+    el('circle',{cx,cy,r:5,fill:C.ink});
+    const la={x:cx+(R*0.62)*Math.cos(a1)+14,y:cy+(R*0.62)*Math.sin(a1)-12};
+    tsub('r','a',{x:la.x,y:la.y,fill:C.ink,'font-size':24,stroke:'#fff','stroke-width':5,'paint-order':'stroke'});
+    tsub('r','i',{x:cx+(r*0.55)*Math.cos(a2)-6,y:cy+(r*0.55)*Math.sin(a2)-14,fill:C.orange,'font-size':22,'text-anchor':'middle',stroke:'#fff','stroke-width':5,'paint-order':'stroke'});
+    // Griffe
+    [[R,a1,C.tealMid,'a'],[r,a2,C.orange,'i']].forEach(([rr,aa,col,k])=>{
+      const hx=cx+rr*Math.cos(aa), hy=cy+rr*Math.sin(aa);
+      el('circle',{cx:hx,cy:hy,r:13,fill:C.stage,stroke:col,'stroke-width':4,'data-h':k,style:'cursor:grab'});
+    });
+    // Breite
+    const bx1=cx+r, bx2=cx+R;
+    if(R-r>18){
+      el('line',{x1:bx1,y1:cy,x2:bx2,y2:cy,stroke:'#fff','stroke-width':2.5,'stroke-dasharray':'5 4'});
+      txt('b',{x:(bx1+bx2)/2,y:cy-10,fill:'#fff','font-size':22,'text-anchor':'middle'});
+    }
+    if(err){
+      const b=S.a-S.i, ex=820, bR=b*sc;
+      el('circle',{cx:ex,cy,r:bR,fill:C.orange,opacity:.9});
+      el('line',{x1:ex,y1:cy,x2:ex+bR,y2:cy,stroke:'#fff','stroke-width':3});
+      txt('Breite als Radius',{x:ex,y:cy+Math.max(bR,40)+40,fill:C.orange,'font-size':18,'text-anchor':'middle'});
+      txt('Nur dieser kleine Kreis',{x:ex,y:cy+Math.max(bR,40)+64,fill:C.muted,'font-size':15,'font-weight':600,'text-anchor':'middle'});
+      el('line',{x1:640,y1:120,x2:640,y2:480,stroke:C.line,'stroke-width':2});
+    }
+  }
+  function calcRing(){
+    const A=PI*S.a*S.a, B=PI*S.i*S.i, D=+(A.toFixed(2))-+(B.toFixed(2)), u=S.u, st=S.step;
+    const b=S.a-S.i, E=PI*b*b;
+    let h=`<h2>Rechnung</h2>
+    <div class="step ${st<1?'dim':''}"><div class="num">1</div><div class="t">großer Kreis</div>
+      <div class="v">π · ${fr(S.a)}² ≈ ${val('A',`<span class="a">${f2(A)}</span>`)} <small>${u}²</small></div></div>
+    <div class="step ${st<2?'dim':''}"><div class="num o">2</div><div class="t">kleiner Kreis (Loch)</div>
+      <div class="v">π · ${fr(S.i)}² ≈ ${val('B',`<span class="b">${f2(B)}</span>`)} <small>${u}²</small></div></div>
+    <div class="sep"></div>
+    <div class="step ${st<3?'dim':''}"><div class="num g">3</div><div class="t">großer minus kleiner Kreis</div>
+      <div class="v result">${val('D',`<span class="c">${f2(D)}</span>`)} <small>${u}²</small></div></div>`;
+    if(cErr.checked){
+      const pct=Math.round(E/D*100);
+      h+=`<div class="note warn"><b>Mit der Breite gerechnet:</b><br>π · ${fr(b)}² ≈ ${f2(E)} ${u}² – das sind nur etwa ${pct} % der Ringfläche.</div>`;
+    } else {
+      h+=`<div class="note">Breite des Rings: <b>b = ${fr(S.a)} − ${fr(S.i)} = ${fr(b)} ${u}</b></div>`;
+    }
+    calc.innerHTML=h;
+  }
+
+  // ------------------------------------------------ Modus 2: Aufschneiden
+  function drawRoll(){
+    const rm=(S.a+S.i)/2, sc=118/rm, Rm=rm*sc, wA=(S.a-rm)*sc, wI=(S.i-rm)*sc;
+    const cx=500, cy=235, x0=cx, y0=cy+Rm, L=2*PI*Rm, t=S.t;
+    const k=(1-t)/Rm; // Kruemmung
+    function P(s,w){
+      if(k<1e-6) return [x0+s, y0+w];
+      const R=1/k, ph=s*k;
+      return [x0+(R+w)*Math.sin(ph), (y0-R)+(R+w)*Math.cos(ph)];
+    }
+    const N=144, gap=t>0.001? Math.min(0.5, t*40):0;
+    // Steine
+    for(let j=0;j<N;j++){
+      const s1=-L/2+L*j/N, s2=-L/2+L*(j+1)/N;
+      const pts=[P(s1,wI),P(s2,wI),P(s2,wA),P(s1,wA)];
+      const stone=Math.floor(j/6)%2===0;
+      el('polygon',{points:pts.map(p=>p.map(v=>v.toFixed(1)).join(',')).join(' '),fill:stone?C.fill:C.tealDark,stroke:stone?C.fill:C.tealDark,'stroke-width':.6});
+    }
+    // Kanten
+    const edge=(w,col)=>{let d='';for(let j=0;j<=N;j++){const p=P(-L/2+L*j/N,w);d+=(j?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)+' ';}el('path',{d,fill:'none',stroke:col,'stroke-width':2.2});};
+    edge(wA,C.tealMid); edge(wI,C.orange);
+    // Mittellinie
+    let dm='';for(let j=0;j<=N;j++){const p=P(-L/2+L*j/N,0);dm+=(j?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)+' ';}
+    el('path',{d:dm,fill:'none',stroke:C.gold,'stroke-width':2,'stroke-dasharray':'7 6',opacity:.9});
+    if(t<0.02){
+      // Schnittlinie oben
+      el('line',{x1:cx,y1:cy-Rm-wA-14,x2:cx,y2:cy-Rm-wI+14,stroke:C.orange,'stroke-width':3,'stroke-dasharray':'5 4'});
+      txt('Schnitt',{x:cx+14,y:cy-Rm-wA-6,fill:C.orange,'font-size':16});
+      txt('mittlerer Kreis',{x:cx,y:cy+6,fill:C.gold,'font-size':16,'text-anchor':'middle'});
+    }
+    if(t>0.98){
+      const yb=y0+wA+34;
+      el('line',{x1:x0-L/2,y1:yb,x2:x0+L/2,y2:yb,stroke:C.gold,'stroke-width':2});
+      el('line',{x1:x0-L/2,y1:yb-8,x2:x0-L/2,y2:yb+8,stroke:C.gold,'stroke-width':2});
+      el('line',{x1:x0+L/2,y1:yb-8,x2:x0+L/2,y2:yb+8,stroke:C.gold,'stroke-width':2});
+      txt('Länge = mittlerer Umfang',{x:x0,y:yb+28,fill:C.gold,'font-size':18,'text-anchor':'middle'});
+      const xr=x0+L/2+22;
+      el('line',{x1:xr,y1:y0+wI,x2:xr,y2:y0+wA,stroke:C.ink,'stroke-width':2});el('line',{x1:xr-7,y1:y0+wI,x2:xr+7,y2:y0+wI,stroke:C.ink,'stroke-width':2});el('line',{x1:xr-7,y1:y0+wA,x2:xr+7,y2:y0+wA,stroke:C.ink,'stroke-width':2});
+      txt('b',{x:xr+10,y:y0+6,fill:C.ink,'font-size':20});
+    }
+  }
+  function calcRoll(){
+    const rm=(S.a+S.i)/2, b=S.a-S.i, u=2*PI*rm, A=u*b, u_=S.u;
+    const ring=+(PI*S.a*S.a).toFixed(2)-+(PI*S.i*S.i).toFixed(2);
+    calc.innerHTML=`<h2>Ring als Streifen</h2>
+    <div class="note">Den Ring an einer Stelle aufschneiden und gerade ziehen. Innen wird er etwas gedehnt, außen gestaucht – die Fläche bleibt gleich.</div>
+    <div class="step"><div class="num">1</div><div class="t">mittlerer Radius</div>
+      <div class="v">(${fr(S.a)} + ${fr(S.i)}) : 2 = <span class="a">${fr(rm)}</span> <small>${u_}</small></div></div>
+    <div class="step"><div class="num">2</div><div class="t">Länge des Streifens</div>
+      <div class="v">2 · π · ${fr(rm)} ≈ <span class="a">${f2(u)}</span> <small>${u_}</small></div></div>
+    <div class="step"><div class="num o">3</div><div class="t">Breite</div>
+      <div class="v">${fr(S.a)} − ${fr(S.i)} = <span class="b">${fr(b)}</span> <small>${u_}</small></div></div>
+    <div class="sep"></div>
+    <div class="step"><div class="num g">4</div><div class="t">Länge · Breite</div>
+      <div class="v result">${val('R2',`<span class="c">${f2(A)}</span>`)} <small>${u_}²</small></div></div>
+    <div class="note ok">Zum Vergleich großer minus kleiner Kreis: <b>${f2(ring)} ${u_}²</b><br>Bis auf Rundung dasselbe Ergebnis.</div>`;
+  }
+
+  // ------------------------------------------------ Modus 3: Raetsel
+  function drawPuzzle(){
+    const sc=22, cx=500, cy=322, r=S.pi*sc, R=Math.sqrt(S.pi*S.pi+25)*sc, h=5*sc, ty=cy-r;
+    el('path',{d:ringPath(cx,cy,R,r),fill:'rgba(0,139,139,.22)','fill-rule':'evenodd'});
+    el('circle',{cx,cy,r:R,fill:'none',stroke:C.tealMid,'stroke-width':2.2});
+    el('circle',{cx,cy,r,fill:'none',stroke:C.teal,'stroke-width':2.2});
+    el('line',{x1:cx-h,y1:ty,x2:cx+h,y2:ty,stroke:C.orange,'stroke-width':5,'stroke-linecap':'round'});
+    txt('10 cm',{x:cx,y:ty-14,fill:C.orange,'font-size':20,'text-anchor':'middle',stroke:'#fff','stroke-width':5,'paint-order':'stroke'});
+    el('circle',{cx,cy,r:5,fill:C.ink});
+    if(cTri.checked){
+      el('polygon',{points:`${cx},${cy} ${cx},${ty} ${cx+h},${ty}`,fill:C.goldFill,stroke:C.gold,'stroke-width':2.5,'stroke-linejoin':'round'});
+      el('path',{d:`M ${cx} ${ty+14} h 14 v -14`,fill:'none',stroke:C.gold,'stroke-width':2});
+      tsub('r','i',{x:cx-12,y:(cy+ty)/2+6,fill:C.ink,'font-size':22,'text-anchor':'end'});
+      tsub('r','a',{x:(cx+cx+h)/2+16,y:(cy+ty)/2+14,fill:C.gold,'font-size':22});
+      txt('5 cm',{x:cx+h/2,y:ty+26,fill:C.orange,'font-size':16,'text-anchor':'middle'});
+    }
+    
+  }
+  function calcPuzzle(){
+    const r=S.pi, R2=r*r+25, R=Math.sqrt(R2), A=PI*R2, B=PI*r*r;
+    let h=`<h2>Ring ohne Radien</h2>
+    <div class="step"><div class="num">1</div><div class="t">großer Kreis (r<sub>a</sub> ≈ ${f2(R)} cm)</div>
+      <div class="v">≈ <span class="a">${f2(A)}</span> <small>cm²</small></div></div>
+    <div class="step"><div class="num o">2</div><div class="t">kleiner Kreis (r<sub>i</sub> = ${fr(r)} cm)</div>
+      <div class="v">≈ <span class="b">${f2(B)}</span> <small>cm²</small></div></div>
+    <div class="sep"></div>
+    <div class="step"><div class="num g">3</div><div class="t">Ringfläche</div>
+      <div class="v result">${val('P',`<span class="c">${f2(A-B)}</span>`)} <small>cm²</small></div></div>`;
+    if(S.why){
+      h+=`<div class="note ok"><b>Pythagoras im Dreieck:</b><br>r<sub>a</sub>² = r<sub>i</sub>² + 5²<br>
+      also r<sub>a</sub>² − r<sub>i</sub>² = 25<br>Ring = π · 25 ≈ <b>78,54 cm²</b> – egal, wie groß die Kreise sind.</div>`;
+    } else {
+      h+=`<div class="note">Verändere den Innenradius. Was passiert mit der Ringfläche?</div>`;
+    }
+    calc.innerHTML=h;
+  }
+
+  // ------------------------------------------------ Render
+  function render(){
+    clear();
+    oa.textContent=fr(S.a)+' '+S.u; oi.textContent=S.mode==='puzzle'?fr(S.pi)+' cm':fr(S.i)+' '+S.u;
+    ot.textContent=Math.round(S.t*100)+' %';
+    let fm='';
+    if(S.mode==='ring'){drawRing();calcRing();hint.textContent='Die Griffe am Rand lassen sich ziehen. Oder die Regler unten nutzen.';fm='Kreisfläche: <b>A = π · r²</b>';}
+    else if(S.mode==='roll'){drawRoll();calcRoll();hint.textContent='Der Ring wird oben aufgeschnitten und gerade gezogen.';fm='Streifen: <b>Länge · Breite</b>';}
+    else {drawPuzzle();calcPuzzle();hint.textContent='Knobelaufgabe: Die Strecke ist immer 10 cm lang und berührt den inneren Kreis.';fm='Pythagoras: <b>a² + b² = c²</b>';}
+    calc.insertAdjacentHTML('beforeend','<div class="formula">'+fm+'</div>');
+  }
+
+  // ------------------------------------------------ Steuerung
+  function setMode(m){
+    S.mode=m;
+    document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected',String(t.dataset.mode===m)));
+    document.getElementById('gRing').hidden=m!=='ring';
+    document.getElementById('gRoll').hidden=m!=='roll';
+    document.getElementById('gPuzzle').hidden=m!=='puzzle';
+    const puz=m==='puzzle';
+    document.getElementById('sA').hidden=puz; document.getElementById('gPresets').hidden=puz;
+    const lab=document.querySelector('label[for=ri]');
+    if(puz){ri.min=1;ri.max=10;ri.step=0.25;ri.value=S.pi;oi.textContent='';}
+    else {ri.min=0.25;applyRange();ri.value=S.i;}
+    stopAuto();
+    render();
+    if(puz) oi.textContent=fr(S.pi)+' cm';
+  }
+  function applyRange(){ra.max=S.max;ri.max=S.max;ra.step=ri.step=PRESETS[S.preset]?PRESETS[S.preset].step:0.25;}
+  document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>setMode(t.dataset.mode)));
+
+  function setPreset(p){
+    const P=PRESETS[p]; S.preset=p; S.a=P.a; S.i=P.i; S.u=P.u; S.max=P.max; S.revealed={}; S.t=0; rt.value=0;
+    applyRange(); ra.value=S.a; ri.value=S.i;
+    document.querySelectorAll('[data-p]').forEach(b=>b.classList.toggle('active',b.dataset.p===p));
+    render();
+  }
+  document.querySelectorAll('[data-p]').forEach(b=>b.addEventListener('click',()=>setPreset(b.dataset.p)));
+
+  ra.addEventListener('input',()=>{S.a=+ra.value; if(S.i>S.a-0.25){S.i=Math.max(0.25,S.a-0.25);ri.value=S.i;} S.revealed={}; render();});
+  ri.addEventListener('input',()=>{
+    if(S.mode==='puzzle'){S.pi=+ri.value;render();oi.textContent=fr(S.pi)+' cm';return;}
+    S.i=+ri.value; if(S.i>S.a-0.25){S.i=S.a-0.25;ri.value=S.i;} S.revealed={}; render();});
+  cErr.addEventListener('change',render);
+  cHide.addEventListener('change',()=>{S.revealed={};render();});
+  cTri.addEventListener('change',render);
+
+  document.getElementById('bStep').addEventListener('click',()=>{
+    S.step = S.step>=3 ? 1 : S.step+1;
+    document.getElementById('bStep').textContent = S.step>=3 ? 'Schritt für Schritt' : 'Weiter';
+    render();
+  });
+
+  // Ziehen der Griffe
+  let drag=null;
+  function svgPt(e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse());}
+  svg.addEventListener('pointerdown',e=>{
+    if(S.mode!=='ring')return;
+    const q=svgPt(e), cx=cErr.checked?360:500, cy=300, sc=235/S.max;
+    const d=Math.hypot(q.x-cx,q.y-cy)/sc;
+    if(d>S.max+0.8)return;
+    drag=Math.abs(d-S.a)<Math.abs(d-S.i)?'a':'i';
+    svg.setPointerCapture(e.pointerId); move(e);
+  });
+  function move(e){
+    if(!drag)return;
+    const q=svgPt(e), cx=cErr.checked?360:500, cy=300, sc=235/S.max, st=+ra.step;
+    let d=Math.round(Math.hypot(q.x-cx,q.y-cy)/sc/st)*st;
+    if(drag==='a'){S.a=Math.min(S.max,Math.max(st*2,d)); if(S.i>S.a-st)S.i=S.a-st;}
+    else {S.i=Math.max(st,Math.min(S.a-st,d));}
+    ra.value=S.a; ri.value=S.i; S.revealed={}; render();
+  }
+  svg.addEventListener('pointermove',move);
+  svg.addEventListener('pointerup',()=>drag=null);
+  svg.addEventListener('pointercancel',()=>drag=null);
+
+  // Aufschneiden-Animation
+  let raf=null;
+  function animateTo(target){
+    cancelAnimationFrame(raf);
+    if(reduce){S.t=target;rt.value=Math.round(target*100);render();return;}
+    const start=S.t, t0=performance.now(), dur=2600*Math.abs(target-start)+200;
+    const step=now=>{
+      const k=Math.min(1,(now-t0)/dur), e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+      S.t=start+(target-start)*e; rt.value=Math.round(S.t*100); render();
+      if(k<1) raf=requestAnimationFrame(step);
+    };
+    raf=requestAnimationFrame(step);
+  }
+  document.getElementById('bRoll').addEventListener('click',()=>animateTo(1));
+  document.getElementById('bBack').addEventListener('click',()=>animateTo(0));
+  rt.addEventListener('input',()=>{cancelAnimationFrame(raf);S.t=+rt.value/100;render();});
+
+  // Raetsel
+  let autoRaf=null;
+  function stopAuto(){S.auto=false;cancelAnimationFrame(autoRaf);document.getElementById('bAuto').textContent='Radien verändern';}
+  document.getElementById('bAuto').addEventListener('click',()=>{
+    if(S.auto){stopAuto();return;}
+    S.auto=true; document.getElementById('bAuto').textContent='Anhalten';
+    const t0=performance.now(), base=S.pi;
+    const loop=now=>{
+      if(!S.auto)return;
+      const ph=(now-t0)/1000;
+      S.pi=Math.round((5.5+4.5*Math.sin(ph*0.9+Math.asin(Math.max(-1,Math.min(1,(base-5.5)/4.5)))))*4)/4;
+      ri.value=S.pi; render(); oi.textContent=fr(S.pi)+' cm';
+      autoRaf=requestAnimationFrame(loop);
+    };
+    autoRaf=requestAnimationFrame(loop);
+  });
+  document.getElementById('bWhy').addEventListener('click',()=>{S.why=!S.why; if(S.why){cTri.checked=true;} render();});
+
+  setPreset('brunnen');
+})();
+</script>
+
+<script>/* Zurueck-Knopf, nur wenn als Web-App vom Home-Bildschirm geoeffnet */(function(){try{var s=navigator.standalone||window.matchMedia('(display-mode: standalone)').matches;if(!s)return;var a=document.createElement('a');a.href='../../';a.setAttribute('aria-label','Zur Übersicht');a.textContent='‹ Übersicht';a.style.cssText='position:fixed;left:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:2147483647;padding:9px 15px;border-radius:999px;background:rgba(0,139,139,.94);color:#fff;font:600 14px/1 -apple-system,system-ui,sans-serif;text-decoration:none;box-shadow:0 2px 10px rgba(0,0,0,.25)';function add(){if(document.body&&!a.isConnected)document.body.appendChild(a)}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',add);else add();}catch(e){}})();</script>
+</body></html>

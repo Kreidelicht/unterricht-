@@ -1,0 +1,1398 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Farblabor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+/* Layout: eine feste 16:9-Laborbühne (1600 x 900), die sich ins Fenster einpasst.
+   Text, Kapitelwahl und Regler liegen auf der Bühne, damit beim Bildschirmteilen alles im Bild ist. */
+:root{
+  --raum:#0B151A;        /* Hintergrund um die Bühne */
+  --buehne:#10202A;      /* Laborwand */
+  --teal:#16A6A6;        /* GOS-Teal, für dunkle Fläche aufgehellt */
+  --teal-tief:#0E6E6E;
+  --orange:#E8734A;      /* GOS-Orange */
+  --gold:#F2B441;
+  --text:#EAF3F1;
+  --leise:#93AAAD;
+  --linie:rgba(234,243,241,.14);
+  --chip:rgba(234,243,241,.06);
+  --f-display:"Quicksand","Nunito","Varela Round",system-ui,sans-serif;
+  --f-text:"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif;
+  color-scheme:dark;
+}
+html,body{height:100%}
+body{margin:0;background:var(--raum);color:var(--text);font-family:var(--f-text);
+  padding-inline:16px;padding-block:12px;box-sizing:border-box;overflow:hidden}
+#rahmen{position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center}
+#box{position:relative;flex:none}
+#buehne{position:absolute;left:0;top:0;width:1600px;height:900px;transform-origin:0 0;
+  background:var(--buehne);border-radius:22px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.45)}
+#leinwand{position:absolute;inset:0;width:1600px;height:900px;touch-action:none}
+.oben{position:absolute;left:64px;right:64px;top:30px;display:flex;align-items:center;gap:24px;pointer-events:none}
+.marke{font:700 15px/1 var(--f-text);letter-spacing:.24em;color:var(--leise);text-transform:uppercase;white-space:nowrap}
+.marke b{color:var(--text);font-weight:700}
+nav{margin-left:auto;display:flex;gap:6px;pointer-events:auto}
+nav button{all:unset;cursor:pointer;font:600 19px/1 var(--f-display);color:var(--leise);padding:10px 14px 12px;border-radius:12px;position:relative;display:flex;align-items:baseline;gap:8px}
+nav button i{font:700 13px/1 var(--f-text);font-style:normal;color:rgba(147,170,173,.7);letter-spacing:.05em}
+nav button:hover{color:var(--text);background:var(--chip)}
+nav button[aria-current="true"]{color:var(--text)}
+nav button[aria-current="true"]::after{content:"";position:absolute;left:14px;right:14px;bottom:2px;height:3px;border-radius:2px;background:var(--orange)}
+nav button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.kopf{position:absolute;left:64px;top:96px;width:540px;pointer-events:none}
+.kicker{font:700 15px/1 var(--f-text);letter-spacing:.2em;text-transform:uppercase;color:var(--orange)}
+.kopf h1{font:700 46px/1.08 var(--f-display);margin:14px 0 14px;text-wrap:balance;letter-spacing:-.01em}
+.kopf p{font:400 21px/1.45 var(--f-text);color:#C9D9D7;margin:0;max-width:30em}
+.kopf p b{color:var(--gold);font-weight:700}
+.unten{position:absolute;left:64px;right:64px;bottom:28px;display:flex;align-items:center;gap:26px;min-height:56px}
+.gruppe{display:flex;align-items:center;gap:10px}
+.gruppe>span{font:700 13px/1 var(--f-text);letter-spacing:.16em;text-transform:uppercase;color:var(--leise);margin-right:4px}
+.segment{display:flex;gap:2px;padding:4px;border-radius:14px;background:rgba(6,14,18,.55);border:1px solid var(--linie);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.chip{all:unset;white-space:nowrap;flex:none;cursor:pointer;font:600 17px/1 var(--f-display);padding:11px 16px;border-radius:10px;color:#C9D9D7;display:inline-flex;align-items:center;gap:9px;transition:background .15s,color .15s}
+.chip:hover{background:rgba(234,243,241,.07);color:var(--text)}
+.chip[aria-pressed="true"]{background:linear-gradient(180deg,#1BB3B3,#0F8E8E);color:#fff;box-shadow:0 2px 10px rgba(22,166,166,.35),inset 0 1px 0 rgba(255,255,255,.25)}
+.schalter{all:unset;white-space:nowrap;flex:none;cursor:pointer;font:600 17px/1 var(--f-display);color:#C9D9D7;display:inline-flex;align-items:center;gap:12px;padding:8px 4px}
+.schalter .bahn{position:relative;width:40px;height:22px;border-radius:11px;background:rgba(234,243,241,.16);transition:background .15s;flex:none}
+.schalter .bahn::after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#EAF3F1;transition:transform .15s;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.schalter[aria-pressed="true"]{color:var(--text)}
+.schalter[aria-pressed="true"] .bahn{background:var(--teal)}
+.schalter[aria-pressed="true"] .bahn::after{transform:translateX(18px)}
+.schalter:focus-visible{outline:2px solid var(--gold);outline-offset:4px;border-radius:8px}
+.chip:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.chip .punkt{width:10px;height:10px;border-radius:50%;flex:none;box-shadow:0 0 8px currentColor}
+.regler{display:flex;align-items:center;gap:14px;font:600 17px/1 var(--f-display);color:var(--text)}
+.regler output{font:700 17px/1 var(--f-text);color:var(--gold);min-width:64px;font-variant-numeric:tabular-nums}
+input[type=range]{-webkit-appearance:none;appearance:none;width:230px;height:28px;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--teal),rgba(234,243,241,.22))}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--teal),rgba(234,243,241,.22))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;margin-top:-9px;background:var(--text);border:4px solid var(--teal);box-shadow:0 2px 10px rgba(0,0,0,.4)}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--text);border:4px solid var(--teal)}
+input[type=range]:focus-visible{outline:2px solid var(--gold);outline-offset:4px;border-radius:6px}
+.hinweis{margin-left:auto;font:400 15px/1.3 var(--f-text);color:var(--leise);text-align:right;max-width:330px}
+.tasten{position:absolute;right:64px;top:84px;font:400 13px/1 var(--f-text);color:rgba(147,170,173,.55);pointer-events:none}
+@media (prefers-reduced-motion:reduce){.chip,.schalter .bahn,.schalter .bahn::after{transition:none}}
+</style>
+
+<div id="rahmen">
+  <div id="box">
+    <div id="buehne" role="application" aria-label="Farblabor: Simulation zu Farben und Lichtbrechung">
+      <canvas id="leinwand"></canvas>
+      <div class="oben">
+        <div class="marke"><b>Grenzenlos | Onlineschule</b> &nbsp;·&nbsp; Physik</div>
+        <nav id="kapitelwahl" aria-label="Kapitel"></nav>
+      </div>
+      <div class="kopf">
+        <div class="kicker" id="kicker"></div>
+        <h1 id="titel"></h1>
+        <p id="text"></p>
+      </div>
+      <div class="unten" id="steuerung"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+"use strict";
+const W = 1600, H = 900;
+const buehne = document.getElementById("buehne");
+const box = document.getElementById("box");
+const cv = document.getElementById("leinwand");
+const ctx = cv.getContext("2d");
+const ruhig = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+let skala = 1, qual = 1;
+
+function einpassen() {
+  const r = document.getElementById("rahmen").getBoundingClientRect();
+  skala = Math.min(r.width / W, r.height / H);
+  box.style.width = (W * skala) + "px";
+  box.style.height = (H * skala) + "px";
+  buehne.style.transform = "scale(" + skala + ")";
+  qual = Math.max(1, Math.min(2.2, (window.devicePixelRatio || 1) * skala));
+  cv.width = Math.round(W * qual); cv.height = Math.round(H * qual);
+  cv.style.width = W + "px"; cv.style.height = H + "px";
+}
+window.addEventListener("resize", einpassen);
+
+// ---------------------------------------------------------------- Vektoren
+const v = (x, y) => ({x, y});
+const add = (a, b) => v(a.x + b.x, a.y + b.y);
+const sub = (a, b) => v(a.x - b.x, a.y - b.y);
+const mul = (a, k) => v(a.x * k, a.y * k);
+const dot = (a, b) => a.x * b.x + a.y * b.y;
+const len = a => Math.hypot(a.x, a.y);
+const norm = a => { const l = len(a) || 1; return v(a.x / l, a.y / l); };
+const rad = g => g * Math.PI / 180, grad = r => r * 180 / Math.PI;
+const klemm = (x, a, b) => Math.max(a, Math.min(b, x));
+
+function brich(d, n, eta) {           // n zeigt gegen d
+  const cosi = -dot(n, d);
+  const k = 1 - eta * eta * (1 - cosi * cosi);
+  if (k < 0) return null;
+  return norm(add(mul(d, eta), mul(n, eta * cosi - Math.sqrt(k))));
+}
+const spiegle = (d, n) => sub(d, mul(n, 2 * dot(d, n)));
+
+function schnitt(o, d, a, b) {        // Strahl o + t d mit Strecke a-b
+  const e = sub(b, a), den = d.x * e.y - d.y * e.x;
+  if (Math.abs(den) < 1e-12) return null;
+  const t = ((a.x - o.x) * e.y - (a.y - o.y) * e.x) / den;
+  const u = ((a.x - o.x) * d.y - (a.y - o.y) * d.x) / den;
+  return (t > 1e-6 && u >= 0 && u <= 1) ? t : null;
+}
+
+// Brechzahl nach Cauchy, Farbaufspaltung um den Faktor "lupe" vergrößert
+const nGlas = (lam, lupe = 5) => 1.517 + lupe * 4200 * (1 / (lam * lam) - 1 / (550 * 550));
+const nWasser = (lam, lupe = 2) => 1.333 + lupe * 3200 * (1 / (lam * lam) - 1 / (589 * 589));
+
+function spektral(lam) {              // Wellenlänge (nm) -> [r,g,b] 0..1
+  let r = 0, g = 0, b = 0;
+  if (lam < 440) { r = -(lam - 440) / 60; b = 1; }
+  else if (lam < 490) { g = (lam - 440) / 50; b = 1; }
+  else if (lam < 510) { g = 1; b = -(lam - 510) / 20; }
+  else if (lam < 580) { r = (lam - 510) / 70; g = 1; }
+  else if (lam < 645) { r = 1; g = -(lam - 645) / 65; }
+  else r = 1;
+  let f = 1;
+  if (lam < 420) f = 0.3 + 0.7 * (lam - 380) / 40;
+  else if (lam > 680) f = 0.3 + 0.7 * (720 - lam) / 40;
+  const gam = x => Math.pow(klemm(x * f, 0, 1), 0.8);
+  return [gam(r), gam(g), gam(b)];
+}
+const rgba = (c, a = 1) => `rgba(${Math.round(c[0] * 255)},${Math.round(c[1] * 255)},${Math.round(c[2] * 255)},${a})`;
+
+// Polygon mit Brechzahl
+function polygon(pkte, n) {
+  let cx = 0, cy = 0; pkte.forEach(p => { cx += p.x; cy += p.y; });
+  return {pkte, n, mitte: v(cx / pkte.length, cy / pkte.length)};
+}
+function aussenNormale(P, i) {
+  const a = P.pkte[i], b = P.pkte[(i + 1) % P.pkte.length];
+  let nn = norm(v(b.y - a.y, a.x - b.x));
+  const m = mul(add(a, b), 0.5);
+  if (dot(sub(P.mitte, m), nn) > 0) nn = mul(nn, -1);
+  return nn;
+}
+function innen(P, p) {
+  let c = false; const q = P.pkte;
+  for (let i = 0, j = q.length - 1; i < q.length; j = i++) {
+    if (((q[i].y > p.y) !== (q[j].y > p.y)) &&
+        (p.x < (q[j].x - q[i].x) * (p.y - q[i].y) / (q[j].y - q[i].y) + q[i].x)) c = !c;
+  }
+  return c;
+}
+// Strahlverfolgung durch Polygone; Schirme schlucken das Licht
+function verfolge(o, d, lam, polys, schirme, maxL = 2600) {
+  const weg = [o]; let drin = null;
+  for (let k = 0; k < 14; k++) {
+    let best = null;
+    for (const P of polys) for (let i = 0; i < P.pkte.length; i++) {
+      const t = schnitt(o, d, P.pkte[i], P.pkte[(i + 1) % P.pkte.length]);
+      if (t !== null && (!best || t < best.t)) best = {t, P, i};
+    }
+    for (const s of schirme) {
+      const t = schnitt(o, d, s.a, s.b);
+      if (t !== null && (!best || t < best.t)) best = {t, s};
+    }
+    if (!best) { weg.push(add(o, mul(d, maxL))); return {weg, ende: null}; }
+    const p = add(o, mul(d, best.t));
+    weg.push(p);
+    if (best.s) return {weg, ende: p, schirm: best.s};
+    const nA = aussenNormale(best.P, best.i);
+    let nd;
+    if (drin === null) { nd = brich(d, nA, 1 / best.P.n(lam)); drin = best.P; }
+    else {
+      nd = brich(d, mul(nA, -1), best.P.n(lam));
+      if (nd === null) nd = spiegle(d, nA); else drin = null;
+    }
+    d = nd; o = add(p, mul(d, 0.02));
+  }
+  return {weg, ende: null};
+}
+function prismaPunkte(c, s, dreh) {
+  const h = s * Math.sqrt(3) / 2;
+  const roh = [v(-s / 2, h / 3), v(s / 2, h / 3), v(0, -2 * h / 3)];
+  const co = Math.cos(rad(dreh)), si = Math.sin(rad(dreh));
+  return roh.map(p => v(c.x + p.x * co - p.y * si, c.y + p.x * si + p.y * co));
+}
+
+// ---------------------------------------------------------------- Zeichenhilfen
+function leuchten(x, y, r, farbe, a) {
+  const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+  g.addColorStop(0, rgba(farbe, a)); g.addColorStop(0.35, rgba(farbe, a * 0.45)); g.addColorStop(1, rgba(farbe, 0));
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+}
+function linie(pkte, farbe, a, w) {
+  ctx.strokeStyle = rgba(farbe, a); ctx.lineWidth = w; ctx.lineCap = "round"; ctx.lineJoin = "round";
+  ctx.beginPath(); ctx.moveTo(pkte[0].x, pkte[0].y);
+  for (let i = 1; i < pkte.length; i++) ctx.lineTo(pkte[i].x, pkte[i].y);
+  ctx.stroke();
+}
+function strahlLicht(pkte, farbe, staerke = 1, w = 3) {   // leuchtender Strahl, additiv
+  ctx.save(); ctx.globalCompositeOperation = "lighter";
+  linie(pkte, farbe, 0.05 * staerke, w * 7);
+  linie(pkte, farbe, 0.12 * staerke, w * 3);
+  linie(pkte, farbe, 0.85 * staerke, w);
+  ctx.restore();
+}
+function pfeil(a, b, farbe, alpha = 1, w = 4, kopf = 16) {
+  const d = norm(sub(b, a)), q = v(-d.y, d.x);
+  ctx.save(); ctx.globalAlpha = alpha;
+  ctx.strokeStyle = farbe; ctx.fillStyle = farbe; ctx.lineWidth = w; ctx.lineCap = "round";
+  const e = sub(b, mul(d, kopf * 0.8));
+  ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(e.x, e.y); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(b.x, b.y);
+  ctx.lineTo(b.x - d.x * kopf + q.x * kopf * 0.5, b.y - d.y * kopf + q.y * kopf * 0.5);
+  ctx.lineTo(b.x - d.x * kopf - q.x * kopf * 0.5, b.y - d.y * kopf - q.y * kopf * 0.5);
+  ctx.closePath(); ctx.fill(); ctx.restore();
+}
+function schrift(t, x, y, groesse, farbe, opt = {}) {
+  ctx.save();
+  ctx.font = `${opt.gewicht || 700} ${groesse}px ${opt.text ? '"Atkinson Hyperlegible", system-ui, sans-serif' : 'Quicksand, "Nunito", system-ui, sans-serif'}`;
+  ctx.fillStyle = farbe; ctx.textAlign = opt.align || "left"; ctx.textBaseline = opt.base || "alphabetic";
+  if (opt.schatten) { ctx.shadowColor = "rgba(0,0,0,.6)"; ctx.shadowBlur = 8; }
+  ctx.fillText(t, x, y); ctx.restore();
+}
+function gestrichelt(a, b, farbe, w = 2, muster = [10, 9]) {
+  ctx.save(); ctx.setLineDash(muster); ctx.strokeStyle = farbe; ctx.lineWidth = w;
+  ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); ctx.restore();
+}
+function winkelbogen(p, w1, w2, r, farbe, fuell = 0.16) {   // Winkel in Grad, Bildschirmkoordinaten
+  ctx.save();
+  ctx.fillStyle = farbe; ctx.globalAlpha = fuell;
+  ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.arc(p.x, p.y, r, rad(w1), rad(w2), w2 < w1); ctx.closePath(); ctx.fill();
+  ctx.globalAlpha = 1; ctx.strokeStyle = farbe; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.arc(p.x, p.y, r, rad(w1), rad(w2), w2 < w1); ctx.stroke();
+  ctx.restore();
+}
+const fmt = x => x.toFixed(1).replace(".", ",");
+
+function wandRaster(hell = 0.022) {
+  const g = ctx.createRadialGradient(W * 0.55, H * 0.45, 100, W * 0.55, H * 0.45, 1000);
+  g.addColorStop(0, "#14303A"); g.addColorStop(1, "#0C1820");
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = `rgba(234,243,241,${hell})`; ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (let x = 0; x <= W; x += 40) { ctx.moveTo(x + 0.5, 0); ctx.lineTo(x + 0.5, H); }
+  for (let y = 0; y <= H; y += 40) { ctx.moveTo(0, y + 0.5); ctx.lineTo(W, y + 0.5); }
+  ctx.stroke();
+}
+// Schwebende Staubteilchen – nur dort sichtbar, wo Licht sie trifft
+const STAUB = (() => { const r = zufall(3), a = [];
+  for (let i = 0; i < 1400; i++) a.push({x: r() * W, y: r() * H, vx: (r() - 0.5) * 6, vy: 2 + r() * 5,
+    f: 0.2 + r() * 0.5, p: r() * 6.28, s: 0.8 + r() * 1.6, a: 0.25 + r() * 0.55});
+  return a; })();
+function staub(t, test) {
+  ctx.save(); ctx.globalCompositeOperation = "lighter";
+  for (const m of STAUB) {
+    const tt = ruhig ? 0 : t;
+    const x = ((m.x + Math.sin(tt * m.f + m.p) * 16 + tt * m.vx) % W + W) % W;
+    const y = ((m.y + Math.cos(tt * m.f * 0.8 + m.p) * 10 + tt * m.vy) % H + H) % H;
+    const c = test(v(x, y));
+    if (!c) continue;
+    const al = m.a * (0.55 + 0.45 * Math.sin(tt * 1.7 + m.p * 3));
+    ctx.fillStyle = rgba(c, al); ctx.beginPath(); ctx.arc(x, y, m.s, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.restore();
+}
+function abstandStrecke(p, a, b) {
+  const ab = sub(b, a), t = klemm(dot(sub(p, a), ab) / dot(ab, ab), 0, 1);
+  return len(sub(p, add(a, mul(ab, t))));
+}
+function glasZeichnen(pk, alpha = 0.12) {
+  const pfad = q => { ctx.beginPath(); ctx.moveTo(q[0].x, q[0].y); q.slice(1).forEach(p => ctx.lineTo(p.x, p.y)); ctx.closePath(); };
+  const m = mul(pk.reduce((s, p) => add(s, p), v(0, 0)), 1 / pk.length);
+  ctx.save();
+  pfad(pk);
+  const g = ctx.createLinearGradient(m.x - 180, m.y - 180, m.x + 160, m.y + 200);
+  g.addColorStop(0, `rgba(220,248,252,${alpha + 0.10})`); g.addColorStop(0.55, `rgba(160,220,232,${alpha * 0.55})`);
+  g.addColorStop(1, `rgba(90,150,170,${alpha + 0.06})`);
+  ctx.fillStyle = g; ctx.fill();
+  ctx.save(); ctx.clip();
+  // Fase innen: helle Kante oben links, dunklere unten rechts
+  const innen = pk.map(p => add(m, mul(sub(p, m), 0.9)));
+  ctx.lineJoin = "round";
+  pfad(innen); ctx.strokeStyle = "rgba(255,255,255,.10)"; ctx.lineWidth = 10; ctx.stroke();
+  const lg = ctx.createLinearGradient(m.x - 150, m.y - 150, m.x - 20, m.y - 20);
+  lg.addColorStop(0, "rgba(255,255,255,.22)"); lg.addColorStop(1, "rgba(255,255,255,0)");
+  ctx.fillStyle = lg; ctx.fillRect(m.x - 400, m.y - 400, 800, 800);
+  ctx.restore();
+  pfad(pk);
+  ctx.strokeStyle = "rgba(200,245,255,.18)"; ctx.lineWidth = 9; ctx.stroke();
+  ctx.strokeStyle = "rgba(240,253,255,.85)"; ctx.lineWidth = 2; ctx.stroke();
+  ctx.restore();
+}
+
+// ================================================================= Kapitel 1: Prisma
+const K1 = {
+  kicker: "01 · Das Prisma",
+  titel: "Weißes Licht ist gemischt",
+  text: "Ein Glasprisma bricht jede Farbe unterschiedlich stark. <b>Violett</b> wird am stärksten abgelenkt, <b>Rot</b> am schwächsten.",
+  zustand: {winkel: 21, dreh: 0, licht: "weiss", zweites: false, spaltY: 520},
+  steuerung() {
+    const z = this.zustand;
+    return [
+      gruppe("Licht", [
+        chip("Weißes Licht", z.licht === "weiss", () => { z.licht = "weiss"; neuSteuern(); }, "#ffffff"),
+        chip("Nur Rot", z.licht === "rot", () => { z.licht = "rot"; neuSteuern(); }, "#ff4a3a"),
+        chip("Nur Grün", z.licht === "gruen", () => { z.licht = "gruen"; neuSteuern(); }, "#4dff6a"),
+      ]),
+      regler("Einfall", -6, 40, z.winkel, x => { z.winkel = x; }, x => fmt(x) + "°", "k1winkel"),
+      schalter("Zweites Prisma", z.zweites, () => { z.zweites = !z.zweites; neuSteuern(); }),
+      hinweis(z.zweites ? "Ziehe den Spalt im ersten Schirm auf eine Farbe." : "Ziehe am Prisma, um es zu drehen. Farbfächer vergrößert gezeichnet.")
+    ];
+  },
+  geometrie() {
+    const z = this.zustand;
+    const mitte = v(720, 470);
+    const pk = prismaPunkte(mitte, 300, z.dreh);
+    const P = polygon(pk, l => nGlas(l));
+    const fm = mul(add(pk[0], pk[2]), 0.5);           // Mitte der linken Fläche
+    const d = norm(v(Math.cos(rad(-z.winkel)), Math.sin(rad(-z.winkel))));
+    const t = (fm.x - 74) / d.x;
+    const o = v(74, fm.y - d.y * t);
+    return {P, pk, o, d, mitte};
+  },
+  wellen() {
+    const z = this.zustand;
+    if (z.licht === "rot") return [640];
+    if (z.licht === "gruen") return [532];
+    const a = []; for (let l = 400; l <= 700; l += 6) a.push(l); return a;
+  },
+  zeichnen(t) {
+    const z = this.zustand;
+    wandRaster();
+    const {P, pk, o, d} = this.geometrie();
+    // Boden
+    ctx.fillStyle = "#0A1419"; ctx.fillRect(0, 800, W, 100);
+    // Wand mit Fensterladen
+    const wg = ctx.createLinearGradient(0, 0, 74, 0);
+    wg.addColorStop(0, "#3C2E22"); wg.addColorStop(1, "#5A4532");
+    ctx.fillStyle = wg; ctx.fillRect(0, 0, 74, 800);
+    ctx.fillStyle = "#6E5640"; ctx.fillRect(66, 0, 8, 800);
+    const schirmX = z.zweites ? 1150 : 1440;
+    const schirme = [];
+    if (z.zweites) {
+      const sy = z.spaltY;
+      schirme.push({a: v(schirmX, 120), b: v(schirmX, sy - 7)}, {a: v(schirmX, sy + 7), b: v(schirmX, 790)});
+    } else schirme.push({a: v(schirmX, 120), b: v(schirmX, 790)});
+    const polys = [P];
+    let P2 = null, pk2 = null;
+    const wellen = this.wellen();
+    if (z.zweites) {
+      // Richtung des Lichts, das durch den Spalt kommt (oder dem Spalt am nächsten)
+      let best = null;
+      for (const l of wellen) {
+        const r = verfolge(o, d, l, [P], [{a: v(schirmX, 0), b: v(schirmX, H)}]);
+        if (!r.ende) continue;
+        const ab = Math.abs(r.ende.y - z.spaltY);
+        if (!best || ab < best.ab) best = {ab, dd: norm(sub(r.weg[r.weg.length - 1], r.weg[r.weg.length - 2]))};
+      }
+      const dd = best ? best.dd : v(1, 0.3);
+      const D = 2 * grad(Math.asin(nGlas(550) * 0.5)) - 60;
+      // Spitze nach unten: das zweite Prisma lenkt das Licht wieder nach oben
+      const dreh2 = 180 + grad(Math.atan2(dd.y, dd.x)) - D / 2;
+      const roh = prismaPunkte(v(0, 0), 170, dreh2);
+      const fm = mul(add(roh[1], roh[2]), 0.5);
+      const ziel = add(v(schirmX, z.spaltY), mul(dd, 120));
+      pk2 = prismaPunkte(sub(ziel, fm), 170, dreh2);
+      P2 = polygon(pk2, l => nGlas(l));
+      polys.push(P2);
+      schirme.push({a: v(1530, 120), b: v(1530, 790)});
+    }
+    const weiss = wellen.length > 1;
+    // Schirmflächen
+    const schirm = (x) => {
+      const g = ctx.createLinearGradient(x, 0, x + 16, 0);
+      g.addColorStop(0, "#2D3A40"); g.addColorStop(1, "#1F2A30");
+      ctx.fillStyle = g; ctx.fillRect(x, 120, 16, 670);
+      ctx.fillStyle = "#3A4A52"; ctx.fillRect(x + 4, 790, 8, 10); ctx.fillRect(x - 20, 796, 56, 6);
+    };
+    schirm(schirmX);
+    if (z.zweites) {
+      ctx.fillStyle = "#0C1820"; ctx.fillRect(schirmX, z.spaltY - 7, 16, 14);
+      schirm(1530);
+    }
+    // Lichtfleck am Spalt im Fensterladen
+    const lc = weiss ? [1, 0.97, 0.9] : spektral(wellen[0]);
+    ctx.fillStyle = rgba(lc, 1); ctx.fillRect(0, o.y - 6, 74, 12);
+    ctx.save(); ctx.globalCompositeOperation = "lighter"; leuchten(74, o.y, 70, lc, 0.5); ctx.restore();
+    // Strahlen
+    const ergebnisse = wellen.map(l => ({l, r: verfolge(o, d, l, polys, schirme)}));
+    const st = weiss ? 2.6 / Math.sqrt(wellen.length) : 1;
+    // einfallender Strahl einmal, kräftig
+    const ersterTreffer = ergebnisse[Math.floor(ergebnisse.length / 2)].r.weg[1];
+    strahlLicht([o, ersterTreffer], lc, 1, 4);
+    for (const {l, r} of ergebnisse) {
+      const c = spektral(l);
+      strahlLicht(r.weg.slice(1), c, weiss ? st * 1.25 : 1, weiss ? 2.4 : 4);
+      if (r.ende) {
+        ctx.save(); ctx.globalCompositeOperation = "lighter";
+        leuchten(r.ende.x, r.ende.y, weiss ? 26 : 34, c, weiss ? 0.55 : 0.9); ctx.restore();
+      }
+    }
+    // Eintrittspunkt glänzt
+    ctx.save(); ctx.globalCompositeOperation = "lighter"; leuchten(ersterTreffer.x, ersterTreffer.y, 46, lc, 0.45); ctx.restore();
+    // Spiegelung der Farbflecke im glatten Boden
+    ctx.save(); ctx.globalCompositeOperation = "lighter";
+    for (const {l, r} of ergebnisse) if (r.ende && r.ende.y > 120) {
+      const c = spektral(l);
+      ctx.save(); ctx.translate(r.ende.x - 30, 812); ctx.scale(1, 0.18);
+      leuchten(0, 0, 90, c, weiss ? 0.05 : 0.2); ctx.restore();
+    }
+    ctx.restore();
+    // Staub im Licht
+    const fan = weiss ? ergebnisse.filter(e => e.r.weg.length > 2) : [];
+    staub(t, p => {
+      if (p.x > 74 && abstandStrecke(p, o, ersterTreffer) < 14) return lc;
+      for (let i = 0; i < ergebnisse.length; i += weiss ? 3 : 1) {
+        const w = ergebnisse[i].r.weg;
+        for (let j = 2; j < w.length; j++) if (abstandStrecke(p, w[j - 1], w[j]) < (weiss ? 7 : 11)) return spektral(ergebnisse[i].l);
+      }
+      return null;
+    });
+    glasZeichnen(pk);
+    if (pk2) glasZeichnen(pk2);
+    // Spalt-Griff
+    if (z.zweites) {
+      ctx.fillStyle = "#EAF3F1"; ctx.beginPath();
+      ctx.moveTo(schirmX - 6, z.spaltY); ctx.lineTo(schirmX - 22, z.spaltY - 10); ctx.lineTo(schirmX - 22, z.spaltY + 10); ctx.fill();
+    }
+    // Beschriftung am Schirm
+    const ersterSchirm = schirme[0];
+    const treffer = ergebnisse.filter(e => e.r.ende && e.r.ende.x < schirmX + 2 && e.r.ende.x > schirmX - 2);
+    if (weiss && treffer.length > 2 && !z.zweites) {
+      const rot = treffer.find(e => e.l >= 640) || treffer[treffer.length - 1];
+      const vio = treffer.find(e => e.l <= 420) || treffer[0];
+      schrift("Rot", schirmX + 32, rot.r.ende.y + 6, 22, "#FF9C8F");
+      schrift("Violett", schirmX + 32, vio.r.ende.y + 6, 22, "#C9B2FF");
+    }
+    schrift("Prisma", P.mitte.x, Math.max(...pk.map(p => p.y)) + 40, 22, "#C9D9D7", {align: "center"});
+    schrift(z.zweites ? "Schirm 1 mit Spalt" : "Schirm", schirmX + 8, 106, 18, "#93AAAD", {align: "center", text: true});
+    if (z.zweites) schrift("Schirm 2", 1538, 106, 18, "#93AAAD", {align: "center", text: true});
+    schrift("Spalt im Fensterladen", 92, o.y + 44, 17, "#93AAAD", {text: true, gewicht: 400});
+  },
+  druck(p) {
+    const z = this.zustand;
+    if (z.zweites && Math.abs(p.x - 1150) < 40 && p.y > 120 && p.y < 790) return {art: "spalt"};
+    const {P} = this.geometrie();
+    if (innen(P, p) || len(sub(p, P.mitte)) < 190) {
+      return {art: "dreh", start: grad(Math.atan2(p.y - P.mitte.y, p.x - P.mitte.x)) - z.dreh, m: P.mitte};
+    }
+    return null;
+  },
+  zug(p, g) {
+    const z = this.zustand;
+    if (g.art === "spalt") z.spaltY = klemm(p.y, 140, 770);
+    if (g.art === "dreh") {
+      let w = grad(Math.atan2(p.y - g.m.y, p.x - g.m.x)) - g.start;
+      z.dreh = ((w % 120) + 180) % 120 - 60;
+    }
+  },
+  zeiger(p) {
+    const z = this.zustand;
+    if (z.zweites && Math.abs(p.x - 1150) < 40 && p.y > 120 && p.y < 790) return "ns-resize";
+    const {P} = this.geometrie();
+    return (innen(P, p) || len(sub(p, P.mitte)) < 190) ? "grab" : "default";
+  }
+};
+
+// ================================================================= Kapitel 2: Brechung
+const STOFFE = {
+  wasser: {name: "Wasser", n: 1.33, farbe: [0.28, 0.62, 0.86], a: 0.30},
+  glas: {name: "Glas", n: 1.5, farbe: [0.62, 0.86, 0.9], a: 0.24},
+  diamant: {name: "Diamant", n: 2.42, farbe: [0.86, 0.92, 1], a: 0.20}
+};
+const K2 = {
+  kicker: "02 · Die Brechung",
+  titel: "Licht ändert die Richtung",
+  text: "Ziehe die Lampe. Gemessen wird immer <b>zum Lot</b> – der Linie, die senkrecht auf der Oberfläche steht.",
+  zustand: {winkel: 45, stoff: "wasser", vonUnten: false},
+  steuerung() {
+    const z = this.zustand;
+    return [
+      gruppe("Stoff", Object.keys(STOFFE).map(k =>
+        chip(STOFFE[k].name, z.stoff === k, () => { z.stoff = k; neuSteuern(); }))),
+      gruppe("Licht kommt", [
+        chip("aus der Luft", !z.vonUnten, () => { z.vonUnten = false; neuSteuern(); }),
+        chip("aus dem " + (z.stoff === "wasser" ? "Wasser" : STOFFE[z.stoff].name), z.vonUnten, () => { z.vonUnten = true; neuSteuern(); })
+      ]),
+      hinweis("Ein Teil des Lichts wird immer auch gespiegelt.")
+    ];
+  },
+  zeichnen(t) {
+    const z = this.zustand, S = STOFFE[z.stoff];
+    const P = v(860, 490);
+    // Luft
+    const lg = ctx.createLinearGradient(0, 0, 0, P.y);
+    lg.addColorStop(0, "#0C1820"); lg.addColorStop(1, "#153039");
+    ctx.fillStyle = lg; ctx.fillRect(0, 0, W, P.y);
+    // Stoff
+    const sg = ctx.createLinearGradient(0, P.y, 0, H);
+    sg.addColorStop(0, rgba(S.farbe, S.a + 0.12)); sg.addColorStop(1, rgba(S.farbe.map(c => c * 0.35), 0.9));
+    ctx.fillStyle = "#0B1A22"; ctx.fillRect(0, P.y, W, H - P.y);
+    ctx.fillStyle = sg; ctx.fillRect(0, P.y, W, H - P.y);
+    if (z.stoff === "wasser" && !ruhig) {
+      ctx.save(); ctx.strokeStyle = "rgba(200,235,255,.06)"; ctx.lineWidth = 2;
+      for (let k = 0; k < 7; k++) {
+        ctx.beginPath();
+        for (let x = 0; x <= W; x += 20) {
+          const y = P.y + 50 + k * 50 + Math.sin(x / 90 + t * 0.6 + k) * 6;
+          x ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+        }
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+    ctx.strokeStyle = "rgba(220,245,255,.7)"; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(0, P.y); ctx.lineTo(W, P.y); ctx.stroke();
+    schrift("Luft", 1480, P.y - 24, 24, "#93AAAD", {align: "right"});
+    schrift(S.name, 1480, P.y + 44, 24, "#C9E6EE", {align: "right"});
+    // Winkelmesser
+    ctx.save(); ctx.strokeStyle = "rgba(234,243,241,.22)"; ctx.fillStyle = "rgba(234,243,241,.35)";
+    ctx.font = '700 14px "Atkinson Hyperlegible", sans-serif'; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    for (let g = -90; g <= 90; g += 5) {
+      for (const s of [-1, 1]) {
+        const w = rad(g), r1 = 300, r2 = g % 10 === 0 ? 282 : 290;
+        const u = v(Math.sin(w), -s * Math.cos(w));
+        ctx.lineWidth = g % 10 === 0 ? 2 : 1;
+        ctx.beginPath(); ctx.moveTo(P.x + u.x * r1, P.y + u.y * r1); ctx.lineTo(P.x + u.x * r2, P.y + u.y * r2); ctx.stroke();
+        if (g % 30 === 0 && Math.abs(g) < 90) ctx.fillText(Math.abs(g) + "°", P.x + u.x * 262, P.y + u.y * 262);
+      }
+    }
+    ctx.restore();
+    // Lot
+    gestrichelt(v(P.x, 150), v(P.x, 840), "rgba(22,166,166,.95)", 3, [12, 10]);
+    schrift("Lot", P.x + 14, 170, 22, "#16A6A6");
+    // Strahlen
+    const s = z.vonUnten ? 1 : -1;               // Lampe oben: y negativ
+    const a = rad(z.winkel);
+    const lampe = v(P.x - Math.sin(a) * 360, P.y + s * Math.cos(a) * 360);
+    const d = norm(sub(P, lampe));
+    const nGegen = v(0, s);                       // Normale gegen d
+    const eta = z.vonUnten ? S.n : 1 / S.n;
+    const gebr = brich(d, nGegen, eta);
+    const refl = spiegle(d, nGegen);
+    // Reflexionsgrad (Fresnel, unpolarisiert)
+    let R = 1;
+    if (gebr) {
+      const n1 = z.vonUnten ? S.n : 1, n2 = z.vonUnten ? 1 : S.n;
+      const ci = Math.cos(a), ct = Math.abs(gebr.y);
+      const rs = (n1 * ci - n2 * ct) / (n1 * ci + n2 * ct), rp = (n1 * ct - n2 * ci) / (n1 * ct + n2 * ci);
+      R = (rs * rs + rp * rp) / 2;
+    }
+    const gold = [1, 0.86, 0.5];
+    strahlLicht([lampe, P], gold, 1, 4);
+    strahlLicht([P, add(P, mul(refl, 520))], gold, Math.max(0.12, R), 3);
+    if (gebr) strahlLicht([P, add(P, mul(gebr, 640))], gold, 1 - R * 0.8, 4);
+    ctx.save(); ctx.globalCompositeOperation = "lighter"; leuchten(P.x, P.y, 50, gold, 0.5); ctx.restore();
+    // Winkel
+    const wl = s < 0 ? -90 : 90;                  // Lot-Richtung auf der Lampenseite (Bildschirmwinkel)
+    const wIn = grad(Math.atan2(lampe.y - P.y, lampe.x - P.x));
+    winkelbogen(P, wl, wIn, 120, "#F2B441");
+    const ma = rad((wl + wIn) / 2);
+    const wa = rad(wIn + 13 * (Math.sign(wIn - wl) || -1));
+    schrift("α = " + fmt(z.winkel) + "°", Math.min(P.x - 22, P.x + Math.cos(wa) * 200), P.y + Math.sin(wa) * 200 + 10, 30, "#F2B441", {align: "right", schatten: true});
+    let info;
+    if (gebr) {
+      const wOut = grad(Math.atan2(gebr.y, gebr.x));
+      const beta = grad(Math.asin(Math.abs(gebr.x)));
+      winkelbogen(P, -wl, wOut, 140, "#E8734A");
+      const mb = rad((-wl + wOut) / 2);
+      const wb = rad(wOut + 13 * (Math.sign(wOut + wl) || 1));
+      schrift("β = " + fmt(beta) + "°", Math.max(P.x + 22, P.x + Math.cos(wb) * 215), P.y + Math.sin(wb) * 215 + 10, 30, "#FF9A72", {align: "left", schatten: true});
+      if (z.winkel < 0.5) info = "Senkrecht: Das Licht läuft ohne Knick weiter.";
+      else info = beta < z.winkel ? "β ist kleiner als α – zum Lot hin gebrochen."
+                                  : "β ist größer als α – vom Lot weg gebrochen.";
+    } else {
+      info = "Totalreflexion: Kein Licht verlässt den " + S.name + ".";
+      const ziel = add(P, mul(refl, 260));
+      schrift("Totalreflexion", ziel.x + 20, ziel.y + (s < 0 ? -10 : 30), 26, "#F2B441", {schatten: true});
+    }
+    if (z.vonUnten) {
+      const grenz = grad(Math.asin(1 / S.n));
+      schrift("Grenzwinkel " + fmt(grenz) + "°", 64, 438, 20, "#93AAAD", {text: true});
+    }
+    schrift(info, 64, z.vonUnten ? 404 : 740, 26, "#EAF3F1");
+    // Lampe
+    ctx.save(); ctx.translate(lampe.x, lampe.y); ctx.rotate(Math.atan2(d.y, d.x));
+    ctx.fillStyle = "#3E5B64"; ctx.strokeStyle = "#1F3B42"; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.roundRect(-110, -20, 80, 40, 12); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#C9D3D6"; ctx.beginPath(); ctx.moveTo(-34, -20); ctx.lineTo(-4, -30); ctx.lineTo(-4, 30); ctx.lineTo(-34, 20); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#FFD65C"; ctx.fillRect(-6, -30, 8, 60);
+    ctx.fillStyle = "#E8734A"; ctx.fillRect(-88, -24, 22, 6);
+    ctx.restore();
+    this._lampe = lampe; this._P = P;
+  },
+  druck(p) {
+    if (this._lampe && len(sub(p, this._lampe)) < 120) return {art: "lampe"};
+    if (this._P && len(sub(p, this._P)) > 60 && len(sub(p, this._P)) < 460) return {art: "lampe"};
+    return null;
+  },
+  zug(p) {
+    const z = this.zustand, P = this._P;
+    const r = sub(p, P);
+    const s = z.vonUnten ? 1 : -1;
+    let w = grad(Math.atan2(-r.x, s * r.y));
+    z.winkel = klemm(Math.round(w * 2) / 2, 0, 85);
+  },
+  zeiger(p) { return (this._lampe && len(sub(p, this._lampe)) < 120) ? "grab" : "default"; }
+};
+
+// ================================================================= Kapitel 3: Regenbogen
+// Winkelabstand vom Gegenpunkt der Sonne, unter dem Licht der Wellenlänge lam
+// nach k inneren Spiegelungen am stärksten gebündelt austritt (Descartes).
+function bogenWinkel(lam, k, n = null) {
+  const nn = n || (1.333 + 3200 * (1 / (lam * lam) - 1 / (589 * 589)));
+  let best = k === 1 ? -1 : 1e9;
+  for (let b = 0.01; b < 0.9995; b += 0.0005) {
+    const i = Math.asin(b), r = Math.asin(b / nn);
+    const D = 2 * (i - r) + k * (Math.PI - 2 * r);         // Gesamtablenkung
+    const th = grad(Math.abs(Math.PI - D));                 // Abstand zum Gegenpunkt
+    if (k === 1 ? th > best : th < best) best = th;
+  }
+  return best;
+}
+const BOGEN1 = [], BOGEN2 = [];
+for (let l = 400; l <= 700; l += 4) { BOGEN1.push([l, bogenWinkel(l, 1)]); BOGEN2.push([l, bogenWinkel(l, 2)]); }
+
+// Zufall mit festem Startwert, damit Wolken und Regen bei jedem Bild gleich bleiben
+function zufall(seed) { let s = seed; return () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; }
+function leinwandNeu(w, h) { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; }
+
+const LAND = {};
+function landVorbereiten() {
+  if (LAND.fertig) return;
+  const r = zufall(7);
+  // Wolken (Gewitterwand, von hinten warm angestrahlt)
+  const wk = leinwandNeu(W, 520), w = wk.getContext("2d");
+  for (let i = 0; i < 260; i++) {
+    const x = r() * W * 1.1 - 60, y = 40 + Math.pow(r(), 1.6) * 330, rr = 50 + r() * 140;
+    const hell = 0.32 + r() * 0.18;
+    const g = w.createRadialGradient(x, y - rr * 0.25, rr * 0.1, x, y, rr);
+    g.addColorStop(0, `rgba(${Math.round(150 * hell + 40)},${Math.round(160 * hell + 44)},${Math.round(175 * hell + 52)},0.30)`);
+    g.addColorStop(1, "rgba(40,50,62,0)");
+    w.fillStyle = g; w.beginPath(); w.arc(x, y, rr, 0, Math.PI * 2); w.fill();
+  }
+  for (let i = 0; i < 70; i++) {          // goldene Kanten, wo die tiefe Sonne die Wolken trifft
+    const x = r() * W, y = 260 + r() * 160, rr = 30 + r() * 70;
+    const g = w.createRadialGradient(x, y, 0, x, y, rr);
+    g.addColorStop(0, "rgba(255,214,160,0.10)"); g.addColorStop(1, "rgba(255,214,160,0)");
+    w.fillStyle = g; w.beginPath(); w.arc(x, y, rr, 0, Math.PI * 2); w.fill();
+  }
+  LAND.wolken = wk;
+  // Regenschleier
+  const rg = leinwandNeu(W, 700), q = rg.getContext("2d");
+  q.lineCap = "round";
+  for (let i = 0; i < 1600; i++) {
+    const x = r() * (W + 200), y = r() * 700, l = 18 + r() * 40;
+    q.strokeStyle = `rgba(210,225,235,${0.04 + r() * 0.08})`; q.lineWidth = 1 + r() * 0.8;
+    q.beginPath(); q.moveTo(x, y); q.lineTo(x - l * 0.22, y + l); q.stroke();
+  }
+  LAND.regen = rg;
+  // Hügel und Bäume
+  const ld = leinwandNeu(W, 360), d = ld.getContext("2d");
+  const schicht = (y0, amp, f1, f2, ph, c1, c2) => {
+    const g = d.createLinearGradient(0, y0 - amp, 0, 360);
+    g.addColorStop(0, c1); g.addColorStop(1, c2);
+    d.fillStyle = g; d.beginPath(); d.moveTo(0, 360);
+    for (let x = 0; x <= W; x += 8) d.lineTo(x, y0 - amp * (0.6 * Math.sin(x / f1 + ph) + 0.4 * Math.sin(x / f2 + ph * 2.3)));
+    d.lineTo(W, 360); d.closePath(); d.fill();
+  };
+  schicht(18, 26, 150, 60, 0.3, "rgba(112,130,140,0.55)", "rgba(96,116,120,0.55)");   // Dunst
+  schicht(40, 22, 210, 90, 1.2, "#7E9A6E", "#5F7D58");              // ferne Hügel
+  for (let i = 0; i < 46; i++) {                                     // ferne Bäume
+    const x = r() * W, y = 48 + r() * 30, s = 5 + r() * 8;
+    d.fillStyle = "#4E6A45"; d.beginPath(); d.ellipse(x, y - s, s * 0.8, s, 0, 0, Math.PI * 2); d.fill();
+    d.fillStyle = "rgba(255,210,140,.22)"; d.beginPath(); d.ellipse(x, y - s * 1.2, s * 0.6, s * 0.6, 0, 0, Math.PI * 2); d.fill();
+  }
+  schicht(110, 26, 260, 120, 2.6, "#A7B860", "#6E8A45");             // Wiese im Sonnenlicht
+  for (let i = 0; i < 14; i++) {
+    const x = 60 + r() * (W - 120), y = 110 + r() * 40, s = 12 + r() * 12;
+    d.fillStyle = "#3F5A35"; d.fillRect(x - 1.5, y - s * 0.4, 3, s * 0.9);
+    d.fillStyle = "#4F7040"; d.beginPath(); d.ellipse(x, y - s, s * 0.9, s * 1.05, 0, 0, Math.PI * 2); d.fill();
+    d.fillStyle = "rgba(255,214,150,.28)"; d.beginPath(); d.ellipse(x, y - s * 1.3, s * 0.65, s * 0.6, 0, 0, Math.PI * 2); d.fill();
+  }
+  schicht(230, 30, 340, 150, 0.4, "#6F8A47", "#2E3F2A");             // Vordergrund
+  LAND.land = ld;
+  LAND.fertig = true;
+}
+
+const K3 = {
+  kicker: "03 · Der Regenbogen",
+  titel: "Sonne im Rücken, Regen vor dir",
+  text: "Jeder Regentropfen zerlegt Sonnenlicht wie ein kleines Prisma. Das farbige Licht kommt unter <b>42°</b> zum Gegenpunkt der Sonne zurück.",
+  zustand: {ansicht: "land", sonne: 12, neben: true, winkel: true, b: 0.86, viele: false},
+  steuerung() {
+    const z = this.zustand;
+    const els = [gruppe("Ansicht", [
+      chip("Landschaft", z.ansicht === "land", () => { z.ansicht = "land"; neuSteuern(); }),
+      chip("Im Tropfen", z.ansicht === "tropfen", () => { z.ansicht = "tropfen"; neuSteuern(); })
+    ])];
+    if (z.ansicht === "land") {
+      els.push(regler("Sonnenhöhe", 0, 55, z.sonne, x => { z.sonne = x; }, x => x + "°", "k3sonne"));
+      els.push(schalter("Nebenbogen", z.neben, () => { z.neben = !z.neben; neuSteuern(); }));
+      els.push(schalter("42° zeigen", z.winkel, () => { z.winkel = !z.winkel; neuSteuern(); }));
+      els.push(hinweis("Farbband breiter gezeichnet als in Wirklichkeit."));
+    } else {
+      els.push(regler("Auftreffhöhe", 0, 99, Math.round(z.b * 100), x => { z.b = x / 100; }, x => x + " %", "k3hoehe"));
+      els.push(schalter("Viele Strahlen", z.viele, () => { z.viele = !z.viele; neuSteuern(); }));
+      els.push(hinweis("Tropfen und Farbaufspaltung vergrößert gezeichnet."));
+    }
+    return els;
+  },
+  zeichnen(t) {
+    if (this.zustand.ansicht === "land") this.landschaft(t); else this.tropfen(t);
+  },
+
+  // ------------------------------------------------------------ Landschaft
+  landschaft(t) {
+    landVorbereiten();
+    const z = this.zustand;
+    const k = 12.6;                                   // Pixel je Grad Blickwinkel
+    const hY = 600;                                    // Horizont
+    const C = v(980, hY + z.sonne * k);                // Gegenpunkt der Sonne
+    // Himmel: dunkle Regenwand, unten heller
+    const g = ctx.createLinearGradient(0, 0, 0, hY + 60);
+    g.addColorStop(0, "#1E2833"); g.addColorStop(0.55, "#38454F"); g.addColorStop(1, "#7C8A8C");
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, hY + 80);
+    ctx.drawImage(LAND.wolken, 0, 0);
+    // Regen bewegt sich langsam
+    const off = ruhig ? 0 : (t * 160) % 700;
+    ctx.save(); ctx.globalAlpha = 0.9;
+    ctx.drawImage(LAND.regen, -((t * 30) % 100), off - 700); ctx.drawImage(LAND.regen, -((t * 30) % 100), off);
+    ctx.restore();
+    // Himmel innerhalb des Bogens etwas heller, Alexanders Band dunkler
+    // Farbband zur Verdeutlichung 2,6-mal breiter (Reihenfolge und Lage bleiben echt)
+    const spreize = liste => { const a = liste.map(e => e[1]); const m = (Math.min(...a) + Math.max(...a)) / 2; return th => m + (th - m) * 2.6; };
+    const s1 = spreize(BOGEN1), s2 = spreize(BOGEN2);
+    const r1 = Math.max(...BOGEN1.map(e => s1(e[1]))) * k, r2 = Math.min(...BOGEN2.map(e => s2(e[1]))) * k;
+    ctx.save();
+    const innen = ctx.createRadialGradient(C.x, C.y, 0, C.x, C.y, r1);
+    innen.addColorStop(0, "rgba(255,255,255,0)"); innen.addColorStop(0.75, "rgba(235,240,245,0.05)"); innen.addColorStop(1, "rgba(240,244,248,0.16)");
+    ctx.fillStyle = innen; ctx.beginPath(); ctx.arc(C.x, C.y, r1, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "rgba(10,16,24,0.16)"; ctx.beginPath(); ctx.arc(C.x, C.y, r2, 0, Math.PI * 2); ctx.arc(C.x, C.y, r1 + 4, 0, Math.PI * 2, true); ctx.fill();
+    // Hauptbogen: jede Wellenlänge als weicher Ring (Sonnenscheibe = 0,5° Breite)
+    const ring = (liste, sp, staerke) => {
+      const rs = liste.map(e => sp(e[1]) * k);
+      const rmin = Math.min(...rs), rmax = Math.max(...rs), breite = rmax - rmin;
+      // weicher Schein unter dem Band
+      ctx.globalCompositeOperation = "lighter";
+      ctx.strokeStyle = `rgba(255,255,255,${0.06 * staerke})`; ctx.lineWidth = breite * 1.8;
+      ctx.beginPath(); ctx.arc(C.x, C.y, (rmin + rmax) / 2, Math.PI, 2 * Math.PI); ctx.stroke();
+      // Farben deckend nebeneinander – sie sollen sich nicht zu Weiß aufaddieren
+      ctx.globalCompositeOperation = "source-over";
+      const w = breite / liste.length * 2.4;
+      liste.forEach(([l], i) => {
+        const c = spektral(l);
+        ctx.strokeStyle = rgba(c, 0.5 * staerke); ctx.lineWidth = w;
+        ctx.beginPath(); ctx.arc(C.x, C.y, rs[i], Math.PI, 2 * Math.PI); ctx.stroke();
+      });
+    };
+    ring(BOGEN1, s1, 1);
+    if (z.neben) ring(BOGEN2, s2, 0.34);
+    ctx.restore();
+    // Landschaft (verdeckt den Bogen unterhalb der Hügel)
+    ctx.drawImage(LAND.land, 0, hY - 60);
+    const licht = ctx.createLinearGradient(0, hY - 60, 0, H);
+    licht.addColorStop(0, "rgba(255,190,110,0.10)"); licht.addColorStop(1, "rgba(0,0,0,0.25)");
+    ctx.fillStyle = licht; ctx.fillRect(0, hY - 60, W, H - hY + 60);
+    // Beobachter mit Schatten, der zum Gegenpunkt zeigt
+    const F = v(1190, 792);
+    const sl = Math.min(170, 26 / Math.tan(rad(Math.max(z.sonne, 3))));
+    const spitze = add(F, mul(norm(sub(C, F)), Math.min(sl, len(sub(C, F)))));
+    ctx.fillStyle = "rgba(20,30,20,.45)";
+    ctx.beginPath(); ctx.moveTo(F.x - 14, F.y); ctx.lineTo(F.x + 14, F.y);
+    ctx.lineTo(spitze.x + 6, spitze.y); ctx.lineTo(spitze.x - 6, spitze.y); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(spitze.x, spitze.y, 9, 4, 0, 0, Math.PI * 2); ctx.fill();
+    this.person(F);
+    // Gegenpunkt und Winkel
+    if (z.winkel) {
+      const sichtbar = C.y < hY;
+      ctx.save();
+      ctx.setLineDash([3, 6]); ctx.strokeStyle = "rgba(255,255,255,.55)"; ctx.lineWidth = 2;
+      const wl = rad(-35);
+      const r42 = s1(BOGEN1[Math.floor(BOGEN1.length / 2)][1]) * k;
+      const P1 = add(C, v(Math.cos(wl) * r42, Math.sin(wl) * r42));
+      ctx.beginPath(); ctx.moveTo(C.x, C.y); ctx.lineTo(P1.x, P1.y); ctx.stroke();
+      if (z.neben) {
+        const P2 = add(C, v(Math.cos(rad(-25)) * r2, Math.sin(rad(-25)) * r2));
+        ctx.beginPath(); ctx.moveTo(C.x, C.y); ctx.lineTo(P2.x, P2.y); ctx.stroke();
+        if (P2.y < hY - 20) schrift("51°", P2.x + 12, P2.y + 6, 26, "#EAF3F1", {schatten: true});
+      }
+      ctx.restore();
+      if (P1.y < hY - 20) schrift("42°", P1.x + 14, P1.y + 10, 30, "#F2B441", {schatten: true});
+      ctx.save(); ctx.strokeStyle = sichtbar ? "#F2B441" : "rgba(242,180,65,.7)"; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(C.x, C.y, 9, 0, Math.PI * 2); ctx.moveTo(C.x - 16, C.y); ctx.lineTo(C.x + 16, C.y);
+      ctx.moveTo(C.x, C.y - 16); ctx.lineTo(C.x, C.y + 16); ctx.stroke(); ctx.restore();
+      if (C.y < 760) schrift("Gegenpunkt der Sonne", C.x + 24, C.y + 34, 18, "#F7E2B8", {text: true, schatten: true});
+    }
+    // Zustand in Worten
+    const oben = 42 - z.sonne;
+    const satz = oben > 0
+      ? `Sonne ${z.sonne}° hoch: Der Bogen reicht ${oben}° über den Horizont.`
+      : `Sonne ${z.sonne}° hoch: Der Bogen liegt ganz unter dem Horizont.`;
+    schrift(satz, 64, 752, 26, "#FFFFFF", {schatten: true});
+  },
+  person(F) {
+    ctx.save(); ctx.translate(F.x, F.y);
+    ctx.fillStyle = "#1A2226";
+    ctx.beginPath(); ctx.roundRect(-11, -58, 9, 58, 4); ctx.roundRect(2, -58, 9, 58, 4); ctx.fill();
+    ctx.fillStyle = "#0E6E6E"; ctx.beginPath(); ctx.roundRect(-20, -118, 40, 66, 14); ctx.fill();
+    ctx.fillStyle = "rgba(255,200,130,.35)"; ctx.beginPath(); ctx.roundRect(-20, -118, 40, 14, 10); ctx.fill();
+    ctx.fillStyle = "#3A2A22"; ctx.beginPath(); ctx.arc(0, -134, 17, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "rgba(255,200,130,.30)"; ctx.beginPath(); ctx.arc(0, -140, 12, Math.PI * 1.05, Math.PI * 1.95); ctx.fill();
+    ctx.restore();
+  },
+
+  // ------------------------------------------------------------ Blick in den Tropfen
+  tropfenWeg(C, R, b, n) {
+    const y = C.y - b * R;
+    const P1 = v(C.x - Math.sqrt(R * R - (b * R) ** 2), y);
+    const n1 = norm(sub(P1, C));
+    const d1 = brich(v(1, 0), n1, 1 / n);
+    const t1 = -2 * dot(sub(P1, C), d1);
+    const P2 = add(P1, mul(d1, t1));
+    const d2 = spiegle(d1, norm(sub(P2, C)));
+    const t2 = -2 * dot(sub(P2, C), d2);
+    const P3 = add(P2, mul(d2, t2));
+    const d3 = brich(d2, mul(norm(sub(P3, C)), -1), n);
+    return {P1, P2, P3, d3};
+  },
+  tropfen(t) {
+    const z = this.zustand;
+    // Hintergrund: Regen in der Unschärfe
+    const bg = ctx.createRadialGradient(900, 420, 80, 900, 420, 1000);
+    bg.addColorStop(0, "#1B3442"); bg.addColorStop(1, "#091218");
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+    if (!LAND.bokeh) {
+      const c = leinwandNeu(W, H), q = c.getContext("2d"), r = zufall(11);
+      for (let i = 0; i < 70; i++) {
+        const x = r() * W, y = r() * H, rr = 8 + r() * 46;
+        const g = q.createRadialGradient(x, y, rr * 0.5, x, y, rr);
+        g.addColorStop(0, `rgba(170,210,235,${0.03 + r() * 0.05})`); g.addColorStop(0.85, `rgba(190,225,245,${0.05 + r() * 0.05})`); g.addColorStop(1, "rgba(190,225,245,0)");
+        q.fillStyle = g; q.beginPath(); q.arc(x, y, rr, 0, Math.PI * 2); q.fill();
+      }
+      LAND.bokeh = c;
+    }
+    ctx.drawImage(LAND.bokeh, 0, 0);
+    const C = v(980, 485), R = 210;
+    // Wassertropfen
+    ctx.save();
+    const tg = ctx.createRadialGradient(C.x - 60, C.y - 70, 10, C.x, C.y, R);
+    tg.addColorStop(0, "rgba(205,236,250,.20)"); tg.addColorStop(0.7, "rgba(120,180,215,.12)"); tg.addColorStop(0.93, "rgba(70,130,170,.22)"); tg.addColorStop(1, "rgba(220,245,255,.55)");
+    ctx.fillStyle = tg; ctx.beginPath(); ctx.arc(C.x, C.y, R, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "rgba(225,245,255,.55)"; ctx.lineWidth = 1.5; ctx.stroke();
+    const gl = ctx.createRadialGradient(C.x - 95, C.y - 115, 0, C.x - 95, C.y - 115, 70);
+    gl.addColorStop(0, "rgba(255,255,255,.55)"); gl.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.fillStyle = gl; ctx.beginPath(); ctx.ellipse(C.x - 95, C.y - 115, 62, 34, -0.65, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "rgba(255,255,255,.35)"; ctx.beginPath(); ctx.ellipse(C.x + 120, C.y + 150, 26, 9, -0.75, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+    const wellen = []; for (let l = 400; l <= 700; l += 10) wellen.push(l);
+    if (z.viele) {
+      ctx.save(); ctx.globalCompositeOperation = "lighter";
+      for (let b = 0.02; b < 0.995; b += 0.012) {
+        const y = C.y - b * R;
+        linie([v(640, y), v(C.x - Math.sqrt(R * R - (b * R) ** 2), y)], [1, 1, 1], 0.05, 1.2);
+        for (const l of [650, 580, 530, 470, 420]) {
+          const w = this.tropfenWeg(C, R, b, nWasser(l));
+          if (!w.d3) continue;
+          const c = spektral(l);
+          linie([w.P1, w.P2, w.P3], c, 0.045, 1.2);
+          linie([w.P3, add(w.P3, mul(w.d3, 700))], c, 0.10, 1.6);
+        }
+      }
+      ctx.restore();
+    }
+    const b = Math.max(0.001, z.b);
+    const y = C.y - b * R;
+    const P1 = v(C.x - Math.sqrt(R * R - (b * R) ** 2), y);
+    const ein = ctx.createLinearGradient(620, 0, 760, 0);
+    ein.addColorStop(0, "rgba(255,250,235,0)"); ein.addColorStop(1, "rgba(255,250,235,1)");
+    ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.strokeStyle = ein; ctx.lineCap = "butt";
+    ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(620, y); ctx.lineTo(760, y); ctx.stroke();
+    ctx.lineWidth = 14; ctx.globalAlpha = 0.12; ctx.stroke(); ctx.restore();
+    strahlLicht([v(760, y), P1], [1, 0.98, 0.92], 1, 3);
+    schrift("Sonnenlicht", 640, y - 18, 20, "#C9D9D7", {text: true});
+    let mitte = null;
+    for (const l of wellen) {
+      const w = this.tropfenWeg(C, R, b, nWasser(l));
+      if (!w.d3) continue;
+      const c = spektral(l);
+      strahlLicht([w.P1, w.P2, w.P3], c, 0.42, 1.6);
+      strahlLicht([w.P3, add(w.P3, mul(w.d3, 760))], c, 0.7, 2);
+      if (l === 580) mitte = w;
+    }
+    ctx.save(); ctx.globalCompositeOperation = "lighter"; leuchten(P1.x, P1.y, 36, [1, 1, 1], 0.45); ctx.restore();
+    if (mitte) {
+      const marke = (p, n, txt, dx, dy, al) => {
+        ctx.fillStyle = "#0B151A"; ctx.strokeStyle = "#EAF3F1"; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(p.x, p.y, 13, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        schrift(String(n), p.x, p.y + 6, 17, "#EAF3F1", {align: "center", text: true});
+        schrift(txt, p.x + dx, p.y + dy, 22, "#EAF3F1", {align: al, schatten: true});
+      };
+      marke(mitte.P1, 1, "gebrochen", -24, 40, "right");
+      marke(mitte.P2, 2, "gespiegelt", 24, 8, "left");
+      marke(mitte.P3, 3, "gebrochen", 24, 34, "left");
+      const d3 = mitte.d3, Cc = mitte.P3;
+      const w1 = grad(Math.atan2(d3.y, d3.x));
+      const theta = Math.abs(((w1 - 180 + 540) % 360) - 180);
+      gestrichelt(Cc, add(Cc, v(-260, 0)), "rgba(234,243,241,.45)", 2, [6, 7]);
+      winkelbogen(Cc, 180, w1 < 0 ? w1 + 360 : w1, 150, "#F2B441");
+      const nah = theta > 40.5;
+      schrift(fmt(theta) + "°", Cc.x - 190, Cc.y + 64, 32, "#F2B441", {align: "right", schatten: true});
+      schrift(nah ? "Hier bündelt sich das Licht" : "Winkel zur Sonnenrichtung", Cc.x - 190, Cc.y + 92, 18, nah ? "#F2B441" : "#93AAAD", {align: "right", text: true});
+    }
+  }
+};
+
+// ================================================================= Kapitel 4: Körperfarben
+const DINGE = {
+  tomate: {name: "Tomate", teile: [{refl: [0.88, 0.12, 0.08]}, {refl: [0.15, 0.55, 0.12]}]},
+  banane: {name: "Banane", teile: [{refl: [0.92, 0.8, 0.12]}, {refl: [0.35, 0.25, 0.1]}]},
+  gurke: {name: "Gurke", teile: [{refl: [0.12, 0.62, 0.18]}, {refl: [0.3, 0.75, 0.3]}]},
+  jeans: {name: "Jeans", teile: [{refl: [0.12, 0.22, 0.78]}, {refl: [0.85, 0.6, 0.3]}]},
+  hemd: {name: "Weißes T-Shirt", teile: [{refl: [0.93, 0.93, 0.93]}]},
+  stoff: {name: "Schwarzer Stoff", teile: [{refl: [0.05, 0.05, 0.05]}]}
+};
+const LAMPEN = [
+  {name: "Rot", c: [1, 0.1, 0.08], spek: [1, 0, 0], x: 780},
+  {name: "Grün", c: [0.15, 1, 0.3], spek: [0, 1, 0], x: 980},
+  {name: "Blau", c: [0.2, 0.45, 1], spek: [0, 0, 1], x: 1180}
+];
+function farbname(c) {
+  const m = Math.max(...c);
+  if (m < 0.12) return "Schwarz";
+  const an = c.map(x => x > m * 0.45 && x > 0.12);
+  const key = an.map(x => x ? 1 : 0).join("");
+  return ({"111": m > 0.55 ? "Weiß" : "Grau", "110": "Gelb", "011": "Cyan", "101": "Magenta",
+           "100": "Rot", "010": "Grün", "001": "Blau", "000": "Schwarz"})[key];
+}
+const K4 = {
+  kicker: "04 · Körperfarben",
+  titel: "Warum Dinge farbig sind",
+  text: "Ein Körper wirft nur einen Teil des Lichts zurück. Den Rest <b>verschluckt</b> er. Schalte die Scheinwerfer ein und aus.",
+  zustand: {an: [true, true, true], ding: "tomate"},
+  steuerung() {
+    const z = this.zustand;
+    return [
+      gruppe("Scheinwerfer", LAMPEN.map((L, i) =>
+        chip(L.name, z.an[i], () => { z.an[i] = !z.an[i]; neuSteuern(); }, rgba(L.c)))),
+      gruppe("Gegenstand", Object.keys(DINGE).map(k =>
+        chip(DINGE[k].name, z.ding === k, () => { z.ding = k; neuSteuern(); })))
+    ];
+  },
+  licht() {
+    const z = this.zustand; const L = [0, 0, 0];
+    LAMPEN.forEach((l, i) => { if (z.an[i]) for (let k = 0; k < 3; k++) L[k] += l.spek[k]; });
+    return L;
+  },
+  zeichnen(t) {
+    const z = this.zustand;
+    const L = this.licht();
+    // Raum
+    ctx.fillStyle = "#0A1318"; ctx.fillRect(0, 0, W, H);
+    const O = v(980, 590);
+    // Lichtkegel und Wandfärbung
+    ctx.save(); ctx.globalCompositeOperation = "lighter";
+    LAMPEN.forEach((l, i) => {
+      if (!z.an[i]) return;
+      const top = v(l.x, 120);
+      const g = ctx.createLinearGradient(top.x, top.y, O.x, O.y + 120);
+      g.addColorStop(0, rgba(l.c, 0.32)); g.addColorStop(1, rgba(l.c, 0.04));
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.moveTo(top.x - 26, top.y); ctx.lineTo(top.x + 26, top.y);
+      ctx.lineTo(O.x + 240, O.y + 150); ctx.lineTo(O.x - 240, O.y + 150); ctx.closePath(); ctx.fill();
+      leuchten(O.x, O.y - 40, 420, l.c, 0.16);
+    });
+    ctx.restore();
+    const kegel = LAMPEN.map(l => polygon([v(l.x - 26, 120), v(l.x + 26, 120), v(O.x + 240, O.y + 150), v(O.x - 240, O.y + 150)], () => 1));
+    staub(t, p => { for (let i = 0; i < 3; i++) if (z.an[i] && innen(kegel[i], p)) return LAMPEN[i].c; return null; });
+    // Tisch
+    const tg = ctx.createLinearGradient(0, 700, 0, 760);
+    tg.addColorStop(0, rgba(L.map(x => 0.06 + x * 0.25), 1)); tg.addColorStop(1, "#0C1418");
+    ctx.fillStyle = tg; ctx.fillRect(600, 700, 780, 22);
+    ctx.fillStyle = "#081014"; ctx.fillRect(600, 722, 780, 16);
+    // Scheinwerfer
+    LAMPEN.forEach((l, i) => {
+      ctx.save(); ctx.translate(l.x, 92);
+      ctx.strokeStyle = "#2B3A41"; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(0, -40); ctx.lineTo(0, -12); ctx.stroke();
+      ctx.fillStyle = "#26343B"; ctx.beginPath(); ctx.roundRect(-34, -14, 68, 42, 10); ctx.fill();
+      ctx.fillStyle = z.an[i] ? rgba(l.c, 1) : "#33434A";
+      ctx.beginPath(); ctx.ellipse(0, 28, 28, 7, 0, 0, Math.PI * 2); ctx.fill();
+      if (z.an[i]) { ctx.globalCompositeOperation = "lighter"; leuchten(0, 30, 70, l.c, 0.7); }
+      ctx.restore();
+    });
+    // Einfallende Pfeile
+    const ziel = v(O.x, O.y - 70);
+    LAMPEN.forEach((l, i) => {
+      if (!z.an[i]) return;
+      const a = v(l.x, 150), dir = norm(sub(ziel, a));
+      pfeil(a, sub(ziel, mul(dir, 30)), rgba(l.c, 1), 0.85, 4, 18);
+    });
+    // Gegenstand
+    const D = DINGE[z.ding];
+    const amb = 0.035;
+    const farben = D.teile.map(tl => tl.refl.map((r, k) => r * (L[k] + amb)));
+    this.zeichneDing(z.ding, O, farben, L);
+    // Reflektiertes Licht zum Auge
+    const auge = v(1400, 420);
+    const haupt = D.teile[0].refl;
+    const zurueck = haupt.map((r, k) => r * L[k]);
+    let n = 0;
+    LAMPEN.forEach((l, i) => {
+      if (!z.an[i]) return;
+      const s = haupt[i];
+      if (s < 0.2) return;
+      const off = (n++ - 1) * 14;
+      const a = v(O.x + 60, O.y - 90 + off), b = v(auge.x - 70, auge.y + 30 + off);
+      pfeil(a, b, rgba(l.c, 1), Math.min(1, s + 0.1), 4, 18);
+    });
+    // Auge
+    ctx.save(); ctx.translate(auge.x, auge.y);
+    ctx.fillStyle = "#F4F7F6"; ctx.strokeStyle = "#16A6A6"; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(-48, 0); ctx.bezierCurveTo(-20, -36, 20, -36, 48, 0); ctx.bezierCurveTo(20, 36, -20, 36, -48, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#2A9D9D"; ctx.beginPath(); ctx.arc(-6, 0, 18, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#13242B"; ctx.beginPath(); ctx.arc(-6, 0, 8, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(-1, -5, 3.5, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+    const name = farbname(zurueck);
+    schrift("Du siehst", 1400, 520, 20, "#93AAAD", {align: "center", text: true});
+    const fc = name === "Schwarz" ? "#7D8E92" : rgba(zurueck.map(x => Math.min(1, x * 1.1 + 0.15)));
+    schrift(name, 1400, 562, 40, fc, {align: "center"});
+    const anzahl = z.an.filter(Boolean).length;
+    let satz;
+    if (!anzahl) satz = "Ohne Licht ist alles schwarz.";
+    else if (name === "Schwarz") satz = "Alles Licht wird verschluckt.";
+    else satz = "Zurückgeworfen: " + LAMPEN.filter((l, i) => z.an[i] && haupt[i] >= 0.2).map(l => l.name).join(" und ") + ".";
+    schrift(satz, 64, 770, 24, "#EAF3F1");
+  },
+  zeichneDing(art, O, f, L) {
+    const hell = c => rgba(c.map(x => Math.min(1, x * 1.25 + 0.03)));
+    const dunkel = c => rgba(c.map(x => x * 0.45));
+    const glanz = (x, y, r) => { ctx.save(); ctx.globalCompositeOperation = "lighter"; leuchten(x, y, r, L.map(c => Math.min(1, c)), 0.55); ctx.restore(); };
+    ctx.save();
+    // Bodenschatten
+    ctx.fillStyle = "rgba(0,0,0,.45)"; ctx.beginPath(); ctx.ellipse(O.x, 702, 150, 14, 0, 0, Math.PI * 2); ctx.fill();
+    if (art === "tomate") {
+      const g = ctx.createRadialGradient(O.x - 40, O.y - 50, 20, O.x, O.y, 150);
+      g.addColorStop(0, hell(f[0])); g.addColorStop(1, dunkel(f[0]));
+      ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(O.x, O.y, 140, 115, 0, 0, Math.PI * 2); ctx.fill();
+      glanz(O.x - 55, O.y - 55, 42);
+      ctx.fillStyle = rgba(f[1]);
+      ctx.beginPath();
+      for (let i = 0; i < 10; i++) {
+        const w = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 14 : 52;
+        ctx.lineTo(O.x + Math.cos(w) * r, O.y - 108 + Math.sin(w) * r * 0.45);
+      }
+      ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = rgba(f[1]); ctx.lineWidth = 9; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(O.x, O.y - 112); ctx.lineTo(O.x + 10, O.y - 140); ctx.stroke();
+    } else if (art === "banane") {
+      ctx.translate(O.x, O.y + 20);
+      const g = ctx.createLinearGradient(0, -90, 0, 80);
+      g.addColorStop(0, hell(f[0])); g.addColorStop(1, dunkel(f[0]));
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.moveTo(-230, -60);
+      ctx.bezierCurveTo(-140, 90, 140, 90, 230, -60);
+      ctx.bezierCurveTo(140, 20, -140, 20, -230, -60); ctx.fill();
+      ctx.fillStyle = rgba(f[1]);
+      ctx.beginPath(); ctx.arc(-230, -60, 12, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.roundRect(222, -84, 18, 34, 5); ctx.fill();
+      glanz(-60, 40, 36);
+    } else if (art === "gurke") {
+      ctx.translate(O.x, O.y + 30); ctx.rotate(-0.12);
+      const g = ctx.createLinearGradient(0, -70, 0, 70);
+      g.addColorStop(0, hell(f[0])); g.addColorStop(1, dunkel(f[0]));
+      ctx.fillStyle = g; ctx.beginPath(); ctx.roundRect(-230, -62, 460, 124, 62); ctx.fill();
+      ctx.fillStyle = rgba(f[1]);
+      for (let i = 0; i < 26; i++) { ctx.beginPath(); ctx.arc(-200 + (i * 71) % 400, -40 + (i * 37) % 80, 4, 0, Math.PI * 2); ctx.fill(); }
+      glanz(-80, -30, 40);
+    } else if (art === "jeans") {
+      ctx.translate(O.x, O.y - 10);
+      const g = ctx.createLinearGradient(0, -130, 0, 130);
+      g.addColorStop(0, hell(f[0])); g.addColorStop(1, dunkel(f[0]));
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.moveTo(-120, -130); ctx.lineTo(120, -130); ctx.lineTo(140, 140); ctx.lineTo(18, 140);
+      ctx.lineTo(0, -20); ctx.lineTo(-18, 140); ctx.lineTo(-140, 140); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = rgba(f[1]); ctx.lineWidth = 3; ctx.setLineDash([8, 6]);
+      ctx.beginPath(); ctx.moveTo(-112, -100); ctx.lineTo(112, -100); ctx.moveTo(-90, -100); ctx.quadraticCurveTo(-80, -50, -40, -50); ctx.stroke();
+      ctx.setLineDash([]);
+      glanz(-60, -60, 40);
+    } else if (art === "hemd") {
+      ctx.translate(O.x, O.y - 10);
+      const g = ctx.createLinearGradient(0, -130, 0, 140);
+      g.addColorStop(0, hell(f[0])); g.addColorStop(1, dunkel(f[0]));
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.moveTo(-60, -130); ctx.quadraticCurveTo(0, -95, 60, -130); ctx.lineTo(170, -80); ctx.lineTo(130, -10);
+      ctx.lineTo(95, -30); ctx.lineTo(95, 140); ctx.lineTo(-95, 140); ctx.lineTo(-95, -30); ctx.lineTo(-130, -10); ctx.lineTo(-170, -80); ctx.closePath(); ctx.fill();
+      glanz(-40, -40, 50);
+    } else {
+      ctx.translate(O.x, O.y + 40);
+      const g = ctx.createLinearGradient(0, -80, 0, 80);
+      g.addColorStop(0, hell(f[0])); g.addColorStop(1, dunkel(f[0]));
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.moveTo(-220, 60);
+      ctx.bezierCurveTo(-180, -40, -100, -90, -20, -70); ctx.bezierCurveTo(60, -50, 120, -100, 200, -60);
+      ctx.bezierCurveTo(240, 0, 210, 40, 220, 60); ctx.closePath(); ctx.fill();
+      glanz(-40, -50, 26);
+    }
+    ctx.restore();
+  }
+};
+
+// ================================================================= Kapitel 5: Mischen
+const K5 = {
+  kicker: "05 · Farben mischen",
+  titel: "Licht mischen, Farbe mischen",
+  text: "Ziehe die Kreise. Farbiges <b>Licht</b> addiert sich bis Weiß. <b>Farbstoffe</b> verschlucken Licht bis Schwarz.",
+  zustand: {modus: "licht", lupe: false, maus: null,
+    kreise: [{x: 960, y: 390, k: 0}, {x: 1150, y: 390, k: 1}, {x: 1055, y: 555, k: 2}],
+    staerke: [100, 100, 100]},
+  steuerung() {
+    const z = this.zustand;
+    const els = [
+      gruppe("Mischen", [
+        chip("Licht", z.modus === "licht", () => { z.modus = "licht"; neuSteuern(); }),
+        chip("Farbstoffe", z.modus === "farbe", () => { z.modus = "farbe"; z.lupe = false; neuSteuern(); })
+      ])
+    ];
+    if (z.modus === "licht") {
+      ["Rot", "Grün", "Blau"].forEach((n, i) => els.push(regler(n, 0, 100, z.staerke[i], x => { z.staerke[i] = x; }, x => x + " %", "k5s" + i, true)));
+      els.push(schalter("Pixel-Lupe", z.lupe, () => { z.lupe = !z.lupe; neuSteuern(); }));
+    } else els.push(hinweis("So mischen Drucker und Malkasten: Cyan, Magenta, Gelb."));
+    return els;
+  },
+  R: 170,
+  farben() {
+    const z = this.zustand;
+    if (z.modus === "licht") return [[1, 0, 0], [0, 1, 0], [0, 0, 1]].map((c, i) => c.map(x => x * z.staerke[i] / 100));
+    return [[0, 0.68, 0.94], [0.93, 0.0, 0.55], [1, 0.93, 0.0]];
+  },
+  farbeBei(p) {
+    const z = this.zustand, F = this.farben();
+    const drin = z.kreise.filter(k => len(sub(p, k)) < this.R);
+    let c;
+    if (z.modus === "licht") { c = [0, 0, 0]; drin.forEach(k => F[k.k].forEach((x, i) => c[i] += x)); c = c.map(x => Math.min(1, x)); }
+    else { c = [1, 1, 1]; drin.forEach(k => F[k.k].forEach((x, i) => c[i] *= x)); }
+    return {c, drin};
+  },
+  zeichnen(t) {
+    const z = this.zustand, F = this.farben();
+    const licht = z.modus === "licht";
+    const BL = {x: 660, y: 150, w: 880, h: 610};
+    if (licht) { ctx.fillStyle = "#070D10"; ctx.fillRect(0, 0, W, H); }
+    else {
+      wandRaster(0.025);
+      ctx.save(); ctx.shadowColor = "rgba(0,0,0,.5)"; ctx.shadowBlur = 40; ctx.shadowOffsetY = 14;
+      ctx.fillStyle = "#F6F1E7"; ctx.beginPath(); ctx.roundRect(BL.x, BL.y, BL.w, BL.h, 10); ctx.fill(); ctx.restore();
+      ctx.save(); ctx.beginPath(); ctx.roundRect(BL.x, BL.y, BL.w, BL.h, 10); ctx.clip();
+      ctx.strokeStyle = "rgba(160,140,110,.14)"; ctx.lineWidth = 1; ctx.beginPath();
+      for (let x = BL.x; x <= BL.x + BL.w; x += 30) { ctx.moveTo(x + .5, BL.y); ctx.lineTo(x + .5, BL.y + BL.h); }
+      for (let y = BL.y; y <= BL.y + BL.h; y += 30) { ctx.moveTo(BL.x, y + .5); ctx.lineTo(BL.x + BL.w, y + .5); }
+      ctx.stroke(); ctx.restore();
+    }
+    ctx.save();
+    if (!licht) { ctx.beginPath(); ctx.roundRect(BL.x, BL.y, BL.w, BL.h, 10); ctx.clip(); }
+    ctx.globalCompositeOperation = licht ? "lighter" : "multiply";
+    for (const k of z.kreise) {
+      const c = F[k.k];
+      if (licht) {
+        leuchten(k.x, k.y, this.R * 1.8, c, 0.18);
+        const g = ctx.createRadialGradient(k.x, k.y, this.R * 0.86, k.x, k.y, this.R);
+        g.addColorStop(0, rgba(c, 1)); g.addColorStop(1, rgba(c, 0));
+        ctx.fillStyle = rgba(c, 1); ctx.beginPath(); ctx.arc(k.x, k.y, this.R * 0.86, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(k.x, k.y, this.R, 0, Math.PI * 2); ctx.arc(k.x, k.y, this.R * 0.86, 0, Math.PI * 2, true); ctx.fill();
+      } else {
+        ctx.fillStyle = rgba(c, 1); ctx.beginPath(); ctx.arc(k.x, k.y, this.R, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+    ctx.restore();
+    // Namen der Grundfarben
+    const namen = licht ? ["Rot", "Grün", "Blau"] : ["Cyan", "Magenta", "Gelb"];
+    const mitte = z.kreise.reduce((s, k) => add(s, k), v(0, 0)); const M = mul(mitte, 1 / 3);
+    z.kreise.forEach(k => {
+      const d = norm(sub(k, M));
+      const farbe = licht ? "#EAF3F1" : "#2D3436";
+      if (!licht) { ctx.save(); ctx.beginPath(); ctx.roundRect(BL.x, BL.y, BL.w, BL.h, 10); ctx.clip(); }
+      if (d.y > 0.55 || k.y > 600) schrift(namen[k.k], k.x + this.R + 24, k.y + this.R * 0.55, 26, farbe, {align: "left"});
+      else { const p = add(k, mul(d.x || d.y ? d : v(0, -1), this.R + 34)); schrift(namen[k.k], p.x, p.y + 9, 26, farbe, {align: "center"}); }
+      if (!licht) ctx.restore();
+    });
+    // Anzeige unter dem Zeiger
+    if (z.maus) {
+      const {c, drin} = this.farbeBei(z.maus);
+      if (drin.length) {
+        const teile = drin.map(k => namen[k.k]);
+        const name = licht ? farbname(c) : farbname(c.map(x => x));
+        const satz = teile.length === 1 ? teile[0] : teile.join(" + ") + " = " + name;
+        schrift(satz, 64, 770, 30, licht ? "#EAF3F1" : "#EAF3F1");
+      } else schrift(licht ? "Dunkle Wand – hier kommt kein Licht an." : "Weißes Papier – es wirft alles Licht zurück.", 64, 770, 24, "#93AAAD", {text: true, gewicht: 400});
+      if (z.lupe && licht) this.lupe(z.maus, c);
+    } else schrift("Fahre mit dem Zeiger über die Farben.", 64, 770, 24, "#93AAAD", {text: true, gewicht: 400});
+  },
+  lupe(p, c) {
+    const r = 120, q = p.y > 450 ? v(p.x + 150, p.y - 150) : v(p.x + 150, p.y + 150);
+    ctx.save();
+    ctx.strokeStyle = "rgba(234,243,241,.5)"; ctx.lineWidth = 2; ctx.setLineDash([5, 6]);
+    ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x - (q.x - p.x) * r / len(sub(q, p)), q.y - (q.y - p.y) * r / len(sub(q, p))); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.beginPath(); ctx.arc(q.x, q.y, r, 0, Math.PI * 2); ctx.fillStyle = "#050809"; ctx.fill();
+    ctx.save(); ctx.clip();
+    const s = 13, pix = s * 3;
+    for (let y = q.y - r - pix; y < q.y + r + pix; y += pix) {
+      for (let x = q.x - r - pix; x < q.x + r + pix; x += pix) {
+        [[1, 0.12, 0.1], [0.15, 1, 0.25], [0.2, 0.4, 1]].forEach((col, i) => {
+          const a = c[i];
+          ctx.fillStyle = rgba(col, 0.08 + a * 0.92);
+          ctx.beginPath(); ctx.roundRect(x + i * s + 1.5, y + 2, s - 3, pix - 4, 3); ctx.fill();
+        });
+      }
+    }
+    ctx.restore();
+    ctx.strokeStyle = "#5C6B72"; ctx.lineWidth = 8; ctx.beginPath(); ctx.arc(q.x, q.y, r, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+    ctx.fillStyle = "#EAF3F1"; ctx.beginPath(); ctx.arc(p.x, p.y, 5, 0, Math.PI * 2); ctx.fill();
+  },
+  druck(p) {
+    const z = this.zustand;
+    let best = null;
+    z.kreise.forEach(k => { const d = len(sub(p, k)); if (d < this.R && (!best || d < best.d)) best = {d, k}; });
+    if (!best) return null;
+    z.kreise.splice(z.kreise.indexOf(best.k), 1); z.kreise.push(best.k);
+    return {art: "kreis", k: best.k, off: sub(best.k, p)};
+  },
+  zug(p, g) { const q = add(p, g.off); g.k.x = klemm(q.x, 700, 1500); g.k.y = klemm(q.y, 200, 720); },
+  bewegen(p) { this.zustand.maus = p; },
+  verlassen() { this.zustand.maus = null; },
+  zeiger(p) { return this.zustand.kreise.some(k => len(sub(p, k)) < this.R) ? "grab" : "default"; }
+};
+
+// ================================================================= Steuerelemente
+function chip(text, an, klick, punkt) {
+  const b = document.createElement("button");
+  b.className = "chip"; b.type = "button"; b.setAttribute("aria-pressed", an ? "true" : "false");
+  if (punkt) { const s = document.createElement("span"); s.className = "punkt"; s.style.background = punkt; s.style.color = punkt; b.appendChild(s); }
+  b.appendChild(document.createTextNode(text));
+  b.addEventListener("click", klick);
+  return b;
+}
+function gruppe(titel, kinder) {
+  const d = document.createElement("div"); d.className = "gruppe";
+  const s = document.createElement("span"); s.textContent = titel; d.appendChild(s);
+  const seg = document.createElement("div"); seg.className = "segment"; seg.setAttribute("role", "group"); seg.setAttribute("aria-label", titel);
+  kinder.forEach(k => seg.appendChild(k)); d.appendChild(seg); return d;
+}
+function schalter(text, an, klick) {
+  const b = document.createElement("button");
+  b.className = "schalter"; b.type = "button"; b.setAttribute("aria-pressed", an ? "true" : "false");
+  const sp = document.createElement("span"); sp.className = "bahn"; b.appendChild(sp);
+  b.appendChild(document.createTextNode(text));
+  b.addEventListener("click", klick);
+  return b;
+}
+function regler(titel, min, max, wert, setze, anzeige, id, schmal) {
+  const l = document.createElement("label"); l.className = "regler"; l.htmlFor = id;
+  l.appendChild(document.createTextNode(titel));
+  const r = document.createElement("input"); r.type = "range"; r.min = min; r.max = max; r.step = 1; r.value = wert; r.id = id;
+  if (schmal) r.style.width = "150px";
+  const o = document.createElement("output"); o.textContent = anzeige(+wert);
+  r.addEventListener("input", () => { setze(+r.value); o.textContent = anzeige(+r.value); });
+  l.appendChild(r); l.appendChild(o); return l;
+}
+function hinweis(t) { const p = document.createElement("div"); p.className = "hinweis"; p.textContent = t; return p; }
+
+// ================================================================= Ablauf
+const KAPITEL = [K1, K2, K3, K4, K5];
+const KURZ = ["Prisma", "Brechung", "Regenbogen", "Körperfarben", "Mischen"];
+let aktiv = 0;
+const nav = document.getElementById("kapitelwahl");
+KURZ.forEach((n, i) => {
+  const b = document.createElement("button"); b.type = "button";
+  b.innerHTML = `<i>${i + 1}</i>${n}`;
+  b.addEventListener("click", () => wechsle(i));
+  nav.appendChild(b);
+});
+function neuSteuern() {
+  const s = document.getElementById("steuerung"); s.innerHTML = "";
+  KAPITEL[aktiv].steuerung().forEach(e => s.appendChild(e));
+}
+function wechsle(i) {
+  aktiv = i; const K = KAPITEL[i];
+  document.getElementById("kicker").textContent = K.kicker;
+  document.getElementById("titel").textContent = K.titel;
+  document.getElementById("text").innerHTML = K.text;
+  [...nav.children].forEach((b, j) => b.setAttribute("aria-current", j === i ? "true" : "false"));
+  neuSteuern();
+  try { localStorage.setItem("farblabor-kapitel", String(i)); } catch (e) {}
+}
+document.addEventListener("keydown", e => {
+  if (e.target && e.target.tagName === "INPUT") return;
+  const n = parseInt(e.key, 10);
+  if (n >= 1 && n <= 5) wechsle(n - 1);
+});
+
+// Zeiger
+let griff = null;
+function stelle(e) {
+  const r = cv.getBoundingClientRect();
+  return v((e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height);
+}
+cv.addEventListener("pointerdown", e => {
+  const K = KAPITEL[aktiv]; if (!K.druck) return;
+  const p = stelle(e); const g = K.druck(p);
+  if (g) { griff = g; cv.setPointerCapture(e.pointerId); cv.style.cursor = "grabbing"; K.zug(p, g); }
+});
+cv.addEventListener("pointermove", e => {
+  const K = KAPITEL[aktiv]; const p = stelle(e);
+  if (K.bewegen) K.bewegen(p);
+  if (griff) K.zug(p, griff);
+  else cv.style.cursor = K.zeiger ? K.zeiger(p) : "default";
+});
+const los = () => { griff = null; cv.style.cursor = "default"; };
+cv.addEventListener("pointerup", los);
+cv.addEventListener("pointercancel", los);
+cv.addEventListener("pointerleave", () => { const K = KAPITEL[aktiv]; if (K.verlassen && !griff) K.verlassen(); });
+
+const KORN = (() => {
+  const c = document.createElement("canvas"); c.width = c.height = 200;
+  const q = c.getContext("2d"), d = q.createImageData(200, 200), r = zufall(19);
+  for (let i = 0; i < d.data.length; i += 4) { const x = r() * 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = x; d.data[i + 3] = 255; }
+  q.putImageData(d, 0, 0); return ctx.createPattern(c, "repeat");
+})();
+function bild(ms) {
+  const t = ms / 1000;
+  ctx.setTransform(qual, 0, 0, qual, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+  KAPITEL[aktiv].zeichnen(t);
+  // Abdunklung hinter dem Textkopf, damit er überall lesbar bleibt
+  const g = ctx.createLinearGradient(0, 0, 0, 260);
+  g.addColorStop(0, "rgba(6,12,16,.6)"); g.addColorStop(1, "rgba(6,12,16,0)");
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, 260);
+  const tk = ctx.createRadialGradient(300, 220, 40, 300, 220, 560);
+  tk.addColorStop(0, "rgba(6,12,16,.45)"); tk.addColorStop(1, "rgba(6,12,16,0)");
+  ctx.fillStyle = tk; ctx.fillRect(0, 0, 900, 700);
+  const u = ctx.createLinearGradient(0, 690, 0, 900);
+  u.addColorStop(0, "rgba(6,12,16,0)"); u.addColorStop(1, "rgba(6,12,16,.78)");
+  ctx.fillStyle = u; ctx.fillRect(0, 690, W, 210);
+  const vg = ctx.createRadialGradient(W / 2, H / 2, 420, W / 2, H / 2, 1000);
+  vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, "rgba(0,0,0,.38)");
+  ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
+  ctx.save(); ctx.globalAlpha = 0.05; ctx.fillStyle = KORN; ctx.fillRect(0, 0, W, H); ctx.restore();
+  requestAnimationFrame(bild);
+}
+
+einpassen();
+let start = 0;
+try { const s = parseInt(localStorage.getItem("farblabor-kapitel"), 10); if (s >= 0 && s < 5) start = s; } catch (e) {}
+const h = (location.hash || "").replace("#", "");
+const hi = KURZ.map(k => k.toLowerCase().replace("ö", "oe")).indexOf(h);
+if (hi >= 0) start = hi;
+wechsle(start);
+requestAnimationFrame(bild);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => {});
+})();
+</script>
+
+<script>/* Zurueck-Knopf, nur wenn als Web-App vom Home-Bildschirm geoeffnet */(function(){try{var s=navigator.standalone||window.matchMedia('(display-mode: standalone)').matches;if(!s)return;var a=document.createElement('a');a.href='../../';a.setAttribute('aria-label','Zur Übersicht');a.textContent='‹ Übersicht';a.style.cssText='position:fixed;left:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:2147483647;padding:9px 15px;border-radius:999px;background:rgba(0,139,139,.94);color:#fff;font:600 14px/1 -apple-system,system-ui,sans-serif;text-decoration:none;box-shadow:0 2px 10px rgba(0,0,0,.25)';function add(){if(document.body&&!a.isConnected)document.body.appendChild(a)}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',add);else add();}catch(e){}})();</script>
+</body></html>

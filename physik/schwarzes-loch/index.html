@@ -1,0 +1,1011 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Schwarzes-Loch-Labor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap">
+<style>
+/* Bühne: ein dunkler Himmel über die ganze Fläche, Titel oben links, Erklärsatz unten links, Steuerung unten rechts */
+:root {
+  --space: #070b18;
+  --ink: #eef2f8;
+  --muted: #9aa6bf;
+  --line: rgba(196, 210, 240, .16);
+  --glass: rgba(10, 16, 34, .62);
+  --mint: #80c2b6;
+  --orange: #ff8458;
+  --gold: #edb021;
+  --violet: #9d93ff;
+  --font: "Quicksand", "Avenir Next", "Nunito", "Segoe UI", system-ui, sans-serif;
+  color-scheme: dark;
+}
+[hidden] { display: none !important; }
+html, body { height: 100%; margin: 0; }
+body { background: var(--space); color: var(--ink); font-family: var(--font); overflow: hidden; -webkit-font-smoothing: antialiased; }
+#app { position: relative; height: 100%; width: 100%; overflow: hidden; }
+#stage { position: absolute; inset: 0; }
+#stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+#overlay { position: absolute; inset: 0; pointer-events: none; }
+.head { position: absolute; top: calc(18px + env(safe-area-inset-top, 0px)); left: 20px; right: 20px; display: flex; flex-direction: column; gap: 10px; pointer-events: none; }
+.eyebrow { font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: var(--mint); font-weight: 600; }
+.title { font-size: clamp(22px, 2.6vw, 32px); font-weight: 700; letter-spacing: -.01em; line-height: 1.1; text-wrap: balance; }
+.title em { font-style: normal; color: var(--gold); }
+#tabs { display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px; background: var(--glass); border: 1px solid var(--line); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); pointer-events: auto; align-self: flex-start; flex-wrap: wrap; }
+#tabs button { font: 600 14px var(--font); color: var(--muted); background: transparent; border: 0; padding: 8px 16px; border-radius: 999px; cursor: pointer; transition: color .2s, background .2s; }
+#tabs button[aria-selected="true"] { color: #0a0f1f; background: var(--ink); }
+#tabs button:hover:not([aria-selected="true"]) { color: var(--ink); }
+.foot { position: absolute; left: 20px; right: 20px; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; pointer-events: none; flex-wrap: wrap; }
+#caption { max-width: 46ch; min-width: 0; font-size: 16px; line-height: 1.5; padding: 14px 18px; border-radius: 18px; background: var(--glass); border: 1px solid var(--line); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); transition: opacity .35s; pointer-events: auto; }
+#caption b { color: var(--gold); font-weight: 700; }
+#caption .k { display: block; font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--mint); font-weight: 700; margin-bottom: 4px; }
+#dock { margin-left: auto; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: flex-end; padding: 10px; border-radius: 22px; background: var(--glass); border: 1px solid var(--line); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); pointer-events: auto; max-width: min(640px, 100%); }
+#dock:empty { display: none; }
+.pill { font: 600 14px var(--font); color: var(--ink); background: rgba(255,255,255,.06); border: 1px solid var(--line); padding: 9px 15px; border-radius: 999px; cursor: pointer; transition: background .2s, color .2s, border-color .2s; white-space: nowrap; }
+.pill:hover { background: rgba(255,255,255,.12); }
+.pill[aria-pressed="true"] { background: rgba(237,176,33,.16); border-color: rgba(237,176,33,.6); color: #ffe3a0; }
+.pill.primary { background: var(--gold); color: #1a1205; border-color: var(--gold); }
+.pill:disabled { opacity: .35; cursor: default; }
+.seg { display: inline-flex; flex-wrap: wrap; padding: 3px; border-radius: 999px; background: rgba(255,255,255,.05); border: 1px solid var(--line); }
+.seg button { font: 600 14px var(--font); color: var(--muted); background: transparent; border: 0; padding: 7px 13px; border-radius: 999px; cursor: pointer; white-space: nowrap; }
+.seg button[aria-pressed="true"] { background: var(--mint); color: #08201c; }
+.slider { display: inline-flex; align-items: center; gap: 10px; padding: 6px 14px; border-radius: 999px; background: rgba(255,255,255,.05); border: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+.slider label { font-weight: 600; white-space: nowrap; }
+.slider output { color: var(--ink); font-weight: 700; min-width: 5.5ch; text-align: right; font-variant-numeric: tabular-nums; }
+.slider input { width: 130px; accent-color: var(--gold); }
+.slider.off { opacity: .35; pointer-events: none; }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.hint { position: absolute; left: 50%; top: 50%; transform: translate(-50%, 140px); font-size: 14px; color: var(--muted); padding: 8px 16px; border-radius: 999px; background: var(--glass); border: 1px solid var(--line); transition: opacity 1s; pointer-events: none; white-space: nowrap; }
+.lab { position: absolute; font-size: 14px; font-weight: 700; color: var(--ink); text-shadow: 0 1px 8px rgba(0,0,0,.9); white-space: nowrap; transition: opacity .4s; }
+.lab small { display: block; font-weight: 500; font-size: 12px; color: #c9d3e6; }
+#fallback { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 24px; color: var(--muted); }
+.row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; pointer-events: none; }
+.hcbtn { pointer-events: auto; background: var(--glass); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+/* Gut sichtbar */
+.hc { --muted: #d3dbea; --line: rgba(255,255,255,.4); --glass: rgba(4,7,16,.9); --mint: #6ff5df; --gold: #ffd21f; --orange: #ff7a2e; }
+.hc .eyebrow { font-size: 13px; }
+.hc #tabs button { font-size: 17px; padding: 10px 18px; color: #e6ecf6; }
+.hc #tabs button[aria-selected="true"] { color: #0a0f1f; }
+.hc #caption { font-size: 19px; line-height: 1.45; max-width: 36ch; border-width: 2px; }
+.hc #caption .k { font-size: 13px; }
+.hc #dock { border-width: 2px; }
+.hc .pill, .hc .seg button { font-size: 16px; padding: 10px 16px; }
+.hc .pill { border-width: 2px; }
+.hc .seg button { color: #e6ecf6; }
+.hc .seg button[aria-pressed="true"] { color: #04211c; }
+.hc .slider { font-size: 15px; color: #e6ecf6; border-width: 2px; }
+.hc .lab { font-size: 18px; background: rgba(4,7,16,.86); padding: 6px 11px; border-radius: 10px; text-shadow: none; }
+.hc .lab small { font-size: 15px; color: #fff; }
+.hc .hint { font-size: 17px; color: #fff; }
+@media (max-width: 720px) {
+  #caption { max-width: none; flex: 1 1 100%; font-size: 14px; padding: 10px 14px; }
+  #dock { max-width: 100%; justify-content: flex-start; }
+  .slider input { width: 100px; }
+  .head { gap: 8px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+<div id="app">
+  <div id="stage"></div>
+  <div id="overlay"></div>
+  <div class="head">
+    <div class="eyebrow">Grenzenlos | Onlineschule · Physik</div>
+    <div class="title">Schwarzes <em>Loch</em></div>
+    <div class="row"><div id="tabs" role="tablist"></div><button id="hc" class="pill hcbtn" aria-pressed="true">Gut sichtbar: an</button><button id="ex" class="pill hcbtn" aria-pressed="true">Erklärung: an</button></div>
+  </div>
+  <div class="foot">
+    <div id="caption"></div>
+    <div id="dock"></div>
+  </div>
+</div>
+<script>
+"use strict";
+/* ================================================================ Grundgerüst */
+const $ = (s, el = document) => el.querySelector(s);
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const lerp = (a, b, t) => a + (b - a) * t;
+const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const REDUCED = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+const FONT = '"Quicksand", "Avenir Next", "Nunito", "Segoe UI", system-ui, sans-serif';
+const COL_BASE = { mint: "#80c2b6", orange: "#ff8458", gold: "#edb021", violet: "#9d93ff", ink: "#eef2f8", muted: "#9aa6bf" };
+const COL_HC = { mint: "#6ff5df", orange: "#ff7a2e", gold: "#ffd21f", violet: "#b9b1ff", ink: "#ffffff", muted: "#d3dbea" };
+const COL = Object.assign({}, COL_BASE);
+/* „Gut sichtbar“: dickere Linien, kräftigere Farben, größere Schrift, Beschriftungen auf dunkler Fläche */
+let HC = true; try { const v = localStorage.getItem("gutSichtbar"); if (v !== null) HC = v === "1"; } catch (e) {}
+const HCK = () => HC ? 1.7 : 1;          // Faktor für Linienstärken
+const HCT = () => HC ? 1.3 : 1;          // Faktor für Schriftgrößen
+function applyHC() {
+  Object.assign(COL, HC ? COL_HC : COL_BASE);
+  document.documentElement.classList.toggle("hc", HC);
+  try { localStorage.setItem("gutSichtbar", HC ? "1" : "0"); } catch (e) {}
+  window.dispatchEvent(new Event("hcchange"));
+}
+const fmt = (x, d = 1) => x.toFixed(d).replace(".", ",");
+
+const UI = {
+  dock: null, cap: null,
+  clear() { this.dock.innerHTML = ""; },
+  caption(html, key) {
+    const c = this.cap; key = key || html;
+    if (c.dataset.html === html) return;
+    c.dataset.html = html;
+    if (c.dataset.key === key) { clearTimeout(c._t); c.innerHTML = html; c.style.opacity = 1; return; }
+    c.dataset.key = key;
+    c.style.opacity = 0;
+    clearTimeout(c._t);
+    c._t = setTimeout(() => { c.innerHTML = html; c.style.opacity = 1; }, REDUCED ? 0 : 180);
+  },
+  captionNow(html) { this.cap.dataset.html = html; this.cap.dataset.key = html; this.cap.innerHTML = html; this.cap.style.opacity = 1; },
+  button(label, fn, primary = false) {
+    const b = document.createElement("button"); b.className = "pill" + (primary ? " primary" : ""); b.textContent = label;
+    b.addEventListener("click", fn); this.dock.appendChild(b); return b;
+  },
+  toggle(label, on, fn) {
+    const b = document.createElement("button"); b.className = "pill"; b.textContent = label; b.setAttribute("aria-pressed", on);
+    b.addEventListener("click", () => { on = !on; b.setAttribute("aria-pressed", on); fn(on); });
+    b.set = v => { on = v; b.setAttribute("aria-pressed", v); };
+    this.dock.appendChild(b); return b;
+  },
+  segment(opts, idx, fn) {
+    const w = document.createElement("div"); w.className = "seg";
+    const bs = opts.map((o, i) => {
+      const b = document.createElement("button"); b.textContent = o; b.setAttribute("aria-pressed", i === idx);
+      b.addEventListener("click", () => { bs.forEach((x, j) => x.setAttribute("aria-pressed", j === i)); fn(i); });
+      w.appendChild(b); return b;
+    });
+    w.set = i => bs.forEach((x, j) => x.setAttribute("aria-pressed", j === i));
+    this.dock.appendChild(w); return w;
+  },
+  slider(id, label, min, max, step, val, show, fn) {
+    const w = document.createElement("div"); w.className = "slider";
+    w.innerHTML = `<label for="${id}">${label}</label><input id="${id}" type="range" min="${min}" max="${max}" step="${step}" value="${val}"><output></output>`;
+    const inp = w.querySelector("input"), out = w.querySelector("output");
+    const upd = () => { const v = parseFloat(inp.value); out.textContent = show(v); fn(v); };
+    inp.addEventListener("input", upd); out.textContent = show(val);
+    w.set = v => { inp.value = v; out.textContent = show(v); };
+    w.enable = on => w.classList.toggle("off", !on);
+    this.dock.appendChild(w); return w;
+  },
+};
+
+class App {
+  constructor(scenes) {
+    this.scenes = scenes; this.stage = $("#stage"); this.overlay = $("#overlay");
+    UI.dock = $("#dock"); UI.cap = $("#caption");
+    this.paused = false; this.last = performance.now();
+    const tabs = $("#tabs");
+    this.tabBtns = scenes.map((s, i) => {
+      const b = document.createElement("button"); b.textContent = s.name; b.setAttribute("role", "tab");
+      b.addEventListener("click", () => this.show(i)); tabs.appendChild(b); return b;
+    });
+    const hb = document.getElementById("hc");
+    const setHB = () => { hb.setAttribute("aria-pressed", HC); hb.textContent = HC ? "Gut sichtbar: an" : "Gut sichtbar: aus"; };
+    hb.addEventListener("click", () => { HC = !HC; applyHC(); setHB(); this.show(this.scenes.indexOf(this.active)); });
+    applyHC(); setHB();
+    // Erklärtext unten links ein- und ausblenden (Taste E)
+    let EX = true; try { EX = localStorage.getItem("erklaerung") !== "0"; } catch (e) {}
+    const eb = document.getElementById("ex");
+    const setEX = () => { UI.cap.hidden = !EX; eb.setAttribute("aria-pressed", EX); eb.textContent = EX ? "Erklärung: an" : "Erklärung: aus";
+      try { localStorage.setItem("erklaerung", EX ? "1" : "0"); } catch (e) {} };
+    this.toggleEX = () => { EX = !EX; setEX(); };
+    eb.addEventListener("click", this.toggleEX); setEX();
+    scenes.forEach(s => s.init(this));
+    window.addEventListener("resize", () => this.resize());
+    document.addEventListener("keydown", e => {
+      if (e.target.tagName === "INPUT") return;
+      const n = parseInt(e.key); if (n >= 1 && n <= scenes.length) this.show(n - 1);
+      if (e.key === "e" || e.key === "E") this.toggleEX();
+      if (e.key === " " && this.active && this.active.togglePlay) { e.preventDefault(); this.active.togglePlay(); }
+    });
+    let start = 0; try { start = parseInt(localStorage.getItem(document.title + ":tab")) || 0; } catch (e) {}
+    const h = location.hash.replace("#", ""); const hi = scenes.findIndex(s => s.id === h); if (hi >= 0) start = hi;
+    this.show(clamp(start, 0, scenes.length - 1));
+    requestAnimationFrame(t => this.loop(t));
+  }
+  show(i) {
+    if (this.active) this.active.hide();
+    this.active = this.scenes[i];
+    this.tabBtns.forEach((b, j) => b.setAttribute("aria-selected", i === j));
+    UI.clear(); this.overlay.innerHTML = "";
+    this.active.show();
+    this.resize();
+    try { localStorage.setItem(document.title + ":tab", i); } catch (e) {}
+  }
+  resize() { const r = this.stage.getBoundingClientRect(); this.active && this.active.resize(r.width, r.height); }
+  loop(t) {
+    const dt = Math.min(0.05, (t - this.last) / 1000); this.last = t;
+    if (this.active) this.active.frame(dt, t / 1000);
+    requestAnimationFrame(tt => this.loop(tt));
+  }
+}
+
+function timeStr(sec) {
+  if (sec < 1) return fmt(sec * 1000, 0) + " ms";
+  if (sec < 120) return fmt(sec, 1) + " s";
+  const m = Math.floor(sec / 60), s = Math.floor(sec % 60);
+  return `${m} min ${String(s).padStart(2, "0")} s`;
+}
+const de0 = x => Math.round(x).toLocaleString("de-DE");
+
+
+/* Canvas-2D-Hilfen */
+function make2D(stage) {
+  const c = document.createElement("canvas"); c.hidden = true; stage.appendChild(c);
+  const ctx = c.getContext("2d");
+  const o = { c, ctx, w: 0, h: 0, dpr: 1 };
+  o.resize = (w, h) => {
+    o.dpr = Math.min(window.devicePixelRatio || 1, 2); o.w = w; o.h = h;
+    c.width = Math.round(w * o.dpr); c.height = Math.round(h * o.dpr);
+    ctx.setTransform(o.dpr, 0, 0, o.dpr, 0, 0);
+  };
+  return o;
+}
+function starfield(n, seed) {
+  let s = seed || 7; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  return Array.from({ length: n }, () => ({ x: rnd(), y: rnd(), r: rnd() < .9 ? rnd() * 1.0 + .3 : rnd() * 1.4 + 1, a: rnd() * .7 + .2, p: rnd() * 6.28, f: .5 + rnd() * 1.5 }));
+}
+function drawSky(ctx, w, h, stars, t, tint) {
+  const g = ctx.createRadialGradient(w * .55, h * .45, 0, w * .55, h * .45, Math.max(w, h) * .8);
+  g.addColorStop(0, tint || "#111a36"); g.addColorStop(1, "#060a16");
+  ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+  for (const st of stars) {
+    const tw = REDUCED ? 1 : .75 + .25 * Math.sin(t * st.f + st.p);
+    ctx.globalAlpha = st.a * tw * (HC ? .45 : 1); ctx.fillStyle = "#fff";
+    ctx.beginPath(); ctx.arc(st.x * w, st.y * h, st.r, 0, 6.283); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+}
+function glowDisk(ctx, x, y, r, color, alpha) {
+  const g = ctx.createRadialGradient(x, y, r * .2, x, y, r);
+  g.addColorStop(0, color); g.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.globalAlpha = alpha; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 6.283); ctx.fill(); ctx.globalAlpha = 1;
+}
+function label(ctx, txt, x, y, opt = {}) {
+  const size = Math.round((opt.size || 15) * HCT()), sub = opt.sub ? Math.round(((opt.size || 15) - 2) * HCT()) : 0;
+  ctx.textAlign = opt.align || "left"; ctx.textBaseline = "alphabetic";
+  if (HC) {
+    ctx.font = `${opt.weight || 700} ${size}px ${FONT}`; let wd = ctx.measureText(txt).width;
+    if (opt.sub) { ctx.font = `600 ${sub}px ${FONT}`; wd = Math.max(wd, ctx.measureText(opt.sub).width); }
+    const al = opt.align || "left", left = al === "center" ? x - wd / 2 : al === "right" ? x - wd : x;
+    const top = y - size * .95, bot = y + (opt.sub ? sub + 6 + size * .1 : 0) + size * .3;
+    ctx.fillStyle = "rgba(4,7,16,.86)"; ctx.beginPath();
+    ctx.roundRect ? ctx.roundRect(left - 8, top - 6, wd + 16, bot - top + 12, 9) : ctx.rect(left - 8, top - 6, wd + 16, bot - top + 12); ctx.fill();
+  } else { ctx.shadowColor = "rgba(0,0,0,.85)"; ctx.shadowBlur = 8; }
+  ctx.font = `${opt.weight || 700} ${size}px ${FONT}`;
+  ctx.fillStyle = opt.color || COL.ink; ctx.fillText(txt, x, y);
+  if (opt.sub) { ctx.font = `${HC ? 600 : 500} ${sub}px ${FONT}`; ctx.fillStyle = HC ? "#ffffff" : "#c9d3e6"; ctx.fillText(opt.sub, x, y + sub + 6); }
+  ctx.shadowBlur = 0;
+}
+function dashedCircle(ctx, x, y, r, color, w = 2, dash = [8, 7], off = 0) {
+  ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = w * HCK(); ctx.setLineDash(dash.map(d => d * (HC ? 1.4 : 1))); ctx.lineDashOffset = off;
+  ctx.beginPath(); ctx.arc(x, y, r, 0, 6.283); ctx.stroke(); ctx.restore();
+}
+function arrow(ctx, x1, y1, x2, y2, color, w = 3, head = 9, alpha = 1) {
+  const a = Math.atan2(y2 - y1, x2 - x1);
+  w *= HCK(); head *= HC ? 1.4 : 1;
+  ctx.save(); ctx.globalAlpha = alpha; ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = w; ctx.lineCap = "round";
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2 - Math.cos(a) * head * .6, y2 - Math.sin(a) * head * .6); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x2, y2); ctx.lineTo(x2 - Math.cos(a - .45) * head, y2 - Math.sin(a - .45) * head);
+  ctx.lineTo(x2 - Math.cos(a + .45) * head, y2 - Math.sin(a + .45) * head); ctx.closePath(); ctx.fill(); ctx.restore();
+}
+
+/* ================================================================ Raytracer (WebGL2) */
+const VS = `#version 300 es
+out vec2 vUv; void main(){ vec2 p = vec2((gl_VertexID<<1)&2, gl_VertexID&2); vUv = p; gl_Position = vec4(p*2.-1., 0., 1.); }`;
+
+const FS_SCENE = `#version 300 es
+precision highp float;
+in vec2 vUv; out vec4 frag;
+uniform vec2 uRes; uniform vec3 uCamPos; uniform mat3 uCamRot; uniform float uTanFov; uniform float uTime;
+uniform float uLens, uDisk, uDoppler, uModel, uSurf, uXray, uGlow, uBoost, uLDR;
+const float RIN = 3.0; const float ROUT = 12.0;
+
+float hash13(vec3 p){ p = fract(p*.1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y)*p.z); }
+float noise(vec3 p){ vec3 i = floor(p), f = fract(p); f = f*f*(3.-2.*f);
+  return mix(mix(mix(hash13(i), hash13(i+vec3(1,0,0)), f.x), mix(hash13(i+vec3(0,1,0)), hash13(i+vec3(1,1,0)), f.x), f.y),
+             mix(mix(hash13(i+vec3(0,0,1)), hash13(i+vec3(1,0,1)), f.x), mix(hash13(i+vec3(0,1,1)), hash13(i+vec3(1,1,1)), f.x), f.y), f.z); }
+float fbm(vec3 p){ float a = .5, s = 0.; for(int i=0;i<4;i++){ s += a*noise(p); p = p*2.03 + 1.7; a *= .5; } return s; }
+
+vec3 blackbody(float T){
+  T = clamp(T, 1000., 40000.)/100.;
+  float r = T <= 66. ? 1. : clamp(1.292936*pow(T-60., -.1332047), 0., 1.);
+  float g = T <= 66. ? clamp(.390081*log(T) - .631841, 0., 1.) : clamp(1.129891*pow(T-60., -.0755148), 0., 1.);
+  float b = T >= 66. ? 1. : (T <= 19. ? 0. : clamp(.543206*log(T-10.) - 1.196254, 0., 1.));
+  return pow(vec3(r,g,b), vec3(2.2));
+}
+
+vec3 sky(vec3 d){
+  vec3 col = vec3(.0025, .0035, .009);
+  vec3 n = normalize(vec3(.35, 1., -.45));
+  float band = 1. - abs(dot(d, n));
+  float neb = fbm(d*3.2 + 7.);
+  col += vec3(.030, .026, .055)*pow(band, 5.)*(.35 + neb);
+  col += vec3(.010, .030, .036)*pow(neb, 3.)*.8*pow(band, 2.);
+  for(int l=0;l<2;l++){
+    float sc = l == 0 ? 70. : 150.;
+    vec3 p = d*sc; vec3 c = floor(p); vec3 f = fract(p);
+    float h = hash13(c + float(l)*17.3);
+    if(h > .9){
+      vec3 o = vec3(hash13(c+1.3), hash13(c+2.7), hash13(c+4.1))*.5 + .25;
+      float dist = length(f - o);
+      float b = smoothstep(.22, .0, dist)*pow((h - .9)/.1, 4.);
+      vec3 tint = mix(vec3(1., .82, .62), vec3(.7, .82, 1.), hash13(c + 9.));
+      col += tint*b*(l == 0 ? 2.4 : 1.2);
+    }
+  }
+  return col;
+}
+
+vec4 diskColor(vec3 p, float rr, vec3 v){
+  float ang = atan(p.z, p.x);
+  float omega = .7071/pow(rr, 1.5);
+  float a = ang - omega*uTime*2.2;
+  vec3 q = vec3(rr*1.7, cos(a)*2.4, sin(a)*2.4);
+  float n = fbm(q);
+  float streak = fbm(vec3(rr*6.5, cos(a)*.8 + 3., sin(a)*.8));
+  float dens = smoothstep(RIN, RIN + .5, rr)*smoothstep(ROUT, ROUT - 5.5, rr);
+  dens *= .45 + 1.1*n*streak;
+  float x = RIN/rr;
+  float prof = pow(x, .75)*pow(max(1. - sqrt(x), .0005), .25)/.488;
+  float T = 5600.*prof;
+  float I = pow(prof, 4.);
+  if(uDoppler > .5){
+    vec3 vd = normalize(vec3(-p.z, 0., p.x));
+    float beta = clamp(sqrt(.5/(rr - 1.)), 0., .9);
+    float gam = 1./sqrt(1. - beta*beta);
+    float cosT = dot(vd, -v);
+    float g = sqrt(1. - 1./rr)/(gam*(1. - beta*cosT));
+    T *= g; I *= pow(g, 4.);
+  }
+  vec3 c = blackbody(T)*I*1.5*(.5 + .9*n);
+  float al = clamp(dens*1.15, 0., 1.)*.93;
+  return vec4(c, al);
+}
+
+vec3 surfaceColor(vec3 p, vec3 v){
+  vec3 nrm = normalize(p);
+  float g = sqrt(max(1. - 1./uSurf, 0.));
+  if(uXray > .5){
+    float fres = pow(1. - abs(dot(nrm, -v)), 2.2);
+    float sw = fbm(nrm*3.5 + vec3(uTime*.12, 0., uTime*.08));
+    vec3 inner = vec3(.12, .08, .42)*(.3 + .8*sw);
+    float lat = smoothstep(.04, .0, abs(fract(acos(nrm.y)*3.8197) - .5) - .45);
+    return mix(inner, vec3(1., .62, .10)*1.5, fres) + vec3(.9, .62, .15)*lat*.18;
+  }
+  if(uGlow > .5){
+    float hot = .55 + .6*fbm(nrm*5. + vec3(uTime*.25));
+    float T = 12000.*g*hot;
+    return blackbody(max(T, 1000.))*1.4*(1. - exp(-pow(g, 4.)*uBoost*2.5*hot));
+  }
+  return vec3(0.);
+}
+
+void main(){
+  vec2 uv = (gl_FragCoord.xy*2. - uRes)/uRes.y;
+  vec3 dir = normalize(uCamRot*vec3(uv*uTanFov, -1.));
+  vec3 pos = uCamPos; vec3 vel = dir;
+  vec3 hv = cross(pos, vel); float h2 = dot(hv, hv);
+  vec3 col = vec3(0.); float alpha = 0.;
+  float camR = length(uCamPos);
+  float surf = uModel > .5 ? uSurf : 1.;
+  int state = 0; // 0 unterwegs, 1 entkommen, 2 gefangen
+  for(int i=0;i<420;i++){
+    float r = length(pos);
+    float dt = clamp(.045*r*(r < 4. ? .8 : 1.), .01, 5.);
+    vec3 prev = pos;
+    if(uLens > .5){
+      vel += (-1.5*h2*pos/pow(r, 5.))*dt*.5;
+      pos += vel*dt;
+      float r2 = length(pos);
+      vel += (-1.5*h2*pos/pow(r2, 5.))*dt*.5;
+    } else { pos += vel*dt; }
+    if(uDisk > .5 && prev.y*pos.y < 0.){
+      float t = prev.y/(prev.y - pos.y); vec3 hp = mix(prev, pos, t); float rr = length(hp.xz);
+      if(rr > RIN - .2 && rr < ROUT && length(hp) > surf){
+        vec4 dc = diskColor(hp, rr, normalize(vel));
+        col += (1. - alpha)*dc.rgb*dc.a; alpha += (1. - alpha)*dc.a;
+        if(alpha > .985){ state = 2; break; }
+      }
+    }
+    float rn = length(pos);
+    if(rn < surf){
+      if(uModel > .5) col += (1. - alpha)*surfaceColor(pos, normalize(vel));
+      state = 2; break;
+    }
+    if(rn > max(camR*1.25, 32.) && dot(pos, vel) > 0.){ state = 1; break; }
+  }
+  if(state == 1) col += (1. - alpha)*sky(normalize(vel));
+  if(uLDR > .5) col = col/(1. + col);
+  frag = vec4(col, 1.);
+}`;
+
+const FS_BRIGHT = `#version 300 es
+precision highp float; in vec2 vUv; out vec4 frag; uniform sampler2D uTex; uniform float uLDR; uniform vec2 uTexel;
+vec3 lin(vec3 c){ return uLDR > .5 ? c/max(1. - c, .02) : c; }
+void main(){
+  vec3 c = .25*(lin(texture(uTex, vUv + uTexel*vec2(-.5,-.5)).rgb) + lin(texture(uTex, vUv + uTexel*vec2(.5,-.5)).rgb)
+          + lin(texture(uTex, vUv + uTexel*vec2(-.5,.5)).rgb) + lin(texture(uTex, vUv + uTexel*vec2(.5,.5)).rgb));
+  float l = max(c.r, max(c.g, c.b));
+  c *= smoothstep(.55, 1.6, l);
+  frag = vec4(uLDR > .5 ? c/(1. + c) : c, 1.);
+}`;
+
+const FS_BLUR = `#version 300 es
+precision highp float; in vec2 vUv; out vec4 frag; uniform sampler2D uTex; uniform vec2 uDir;
+void main(){
+  vec3 c = texture(uTex, vUv).rgb*.227027;
+  c += (texture(uTex, vUv + uDir*1.3846).rgb + texture(uTex, vUv - uDir*1.3846).rgb)*.316216;
+  c += (texture(uTex, vUv + uDir*3.2308).rgb + texture(uTex, vUv - uDir*3.2308).rgb)*.070270;
+  frag = vec4(c, 1.);
+}`;
+
+const FS_COMP = `#version 300 es
+precision highp float; in vec2 vUv; out vec4 frag;
+uniform sampler2D uScene, uB1, uB2; uniform float uLDR, uExp; uniform vec2 uRes;
+vec3 lin(vec3 c){ return uLDR > .5 ? c/max(1. - c, .02) : c; }
+vec3 aces(vec3 x){ return clamp((x*(2.51*x + .03))/(x*(2.43*x + .59) + .14), 0., 1.); }
+void main(){
+  vec3 c = lin(texture(uScene, vUv).rgb) + lin(texture(uB1, vUv).rgb)*.30 + lin(texture(uB2, vUv).rgb)*.42;
+  c = aces(c*uExp);
+  vec2 q = vUv - .5; c *= 1. - .35*dot(q, q)*1.6;
+  c = pow(c, vec3(1./2.2));
+  c += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233)))*43758.5453) - .5)/255.;
+  frag = vec4(c, 1.);
+}`;
+
+class Raytracer {
+  constructor(stage) {
+    this.c = document.createElement("canvas"); this.c.hidden = true; stage.appendChild(this.c);
+    const gl = this.c.getContext("webgl2", { antialias: false, alpha: false, depth: false, powerPreference: "high-performance", preserveDrawingBuffer: false });
+    if (!gl) { this.ok = false; return; }
+    this.ok = true; this.gl = gl;
+    this.hdr = !!gl.getExtension("EXT_color_buffer_float");
+    this.pScene = this.prog(FS_SCENE); this.pBright = this.prog(FS_BRIGHT); this.pBlur = this.prog(FS_BLUR); this.pComp = this.prog(FS_COMP);
+    this.vao = gl.createVertexArray();
+    this.cam = { az: -0.55, incl: 1.45, dist: 23, fov: 0.42 };
+    this.p = { lens: 1, disk: 1, doppler: 1, model: 0, surf: 1.1, xray: 0, glow: 0, boost: 1, spin: !REDUCED };
+    this.scale = window.__RTSCALE || 0.62; this.minScale = window.__RTSCALE || 0.36; this.time = 0; this.ft = []; this.w = 0; this.h = 0; this.fbo = null; this.drag = null; this.idle = 0;
+    this.controls();
+  }
+  prog(fs) {
+    const gl = this.gl;
+    const mk = (t, s) => { const sh = gl.createShader(t); gl.shaderSource(sh, s); gl.compileShader(sh);
+      if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(sh)); return sh; };
+    const p = gl.createProgram(); gl.attachShader(p, mk(gl.VERTEX_SHADER, VS)); gl.attachShader(p, mk(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+    p.u = {}; const n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
+    for (let i = 0; i < n; i++) { const info = gl.getActiveUniform(p, i); p.u[info.name] = gl.getUniformLocation(p, info.name); }
+    return p;
+  }
+  target(w, h) {
+    const gl = this.gl, tex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    if (this.hdr) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, w, h, 0, gl.RGBA, gl.HALF_FLOAT, null);
+    else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    const fb = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+    if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE && this.hdr) { this.hdr = false; return this.target(w, h); }
+    return { tex, fb, w, h };
+  }
+  build() {
+    const gl = this.gl;
+    if (this.fbo) Object.values(this.fbo).forEach(t => { gl.deleteTexture(t.tex); gl.deleteFramebuffer(t.fb); });
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const W = Math.max(64, Math.round(this.cssW * dpr * this.scale)), H = Math.max(64, Math.round(this.cssH * dpr * this.scale));
+    this.c.width = W; this.c.height = H; this.w = W; this.h = H;
+    const hw = Math.max(16, W >> 1), hh = Math.max(16, H >> 1), qw = Math.max(8, W >> 2), qh = Math.max(8, H >> 2);
+    this.fbo = { scene: this.target(W, H), a: this.target(hw, hh), b: this.target(hw, hh), c: this.target(qw, qh), d: this.target(qw, qh) };
+  }
+  resize(w, h) { this.cssW = w; this.cssH = h; this.build(); }
+  controls() {
+    const c = this.c, pts = new Map();
+    c.addEventListener("pointerdown", e => { c.setPointerCapture(e.pointerId); pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); this.idle = 0; });
+    c.addEventListener("pointermove", e => {
+      if (!pts.has(e.pointerId)) return;
+      const prev = pts.get(e.pointerId); const cur = { x: e.clientX, y: e.clientY };
+      if (pts.size === 1) {
+        this.cam.az -= (cur.x - prev.x) * 0.006;
+        this.cam.incl = clamp(this.cam.incl - (cur.y - prev.y) * 0.005, 0.15, Math.PI - 0.15);
+      } else if (pts.size === 2) {
+        const o = [...pts.entries()].find(([k]) => k !== e.pointerId)[1];
+        const d0 = Math.hypot(prev.x - o.x, prev.y - o.y), d1 = Math.hypot(cur.x - o.x, cur.y - o.y);
+        if (d0 > 0) this.cam.dist = clamp(this.cam.dist * d0 / d1, 4.5, 150);
+      }
+      pts.set(e.pointerId, cur); this.idle = 0; this.onZoom && this.onZoom();
+    });
+    const up = e => pts.delete(e.pointerId);
+    c.addEventListener("pointerup", up); c.addEventListener("pointercancel", up);
+    c.addEventListener("wheel", e => { e.preventDefault(); this.cam.dist = clamp(this.cam.dist * Math.exp(e.deltaY * 0.0012), 4.5, 150); this.idle = 0; this.onZoom && this.onZoom(); }, { passive: false });
+  }
+  camera() {
+    const { az, incl, dist } = this.cam;
+    const pos = [dist * Math.sin(incl) * Math.cos(az), dist * Math.cos(incl), dist * Math.sin(incl) * Math.sin(az)];
+    const f = pos.map(v => -v / dist);
+    let r = [f[1] * 0 - f[2] * 1, f[2] * 0 - f[0] * 0, f[0] * 1 - f[1] * 0]; // f x up(0,1,0)
+    r = [-f[2], 0, f[0]]; const rl = Math.hypot(...r); r = r.map(v => v / rl);
+    const u = [r[1] * f[2] - r[2] * f[1], r[2] * f[0] - r[0] * f[2], r[0] * f[1] - r[1] * f[0]];
+    return { pos, rot: [r[0], r[1], r[2], u[0], u[1], u[2], -f[0], -f[1], -f[2]] };
+  }
+  shadowPx() {
+    const D = this.cam.dist; let b;
+    if (this.p.model > .5 && this.p.surf > 1.5) b = this.p.surf / Math.sqrt(1 - 1 / this.p.surf); else b = 2.598;
+    if (!this.p.lens) b = this.p.model > .5 ? this.p.surf : 1;
+    const s = this.p.lens ? (b / D) * Math.sqrt(1 - 1 / D) : b / D;
+    const a = Math.asin(Math.min(0.999, s));
+    return Math.tan(a) / this.cam.fov * (this.cssH / 2);
+  }
+  pass(p, fbo, bind) {
+    const gl = this.gl;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fbo ? fbo.fb : null);
+    gl.viewport(0, 0, fbo ? fbo.w : this.w, fbo ? fbo.h : this.h);
+    gl.useProgram(p); bind(p.u); gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+  frame(dt) {
+    if (!this.ok) return;
+    const gl = this.gl, t0 = performance.now();
+    this.time += dt; this.idle += dt;
+    if (this.p.spin && this.idle > 2.5) this.cam.az += dt * 0.06;
+    const cam = this.camera(), F = this.fbo, P = this.p, ldr = this.hdr ? 0 : 1;
+    gl.bindVertexArray(this.vao);
+    this.pass(this.pScene, F.scene, u => {
+      gl.uniform2f(u.uRes, F.scene.w, F.scene.h); gl.uniform3fv(u.uCamPos, cam.pos); gl.uniformMatrix3fv(u.uCamRot, false, cam.rot);
+      gl.uniform1f(u.uTanFov, this.cam.fov); gl.uniform1f(u.uTime, this.time);
+      gl.uniform1f(u.uLens, P.lens); gl.uniform1f(u.uDisk, P.disk); gl.uniform1f(u.uDoppler, P.doppler); gl.uniform1f(u.uModel, P.model);
+      gl.uniform1f(u.uSurf, P.surf); gl.uniform1f(u.uXray, P.xray); gl.uniform1f(u.uGlow, P.glow); gl.uniform1f(u.uBoost, P.boost); gl.uniform1f(u.uLDR, ldr);
+    });
+    const tex = (unit, t, loc) => { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t.tex); gl.uniform1i(loc, unit); };
+    this.pass(this.pBright, F.a, u => { tex(0, F.scene, u.uTex); gl.uniform1f(u.uLDR, ldr); gl.uniform2f(u.uTexel, 1 / F.scene.w, 1 / F.scene.h); });
+    this.pass(this.pBlur, F.b, u => { tex(0, F.a, u.uTex); gl.uniform2f(u.uDir, 1 / F.a.w, 0); });
+    this.pass(this.pBlur, F.a, u => { tex(0, F.b, u.uTex); gl.uniform2f(u.uDir, 0, 1 / F.a.h); });
+    this.pass(this.pBlur, F.c, u => { tex(0, F.a, u.uTex); gl.uniform2f(u.uDir, 1 / F.a.w, 0); });
+    this.pass(this.pBlur, F.d, u => { tex(0, F.c, u.uTex); gl.uniform2f(u.uDir, 0, 1.5 / F.c.h); });
+    this.pass(this.pBlur, F.c, u => { tex(0, F.d, u.uTex); gl.uniform2f(u.uDir, 1.5 / F.d.w, 0); });
+    this.pass(this.pComp, null, u => { tex(0, F.scene, u.uScene); tex(1, F.a, u.uB1); tex(2, F.c, u.uB2); gl.uniform1f(u.uLDR, ldr); gl.uniform1f(u.uExp, 1.0); gl.uniform2f(u.uRes, this.w, this.h); });
+    // Auflösung an das Gerät anpassen
+    this.ft.push(performance.now() - t0 + dt * 1000 * 0); if (this.ft.length > 30) this.ft.shift();
+    this.adapt(dt);
+  }
+  adapt(dt) {
+    this.acc = (this.acc || 0) + dt; this.frames = (this.frames || 0) + 1;
+    if (this.acc < 1.2) return;
+    const fps = this.frames / this.acc; this.acc = 0; this.frames = 0;
+    let s = this.scale;
+    if (window.__RTSCALE) return;
+    if (fps < 40 && s > this.minScale) s = Math.max(this.minScale, s - 0.1);
+    else if (fps > 57 && s < 0.9) s = Math.min(0.9, s + 0.06);
+    if (Math.abs(s - this.scale) > 0.01) { this.scale = s; this.build(); }
+  }
+}
+
+/* ================================================================ Schwarzes Loch: Szenen */
+
+/* ---------- 1) Ansicht: Raytracing in Echtzeit */
+/* Lichtbahnen in 3D (gleiche Gleichung wie im Shader), für die eingeblendeten Strahlen */
+function trace3D(p, v, ds, rEsc) {
+  let [x, y, z] = p, [vx, vy, vz] = v;
+  const hx = y * vz - z * vy, hy = z * vx - x * vz, hz = x * vy - y * vx, h2 = hx * hx + hy * hy + hz * hz;
+  const pts = [x, y, z]; let s = 0, next = ds, out = "esc";
+  for (let i = 0; i < 40000; i++) {
+    const r = Math.hypot(x, y, z), dt = clamp(0.015 * r, 0.002, 0.08);
+    let k = -1.5 * h2 / r ** 5; vx += k * x * dt * .5; vy += k * y * dt * .5; vz += k * z * dt * .5;
+    x += vx * dt; y += vy * dt; z += vz * dt;
+    const r2 = Math.hypot(x, y, z); k = -1.5 * h2 / r2 ** 5; vx += k * x * dt * .5; vy += k * y * dt * .5; vz += k * z * dt * .5;
+    s += dt;
+    if (s >= next) { pts.push(x, y, z); next += ds; }
+    if (r2 < 1) { pts.push(x, y, z); out = "cap"; break; }
+    if (r2 > rEsc && x * vx + y * vy + z * vz > 0) { pts.push(x, y, z); break; }
+    if (s > 140) break;
+  }
+  return { pts: new Float32Array(pts), out };
+}
+
+
+const SceneView = {
+  id: "ansicht", name: "Ansicht",
+  init(app) {
+    this.app = app; this.rt = new Raytracer(app.stage);
+    this.labels = true; this.tween = null; this.hintShown = false; this.showRays = false; this.RT = 0;
+    this.oc = make2D(app.stage); this.oc.c.style.pointerEvents = "none";
+    this.kinds = [{ b: 4.2, t: "wird abgelenkt und entkommt" }, { b: 2.594, t: "kreist erst um das Loch und fällt dann hinein" }, { b: 1.7, t: "fällt hinein" }];
+    this.rays = null; this.rayCam = null;
+  },
+  show() {
+    const rt = this.rt;
+    if (!rt.ok) { UI.captionNow("Dieses Gerät kann die 3D-Ansicht nicht berechnen (WebGL 2 fehlt). Die Szenen „Lichtwege“ und „Hineinfallen“ funktionieren trotzdem."); return; }
+    rt.c.hidden = false; rt.p.model = 0;
+    this.view = UI.segment(["Seite", "Schräg", "Oben"], 0, i => this.go([1.45, 1.12, 0.25][i], [23, 24, 26][i]));
+    UI.toggle("Lichtablenkung", !!rt.p.lens, v => { rt.p.lens = v ? 1 : 0; this.cap(); });
+    UI.toggle("Doppler-Effekt", !!rt.p.doppler, v => { rt.p.doppler = v ? 1 : 0; this.cap(); });
+    UI.toggle("Gasscheibe", !!rt.p.disk, v => { rt.p.disk = v ? 1 : 0; this.cap(); });
+    UI.toggle("Lichtstrahlen", this.showRays, v => { this.showRays = v; this.RT = 0; this.cap(); });
+    UI.toggle("Beschriftung", this.labels, v => { this.labels = v; });
+    UI.toggle("Drehen", rt.p.spin, v => { rt.p.spin = v; });
+    const toV = d => Math.log(d / 5) / Math.log(150 / 5), toD = v => 5 * Math.pow(150 / 5, v);
+    this.zs = UI.slider("abstand", "Zoom", 0, 1, 0.005, toV(rt.cam.dist), v => `${Math.round(toD(v))} rₛ`, v => { this.tween = null; rt.cam.dist = toD(v); rt.idle = 0; });
+    rt.onZoom = () => this.zs.set(toV(rt.cam.dist));
+    this.oc.c.hidden = false;
+    const ov = this.app.overlay;
+    ov.innerHTML = `<svg id="ring" style="position:absolute;inset:0;width:100%;height:100%;overflow:visible"><circle id="rc" fill="none" stroke="${COL.mint}" stroke-width="${HC ? 3.5 : 1.5}" stroke-dasharray="${HC ? "10 8" : "6 6"}" opacity=".95"/></svg>
+      <div class="lab" id="l1">Schatten<small>hier kommt kein Licht heraus</small></div>
+      <div class="lab" id="l2" style="color:#edb021">Photonenring<small>Licht kreist um das Loch</small></div>
+      <div class="lab" id="l3" style="color:#ff8458;text-align:center">Rückseite der Scheibe<small>ihr Licht wird nach oben gebogen</small></div>
+      <div class="hint" id="hint">Ziehen zum Drehen · Zoomen mit zwei Fingern oder Mausrad</div>`;
+    const hint = $("#hint", ov);
+    if (this.hintShown) hint.style.opacity = 0; else setTimeout(() => { hint.style.opacity = 0; this.hintShown = true; }, 5000);
+    this.cap();
+  },
+  hide() { if (this.rt.ok) this.rt.c.hidden = true; this.oc.c.hidden = true; },
+  go(incl, dist) { const c = this.rt.cam; this.tween = { i0: c.incl, d0: c.dist, i1: incl, d1: dist, t: 0 }; this.rt.idle = 0; },
+  cap() {
+    const p = this.rt.p;
+    let k = "Echtzeit-Berechnung", txt;
+    if (!p.lens) { k = "Gedankenexperiment"; txt = "So sähe es aus, wenn Licht <b>geradeaus</b> flöge: Die Rückseite der Scheibe ist verdeckt, der Schatten ist kleiner. Erst die Schwerkraft macht den Ring."; }
+    else if (!p.doppler) txt = "Ohne Doppler-Effekt leuchten beide Seiten gleich. In echt ist die Seite heller, auf der das Gas mit fast halber Lichtgeschwindigkeit <b>auf uns zurast</b>.";
+    else if (!p.disk) txt = "Ohne Gasscheibe sieht man nur den <b>schwarzen Schatten</b> vor den Sternen. Am Rand werden die Sterne zu Bögen verzerrt: Die Schwerkraft wirkt wie eine Lupe.";
+    else if (this.showRays) { k = "Lichtstrahlen"; txt = "Drei Lichtstrahlen nacheinander, je näher am Loch, desto stärker gebogen: <b>Grün</b> entkommt, <b>gold</b> kreist erst, <b>orange</b> fällt direkt hinein."; }
+    else txt = "Für jeden Bildpunkt verfolgt der Computer einen Lichtstrahl auf seinem <b>gebogenen Weg</b> um das Loch. Das heiße Gas der Scheibe kreist und leuchtet.";
+    UI.caption(`<span class="k">${k}</span>${txt}`);
+  },
+  resize(w, h) { this.w = w; this.h = h; this.oc.resize(w, h); if (this.rt.ok) this.rt.resize(w, h); },
+  drawRays(dt, R) {
+    const { ctx, w, h } = this.oc; ctx.clearRect(0, 0, w, h);
+    if (!this.showRays || !this.rt.p.lens) return;
+    const cam = this.rt.camera(), P = cam.pos, m = cam.rot, D = this.rt.cam.dist;
+    const sc = (h / 2) / this.rt.cam.fov, cx = w / 2, cy = h / 2;
+    const key = [this.rt.cam.az, this.rt.cam.incl];
+    if (!this.rays || !this.rayCam || Math.abs(key[0] - this.rayCam[0]) + Math.abs(key[1] - this.rayCam[1]) > 0.04) {
+      const rgt = [m[0], m[1], m[2]], up = [m[3], m[4], m[5]];
+      const half = Math.min(13, (w / h) * this.rt.cam.fov * D * 0.8);
+      this.rays = this.kinds.map(k => Object.assign(trace3D([-rgt[0] * half + up[0] * k.b, -rgt[1] * half + up[1] * k.b, -rgt[2] * half + up[2] * k.b], rgt, 0.06, half + 0.5), k));
+      this.rayCam = key;
+    }
+    const proj = (x, y, z) => {
+      const dx = x - P[0], dy = y - P[1], dz = z - P[2];
+      const zz = -(dx * m[6] + dy * m[7] + dz * m[8]); if (zz < 0.3) return null;
+      const sx = cx + (dx * m[0] + dy * m[1] + dz * m[2]) / zz * sc, sy = cy - (dx * m[3] + dy * m[4] + dz * m[5]) / zz * sc;
+      return [sx, sy];
+    };
+    // ein Strahl nach dem anderen: einzeichnen, kurz stehen lassen, ausblenden
+    const per = 7.5; this.RT += dt;
+    const k = Math.floor(this.RT / per) % this.rays.length, u = this.RT % per;
+    const ray = this.rays[k], pts = ray.pts, n = pts.length / 3;
+    const grow = clamp(u / 4.5, 0, 1), fade = 1 - smooth(6.2, 7.4, u);
+    const e = Math.max(1, Math.floor(grow * (n - 1)));
+    const col = k === 0 ? COL.mint : k === 1 ? COL.gold : COL.orange;
+    const sp = []; for (let i = 0; i <= e; i++) sp.push(proj(pts[3 * i], pts[3 * i + 1], pts[3 * i + 2]));
+    const lw = HC ? 5 : 3.5;
+    ctx.lineCap = "round"; ctx.lineJoin = "round";
+    const stroke = (width, alpha, c) => {
+      ctx.globalAlpha = alpha * fade; ctx.lineWidth = width; ctx.strokeStyle = c; ctx.beginPath(); let pen = false;
+      for (const q of sp) { if (!q) { pen = false; continue; } pen ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]); pen = true; }
+      ctx.stroke();
+    };
+    stroke(lw + 4, .6, "#02040b"); stroke(lw, 1, col);
+    const q = sp[sp.length - 1];
+    if (q) {
+      ctx.globalAlpha = fade; glowDisk(ctx, q[0], q[1], 18 * HCK(), col, fade);
+      ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(q[0], q[1], 4 * HCK(), 0, 6.283); ctx.fill();
+      if (grow >= 1 && fade > .05) { ctx.globalAlpha = fade; label(ctx, "Dieser Strahl " + ray.t, clamp(q[0], 260, w - 300), clamp(q[1] - 26, 170, h - 210), { align: "center", size: 15, color: col }); }
+    }
+    ctx.globalAlpha = 1;
+  },
+  frame(dt) {
+    const rt = this.rt; if (!rt.ok) return;
+    if (this.tween) {
+      const tw = this.tween; tw.t = Math.min(1, tw.t + dt / 1.4); const e = tw.t < .5 ? 4 * tw.t ** 3 : 1 - (-2 * tw.t + 2) ** 3 / 2;
+      rt.cam.incl = lerp(tw.i0, tw.i1, e); rt.cam.dist = lerp(tw.d0, tw.d1, e); rt.onZoom && rt.onZoom(); if (tw.t >= 1) this.tween = null;
+    }
+    rt.frame(dt);
+    const R = rt.shadowPx(), cx = this.w / 2, cy = this.h / 2, ov = this.app.overlay;
+    this.drawRays(dt, R);
+    const rc = $("#rc", ov); if (!rc) return;
+    const on = this.labels && !this.showRays;
+    rc.setAttribute("cx", cx); rc.setAttribute("cy", cy); rc.setAttribute("r", R); rc.style.opacity = on && rt.p.lens ? .9 : 0;
+    const l1 = $("#l1", ov), l2 = $("#l2", ov), l3 = $("#l3", ov);
+    const side = Math.abs(rt.cam.incl - Math.PI / 2) < 0.6;
+    l1.style.left = (cx - R * 0.55) + "px"; l1.style.top = (cy + R * 0.15) + "px"; l1.style.transform = "translateX(-50%)";
+    l2.style.left = (cx + R * 1.05 + 18) + "px"; l2.style.top = (cy - R * 1.05 - 34) + "px";
+    l3.style.left = cx + "px"; l3.style.top = (cy - R * 1.75 - 46) + "px"; l3.style.transform = "translateX(-50%)";
+    l1.style.opacity = on && R > 50 ? 1 : 0; l2.style.opacity = on && rt.p.lens && R > 50 ? 1 : 0;
+    l3.style.opacity = on && side && rt.p.lens && rt.p.disk && R > 50 ? 1 : 0;
+  },
+};
+
+/* ---------- 2) Lichtwege: Licht in der Bahnebene */
+function trace2D(x, y, vx, vy, ds, maxS, rEsc = 26) {
+  const h = x * vy - y * vx, h2 = h * h;
+  const pts = [x, y]; let s = 0, next = ds, lastA = Math.atan2(y, x), turned = 0, out = "esc";
+  for (let i = 0; i < 60000; i++) {
+    const r = Math.hypot(x, y); const dt = clamp(0.015 * r, 0.002, 0.05);
+    let k = -1.5 * h2 / r ** 5; vx += k * x * dt * .5; vy += k * y * dt * .5;
+    x += vx * dt; y += vy * dt;
+    const r2 = Math.hypot(x, y); k = -1.5 * h2 / r2 ** 5; vx += k * x * dt * .5; vy += k * y * dt * .5;
+    s += dt * Math.hypot(vx, vy);
+    const a = Math.atan2(y, x); let d = a - lastA; if (d > Math.PI) d -= 6.2832; if (d < -Math.PI) d += 6.2832; turned += d; lastA = a;
+    if (s >= next) { pts.push(x, y); next += ds; }
+    if (r2 < 1) { pts.push(x, y); out = "cap"; break; }
+    if (r2 > rEsc && x * vx + y * vy > 0) { pts.push(x, y); break; }
+    if (s > maxS) { out = "orbit"; break; }
+  }
+  return { pts: new Float32Array(pts), out, turns: Math.abs(turned) / 6.2832, dir: Math.atan2(vy, vx) };
+}
+
+const SceneRays = {
+  id: "lichtwege", name: "Lichtwege",
+  init(app) {
+    this.app = app; this.cv = make2D(app.stage); this.stars = starfield(220, 11);
+    this.mode = 0; this.b = 2.75; this.T = 0; this.ds = 0.05; this.bundle = null; this.single = null; this.zoom = 1;
+    const c = this.cv.c; let down = false;
+    const pts = new Map();
+    c.addEventListener("wheel", e => { e.preventDefault(); this.setZoom(this.zoom * Math.exp(-e.deltaY * 0.0012)); }, { passive: false });
+    const set = e => { if (this.mode !== 1 || pts.size > 1) return; const r = c.getBoundingClientRect(); const y = (e.clientY - r.top - this.cy) / this.s;
+      this.b = clamp(-y, -6.5, 6.5); this.single = null; this.ST = 0; };
+    c.addEventListener("pointerdown", e => { down = true; c.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); set(e); });
+    c.addEventListener("pointermove", e => {
+      if (pts.size === 2 && pts.has(e.pointerId)) {
+        const o = [...pts.entries()].find(([k]) => k !== e.pointerId)[1], p0 = pts.get(e.pointerId);
+        const d0 = Math.hypot(p0[0] - o[0], p0[1] - o[1]), d1 = Math.hypot(e.clientX - o[0], e.clientY - o[1]);
+        if (d0 > 0) this.setZoom(this.zoom * d1 / d0);
+      }
+      if (pts.has(e.pointerId)) pts.set(e.pointerId, [e.clientX, e.clientY]);
+      if (down) set(e);
+    });
+    const up = e => { pts.delete(e.pointerId); if (!pts.size) down = false; };
+    c.addEventListener("pointerup", up); c.addEventListener("pointercancel", up);
+  },
+  makeBundle() {
+    const bs = [], st = HC ? 0.6 : 0.3; for (let b = -6.6; b <= 6.61; b += st) bs.push(+b.toFixed(2)); this.bundleHC = HC;
+    (HC ? [2.61, -2.61] : [2.6, 2.62, -2.6, -2.62]).forEach(b => bs.push(b));
+    const x0 = this.x0 || -16, rE = Math.max(26, -x0 + 6); this.bundle = bs.map(b => Object.assign(trace2D(x0, -b, 1, 0, this.ds, 80 - 2 * x0, rE), { b }));
+  },
+  show() {
+    this.cv.c.hidden = false;
+    UI.segment(["Strahlenbündel", "Ein Strahl"], this.mode, i => { this.mode = i; this.T = 0; this.ST = 0; this.cap(); });
+    UI.button("Neu starten", () => { this.T = 0; this.ST = 0; });
+    this.zs = UI.slider("zoom2d", "Zoom", 0.3, 2.2, 0.01, this.zoom, v => `${fmt(v, 1)} ×`, v => this.setZoom(v, true));
+    if (!this.bundle) this.makeBundle();
+    this.cap();
+  },
+  hide() { this.cv.c.hidden = true; },
+  setZoom(z, fromSlider) {
+    this.zoom = clamp(z, 0.3, 2.2); if (!fromSlider && this.zs) this.zs.set(this.zoom);
+    this.layout(); clearTimeout(this._zt); this._zt = setTimeout(() => { this.bundle = null; this.single = null; }, 120);
+  },
+  layout() { const { w, h } = this.cv; this.s = h / 15.5 * this.zoom; this.cx = w * 0.57; this.cy = h * 0.5; this.x0 = -this.cx / this.s + 0.6; },
+  cap() {
+    if (this.mode === 0) UI.caption(`<span class="k">Lichtwege von oben</span>Parallele Lichtstrahlen kommen von links. <b>Grün</b> entkommt, <b>orange</b> fällt hinein, <b>gold</b> ist knapp am kritischen Abstand und kreist um das Loch.`);
+  },
+  resize(w, h) { this.cv.resize(w, h); const old = this.x0; this.layout(); if (Math.abs(this.x0 - (old || 0)) > 0.3) { this.bundle = null; this.single = null; } },
+  X(x) { return this.cx + x * this.s; }, Y(y) { return this.cy - y * this.s; },
+  colorOf(p) { return Math.abs(Math.abs(p.b) - 2.598) < 0.05 ? COL.gold : p.out === "cap" ? COL.orange : COL.mint; },
+  drawPath(ctx, p, head, col, fullAlpha) {
+    const P = p.pts, n = P.length / 2;
+    ctx.strokeStyle = col; ctx.lineCap = "round"; ctx.lineJoin = "round";
+    // ganzer Weg immer leicht sichtbar, damit beim Neustart nichts verschwindet
+    ctx.globalAlpha = HC ? .28 : .2; ctx.lineWidth = HC ? 2.4 : 1.6; ctx.beginPath();
+    for (let i = 0; i < n; i++) { const x = this.X(P[2 * i]), y = this.Y(P[2 * i + 1]); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+    ctx.stroke();
+    ctx.globalAlpha = HC ? Math.min(.85, fullAlpha * 3) : Math.min(.7, fullAlpha * 2.2); ctx.lineWidth = HC ? 3.2 : 2.2; ctx.beginPath();
+    const end = Math.min(n - 1, Math.floor(head));
+    for (let i = 0; i <= end; i++) { const x = this.X(P[2 * i]), y = this.Y(P[2 * i + 1]); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+    ctx.stroke();
+    if (head < n - 1 + 2) {
+      const tail = 70;
+      for (let k = 0; k < 7; k++) {
+        const a = Math.max(0, end - tail + k * 10), b = Math.min(end, a + 11); if (b <= a) continue;
+        ctx.globalAlpha = 0.2 + k * 0.13; ctx.lineWidth = (2 + k * 0.4) * HCK(); ctx.beginPath();
+        for (let i = a; i <= b; i++) { const x = this.X(P[2 * i]), y = this.Y(P[2 * i + 1]); i === a ? ctx.moveTo(x, y) : ctx.lineTo(x, y); }
+        ctx.stroke();
+      }
+      if (head <= n - 1) {
+        const x = this.X(P[2 * end]), y = this.Y(P[2 * end + 1]);
+        ctx.globalAlpha = 1; glowDisk(ctx, x, y, 12 * HCK(), col, .9); ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(x, y, 2.2 * HCK(), 0, 6.283); ctx.fill();
+      }
+    }
+    ctx.globalAlpha = 1;
+  },
+  hole(ctx, t) {
+    const { cx, cy, s } = this;
+    glowDisk(ctx, cx, cy, s * 3.2, "rgba(255,132,88,.35)", 1);
+    dashedCircle(ctx, cx, cy, s * 1.5, "rgba(237,176,33,.7)", 1.5, [3, 6], -t * 8);
+    ctx.fillStyle = "#000"; ctx.beginPath(); ctx.arc(cx, cy, s, 0, 6.283); ctx.fill();
+    dashedCircle(ctx, cx, cy, s, COL.gold, 2, [9, 6]);
+    label(ctx, "Photonenring", cx + s * 1.5 * .72 + 10, cy - s * 1.5 * .72 - 8, { color: COL.gold, size: 14, sub: "Licht kann hier kreisen" });
+    label(ctx, "Ereignishorizont", cx, cy + s + 26, { align: "center", size: 14, sub: "ab hier kein Zurück" });
+  },
+  frame(dt, t) {
+    const { ctx, w, h } = this.cv;
+    drawSky(ctx, w, h, this.stars, t, "#0f1732");
+    if (this.mode === 0) {
+      if (!this.bundle || this.bundleHC !== HC) this.makeBundle();
+      this.T += dt * 3.2 / Math.sqrt(this.zoom);
+      const head = this.T / this.ds;
+      if (this.T > 26 - 2 * this.x0) this.T = 0;
+      ctx.globalCompositeOperation = "lighter";
+      for (const p of this.bundle) this.drawPath(ctx, p, head, this.colorOf(p), 0.22);
+      ctx.globalCompositeOperation = "source-over";
+      this.hole(ctx, t);
+    } else {
+      if (!this.single) { this.single = trace2D(this.x0, this.b, 1, 0, 0.03, 140 - 2 * this.x0, Math.max(26, -this.x0 + 6)); this.single.b = this.b; }
+      const p = this.single, n = p.pts.length / 2;
+      this.ST = (this.ST || 0) + dt * 4.0;
+      const head = Math.min(n - 1 + 3, this.ST / 0.03);
+      const col = p.out === "cap" ? COL.orange : p.turns > 0.9 ? COL.gold : COL.mint;
+      // kritische Abstände markieren
+      ctx.save(); ctx.setLineDash([4, 8]); ctx.strokeStyle = "rgba(237,176,33,.35)"; ctx.lineWidth = 1;
+      [2.598, -2.598].forEach(b => { ctx.beginPath(); ctx.moveTo(0, this.Y(b)); ctx.lineTo(this.cx - this.s * 1.6, this.Y(b)); ctx.stroke(); });
+      ctx.restore();
+      label(ctx, "kritischer Abstand 2,6 rₛ", this.cx - this.s * 1.7, this.Y(2.598) - 8, { color: "rgba(237,176,33,.9)", size: 12, weight: 600, align: "right" });
+      this.hole(ctx, t);
+      ctx.globalCompositeOperation = "lighter";
+      this.drawPath(ctx, p, head, col, 0.55);
+      ctx.globalCompositeOperation = "source-over";
+      // Lampe
+      const ly = this.Y(this.b), lx = this.X(this.x0);
+      glowDisk(ctx, lx, ly, 30, "rgba(255,240,200,.8)", 1);
+      ctx.fillStyle = "#fff6dc"; ctx.beginPath(); ctx.arc(lx, ly, 7, 0, 6.283); ctx.fill();
+      const above = this.b >= 0;
+      label(ctx, `Abstand b = ${fmt(Math.abs(this.b), 2)} rₛ`, lx + 16, ly + (above ? (HC ? -24 : -18) : 30), { size: 14 });
+      label(ctx, "nach oben oder unten ziehen", lx + 16, ly + (above ? (HC ? -62 : -36) : (HC ? 66 : 48)), { size: 12, weight: 500, color: COL.muted });
+      if (head > n - 1 && this.ST > (n * 0.03) + 3) this.ST = 0;
+      this.capSingle(p);
+    }
+  },
+  capSingle(p) {
+    const b = fmt(Math.abs(p.b), 2);
+    let txt;
+    const turns = Math.floor(p.turns + 0.05);
+    if (p.out === "orbit") txt = `Bei <b>${b} rₛ</b> liegt das Licht genau auf dem kritischen Abstand: Es <b>kreist immer weiter</b> um das Loch.`;
+    else if (p.out === "cap") txt = turns >= 1 ? `Bei <b>${b} rₛ</b> kreist das Licht ${turns === 1 ? "einmal" : turns + "-mal"} um das Loch und <b>fällt dann hinein</b>.` : `Bei <b>${b} rₛ</b> ist das Licht zu nah dran: Es <b>fällt ins Loch</b> und ist für immer weg.`;
+    else {
+      let defl = Math.round(Math.abs(p.dir) * 180 / Math.PI + 360 * Math.floor(p.turns));
+      if (p.turns > 0.9) txt = `Ganz knapp: Bei <b>${b} rₛ</b> kreist das Licht ${turns === 1 ? "einmal" : turns + "-mal"} um das Loch und <b>entkommt</b> dann.`;
+      else txt = `Bei <b>${b} rₛ</b> wird das Licht um <b>${defl}°</b> abgelenkt und entkommt.${Math.abs(p.b) > 5 ? " Je weiter weg, desto schwächer die Ablenkung." : ""}`;
+    }
+    UI.caption(`<span class="k">Ein Lichtstrahl</span>${txt}`, "single" + p.out + Math.floor(p.turns + 0.05));
+  },
+};
+
+/* ---------- 3) Hineinfallen: Spaghetti und Uhren */
+const MS = [
+  { name: "Kleines Loch · 10 Sonnen", r0: 120, K: 1.89e7, rsc: 9.85e-5, km: 29.5 },
+  { name: "Riesiges Loch · 4 Mio. Sonnen", r0: 8, K: 1.18e-4, rsc: 39.4, km: 1.18e7 },
+];
+const SceneFall = {
+  id: "hineinfallen", name: "Hineinfallen",
+  init(app) { this.app = app; this.cv = make2D(app.stage); this.stars = starfield(180, 23); this.m = 0; this.v = 0; this.reset(); },
+  reset() { this.clock = 0; this.playing = true; this.done = false; this.flash = 0; },
+  show() {
+    this.cv.c.hidden = false;
+    UI.segment(MS.map(m => m.name), this.m, i => { this.m = i; this.reset(); });
+    UI.segment(["Von außen", "Mitfliegen"], this.v, i => { this.v = i; this.reset(); });
+    this.pb = UI.button("Pause", () => this.togglePlay());
+    UI.button("Neu starten", () => this.reset(), true);
+  },
+  togglePlay() { this.playing = !this.playing; if (this.pb) this.pb.textContent = this.playing ? "Pause" : "Weiter"; },
+  hide() { this.cv.c.hidden = true; },
+  resize(w, h) { this.cv.resize(w, h); },
+  state() {
+    const M = MS[this.m], r0 = M.r0, a = Math.sqrt(r0 - 1), A = Math.sqrt(r0 ** 3 / 4);
+    const tauEnd = A * Math.PI, k = tauEnd / 9;
+    const rOf = e => r0 / 2 * (1 + Math.cos(e)), tauOf = e => A * (e + Math.sin(e));
+    const tOf = e => Math.log(Math.abs((a + Math.tan(e / 2)) / (a - Math.tan(e / 2)))) + a * (e + r0 / 2 * (e + Math.sin(e)));
+    let eta;
+    if (this.v === 1) {
+      const tau = Math.min(tauEnd, this.clock * k);
+      let lo = 0, hi = Math.PI; for (let i = 0; i < 50; i++) { const mid = (lo + hi) / 2; tauOf(mid) < tau ? lo = mid : hi = mid; } eta = lo;
+      this.tFar = tOf(Math.min(eta, 2 * Math.atan(a) - 1e-9));
+      if (eta >= 2 * Math.atan(a)) this.tFar = Infinity;
+      this.done = tau >= tauEnd;
+    } else {
+      const tt = this.clock * k; const eh = 2 * Math.atan(a);
+      let lo = 0, hi = eh - 1e-12; for (let i = 0; i < 60; i++) { const mid = (lo + hi) / 2; tOf(mid) < tt ? lo = mid : hi = mid; } eta = lo;
+      this.tFar = tt;
+    }
+    const r = Math.max(rOf(eta), 0), tau = tauOf(eta);
+    const E = Math.sqrt(1 - 1 / r0), red = r > 1 ? (1 - 1 / r) / E : 0;
+    return { M, r, tau, tauEnd, red, tid: r > 0.001 ? M.K / r ** 3 : Infinity };
+  },
+  frame(dt, t) {
+    const { ctx, w, h } = this.cv;
+    if (this.playing) this.clock += dt;
+    const S = this.state(), M = S.M;
+    drawSky(ctx, w, h, this.stars, t, "#0e1530");
+    const hx = w * 0.72, hy = h * 0.57, unit = Math.min((hx - (HC ? 120 : 70)) / Math.sqrt(M.r0), h * 0.28);
+    // Loch
+    glowDisk(ctx, hx, hy, unit * 2.6, "rgba(255,132,88,.30)", 1);
+    ctx.fillStyle = "#000"; ctx.beginPath(); ctx.arc(hx, hy, unit, 0, 6.283); ctx.fill();
+    dashedCircle(ctx, hx, hy, unit, COL.gold, 2, [10, 7], -t * 6);
+    label(ctx, "Ereignishorizont", hx, hy + unit + 26, { align: "center", size: 14, color: COL.gold });
+    // Astronautin
+    const x = hx - unit * Math.sqrt(S.r), y = hy;
+    const stretch = 1 + Math.min(8, 1.7 * Math.log10(1 + S.tid / 4));
+    const torn = S.tid > 3000;
+    const outside = this.v === 0;
+    const vis = outside ? clamp(Math.pow(S.red, 0.45), 0, 1) : 1;
+    const tint = outside ? 1 - clamp(S.red * 1.4, 0, 1) : 0;
+    if (S.r > 0.02 || !this.v) {
+      ctx.save(); ctx.translate(x, y); ctx.globalAlpha = 0.15 + 0.85 * vis;
+      if (torn) {
+        const L = 22 * stretch * 2.2;
+        ctx.globalCompositeOperation = "lighter";
+        for (let k = 0; k < 4; k++) {
+          ctx.strokeStyle = k % 2 ? "rgba(255,230,190,.55)" : "rgba(255,170,120,.5)"; ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          for (let i = 0; i <= 40; i++) { const u = i / 40; const xx = -L + u * L * 1.4; const yy = Math.sin(u * 9 + t * 4 + k) * (3 + k) * (1 - u * .6) + (k - 1.5) * 3; i ? ctx.lineTo(xx, yy) : ctx.moveTo(xx, yy); }
+          ctx.stroke();
+        }
+        ctx.globalCompositeOperation = "source-over";
+      } else {
+        const k = HC ? 1.55 : 1; ctx.scale(stretch * k, k / Math.sqrt(stretch));
+        this.astro(ctx, tint);
+      }
+      ctx.restore();
+      if (S.r > 1.02) {
+        const km = S.r * M.km;
+        label(ctx, `${km < 10 ? fmt(km, 1) : de0(km)} km bis zur Mitte`, Math.max(x, HC ? 130 : 100), y - (HC ? 64 : 52), { align: "center", size: 13, weight: 600, color: "#dfe6f5" });
+      }
+    }
+    if (this.v === 1 && S.r < 1 && S.r > 0.02) label(ctx, "innerhalb des Horizonts", x, y - 52, { align: "center", size: 13, color: COL.gold });
+    if (this.v === 1 && this.done) { this.flash = Math.min(1, this.flash + dt * 1.5); glowDisk(ctx, hx, hy, 60 + 30 * this.flash, "rgba(255,255,255,.9)", 1 - this.flash * .6); }
+    // Uhren
+    const far = Number.isFinite(this.tFar) ? this.tFar : null;
+    const cyc = w < 720 ? 215 : 120;
+    this.clockFace(ctx, w - (HC ? 340 : 250), cyc, 44, far === null ? null : far / S.tauEnd, "Uhr weit weg", far === null ? "läuft weiter …" : timeStr(far * M.rsc), COL.mint);
+    this.clockFace(ctx, w - (HC ? 125 : 110), cyc, 44, S.tau / S.tauEnd, "Uhr der Astronautin", timeStr(S.tau * M.rsc), outside ? `rgb(255,${Math.round(132 + 100 * (1 - tint))},${Math.round(88 + 120 * (1 - tint))})` : COL.orange);
+    this.cap(S, torn);
+  },
+  astro(ctx, tint) {
+    const suit = `rgb(${Math.round(lerp(244, 255, tint))},${Math.round(lerp(241, 120, tint))},${Math.round(lerp(230, 80, tint))})`;
+    ctx.lineWidth = 1.2; ctx.strokeStyle = "rgba(60,60,70,.6)";
+    // Rucksack, Körper, Beine (zeigen nach rechts zum Loch), Kopf links
+    ctx.fillStyle = suit;
+    const rr = (x, y, w, h, r) => { ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, w, h, r) : ctx.rect(x, y, w, h); ctx.fill(); ctx.stroke(); };
+    rr(-8, -15, 28, 30, 10);
+    rr(18, -12, 22, 10, 5); rr(18, 2, 22, 10, 5);
+    rr(-2, -24, 16, 9, 4); rr(-2, 15, 16, 9, 4);
+    ctx.beginPath(); ctx.arc(-18, 0, 13, 0, 6.283); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#edb021"; ctx.beginPath(); ctx.ellipse(-22, 0, 6, 8.5, 0, 0, 6.283); ctx.fill();
+  },
+  clockFace(ctx, x, y, r, frac, title, val, col) {
+    if (HC) { r *= 1.15; }
+    ctx.save();
+    ctx.fillStyle = "rgba(10,16,34,.75)"; ctx.strokeStyle = "rgba(196,210,240,.25)"; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(x, y, r + 8, 0, 6.283); ctx.fill(); ctx.stroke();
+    for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283; ctx.strokeStyle = "rgba(238,242,248,.5)"; ctx.lineWidth = i % 3 ? 1 : 2;
+      ctx.beginPath(); ctx.moveTo(x + Math.sin(a) * (r - 6), y - Math.cos(a) * (r - 6)); ctx.lineTo(x + Math.sin(a) * r, y - Math.cos(a) * r); ctx.stroke(); }
+    if (frac !== null) {
+      const a = frac * 6.283 * 3;
+      ctx.strokeStyle = col; ctx.lineWidth = 3; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + Math.sin(a) * (r - 10), y - Math.cos(a) * (r - 10)); ctx.stroke();
+    }
+    ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x, y, 3.5, 0, 6.283); ctx.fill();
+    ctx.restore();
+    label(ctx, title, x, y + r + 30, { align: "center", size: 13, color: COL.ink });
+    label(ctx, val, x, y + r + 50, { align: "center", size: 13, weight: 600, color: col });
+  },
+  cap(S, torn) {
+    const g = S.tid;
+    const gtxt = g > 1e7 ? "unvorstellbar groß" : g >= 1 ? `${de0(g)}-fache Erdanziehung` : "kaum spürbar";
+    let k, txt;
+    if (this.v === 0) {
+      k = "Von außen beobachtet";
+      if (S.r < 1.15) (this.capKey = "a"), txt = `Die Astronautin wird immer <b>langsamer und röter</b> und erreicht den Horizont nie – ihre Uhr bleibt fast stehen, unsere läuft weiter.`;
+      else if (torn) (this.capKey = "b"), txt = `Der Unterschied zwischen Kopf und Füßen ist ${gtxt}. Sie wird <b>zu Spaghetti</b> gezogen, lange vor dem Horizont.`;
+      else (this.capKey = "c"), txt = `Die Füße werden stärker angezogen als der Kopf. Unterschied: <b>${gtxt}</b>.`;
+    } else {
+      k = "Mitfliegen";
+      if (this.done) (this.capKey = "d"), txt = `Die Astronautin erreicht die Mitte. Hier, an der <b>Singularität</b>, endet die bekannte Physik.`;
+      else if (S.r < 1) (this.capKey = "e"), txt = `Sie hat den Horizont <b>einfach durchquert</b> – für sie gab es dort keine Wand. Aber jetzt führt jeder Weg zur Mitte.`;
+      else if (torn) (this.capKey = "f"), txt = `Kopf und Füße: ${gtxt} Unterschied. Bei einem kleinen Loch wird man <b>lange vor dem Horizont</b> zu Spaghetti.`;
+      else (this.capKey = "g"), txt = `Ihre eigene Uhr läuft ganz normal. Unterschied zwischen Kopf und Füßen: <b>${gtxt}</b>.`;
+    }
+    UI.caption(`<span class="k">${k}</span>${txt}`, k + this.capKey);
+  },
+};
+
+new App([SceneView, SceneRays, SceneFall]);
+
+</script>
+
+<script>/* Zurueck-Knopf, nur wenn als Web-App vom Home-Bildschirm geoeffnet */(function(){try{var s=navigator.standalone||window.matchMedia('(display-mode: standalone)').matches;if(!s)return;var a=document.createElement('a');a.href='../../';a.setAttribute('aria-label','Zur Übersicht');a.textContent='‹ Übersicht';a.style.cssText='position:fixed;left:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:2147483647;padding:9px 15px;border-radius:999px;background:rgba(0,139,139,.94);color:#fff;font:600 14px/1 -apple-system,system-ui,sans-serif;text-decoration:none;box-shadow:0 2px 10px rgba(0,0,0,.25)';function add(){if(document.body&&!a.isConnected)document.body.appendChild(a)}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',add);else add();}catch(e){}})();</script>
+</body></html>

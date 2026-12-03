@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trau deinen Augen nicht</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&family=Quicksand:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F7EFE2;--ink:#3B2F2A;--muted:#8A7A6E;--line:#E3D2BA;--terra:#C9622F;--terra-d:#A84A1E;--gold:#E3A21A;--espresso:#3A2620;--cream:#FFFCF6;--ok:#3E8E5A}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:Nunito,system-ui,sans-serif;overflow:hidden;
+  background-image:radial-gradient(circle at 10% 0%,#FBF5EA 0,transparent 45%),radial-gradient(circle at 100% 100%,#F1E3CE 0,transparent 50%)}
+.stage{height:100vh;display:grid;grid-template-rows:auto 1fr auto;padding:3vh 4vw 2.6vh}
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:3vw}
+.kick{font-size:clamp(11px,1.1vw,15px);font-weight:900;letter-spacing:.24em;color:var(--terra)}
+h1{font-family:Quicksand,sans-serif;font-weight:700;font-size:clamp(24px,3.2vw,46px);line-height:1.1;margin-top:.6vh}
+.dots{display:flex;gap:8px;padding-bottom:1vh}
+.dots i{width:10px;height:10px;border-radius:50%;background:var(--line);transition:all .3s}
+.dots i.on{background:var(--terra);width:28px;border-radius:99px}
+.dots i.done{background:#D9B48E}
+main{display:flex;flex-direction:column;gap:2vh;align-items:center;justify-content:center;min-height:0}
+.seg{display:flex;background:#EFE2CF;border-radius:999px;padding:3px}
+.seg button{border:none;background:none;font-family:inherit;font-weight:800;color:var(--muted);padding:.8vh 1.2vw;border-radius:999px;cursor:pointer;font-size:clamp(11px,1vw,14px)}
+.seg button.act{background:var(--cream);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+svg{width:min(88vw,150vh);height:auto;max-height:62vh;overflow:visible}
+svg text{font-family:Quicksand,sans-serif;font-weight:700}
+.fade{transition:opacity .9s ease}
+@keyframes pop{from{opacity:0;filter:blur(8px)}to{opacity:1;filter:blur(0)}}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+h1.in{animation:rise .6s cubic-bezier(.2,.8,.2,1) both}
+.spin{animation:spin 1.1s linear infinite;transform-origin:500px 260px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.pulse{animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.35}}
+.mv{transition:transform 1.6s cubic-bezier(.6,0,.3,1)}
+.show{opacity:1!important}
+.hide{opacity:.08!important}
+.guide{opacity:0;transition:opacity .8s ease .2s}
+.draw{stroke-dasharray:1200;stroke-dashoffset:1200;transition:stroke-dashoffset 1.6s ease .3s}
+.draw.go{stroke-dashoffset:0}
+footer{display:flex;justify-content:space-between;align-items:center;gap:2vw}
+.opts{display:flex;gap:1vw}
+.opt{white-space:nowrap;border:2px solid var(--line);background:var(--cream);border-radius:999px;padding:1.2vh 1.6vw;font-family:inherit;font-weight:900;
+  font-size:clamp(13px,1.3vw,19px);color:var(--ink);cursor:pointer;display:flex;align-items:center;gap:.8vw;transition:all .3s}
+.opt b{background:#F3E6D3;color:var(--terra-d);border-radius:99px;min-width:1.9em;padding:.1em .45em;text-align:center;font-size:.9em}
+.opt.right{border-color:var(--ok);background:#E7F3EA}
+.opt.right b{background:var(--ok);color:white}
+.opt.wrong{opacity:.4}
+.answer{font-family:Quicksand;font-weight:700;font-size:clamp(16px,1.8vw,26px);color:var(--ok);opacity:0;transform:translateY(6px);transition:all .6s}
+.answer.on{opacity:1;transform:none}
+.nav{display:flex;gap:.7vw;align-items:center}
+.btn{border:none;font-family:inherit;font-weight:900;font-size:clamp(12px,1.1vw,16px);padding:1.3vh 1.5vw;border-radius:999px;cursor:pointer;background:var(--espresso);color:#FFE7B8;white-space:nowrap}
+.btn.alt{background:var(--terra);color:white}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+kbd{font-family:inherit;font-size:.8em;opacity:.6;margin-left:.4em}
+.hint{color:var(--muted);font-size:clamp(11px,.95vw,13px);margin-top:.8vh}
+</style>
+</head>
+<body>
+<div class="stage">
+  <header>
+    <div>
+      <div class="kick">TRAU DEINEN AUGEN NICHT · <span id="nr">1</span> / <span id="tot">7</span></div>
+      <h1 id="q"></h1>
+    </div>
+    <div class="dots" id="dots"></div>
+  </header>
+  <main id="main"></main>
+  <footer>
+    <div>
+      <div class="opts" id="opts"></div>
+      <div class="hint">Erst tippen alle ihre Antwort in den Chat. Mit einem Klick auf eine Antwort zählst du die Stimmen.</div>
+    </div>
+    <div class="answer" id="ans"></div>
+    <div class="nav">
+      <button class="btn ghost" id="prev">←</button>
+      <button class="btn alt" id="rev">Auflösen<kbd>␣</kbd></button>
+      <button class="btn" id="next">Weiter<kbd>→</kbd></button>
+    </div>
+  </footer>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const T = "#C9622F", G = "#E3A21A", E = "#3A2620", L = "#E3D2BA", OK = "#3E8E5A";
+const lab = (x, y, t, c = "#8A7A6E", s = 34) => `<text x="${x}" y="${y}" font-size="${s}" fill="${c}" text-anchor="middle">${t}</text>`;
+
+// ---------- Hilfen ----------
+function sector(R, r, a1, a2) {
+  const p = (rad, a) => [rad * Math.cos(a * Math.PI / 180), rad * Math.sin(a * Math.PI / 180)];
+  const [x1, y1] = p(R, a1), [x2, y2] = p(R, a2), [x3, y3] = p(r, a2), [x4, y4] = p(r, a1);
+  return `M${x1},${y1} A${R},${R} 0 0 1 ${x2},${y2} L${x3},${y3} A${r},${r} 0 0 0 ${x4},${y4} Z`;
+}
+const TABLE = [[-145, 10], [75, -60], [145, -10], [-75, 60]];
+function rot(pts, deg) { const a = deg * Math.PI / 180; return pts.map(([x, y]) => [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)]); }
+function legs(pts, len) {
+  const top = pts.reduce((m, p, i) => p[1] < pts[m][1] ? i : m, 0);
+  return pts.filter((_, i) => i !== top).map(([x, y]) => `<line x1="${x}" y1="${y}" x2="${x}" y2="${y + len}" stroke="${E}" stroke-width="9" stroke-linecap="round"/>`).join("");
+}
+const poly = (pts, fill, stroke) => `<polygon points="${pts.map(p => p.join(",")).join(" ")}" fill="${fill}" stroke="${stroke}" stroke-width="4" stroke-linejoin="round"/>`;
+
+// ---------- Folien ----------
+const slides = [
+{
+  q: "Schau auf den roten Punkt. Bewegen sich die Klötze gleichmäßig?", opts: ["ja, ganz gleichmäßig", "nein, sie ruckeln"], right: 0,
+  a: "Beide fahren ganz gleichmäßig. Die Streifen täuschen dich.",
+  svg: () => {
+    let st = "";
+    for (let x = 0; x < 1000; x += 50) st += `<rect x="${x}" y="40" width="25" height="420" fill="#1E1612"/>`;
+    return `<svg viewBox="0 0 1000 520"><defs><clipPath id="cf"><rect x="0" y="40" width="1000" height="420" rx="24"/></clipPath></defs>
+      <g clip-path="url(#cf)"><rect x="0" y="40" width="1000" height="420" fill="#FFFCF6"/><g class="fade" id="f0">${st}</g>
+      <rect id="b1" x="-140" y="170" width="100" height="40" rx="5" fill="#F2C14E"/>
+      <rect id="b2" x="-140" y="290" width="100" height="40" rx="5" fill="#22385A"/>
+      <circle cx="500" cy="250" r="9" fill="#E0382B" stroke="white" stroke-width="3"/></g></svg>
+      <div class="seg" id="tempo"><button data-v=".03">langsam</button><button data-v=".045" class="act">mittel</button><button data-v=".07">schnell</button></div>`;
+  },
+  start: () => { const t0 = performance.now(), b1 = $("#b1"), b2 = $("#b2");
+    let last = t0, x = -150;
+    const f = t => { x += (t - last) * stepSpeed; last = t; if (x > 1010) x = -150; b1.setAttribute("x", x); b2.setAttribute("x", x); anim = requestAnimationFrame(f); };
+    anim = requestAnimationFrame(f); },
+  stop: () => cancelAnimationFrame(anim),
+  reveal: () => $("#f0").classList.add("hide")
+},
+{
+  q: "Welche Linie ist länger?", opts: ["A", "B", "gleich lang"], right: 2,
+  a: "Beide Linien sind genau gleich lang.",
+  svg: () => `<svg viewBox="0 0 1000 520">
+    ${lab(170, 182, "A")}${lab(170, 372, "B")}
+    <line x1="320" y1="170" x2="680" y2="170" stroke="${E}" stroke-width="9" stroke-linecap="round" id="l1"/>
+    <g class="fade" id="f1" stroke="${E}" stroke-width="9" stroke-linecap="round">
+      <path d="M375 120 L320 170 L375 220 M625 120 L680 170 L625 220" fill="none"/>
+      <path d="M265 310 L320 360 L265 410 M735 310 L680 360 L735 410" fill="none"/></g>
+    <line x1="320" y1="360" x2="680" y2="360" stroke="${E}" stroke-width="9" stroke-linecap="round" id="l2"/>
+    <g class="guide" id="g1" stroke="${T}" stroke-width="3" stroke-dasharray="10 8"><line x1="320" y1="90" x2="320" y2="440"/><line x1="680" y1="90" x2="680" y2="440"/></g></svg>`,
+  reveal: () => { $("#f1").classList.add("hide"); $("#g1").classList.add("show"); ["#l1", "#l2"].forEach(s => $(s).setAttribute("stroke", T)); }
+},
+{
+  q: "Welcher orange Kreis ist größer?", opts: ["links", "rechts", "gleich groß"], right: 2,
+  a: "Beide orangen Kreise sind gleich groß.",
+  svg: () => {
+    let big = "", small = "";
+    for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; big += `<circle cx="${270 + 150 * Math.cos(a)}" cy="${260 + 150 * Math.sin(a)}" r="72" fill="#B9A89A"/>`; }
+    for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; small += `<circle cx="${730 + 78 * Math.cos(a)}" cy="${260 + 78 * Math.sin(a)}" r="20" fill="#B9A89A"/>`; }
+    return `<svg viewBox="0 0 1000 520"><g class="fade" id="f2">${big}${small}</g>
+      <circle cx="270" cy="260" r="46" fill="${T}"/>
+      <g class="mv" id="m2"><circle cx="730" cy="260" r="46" fill="${G}" fill-opacity=".85"/></g></svg>`;
+  },
+  reveal: () => { $("#f2").classList.add("hide"); setTimeout(() => $("#m2").style.transform = "translate(-460px,0)", 700); }
+},
+{
+  q: "Welches Stück ist größer?", opts: ["A oben", "B unten", "gleich groß"], right: 2,
+  a: "Beide Stücke sind genau gleich groß.",
+  svg: () => `<svg viewBox="0 0 1000 520">
+    ${lab(320, 185, "A")}${lab(320, 300, "B")}
+    <g transform="translate(500,505)"><path d="${sector(270, 180, -120, -60)}" fill="${G}" stroke="#9C6A06" stroke-width="3"/></g>
+    <g class="mv" id="m3"><g transform="translate(500,390)"><path d="${sector(270, 180, -120, -60)}" fill="${T}" fill-opacity=".9" stroke="#A84A1E" stroke-width="3"/></g></g></svg>`,
+  reveal: () => { $("#m3").style.transform = "translate(0,115px)"; }
+},
+{
+  q: "Welche Tischplatte ist länger?", opts: ["links", "rechts", "gleich"], right: 2,
+  a: "Beide Tischplatten sind gleich, nur gedreht.",
+  svg: () => {
+    const A = TABLE, B = rot(TABLE, 90);
+    return `<svg viewBox="0 0 1000 520">
+      <g transform="translate(290,250)"><g class="fade" id="la">${legs(A, 120)}</g>${poly(A, T, "#A84A1E")}</g>
+      <g transform="translate(720,240)"><g class="fade" id="lb">${legs(B, 120)}</g></g>
+      <g class="mv" id="m4" style="transform:translate(720px,240px) rotate(90deg)">${poly(A, G, "#9C6A06").replace("<polygon", '<polygon fill-opacity=".9"')}</g></svg>`;
+  },
+  reveal: () => { $("#la").classList.add("hide"); $("#lb").classList.add("hide"); setTimeout(() => $("#m4").style.transform = "translate(290px,250px) rotate(0deg)", 700); }
+},
+{
+  q: "Sind die grauen Linien schief oder gerade?", opts: ["schief", "gerade"], right: 1,
+  a: "Alle Linien sind gerade und liegen genau parallel.",
+  svg: () => {
+    let t = "", lines = "";
+    const w = 70, h = 56, off = [0, 18, 36, 18, 0, 18, 36, 18];
+    for (let r = 0; r < 8; r++) {
+      for (let c = -1; c < 14; c++) { const x = 30 + c * w + off[r]; if (c % 2 === 0) t += `<rect x="${x}" y="${20 + r * h}" width="${w}" height="${h}" fill="${E}"/>`; }
+    }
+    for (let r = 0; r <= 8; r++) { lines += `<line x1="30" y1="${20 + r * h}" x2="970" y2="${20 + r * h}" stroke="#9A8C80" stroke-width="3"/>`; }
+    let red = "";
+    for (let r = 1; r < 8; r++) red += `<line class="draw" x1="30" y1="${20 + r * h}" x2="970" y2="${20 + r * h}" stroke="${T}" stroke-width="4"/>`;
+    return `<svg viewBox="0 0 1000 490"><defs><clipPath id="cw"><rect x="30" y="20" width="940" height="448"/></clipPath></defs>
+      <g clip-path="url(#cw)"><rect x="30" y="20" width="940" height="448" fill="#FFFCF6"/>${t}${lines}</g><g id="r6">${red}</g></svg>`;
+  },
+  reveal: () => document.querySelectorAll("#r6 .draw").forEach((l, i) => setTimeout(() => l.classList.add("go"), i * 120))
+},
+{
+  q: "Wie viele Dreiecke siehst du?", opts: ["eins", "zwei", "keins"], right: 2,
+  a: "Kein einziges! Dein Gehirn ergänzt die fehlenden Kanten.",
+  svg: () => {
+    const P = [[500, 70], [300, 420], [700, 420]];
+    const ang = [[60, 120], [-60, 0], [180, 240]];
+    let pac = "", fill = "";
+    P.forEach(([x, y], i) => {
+      const [a1, a2] = ang[i], R = 62;
+      const p = a => [x + R * Math.cos(a * Math.PI / 180), y + R * Math.sin(a * Math.PI / 180)];
+      const [x1, y1] = p(a2), [x2, y2] = p(a1);
+      pac += `<path d="M${x},${y} L${x1},${y1} A${R},${R} 0 1 1 ${x2},${y2} Z" fill="${E}"/>`;
+      fill += `<path d="M${x},${y} L${x2},${y2} A${R},${R} 0 0 1 ${x1},${y1} Z" fill="${E}"/>`;
+    });
+    const Q = [[500, 470], [300, 120], [700, 120]];
+    let v = "";
+    const seg = (a, b, f) => [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];
+    for (let i = 0; i < 3; i++) for (const j of [1, 2]) {
+      const a = Q[i], b = Q[(i + j) % 3], s = seg(a, b, .22);
+      v += `<line x1="${a[0]}" y1="${a[1]}" x2="${s[0]}" y2="${s[1]}" stroke="${E}" stroke-width="6" stroke-linecap="round"/>`;
+    }
+    return `<svg viewBox="0 0 1000 520">${pac}${v}<g class="guide" id="g7">${fill}</g></svg>`;
+  },
+  reveal: () => $("#g7").classList.add("show")
+},
+{
+  q: "Schau aufs Kreuz. Welche Farbe hat der laufende Punkt?", opts: ["grün", "pink", "gar keiner"], right: 2,
+  a: "Da läuft nur eine Lücke herum. Das Grün macht dein Gehirn.",
+  svg: () => {
+    let d = "";
+    for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6 - Math.PI / 2; d += `<circle class="ld" cx="${500 + 170 * Math.cos(a)}" cy="${260 + 170 * Math.sin(a)}" r="32" fill="#D65BAF" filter="url(#bl)"/>`; }
+    return `<svg viewBox="0 0 1000 520"><defs><filter id="bl" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="11"/></filter></defs>
+      <rect x="250" y="20" width="500" height="480" rx="32" fill="#BFB8B0"/>${d}
+      <path d="M485 260 H515 M500 245 V275" stroke="#1E1612" stroke-width="5"/>
+      <circle id="gap" cx="500" cy="90" r="46" fill="none" stroke="#3B2F2A" stroke-width="4" stroke-dasharray="8 7" opacity="0"/></svg>`;
+  },
+  start: () => { let k = 0; const ds = [...document.querySelectorAll(".ld")];
+    anim = setInterval(() => { ds.forEach((c, i) => c.style.opacity = i === k ? 0 : 1); k = (k + 1) % 12; }, 105); },
+  stop: () => clearInterval(anim),
+  reveal: () => { clearInterval(anim); const ds = [...document.querySelectorAll(".ld")];
+    ds.forEach((c, i) => { c.removeAttribute("filter"); c.style.opacity = i === 0 ? 0 : 1; }); $("#gap").setAttribute("opacity", 1); }
+},
+{
+  q: "Schau 15 Sekunden in die Mitte. Was passiert beim Stopp?", opts: ["nichts", "sie bewegt sich weiter"], right: 1,
+  a: "Dein Gehirn hat sich an die Drehung gewöhnt. Darum bewegt sich das stehende Bild noch.",
+  svg: () => {
+    let p = "M500,260";
+    for (let t = 0; t <= 12 * Math.PI; t += .05) { const r = 6.2 * t; p += ` L${(500 + r * Math.cos(t)).toFixed(1)},${(260 + r * Math.sin(t)).toFixed(1)}`; }
+    return `<svg viewBox="0 0 1000 520"><circle cx="500" cy="260" r="245" fill="#FFFCF6" stroke="#E3D2BA" stroke-width="3"/>
+      <g id="sp" class="spin"><path d="${p}" fill="none" stroke="#3A2620" stroke-width="17" stroke-linecap="round"/></g>
+      <circle cx="500" cy="260" r="8" fill="${T}"/>
+      <text id="cd" x="840" y="275" font-size="64" fill="${T}" text-anchor="middle">15</text></svg>`;
+  },
+  start: () => { let n = 15; const cd = $("#cd");
+    anim = setInterval(() => { n--; cd.textContent = n;
+      if (n <= 0) { clearInterval(anim); $("#sp").classList.remove("spin"); cd.textContent = "Stopp!"; cd.setAttribute("font-size", 46); cd.classList.add("pulse"); } }, 1000); },
+  stop: () => clearInterval(anim),
+  reveal: () => {}
+}];
+
+// ---------- Ablauf ----------
+let cur = 0, revealed = false, votes = [], anim = null, stepSpeed = .045;
+$("#tot").textContent = slides.length;
+$("#dots").innerHTML = slides.map(() => "<i></i>").join("");
+function show(i) {
+  if (slides[cur] && slides[cur].stop) slides[cur].stop();
+  cur = Math.max(0, Math.min(slides.length - 1, i)); revealed = false;
+  const s = slides[cur];
+  $("#nr").textContent = cur + 1; $("#q").textContent = s.q;
+  const h = $("#q"); h.classList.remove("in"); void h.offsetWidth; h.classList.add("in");
+  $("#main").innerHTML = s.svg();
+  [...$("#main svg").children].forEach((el, k) => {
+    // Teile, die erst beim Aufloesen erscheinen, nie mit einblenden
+    if (el.tagName === "defs" || el.classList.contains("guide") || el.id === "gap" || el.id === "r6") return;
+    el.style.animation = `pop .7s ease ${.12 + k * .09}s backwards`;
+  });
+  if (s.start) s.start();
+  votes = s.opts.map(() => 0);
+  $("#opts").innerHTML = s.opts.map((o, k) => `<button class="opt" data-k="${k}">${o}<b>0</b></button>`).join("");
+  const an = $("#ans"); an.style.transition = "none"; an.classList.remove("on"); an.textContent = s.a; void an.offsetWidth; an.style.transition = "";
+  [...$("#dots").children].forEach((d, k) => { d.className = k === cur ? "on" : k < cur ? "done" : ""; });
+  $("#rev").textContent = "Auflösen";
+}
+function reveal() {
+  if (revealed) { show(cur); return; }
+  if (slides[cur].stop && cur !== 0 && cur !== slides.length - 1) slides[cur].stop();
+  revealed = true;
+  const s = slides[cur];
+  s.reveal();
+  [...$("#opts").children].forEach((b, k) => b.classList.add(k === s.right ? "right" : "wrong"));
+  setTimeout(() => $("#ans").classList.add("on"), 900);
+  $("#rev").textContent = "Nochmal";
+}
+$("#opts").onclick = e => { const b = e.target.closest(".opt"); if (!b || revealed) return; const k = +b.dataset.k; votes[k]++; b.querySelector("b").textContent = votes[k]; };
+$("#main").addEventListener("click", e => { const b = e.target.closest("#tempo button"); if (!b) return; stepSpeed = +b.dataset.v; [...$("#tempo").children].forEach(x => x.classList.toggle("act", x === b)); });
+$("#rev").onclick = reveal;
+$("#next").onclick = () => show(cur + 1);
+$("#prev").onclick = () => show(cur - 1);
+document.addEventListener("keydown", e => {
+  if (e.key === " ") { e.preventDefault(); reveal(); }
+  else if (e.key === "ArrowRight") show(cur + 1);
+  else if (e.key === "ArrowLeft") show(cur - 1);
+});
+show(0);
+</script>
+<script>/* Zurueck-Knopf, nur wenn als Web-App vom Home-Bildschirm geoeffnet */(function(){try{var s=navigator.standalone||window.matchMedia('(display-mode: standalone)').matches;if(!s)return;var a=document.createElement('a');a.href='../../';a.setAttribute('aria-label','Zur Übersicht');a.textContent='‹ Übersicht';a.style.cssText='position:fixed;left:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:2147483647;padding:9px 15px;border-radius:999px;background:rgba(0,139,139,.94);color:#fff;font:600 14px/1 -apple-system,system-ui,sans-serif;text-decoration:none;box-shadow:0 2px 10px rgba(0,0,0,.25)';function add(){if(document.body&&!a.isConnected)document.body.appendChild(a)}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',add);else add();}catch(e){}})();</script>
+</body>
+</html>

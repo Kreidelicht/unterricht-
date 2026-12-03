@@ -1,0 +1,1039 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Pendellabor</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&family=DM+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: eine ruhige Bühne pro Ansicht. Links das Geschehen (Pendel, Kamera, Diagramm), rechts die Anleitung. */
+:root{
+  --bg:#F3F8F8; --surface:#FFFFFF; --ink:#2D3436; --muted:#636E72; --line:#D5E3E3;
+  --teal:#008B8B; --teal-ink:#006E6E; --teal-soft:#E0F5F5;
+  --orange:#E8734A; --orange-ink:#B9502B; --orange-soft:#FFF0EB;
+  --good:#1E8E4F; --bad:#B93A2C;
+  --font:"Quicksand","Avenir Next","Segoe UI",system-ui,sans-serif;
+  --mono:"DM Mono",ui-monospace,"SF Mono",Menlo,monospace;
+  --r:20px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0D191A; --surface:#142325; --ink:#E3EDED; --muted:#9BB0B1; --line:#263E3F;
+    --teal:#2DB3B3; --teal-ink:#63D2D2; --teal-soft:#113334;
+    --orange:#F08A63; --orange-ink:#F6A584; --orange-soft:#392318;
+    --good:#53C985; --bad:#F07A6E; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0D191A; --surface:#142325; --ink:#E3EDED; --muted:#9BB0B1; --line:#263E3F;
+  --teal:#2DB3B3; --teal-ink:#63D2D2; --teal-soft:#113334;
+  --orange:#F08A63; --orange-ink:#F6A584; --orange-soft:#392318;
+  --good:#53C985; --bad:#F07A6E; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{background:var(--bg)}
+body{color:var(--ink);font-family:var(--font);font-size:17px;line-height:1.5;font-weight:500;-webkit-text-size-adjust:100%}
+button,input,textarea{font:inherit;color:inherit}
+h1,h2,h3{font-weight:700;line-height:1.2;text-wrap:balance;margin:0}
+p{margin:0}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* Kopfzeile */
+.bar{padding-block:18px 10px}
+.bar .wrap{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.mark{display:flex;align-items:center;gap:10px;font-size:1.3rem;font-weight:700;letter-spacing:.01em}
+.mark svg{width:30px;height:30px;flex:none}
+.mark small{display:block;font-size:.78rem;font-weight:600;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.seg{display:flex;gap:4px;padding:4px;border-radius:999px;background:var(--surface);border:1px solid var(--line)}
+.seg button{border:0;background:transparent;padding:8px 16px;border-radius:999px;font-weight:600;color:var(--muted);cursor:pointer;min-height:40px}
+.seg button[aria-current="page"],.seg button[aria-pressed="true"]{background:var(--teal);color:#fff}
+.seg button:focus-visible,.btn:focus-visible,.tappad:focus-visible,input:focus-visible,textarea:focus-visible,.x:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+
+main{padding-block:8px 48px}
+
+/* Schritte */
+.stepper{display:flex;gap:8px;list-style:none;margin:0 0 18px;padding:0;flex-wrap:wrap}
+.stepper li{display:flex;align-items:center;gap:8px;color:var(--muted);font-weight:600;font-size:.95rem}
+.stepper li+li::before{content:"";width:28px;height:2px;background:var(--line);border-radius:2px}
+.stepper .dot{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--line);font-size:.85rem;background:var(--surface)}
+.stepper li.on{color:var(--ink)}
+.stepper li.on .dot{border-color:var(--teal);background:var(--teal);color:#fff}
+.stepper li.done .dot{border-color:var(--teal);color:var(--teal-ink)}
+
+.scene{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px;align-items:start}
+@media (max-width:860px){.scene{grid-template-columns:minmax(0,1fr)}}
+.stage{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);min-height:420px;position:relative;overflow:hidden;display:flex;flex-direction:column}
+.panel{display:flex;flex-direction:column;gap:18px;min-width:0;padding-top:6px}
+.panel h2{font-size:1.7rem}
+.lead{color:var(--muted);max-width:60ch}
+.eyebrow{font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--teal-ink);font-weight:700}
+
+ul.plain,ol.plain{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px}
+ol.plain{counter-reset:s}
+ol.plain li{counter-increment:s;display:grid;grid-template-columns:30px 1fr;gap:10px;align-items:start}
+ol.plain li::before{content:counter(s);width:26px;height:26px;border-radius:50%;background:var(--teal-soft);color:var(--teal-ink);display:grid;place-items:center;font-size:.85rem;font-weight:700;margin-top:1px}
+.material{display:flex;flex-wrap:wrap;gap:8px}
+.material span{padding:6px 12px;border-radius:999px;background:var(--orange-soft);color:var(--orange-ink);font-weight:600;font-size:.92rem}
+
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-weight:700}
+.inputrow{display:flex;align-items:center;gap:10px}
+.inputrow input{width:140px;font-size:1.5rem;font-family:var(--mono);padding:10px 14px;border-radius:14px;border:2px solid var(--line);background:var(--surface)}
+.inputrow input:focus{border-color:var(--teal)}
+.unit{font-size:1.2rem;color:var(--muted);font-weight:600}
+.hint{font-size:.92rem;color:var(--muted)}
+.warn{font-size:.95rem;color:var(--orange-ink);font-weight:600}
+
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+.btn{border:0;border-radius:14px;padding:12px 20px;font-weight:700;cursor:pointer;min-height:48px;background:var(--teal);color:#fff}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--teal-ink);border:2px solid var(--teal)}
+.btn.quiet{background:var(--teal-soft);color:var(--teal-ink)}
+.btn.danger{background:var(--bad);color:#fff}
+
+/* Pendel-Illustration */
+.pend{flex:1;display:grid;place-items:center;padding:24px;background:linear-gradient(180deg,var(--teal-soft),transparent 70%)}
+.pend svg{width:min(100%,320px);height:auto}
+.swing{transform-origin:120px 34px;animation:swing 1.7s ease-in-out infinite alternate}
+@keyframes swing{from{transform:rotate(-15deg)}to{transform:rotate(15deg)}}
+@media (prefers-reduced-motion: reduce){.swing{animation:none}}
+.pend .cap{fill:var(--muted);font-family:var(--font);font-size:13px;font-weight:600}
+
+/* Messmethode */
+.methods{display:flex;justify-content:center;padding:14px 14px 0}
+.tapzone{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px}
+.tappad{width:min(62vw,260px);aspect-ratio:1;max-width:100%;border-radius:50%;border:0;cursor:pointer;background:var(--teal);color:#fff;font-size:1.5rem;font-weight:700;display:grid;place-items:center;box-shadow:0 0 0 10px var(--teal-soft);touch-action:manipulation;-webkit-user-select:none;user-select:none;transition:transform .08s}
+.tappad.hit{transform:scale(.94);background:var(--orange);box-shadow:0 0 0 14px var(--orange-soft)}
+.tappad span{display:block;font-size:.9rem;font-weight:600;opacity:.85}
+.ticks{display:flex;align-items:flex-end;gap:4px;height:44px;min-height:44px}
+.ticks i{display:block;width:10px;border-radius:3px;background:var(--teal)}
+.ticks i.off{background:var(--orange)}
+
+.camwrap{flex:1;display:flex;flex-direction:column;gap:10px;padding:14px}
+.cambox{position:relative;width:100%;aspect-ratio:4/3;max-width:100%;border-radius:14px;overflow:hidden;background:#0b1415}
+.cambox video,.cambox canvas{position:absolute;inset:0;width:100%;height:100%}
+.cambox video{object-fit:contain}
+.camempty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;color:#cfe3e3}
+#spark{width:100%;height:70px;display:block;border-radius:10px;background:var(--teal-soft)}
+
+/* Messwerte live */
+.readout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 18px;padding:16px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.readout dt{font-size:.85rem;color:var(--muted);font-weight:600}
+.readout dd{margin:0;font-family:var(--mono);font-size:2rem;font-variant-numeric:tabular-nums}
+
+/* Ergebnis */
+.result{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;padding:32px 20px;text-align:center}
+.result .big{font-family:var(--mono);font-size:clamp(3rem,9vw,5.2rem);line-height:1;color:var(--teal-ink)}
+.result .sub{color:var(--muted);font-weight:600}
+.code{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 16px;border-radius:14px;background:var(--orange-soft)}
+.code output{font-family:var(--mono);font-size:1.25rem;color:var(--ink);-webkit-user-select:all;user-select:all;overflow-wrap:anywhere}
+.mine{font-size:.95rem;color:var(--muted)}
+.mine b{color:var(--ink);font-family:var(--mono);font-weight:500}
+
+/* Klassenansicht */
+.class{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;align-items:start}
+.class.focus{grid-template-columns:minmax(0,1fr)}
+.class.focus .side{display:none}
+@media (max-width:960px){.class{grid-template-columns:minmax(0,1fr)}}
+.chartstage{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:20px 18px 16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.charthead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.charthead h2{font-size:1.45rem}
+.toggles{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.check{display:flex;align-items:center;gap:8px;font-weight:600;cursor:pointer}
+.check input{width:20px;height:20px;accent-color:var(--orange)}
+.chartbox{overflow-x:auto}
+#chart{width:100%;min-width:520px;height:auto;display:block}
+#chart .grid{stroke:var(--line);stroke-width:1}
+#chart .axis{stroke:var(--muted);stroke-width:1.5}
+#chart .lbl{fill:var(--muted);font-family:var(--mono);font-size:13px}
+#chart .ttl{fill:var(--ink);font-family:var(--font);font-size:15px;font-weight:700}
+#chart .theory{fill:none;stroke:var(--orange);stroke-width:3;stroke-dasharray:9 7}
+#chart .fit{fill:none;stroke:var(--teal);stroke-width:3}
+#chart .pt{fill:var(--teal);stroke:var(--surface);stroke-width:2}
+#chart .pt.ex{fill:var(--surface);stroke:var(--teal);stroke-width:2.5}
+#chart .pt.new{animation:pop .5s ease-out}
+@keyframes pop{from{r:2}50%{r:13}}
+@media (prefers-reduced-motion: reduce){#chart .pt.new{animation:none}}
+#chart .lg{fill:var(--ink);font-family:var(--font);font-size:13px;font-weight:600}
+.chartnote{font-size:1.1rem;font-weight:600;min-height:1.6em}
+.chartnote .num{color:var(--teal-ink)}
+
+.side{display:flex;flex-direction:column;gap:22px;min-width:0}
+.side section{display:flex;flex-direction:column;gap:10px}
+.side h3{font-size:1.05rem}
+.side textarea{width:100%;min-height:120px;resize:vertical;padding:12px;border-radius:14px;border:2px solid var(--line);background:var(--surface);font-family:var(--mono);font-size:.9rem}
+.side textarea:focus{border-color:var(--teal)}
+.feedback{font-size:.92rem;font-weight:600;color:var(--good);min-height:1.4em}
+.manual{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap}
+.manual .field input{width:92px;padding:9px 10px;border-radius:12px;border:2px solid var(--line);background:var(--surface);font-family:var(--mono)}
+.manual .field label{font-size:.85rem}
+.tablebox{overflow-x:auto;max-height:340px;overflow-y:auto;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th{position:sticky;top:0;background:var(--teal);color:#fff;font-weight:700;text-align:center;padding:8px 6px}
+td{padding:7px 6px;text-align:center;border-top:1px solid var(--line)}
+td.n{font-family:var(--mono);font-variant-numeric:tabular-nums}
+td.name{text-align:left;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+tr.ex td{color:var(--muted);font-style:italic}
+.x{border:0;background:transparent;color:var(--muted);cursor:pointer;font-size:1.1rem;width:32px;height:32px;border-radius:8px}
+.x:hover{color:var(--bad);background:var(--orange-soft)}
+.empty{padding:16px;color:var(--muted);text-align:center}
+
+/* Gerätecheck */
+.checks{display:flex;flex-direction:column;border-top:1px solid var(--line)}
+.crow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;padding:16px 4px;border-bottom:1px solid var(--line);align-items:center}
+.crow h3{font-size:1.1rem}
+.crow p{grid-column:1/-1;color:var(--muted);font-size:.95rem}
+.pill{padding:5px 12px;border-radius:999px;font-size:.85rem;font-weight:700;white-space:nowrap;background:var(--teal-soft);color:var(--muted)}
+.pill.ok{background:var(--good);color:#fff}
+.pill.bad{background:var(--bad);color:#fff}
+.pill.warn{background:var(--orange);color:#fff}
+.checkgrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px;align-items:start}
+@media (max-width:860px){.checkgrid{grid-template-columns:minmax(0,1fr)}}
+.ua{font-family:var(--mono);font-size:.8rem;color:var(--muted);overflow-wrap:anywhere}
+</style>
+
+<header class="bar">
+  <div class="wrap">
+    <div class="mark">
+      <svg viewBox="0 0 30 30" aria-hidden="true"><rect x="5" y="3" width="20" height="3" rx="1.5" fill="var(--teal)"/><line x1="15" y1="5" x2="21" y2="21" stroke="var(--teal)" stroke-width="2"/><circle cx="21.5" cy="22.5" r="5" fill="var(--orange)"/></svg>
+      <div>Pendellabor<small>Experiment für zu Hause</small></div>
+    </div>
+    <nav class="seg" aria-label="Ansicht wählen">
+      <button id="nav-messen" type="button" data-view="messen">Messen</button>
+      <button id="nav-klasse" type="button" data-view="klasse">Klasse</button>
+      <button id="nav-check" type="button" data-view="check">Gerätecheck</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- ============ MESSEN (Schüleransicht) ============ -->
+  <section id="v-messen" aria-label="Messen">
+    <ol class="stepper" aria-label="Fortschritt">
+      <li id="st-1"><span class="dot">1</span>Pendel bauen</li>
+      <li id="st-2"><span class="dot">2</span>Messen</li>
+      <li id="st-3"><span class="dot">3</span>Ergebnis senden</li>
+    </ol>
+
+    <!-- Schritt 1 -->
+    <div class="scene step" data-step="1">
+      <div class="stage">
+        <div class="pend">
+          <svg viewBox="0 0 240 300" role="img" aria-label="Fadenpendel: ein Gewicht hängt an einem Faden, der an einer Tischkante festgeklebt ist">
+            <rect x="30" y="18" width="180" height="16" rx="3" fill="var(--muted)" opacity=".35"/>
+            <rect x="108" y="26" width="24" height="12" rx="2" fill="var(--orange)" opacity=".85"/>
+            <line x1="26" y1="34" x2="26" y2="236" stroke="var(--teal)" stroke-width="2"/>
+            <line x1="19" y1="34" x2="33" y2="34" stroke="var(--teal)" stroke-width="2"/>
+            <line x1="19" y1="236" x2="33" y2="236" stroke="var(--teal)" stroke-width="2"/>
+            <text x="38" y="140" class="cap" style="font-family:var(--mono);font-size:18px;fill:var(--teal-ink)">l</text>
+            <line x1="120" y1="34" x2="120" y2="248" stroke="var(--line)" stroke-width="1.5" stroke-dasharray="4 5"/>
+            <g class="swing">
+              <line x1="120" y1="34" x2="120" y2="236" stroke="var(--ink)" stroke-width="2"/>
+              <circle cx="120" cy="236" r="16" fill="var(--orange)"/>
+              <circle cx="114" cy="230" r="4" fill="#fff" opacity=".45"/>
+            </g>
+            <text x="120" y="284" text-anchor="middle" class="cap">Klebeband oben, Gewicht unten</text>
+          </svg>
+        </div>
+      </div>
+      <div class="panel">
+        <p class="eyebrow">Schritt 1</p>
+        <h2>Bau dir ein Fadenpendel</h2>
+        <div class="material" aria-label="Material">
+          <span>Faden oder Schnur</span><span>Schlüsselbund oder Mutter</span><span>Klebeband</span><span>Lineal oder Maßband</span>
+        </div>
+        <ol class="plain">
+          <li>Knote das Gewicht fest an ein Ende des Fadens.</li>
+          <li>Klebe das andere Ende an eine Tischkante, sodass das Gewicht frei hängt und nirgends anstößt.</li>
+          <li>Miss die Länge <b>l</b> vom Klebeband bis zur Mitte des Gewichts.</li>
+        </ol>
+        <div class="field">
+          <label for="len">Fadenlänge l</label>
+          <div class="inputrow"><input id="len" type="text" inputmode="decimal" autocomplete="off" placeholder="z. B. 45"><span class="unit">cm</span></div>
+          <p class="hint">Gut geeignet sind Längen zwischen 20 cm und 100 cm.</p>
+          <p class="warn" id="lenMsg" aria-live="polite"></p>
+        </div>
+        <div class="btns"><button class="btn" id="toStep2" type="button">Weiter zum Messen</button></div>
+      </div>
+    </div>
+
+    <!-- Schritt 2 -->
+    <div class="scene step" data-step="2" hidden>
+      <div class="stage">
+        <div class="methods">
+          <div class="seg" role="group" aria-label="Messmethode">
+            <button type="button" id="m-tap" aria-pressed="true">Tippen</button>
+            <button type="button" id="m-cam" aria-pressed="false">Kamera</button>
+          </div>
+        </div>
+        <div class="tapzone" id="tapzone">
+          <button class="tappad" id="tappad" type="button">Tippen<span>ganz rechts</span></button>
+          <div class="ticks" id="ticks" aria-hidden="true"></div>
+        </div>
+        <div class="camwrap" id="camzone" hidden>
+          <div class="cambox" id="cambox">
+            <video id="video" playsinline muted></video>
+            <canvas id="overlay"></canvas>
+            <div class="camempty" id="camempty">
+              <div style="display:flex;flex-direction:column;gap:12px;align-items:center">
+                <p>Die Kamera erkennt, wann das Gewicht durch die Mitte schwingt.</p>
+                <button class="btn" id="camStart" type="button">Kamera starten</button>
+              </div>
+            </div>
+          </div>
+          <canvas id="spark" aria-label="Bewegungssignal"></canvas>
+          <p class="warn" id="camMsg" aria-live="polite"></p>
+        </div>
+      </div>
+      <div class="panel">
+        <p class="eyebrow">Schritt 2 · <span id="lenEcho" class="num"></span></p>
+        <h2 id="mTitle">Tippe bei jeder Schwingung</h2>
+        <ol class="plain" id="tapHow">
+          <li>Lenk das Gewicht etwa eine Handbreit zur Seite und lass es los. Nicht anstoßen!</li>
+          <li>Tippe jedes Mal auf den Kreis, wenn das Gewicht <b>ganz rechts</b> ist.</li>
+          <li>Mach weiter, bis du mindestens 10 Schwingungen gezählt hast.</li>
+        </ol>
+        <ol class="plain" id="camHow" hidden>
+          <li>Stell das iPad so hin, dass das ganze Pendel im Bild ist. Eine helle Wand dahinter hilft.</li>
+          <li>Halte das Gewicht kurz still und tippe im Bild genau auf die Stelle, wo es hängt. Dort liegt der Erkennungsstreifen.</li>
+          <li>Lenk das Gewicht aus, lass los und warte etwa 20 Sekunden. Nichts anderes sollte sich im Bild bewegen.</li>
+        </ol>
+        <dl class="readout">
+          <div><dt>Schwingungen</dt><dd id="rCount">0</dd></div>
+          <div><dt>Schwingungsdauer T</dt><dd id="rT">–</dd></div>
+        </dl>
+        <p class="warn" id="mMsg" aria-live="polite"></p>
+        <div class="btns">
+          <button class="btn" id="accept" type="button" disabled>Messung übernehmen</button>
+          <button class="btn ghost" id="restart" type="button">Neu starten</button>
+          <button class="btn quiet" id="back1" type="button">Länge ändern</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Schritt 3 -->
+    <div class="scene step" data-step="3" hidden>
+      <div class="stage">
+        <div class="result">
+          <p class="sub">Schwingungsdauer</p>
+          <p class="big"><span id="resT">1,35</span> s</p>
+          <p class="sub">bei <span id="resL" class="num">45</span> cm Fadenlänge</p>
+        </div>
+      </div>
+      <div class="panel">
+        <p class="eyebrow">Schritt 3</p>
+        <h2>Schick dein Ergebnis an die Klasse</h2>
+        <p class="lead">Kopiere die Zeile und füge sie im Zoom-Chat ein. Deine Lehrkraft sammelt alle Werte in einem gemeinsamen Diagramm.</p>
+        <div class="code"><output id="codeLine">PENDEL 45 cm 1,35 s</output><button class="btn" id="copyCode" type="button">Kopieren</button></div>
+        <p class="mine" id="mine"></p>
+        <div class="btns">
+          <button class="btn ghost" id="again" type="button">Andere Fadenlänge messen</button>
+        </div>
+        <p class="hint">Tipp: Je mehr verschiedene Längen die Klasse misst, desto spannender wird das Diagramm.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ KLASSE (Lehrkraftansicht) ============ -->
+  <section id="v-klasse" aria-label="Klassenansicht" hidden>
+    <div class="class" id="classGrid">
+      <div class="chartstage">
+        <div class="charthead">
+          <h2 id="chartTitle">Schwingungsdauer und Fadenlänge</h2>
+          <div class="toggles">
+            <div class="seg" role="group" aria-label="Darstellung">
+              <button type="button" id="mode-T" aria-pressed="true">T über l</button>
+              <button type="button" id="mode-sq" aria-pressed="false">T² über l</button>
+            </div>
+            <label class="check"><input type="checkbox" id="showTheory"> Formel</label>
+            <button class="btn quiet" id="focusBtn" type="button">Nur Diagramm</button>
+          </div>
+        </div>
+        <div class="chartbox"><svg id="chart" viewBox="0 0 800 470" role="img" aria-label="Diagramm der Messwerte"></svg></div>
+        <p class="chartnote" id="chartNote" aria-live="polite"></p>
+      </div>
+
+      <aside class="side">
+        <section>
+          <h3>Werte aus dem Zoom-Chat holen</h3>
+          <p class="hint">Chat markieren, kopieren und hier einfügen. Erkannt werden Zeilen wie <span class="num">PENDEL 45 cm 1,35 s</span>.</p>
+          <label for="chatIn" class="hint" style="position:absolute;left:-9999px">Chatverlauf</label>
+          <textarea id="chatIn" placeholder="Chatverlauf hier einfügen …"></textarea>
+          <div class="btns"><button class="btn" id="parseBtn" type="button">Werte übernehmen</button></div>
+          <p class="feedback" id="parseMsg" aria-live="polite"></p>
+        </section>
+        <section>
+          <h3>Einzeln eintragen</h3>
+          <div class="manual">
+            <div class="field"><label for="mName">Name</label><input id="mName" type="text" autocomplete="off" style="width:110px"></div>
+            <div class="field"><label for="mL">l in cm</label><input id="mL" type="text" inputmode="decimal" autocomplete="off"></div>
+            <div class="field"><label for="mT">T in s</label><input id="mT" type="text" inputmode="decimal" autocomplete="off"></div>
+            <button class="btn quiet" id="addBtn" type="button">Hinzufügen</button>
+          </div>
+        </section>
+        <section>
+          <h3>Messwerte (<span id="cnt">0</span>)</h3>
+          <div class="tablebox">
+            <table>
+              <thead><tr><th>Name</th><th>l in cm</th><th>T in s</th><th><span style="position:absolute;left:-9999px">Löschen</span></th></tr></thead>
+              <tbody id="rows"></tbody>
+            </table>
+          </div>
+          <div class="btns">
+            <button class="btn quiet" id="dropEx" type="button">Beispieldaten entfernen</button>
+            <button class="btn ghost" id="clearAll" type="button">Alle löschen</button>
+          </div>
+        </section>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ============ GERÄTECHECK ============ -->
+  <section id="v-check" aria-label="Gerätecheck" hidden>
+    <div class="checkgrid">
+      <div class="panel">
+        <p class="eyebrow">Vor dem ersten Einsatz</p>
+        <h2>Was darf dieses iPad?</h2>
+        <p class="lead">Verwaltete Schul-iPads sperren manchmal Kamera oder Sensoren. Dieser Check probiert alles einmal aus. Safari fragt dabei eventuell nach Erlaubnis: bitte jeweils erlauben.</p>
+        <div class="btns">
+          <button class="btn" id="runCheck" type="button">Check starten</button>
+          <button class="btn ghost" id="copyReport" type="button" disabled>Ergebnis kopieren</button>
+        </div>
+        <p class="hint" id="checkMsg" aria-live="polite"></p>
+        <p class="ua" id="ua"></p>
+      </div>
+      <div class="checks" id="checks"></div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+(function(){
+"use strict";
+const $ = s => document.querySelector(s);
+const fmt = (n, d = 2) => Number(n).toLocaleString("de-DE", { minimumFractionDigits: d, maximumFractionDigits: d });
+const fmtL = n => Number(n).toLocaleString("de-DE", { maximumFractionDigits: 1 });
+const parseNum = s => { const v = parseFloat(String(s).trim().replace(",", ".")); return isFinite(v) ? v : NaN; };
+const median = a => { if (!a.length) return NaN; const b = [...a].sort((x, y) => x - y); const m = b.length >> 1; return b.length % 2 ? b[m] : (b[m - 1] + b[m]) / 2; };
+const mean = a => a.reduce((s, x) => s + x, 0) / a.length;
+const G = 9.81;
+const theoryT = lcm => 2 * Math.PI * Math.sqrt((lcm / 100) / G);
+const inFrame = (() => { try { return window.self !== window.top; } catch (e) { return true; } })();
+
+/* ---------- Ansichten ---------- */
+const VIEWS = ["messen", "klasse", "check"];
+function show(v) {
+  if (!VIEWS.includes(v)) v = "messen";
+  VIEWS.forEach(x => {
+    $("#v-" + x).hidden = x !== v;
+    $("#nav-" + x).setAttribute("aria-current", x === v ? "page" : "false");
+  });
+  if (v !== "messen") stopCam();
+  if (v === "klasse") renderClass();
+  try { history.replaceState(null, "", "#" + v); } catch (e) {}
+}
+document.querySelectorAll("[data-view]").forEach(b => b.addEventListener("click", () => show(b.dataset.view)));
+
+/* ---------- Schritte ---------- */
+let step = 1, lengthCm = null, method = "tap";
+const mine = [];
+function setStep(n) {
+  step = n;
+  document.querySelectorAll(".step").forEach(el => { el.hidden = Number(el.dataset.step) !== n; });
+  [1, 2, 3].forEach(i => {
+    const li = $("#st-" + i);
+    li.classList.toggle("on", i === n);
+    li.classList.toggle("done", i < n);
+  });
+  if (n !== 2) { stopCam(); releaseWake(); }
+  if (n === 2) { $("#lenEcho").textContent = "l = " + fmtL(lengthCm) + " cm"; resetMeasure(); requestWake(); }
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+$("#toStep2").addEventListener("click", () => {
+  const v = parseNum($("#len").value);
+  const msg = $("#lenMsg");
+  if (!isFinite(v)) { msg.textContent = "Bitte gib die Fadenlänge als Zahl ein."; $("#len").focus(); return; }
+  if (v < 5 || v > 300) { msg.textContent = "Die Länge sollte zwischen 5 cm und 300 cm liegen. Hast du richtig gemessen?"; $("#len").focus(); return; }
+  msg.textContent = "";
+  lengthCm = Math.round(v * 10) / 10;
+  setStep(2);
+});
+$("#len").addEventListener("keydown", e => { if (e.key === "Enter") $("#toStep2").click(); });
+$("#back1").addEventListener("click", () => setStep(1));
+
+/* ---------- Bildschirm wach halten ---------- */
+let wake = null;
+async function requestWake() { try { if ("wakeLock" in navigator) wake = await navigator.wakeLock.request("screen"); } catch (e) { wake = null; } }
+function releaseWake() { try { if (wake) wake.release(); } catch (e) {} wake = null; }
+
+/* ---------- Auswertung ---------- */
+// Aus einzelnen Perioden-Schätzungen: Ausreißer (> tol vom Median) verwerfen, Rest mitteln
+function robustPeriod(periods, tol) {
+  if (!periods.length) return null;
+  const med = median(periods);
+  const kept = periods.filter(p => Math.abs(p - med) <= tol * med);
+  if (!kept.length) return null;
+  return { T: mean(kept), kept: kept.length, total: periods.length };
+}
+function plausibility(T) {
+  if (!lengthCm || !T) return "";
+  const r = T / theoryT(lengthCm);
+  if (r < 0.75 || r > 1.3) return "Der Wert wirkt ungewöhnlich. Prüf die Fadenlänge oder miss noch einmal.";
+  return "";
+}
+
+/* ---------- Methode wählen ---------- */
+function setMethod(m) {
+  method = m;
+  $("#m-tap").setAttribute("aria-pressed", m === "tap");
+  $("#m-cam").setAttribute("aria-pressed", m === "cam");
+  $("#tapzone").hidden = m !== "tap";
+  $("#camzone").hidden = m !== "cam";
+  $("#tapHow").hidden = m !== "tap";
+  $("#camHow").hidden = m !== "cam";
+  $("#mTitle").textContent = m === "tap" ? "Tippe bei jeder Schwingung" : "Die Kamera zählt mit";
+  if (m === "tap") stopCam();
+  resetMeasure();
+}
+$("#m-tap").addEventListener("click", () => setMethod("tap"));
+$("#m-cam").addEventListener("click", () => setMethod("cam"));
+
+let current = null; // {T, n}
+function resetMeasure() {
+  taps.length = 0;
+  cam.events = []; cam.sig = []; cam.warm = null; cam.base = 0; cam.dev = 0; cam.above = false;
+  current = null;
+  $("#rCount").textContent = "0";
+  $("#rT").textContent = "–";
+  $("#mMsg").textContent = "";
+  $("#accept").disabled = true;
+  $("#ticks").innerHTML = "";
+}
+$("#restart").addEventListener("click", resetMeasure);
+
+/* ---------- Tipp-Messung ---------- */
+const taps = [];
+const pad = $("#tappad");
+pad.addEventListener("pointerdown", e => { e.preventDefault(); registerTap(); });
+pad.addEventListener("keydown", e => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); registerTap(); } });
+pad.addEventListener("click", e => e.preventDefault());
+function registerTap() {
+  const t = performance.now() / 1000;
+  if (taps.length && t - taps[taps.length - 1] < 0.25) return; // Doppeltipper ignorieren
+  taps.push(t);
+  pad.classList.add("hit");
+  setTimeout(() => pad.classList.remove("hit"), 110);
+  updateTap();
+}
+function updateTap() {
+  const iv = [];
+  for (let i = 1; i < taps.length; i++) iv.push(taps[i] - taps[i - 1]);
+  $("#rCount").textContent = String(iv.length);
+  const res = robustPeriod(iv, 0.25);
+  // kleine Balken: Länge jeder Schwingung, Ausreißer orange
+  const med = median(iv);
+  const ticks = $("#ticks");
+  ticks.innerHTML = "";
+  iv.slice(-24).forEach(x => {
+    const i = document.createElement("i");
+    i.style.height = Math.max(6, Math.min(44, 30 * x / (med || x))) + "px";
+    if (Math.abs(x - med) > 0.25 * med) i.className = "off";
+    ticks.appendChild(i);
+  });
+  if (!res) return;
+  $("#rT").textContent = fmt(res.T) + " s";
+  current = { T: res.T, n: res.kept };
+  const enough = res.kept >= 5;
+  $("#accept").disabled = !enough;
+  let msg = "";
+  if (res.total - res.kept > 0) msg = (res.total - res.kept) + (res.total - res.kept === 1 ? " Schwingung passt" : " Schwingungen passen") + " nicht zu den anderen und " + (res.total - res.kept === 1 ? "wird" : "werden") + " nicht mitgezählt.";
+  if (!enough) msg = "Noch " + (5 - res.kept) + " Schwingungen, dann kannst du übernehmen. Besser sind 10 oder mehr.";
+  else if (!msg) msg = plausibility(res.T);
+  $("#mMsg").textContent = msg;
+}
+
+/* ---------- Kamera-Messung ---------- */
+const video = $("#video"), overlay = $("#overlay"), spark = $("#spark");
+const work = document.createElement("canvas");
+const W = 160, H = 120;
+work.width = W; work.height = H;
+const wctx = work.getContext("2d", { willReadFrequently: true });
+const cam = { stream: null, raf: 0, vfc: 0, prev: null, stripX: 0.5, sig: [], events: [], base: 0, dev: 0, above: false, peakT: 0, peakS: 0, lastEv: 0, warm: null };
+
+function camErrorText(e) {
+  const n = e && e.name;
+  if (n === "NotAllowedError" || n === "SecurityError") return inFrame
+    ? "In dieser Vorschau ist die Kamera gesperrt. Öffne das Labor direkt in Safari oder nimm die Tipp-Methode."
+    : "Der Kamerazugriff wurde abgelehnt oder ist auf diesem iPad gesperrt. Nimm die Tipp-Methode.";
+  if (n === "NotFoundError" || n === "OverconstrainedError") return "Es wurde keine Kamera gefunden. Nimm die Tipp-Methode.";
+  if (n === "NotReadableError") return "Die Kamera wird gerade von einer anderen App benutzt, zum Beispiel Zoom. Schließ das Zoom-Video kurz oder nimm die Tipp-Methode.";
+  return "Die Kamera ließ sich nicht starten. Nimm die Tipp-Methode.";
+}
+$("#camStart").addEventListener("click", startCam);
+async function startCam() {
+  const msg = $("#camMsg");
+  msg.textContent = "";
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    msg.textContent = window.isSecureContext ? "Dieser Browser unterstützt keine Kamera im Web." : "Die Kamera geht nur, wenn die Seite über https geöffnet ist.";
+    return;
+  }
+  try {
+    cam.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 640 }, height: { ideal: 480 } }, audio: false });
+  } catch (e) { msg.textContent = camErrorText(e); return; }
+  video.srcObject = cam.stream;
+  try { await video.play(); } catch (e) {}
+  $("#camempty").hidden = true;
+  cam.prev = null;
+  resetMeasure();
+  scheduleFrame();
+}
+function scheduleFrame() {
+  if (!cam.stream) return;
+  if (video.requestVideoFrameCallback) cam.vfc = video.requestVideoFrameCallback(() => { processFrame(); scheduleFrame(); });
+  else cam.raf = requestAnimationFrame(() => { processFrame(); scheduleFrame(); });
+}
+function stopCam() {
+  if (cam.raf) cancelAnimationFrame(cam.raf);
+  if (cam.vfc && video.cancelVideoFrameCallback) { try { video.cancelVideoFrameCallback(cam.vfc); } catch (e) {} }
+  cam.raf = 0; cam.vfc = 0;
+  if (cam.stream) cam.stream.getTracks().forEach(t => t.stop());
+  cam.stream = null;
+  video.srcObject = null;
+  $("#camempty").hidden = false;
+  const o = overlay.getContext("2d"); o.clearRect(0, 0, overlay.width, overlay.height);
+}
+// Rechteck, in dem das Videobild bei object-fit: contain wirklich liegt
+function contentRect() {
+  const bw = video.clientWidth, bh = video.clientHeight;
+  const vw = video.videoWidth || 4, vh = video.videoHeight || 3;
+  const s = Math.min(bw / vw, bh / vh);
+  const w = vw * s, h = vh * s;
+  return { x: (bw - w) / 2, y: (bh - h) / 2, w, h };
+}
+$("#cambox").addEventListener("pointerdown", e => {
+  if (!cam.stream) return;
+  const box = video.getBoundingClientRect();
+  const r = contentRect();
+  const x = (e.clientX - box.left - r.x) / r.w;
+  if (x >= 0.03 && x <= 0.97) { cam.stripX = x; cam.prev = null; resetMeasure(); }
+});
+function processFrame() {
+  if (video.readyState < 2) return;
+  wctx.drawImage(video, 0, 0, W, H);
+  const d = wctx.getImageData(0, 0, W, H).data;
+  const cx = Math.round(cam.stripX * W), half = Math.max(2, Math.round(W * 0.025));
+  const x0 = Math.max(0, cx - half), x1 = Math.min(W - 1, cx + half);
+  const cur = new Float32Array((x1 - x0 + 1) * H);
+  let k = 0;
+  for (let y = 0; y < H; y++) for (let x = x0; x <= x1; x++) {
+    const i = (y * W + x) * 4;
+    cur[k++] = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+  }
+  const t = performance.now() / 1000;
+  if (cam.prev && cam.prev.length === cur.length) {
+    let s = 0;
+    for (let j = 0; j < cur.length; j++) s += Math.abs(cur[j] - cam.prev[j]);
+    s /= cur.length;
+    if (s > 0) detect(t, s); // identische Bilder überspringen
+  }
+  cam.prev = cur;
+  drawOverlay();
+  drawSpark(t);
+}
+// Signalspitzen = Gewicht fliegt durch den Streifen (zweimal pro Schwingung)
+function detect(t, s) {
+  if (cam.warm === null) { cam.warm = t; cam.base = s; cam.dev = 1; }
+  if (!cam.above) { cam.base = cam.base * 0.96 + s * 0.04; cam.dev = cam.dev * 0.96 + Math.abs(s - cam.base) * 0.04; }
+  const thr = cam.base + Math.max(4 * cam.dev, 2.5);
+  cam.sig.push({ t, s, thr });
+  while (cam.sig.length && t - cam.sig[0].t > 6) cam.sig.shift();
+  if (t - cam.warm < 1) return;
+  if (!cam.above) {
+    if (s > thr && t - cam.lastEv > 0.15) { cam.above = true; cam.peakS = s; cam.peakT = t; }
+  } else {
+    if (s > cam.peakS) { cam.peakS = s; cam.peakT = t; }
+    if (s < cam.base + (thr - cam.base) * 0.5 || t - cam.peakT > 0.6) {
+      cam.above = false;
+      cam.events.push(cam.peakT);
+      cam.lastEv = cam.peakT;
+      updateCam();
+    }
+  }
+}
+function camPeriods(ev) {
+  const p = [];
+  for (let i = 2; i < ev.length; i++) p.push(ev[i] - ev[i - 2]); // je zwei Durchgänge = eine ganze Schwingung
+  return p;
+}
+function updateCam() {
+  const p = camPeriods(cam.events);
+  const swings = Math.floor(Math.max(0, cam.events.length - 1) / 2);
+  $("#rCount").textContent = String(swings);
+  const res = robustPeriod(p, 0.2);
+  if (!res) { $("#mMsg").textContent = "Warte auf die ersten Durchgänge …"; return; }
+  $("#rT").textContent = fmt(res.T) + " s";
+  current = { T: res.T, n: swings };
+  const enough = res.kept >= 8;
+  $("#accept").disabled = !enough;
+  $("#mMsg").textContent = enough ? (plausibility(res.T) || "Du kannst übernehmen oder noch weiter messen lassen.") : "Die Kamera sammelt noch Schwingungen …";
+}
+function drawOverlay() {
+  const bw = video.clientWidth, bh = video.clientHeight;
+  const dpr = window.devicePixelRatio || 1;
+  if (overlay.width !== Math.round(bw * dpr)) { overlay.width = Math.round(bw * dpr); overlay.height = Math.round(bh * dpr); }
+  const o = overlay.getContext("2d");
+  o.setTransform(dpr, 0, 0, dpr, 0, 0);
+  o.clearRect(0, 0, bw, bh);
+  const r = contentRect();
+  const x = r.x + cam.stripX * r.w, w = Math.max(8, r.w * 0.05);
+  o.fillStyle = cam.above ? "rgba(232,115,74,.45)" : "rgba(0,139,139,.28)";
+  o.fillRect(x - w / 2, r.y, w, r.h);
+  o.strokeStyle = cam.above ? "#E8734A" : "#2DB3B3";
+  o.lineWidth = 2;
+  o.strokeRect(x - w / 2, r.y + 1, w, r.h - 2);
+}
+function drawSpark(t) {
+  const dpr = window.devicePixelRatio || 1;
+  const bw = spark.clientWidth, bh = spark.clientHeight;
+  if (spark.width !== Math.round(bw * dpr)) { spark.width = Math.round(bw * dpr); spark.height = Math.round(bh * dpr); }
+  const c = spark.getContext("2d");
+  c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  c.clearRect(0, 0, bw, bh);
+  if (!cam.sig.length) return;
+  const ymax = Math.max(10, ...cam.sig.map(p => Math.max(p.s, p.thr))) * 1.15;
+  const X = tt => bw - (t - tt) / 6 * bw, Y = v => bh - 6 - v / ymax * (bh - 12);
+  const css = getComputedStyle(document.documentElement);
+  c.strokeStyle = css.getPropertyValue("--orange").trim() || "#E8734A";
+  c.setLineDash([4, 4]); c.lineWidth = 1.5; c.beginPath();
+  cam.sig.forEach((p, i) => i ? c.lineTo(X(p.t), Y(p.thr)) : c.moveTo(X(p.t), Y(p.thr)));
+  c.stroke(); c.setLineDash([]);
+  c.strokeStyle = css.getPropertyValue("--teal").trim() || "#008B8B";
+  c.lineWidth = 2; c.beginPath();
+  cam.sig.forEach((p, i) => i ? c.lineTo(X(p.t), Y(p.s)) : c.moveTo(X(p.t), Y(p.s)));
+  c.stroke();
+  c.fillStyle = css.getPropertyValue("--orange").trim() || "#E8734A";
+  cam.events.filter(e => t - e < 6).forEach(e => { c.beginPath(); c.arc(X(e), 8, 4, 0, Math.PI * 2); c.fill(); });
+}
+
+/* ---------- Übernehmen und Ergebnis ---------- */
+$("#accept").addEventListener("click", () => {
+  if (!current) return;
+  const T = Math.round(current.T * 100) / 100;
+  mine.push({ l: lengthCm, T });
+  $("#resT").textContent = fmt(T);
+  $("#resL").textContent = fmtL(lengthCm);
+  $("#codeLine").textContent = codeLine(lengthCm, T);
+  $("#mine").innerHTML = mine.length > 1
+    ? "Deine Messungen heute: " + mine.map(m => "<b>" + fmtL(m.l) + " cm → " + fmt(m.T) + " s</b>").join(", ")
+    : "";
+  $("#copyCode").textContent = "Kopieren";
+  setStep(3);
+});
+function codeLine(l, T) { return "PENDEL " + fmtL(l) + " cm " + fmt(T) + " s"; }
+$("#copyCode").addEventListener("click", () => copyText($("#codeLine").textContent, $("#copyCode"), $("#codeLine")));
+$("#again").addEventListener("click", () => { $("#len").value = ""; setStep(1); $("#len").focus(); });
+
+async function copyText(text, btn, el) {
+  try { await navigator.clipboard.writeText(text); btn.textContent = "Kopiert"; }
+  catch (e) {
+    try { const r = document.createRange(); r.selectNodeContents(el); const s = getSelection(); s.removeAllRanges(); s.addRange(r); } catch (x) {}
+    btn.textContent = "Markiert, jetzt kopieren";
+  }
+  setTimeout(() => { btn.textContent = btn.dataset.label || "Kopieren"; }, 2200);
+}
+
+/* ---------- Klassenansicht ---------- */
+const KEY = "pendellabor.v1.messwerte";
+let data = [];
+let sqMode = false, showTheory = false, lastAdded = new Set();
+const uid = () => Math.random().toString(36).slice(2, 9);
+function exampleData() {
+  return [[25, 1.02], [32, 1.12], [40, 1.29], [45, 1.33], [55, 1.50], [60, 1.54], [70, 1.70], [78, 1.76], [90, 1.92], [100, 2.02]]
+    .map(([l, T], i) => ({ id: uid(), name: "Beispiel " + String.fromCharCode(65 + i), l, T, ex: true }));
+}
+function load() { try { const r = localStorage.getItem(KEY); if (r) { const v = JSON.parse(r); if (Array.isArray(v)) return v; } } catch (e) {} return null; }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {} }
+data = load() || exampleData();
+
+// Zoom-Chat lesen: "PENDEL 45 cm 1,35 s" (auch ohne PENDEL, solange "… cm … s" vorkommt)
+function parseChat(text) {
+  const lines = String(text).split(/\r?\n/);
+  const found = [];
+  let bad = 0, lastName = "";
+  const timeRe = /\b\d{1,2}:\d{2}(?::\d{2})?\s*(?:Uhr|AM|PM)?\b/gi;
+  for (const raw of lines) {
+    const line = raw.trim();
+    if (!line) continue;
+    const m = line.match(/(\d+(?:[.,]\d+)?)\s*cm\b[^0-9]*?(\d+(?:[.,]\d+)?)\s*s\b/i);
+    if (!m) {
+      if (/pendel/i.test(line)) bad++;
+      // mögliche Namenszeile (neuere Zoom-Versionen: Name in eigener Zeile)
+      const cand = line.replace(timeRe, "").replace(/\b(?:Von|From|an|to)\b.*$/i, "").replace(/[:\-–]+\s*$/, "").trim();
+      const z = line.match(/(?:Von|From)\s+(.+?)\s+(?:an|to)\b/i);
+      if (z) lastName = z[1].trim();
+      else if (cand && cand.length <= 40 && !/\d/.test(cand)) lastName = cand;
+      continue;
+    }
+    const l = parseNum(m[1]), T = parseNum(m[2]);
+    if (!(l >= 5 && l <= 300 && T >= 0.3 && T <= 5)) { bad++; continue; }
+    let name = "";
+    const z = line.match(/(?:Von|From)\s+(.+?)\s+(?:an|to)\b/i);
+    if (z) name = z[1].trim();
+    else {
+      const before = line.slice(0, m.index).replace(timeRe, "").replace(/pendel\s*$/i, "").trim();
+      const c = before.match(/^(.+?)\s*:\s*$/) || before.match(/^(.+?):/);
+      if (c && !/\d/.test(c[1])) name = c[1].trim();
+      else if (lastName) name = lastName;
+    }
+    found.push({ name: name.slice(0, 40), l, T });
+    lastName = "";
+  }
+  return { found, bad };
+}
+function addEntries(list) {
+  let added = 0, dup = 0;
+  lastAdded = new Set();
+  list.forEach(e => {
+    if (data.some(d => !d.ex && d.name === e.name && Math.abs(d.l - e.l) < 1e-9 && Math.abs(d.T - e.T) < 1e-9)) { dup++; return; }
+    const item = { id: uid(), name: e.name, l: e.l, T: e.T, ex: false };
+    data.push(item); lastAdded.add(item.id); added++;
+  });
+  save();
+  return { added, dup };
+}
+$("#parseBtn").addEventListener("click", () => {
+  const { found, bad } = parseChat($("#chatIn").value);
+  const { added, dup } = addEntries(found);
+  const parts = [];
+  parts.push(added === 1 ? "1 Messwert übernommen" : added + " Messwerte übernommen");
+  if (dup) parts.push(dup + " schon vorhanden");
+  if (bad) parts.push(bad + (bad === 1 ? " Zeile" : " Zeilen") + " nicht erkannt");
+  $("#parseMsg").textContent = parts.join(", ") + ".";
+  if (added) $("#chatIn").value = "";
+  renderClass();
+});
+$("#addBtn").addEventListener("click", () => {
+  const l = parseNum($("#mL").value), T = parseNum($("#mT").value);
+  if (!(l >= 5 && l <= 300) || !(T >= 0.3 && T <= 5)) { $("#parseMsg").textContent = "Bitte l zwischen 5 und 300 cm und T zwischen 0,3 und 5 s eintragen."; return; }
+  addEntries([{ name: $("#mName").value.trim().slice(0, 40), l, T }]);
+  $("#parseMsg").textContent = "Messwert hinzugefügt.";
+  $("#mL").value = ""; $("#mT").value = ""; $("#mName").value = "";
+  $("#mName").focus();
+  renderClass();
+});
+$("#mT").addEventListener("keydown", e => { if (e.key === "Enter") $("#addBtn").click(); });
+$("#dropEx").addEventListener("click", () => { data = data.filter(d => !d.ex); save(); renderClass(); });
+let clearArmed = null;
+$("#clearAll").addEventListener("click", () => {
+  const b = $("#clearAll");
+  if (!clearArmed) {
+    b.textContent = "Wirklich alle löschen?"; b.classList.add("danger"); b.classList.remove("ghost");
+    clearArmed = setTimeout(() => { clearArmed = null; b.textContent = "Alle löschen"; b.classList.remove("danger"); b.classList.add("ghost"); }, 3500);
+    return;
+  }
+  clearTimeout(clearArmed); clearArmed = null;
+  data = []; save();
+  b.textContent = "Alle löschen"; b.classList.remove("danger"); b.classList.add("ghost");
+  $("#parseMsg").textContent = "Alle Messwerte gelöscht.";
+  renderClass();
+});
+$("#rows").addEventListener("click", e => {
+  const b = e.target.closest("button[data-id]");
+  if (!b) return;
+  data = data.filter(d => d.id !== b.dataset.id); save(); renderClass();
+});
+$("#mode-T").addEventListener("click", () => { sqMode = false; renderClass(); });
+$("#mode-sq").addEventListener("click", () => { sqMode = true; renderClass(); });
+$("#showTheory").addEventListener("change", e => { showTheory = e.target.checked; renderClass(); });
+$("#focusBtn").addEventListener("click", () => {
+  const g = $("#classGrid"); g.classList.toggle("focus");
+  $("#focusBtn").textContent = g.classList.contains("focus") ? "Werte zeigen" : "Nur Diagramm";
+});
+
+// Ursprungsgerade T² = k·l  →  g = 4π² / k  (l in m)
+function fitG(list) {
+  if (list.length < 3) return null;
+  let sxy = 0, sxx = 0;
+  list.forEach(d => { const x = d.l / 100; sxy += x * d.T * d.T; sxx += x * x; });
+  if (!sxx) return null;
+  const k = sxy / sxx;
+  return { k, g: 4 * Math.PI * Math.PI / k };
+}
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+
+function renderClass() {
+  $("#mode-T").setAttribute("aria-pressed", !sqMode);
+  $("#mode-sq").setAttribute("aria-pressed", sqMode);
+  $("#chartTitle").textContent = sqMode ? "T² über der Fadenlänge" : "Schwingungsdauer und Fadenlänge";
+  $("#cnt").textContent = String(data.length);
+  $("#dropEx").hidden = !data.some(d => d.ex);
+  const sorted = [...data].sort((a, b) => a.l - b.l);
+  $("#rows").innerHTML = sorted.length
+    ? sorted.map(d => '<tr class="' + (d.ex ? "ex" : "") + '"><td class="name">' + (esc(d.name) || "–") + '</td><td class="n">' + fmtL(d.l) + '</td><td class="n">' + fmt(d.T) + '</td><td><button class="x" type="button" data-id="' + d.id + '" aria-label="Messwert löschen">✕</button></td></tr>').join("")
+    : '<tr><td colspan="4" class="empty">Noch keine Messwerte. Füge den Zoom-Chat ein oder trag Werte einzeln ein.</td></tr>';
+  drawChart();
+  const fit = fitG(data);
+  const real = data.filter(d => !d.ex).length;
+  let note = "";
+  if (!data.length) note = "Sobald Messwerte da sind, erscheinen sie hier.";
+  else if (sqMode && fit) note = "Aus " + data.length + " Messwerten ergibt sich g ≈ <span class=\"num\">" + fmt(fit.g, 1) + " m/s²</span>. Der Tabellenwert ist 9,81 m/s².";
+  else if (sqMode) note = "Für die Ausgleichsgerade braucht es mindestens 3 Messwerte.";
+  else note = data.length + (data.length === 1 ? " Messwert" : " Messwerte") + (real && real < data.length ? ", davon " + real + " aus der Klasse" : "") + (real === 0 ? " (Beispieldaten)" : "") + ".";
+  $("#chartNote").innerHTML = note;
+}
+
+function drawChart() {
+  const svg = $("#chart");
+  const Wd = 800, Hd = 470, m = { l: 76, r: 28, t: 26, b: 66 };
+  const pts = data.map(d => ({ x: d.l, y: sqMode ? d.T * d.T : d.T, ex: d.ex, id: d.id }));
+  const xstep = 20;
+  const xmax = Math.max(120, Math.ceil(Math.max(0, ...pts.map(p => p.x)) * 1.08 / xstep) * xstep);
+  const ystep = sqMode ? 1 : 0.5;
+  const yneed = Math.max(sqMode ? 4 : 2, ...pts.map(p => p.y)) * 1.1;
+  const ymax = Math.ceil(yneed / ystep) * ystep;
+  const pw = Wd - m.l - m.r, ph = Hd - m.t - m.b;
+  const sx = x => m.l + x / xmax * pw, sy = y => m.t + ph - y / ymax * ph;
+  let s = "";
+  for (let x = 0; x <= xmax + 1e-9; x += xstep) {
+    s += '<line class="grid" x1="' + sx(x) + '" y1="' + m.t + '" x2="' + sx(x) + '" y2="' + (m.t + ph) + '"/>';
+    s += '<text class="lbl" x="' + sx(x) + '" y="' + (m.t + ph + 22) + '" text-anchor="middle">' + x + '</text>';
+  }
+  for (let y = 0; y <= ymax + 1e-9; y += ystep) {
+    s += '<line class="grid" x1="' + m.l + '" y1="' + sy(y) + '" x2="' + (m.l + pw) + '" y2="' + sy(y) + '"/>';
+    s += '<text class="lbl" x="' + (m.l - 10) + '" y="' + (sy(y) + 4) + '" text-anchor="end">' + y.toLocaleString("de-DE", { maximumFractionDigits: 1 }) + '</text>';
+  }
+  s += '<line class="axis" x1="' + m.l + '" y1="' + (m.t + ph) + '" x2="' + (m.l + pw) + '" y2="' + (m.t + ph) + '"/>';
+  s += '<line class="axis" x1="' + m.l + '" y1="' + m.t + '" x2="' + m.l + '" y2="' + (m.t + ph) + '"/>';
+  s += '<text class="ttl" x="' + (m.l + pw / 2) + '" y="' + (Hd - 14) + '" text-anchor="middle">Fadenlänge l in cm</text>';
+  s += '<text class="ttl" transform="translate(20 ' + (m.t + ph / 2) + ') rotate(-90)" text-anchor="middle">' + (sqMode ? "T² in s²" : "Schwingungsdauer T in s") + '</text>';
+
+  const legend = [];
+  if (showTheory) {
+    let d = "";
+    for (let i = 0; i <= 120; i++) {
+      const l = xmax * i / 120, T = theoryT(l), y = sqMode ? T * T : T;
+      if (y > ymax) break;
+      d += (i ? "L" : "M") + sx(l).toFixed(1) + " " + sy(y).toFixed(1);
+    }
+    s += '<path class="theory" d="' + d + '"/>';
+    legend.push(["theory", sqMode ? "Formel: T² = 4π² · l / g" : "Formel: T = 2π · √(l / g)"]);
+  }
+  const fit = sqMode ? fitG(data) : null;
+  if (fit) {
+    const lEnd = Math.min(xmax, ymax / (fit.k / 100));
+    s += '<path class="fit" d="M' + sx(0) + " " + sy(0) + "L" + sx(lEnd).toFixed(1) + " " + sy(fit.k * lEnd / 100).toFixed(1) + '"/>';
+    legend.push(["fit", "Ausgleichsgerade der Klasse"]);
+  }
+  pts.forEach(p => {
+    if (p.y > ymax || p.x > xmax) return;
+    s += '<circle class="pt' + (p.ex ? " ex" : "") + (lastAdded.has(p.id) ? " new" : "") + '" cx="' + sx(p.x).toFixed(1) + '" cy="' + sy(p.y).toFixed(1) + '" r="7"/>';
+  });
+  if (pts.some(p => !p.ex)) legend.unshift(["pt", "Messwerte der Klasse"]);
+  if (pts.some(p => p.ex)) legend.unshift(["ex", "Beispieldaten"]);
+  let ly = m.t + 14;
+  legend.forEach(([k, label]) => {
+    const lx = m.l + 18;
+    if (k === "pt") s += '<circle class="pt" cx="' + (lx + 10) + '" cy="' + ly + '" r="6"/>';
+    else if (k === "ex") s += '<circle class="pt ex" cx="' + (lx + 10) + '" cy="' + ly + '" r="6"/>';
+    else s += '<line class="' + k + '" x1="' + lx + '" y1="' + ly + '" x2="' + (lx + 22) + '" y2="' + ly + '"/>';
+    s += '<text class="lg" x="' + (lx + 32) + '" y="' + (ly + 4) + '">' + label + '</text>';
+    ly += 22;
+  });
+  svg.innerHTML = s;
+  lastAdded = new Set();
+}
+
+/* ---------- Gerätecheck ---------- */
+const CHECKS = [
+  { id: "https", name: "Sichere Verbindung", info: "Ohne https sperrt Safari Kamera und Sensoren grundsätzlich." },
+  { id: "frame", name: "Direkt geöffnet", info: "Eingebettete Seiten (etwa in einer Vorschau) dürfen Kamera und Sensoren meist nicht nutzen." },
+  { id: "cam", name: "Kamera", info: "Für die Kamera-Messung beim Pendel." },
+  { id: "motion", name: "Bewegungssensor", info: "Für spätere Experimente, bei denen das iPad selbst misst, zum Beispiel Beschleunigung." },
+  { id: "mic", name: "Mikrofon", info: "Für spätere Experimente zu Schall und Lautstärke." },
+];
+const results = {};
+function renderChecks() {
+  $("#checks").innerHTML = CHECKS.map(c => {
+    const r = results[c.id] || { state: "", text: "noch nicht geprüft" };
+    return '<div class="crow"><h3>' + c.name + '</h3><span class="pill ' + r.state + '">' + esc(r.label || "offen") + '</span><p>' + esc(r.detail || c.info) + '</p></div>';
+  }).join("");
+}
+function set(id, state, label, detail) { results[id] = { state, label, detail }; renderChecks(); }
+function errName(e) { return (e && e.name) ? e.name : "Fehler"; }
+function mediaErr(e, what) {
+  const n = errName(e);
+  if (n === "NotAllowedError" || n === "SecurityError") return ["bad", "gesperrt", inFrame ? what + " ist in dieser eingebetteten Ansicht gesperrt. Öffne das Labor direkt in Safari und prüfe erneut." : what + " wurde abgelehnt oder ist durch die Geräteverwaltung gesperrt (" + n + ")."];
+  if (n === "NotFoundError") return ["bad", "nicht gefunden", "Kein Gerät gefunden (" + n + ")."];
+  if (n === "NotReadableError") return ["warn", "belegt", what + " wird gerade von einer anderen App benutzt, zum Beispiel Zoom (" + n + ")."];
+  return ["bad", "Fehler", what + " ließ sich nicht starten (" + n + ")."];
+}
+function motionCheck() {
+  // muss direkt im Klick starten, sonst blockiert Safari die Abfrage
+  return new Promise(resolve => {
+    if (typeof DeviceMotionEvent === "undefined") { resolve(["bad", "nicht vorhanden", "Dieser Browser kennt keinen Bewegungssensor."]); return; }
+    const listen = () => {
+      let got = false;
+      const h = e => { const a = e.accelerationIncludingGravity || e.acceleration; if (a && (a.x !== null || a.y !== null || a.z !== null)) got = true; };
+      window.addEventListener("devicemotion", h);
+      setTimeout(() => { window.removeEventListener("devicemotion", h); resolve(got ? ["ok", "funktioniert", "Der Sensor liefert Messwerte."] : ["warn", "keine Daten", "Der Sensor ist erlaubt, hat aber keine Werte geliefert. Auf einem Computer ist das normal."]); }, 1500);
+    };
+    if (typeof DeviceMotionEvent.requestPermission === "function") {
+      DeviceMotionEvent.requestPermission().then(p => { if (p === "granted") listen(); else resolve(["bad", "abgelehnt", "Der Zugriff auf Bewegung und Ausrichtung wurde abgelehnt."]); })
+        .catch(e => resolve(["bad", "gesperrt", inFrame ? "In dieser eingebetteten Ansicht gesperrt." : "Die Abfrage wurde blockiert (" + errName(e) + ")."]));
+    } else listen();
+  });
+}
+async function mediaCheck(kind) {
+  const what = kind === "video" ? "Die Kamera" : "Das Mikrofon";
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return ["bad", "nicht verfügbar", window.isSecureContext ? "Dieser Browser bietet keinen Zugriff an." : "Nur über https verfügbar."];
+  try {
+    const st = await navigator.mediaDevices.getUserMedia(kind === "video" ? { video: { facingMode: { ideal: "environment" } } } : { audio: true });
+    st.getTracks().forEach(t => t.stop());
+    return ["ok", "funktioniert", what + " lässt sich nutzen."];
+  } catch (e) { return mediaErr(e, what); }
+}
+$("#runCheck").addEventListener("click", async () => {
+  const motionP = motionCheck();
+  $("#runCheck").disabled = true;
+  $("#checkMsg").textContent = "Prüfe …";
+  set("https", window.isSecureContext ? "ok" : "bad", window.isSecureContext ? "ja" : "nein", window.isSecureContext ? "Die Seite läuft über eine sichere Verbindung." : "Die Seite läuft ohne https. Kamera und Sensoren bleiben gesperrt.");
+  set("frame", inFrame ? "warn" : "ok", inFrame ? "eingebettet" : "ja", inFrame ? "Die Seite läuft eingebettet, zum Beispiel in einer Vorschau. Für den echten Test bitte direkt in Safari öffnen." : "Die Seite läuft direkt im Browser.");
+  set("cam", "", "prüfe …", "");
+  const c = await mediaCheck("video"); set("cam", c[0], c[1], c[2]);
+  set("motion", "", "prüfe …", "");
+  const mo = await motionP; set("motion", mo[0], mo[1], mo[2]);
+  set("mic", "", "prüfe …", "");
+  const mi = await mediaCheck("audio"); set("mic", mi[0], mi[1], mi[2]);
+  $("#runCheck").disabled = false;
+  $("#runCheck").textContent = "Erneut prüfen";
+  $("#checkMsg").textContent = "Fertig. Mit „Ergebnis kopieren“ kannst du den Bericht weitergeben.";
+  $("#copyReport").disabled = false;
+});
+$("#copyReport").dataset.label = "Ergebnis kopieren";
+$("#copyReport").addEventListener("click", () => {
+  const lines = ["Pendellabor – Gerätecheck vom " + new Date().toLocaleString("de-DE"), "Gerät: " + navigator.userAgent];
+  CHECKS.forEach(c => { const r = results[c.id]; lines.push("- " + c.name + ": " + (r ? r.label + (r.detail ? " – " + r.detail : "") : "nicht geprüft")); });
+  const text = lines.join("\n");
+  $("#checkMsg").textContent = text;
+  copyText(text, $("#copyReport"), $("#checkMsg"));
+});
+$("#ua").textContent = navigator.userAgent;
+
+/* ---------- Start ---------- */
+renderChecks();
+setMethod("tap");
+setStep(1);
+show((location.hash || "").slice(1) || "messen");
+window.addEventListener("hashchange", () => show(location.hash.slice(1)));
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && step === 2) requestWake(); });
+
+// für Tests
+window.__pendel = { parseChat, robustPeriod, camPeriods, fitG, theoryT };
+})();
+</script>
+
+<script>/* Zurueck-Knopf, nur wenn als Web-App vom Home-Bildschirm geoeffnet */(function(){try{var s=navigator.standalone||window.matchMedia('(display-mode: standalone)').matches;if(!s)return;var a=document.createElement('a');a.href='../../';a.setAttribute('aria-label','Zur Übersicht');a.textContent='‹ Übersicht';a.style.cssText='position:fixed;left:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:2147483647;padding:9px 15px;border-radius:999px;background:rgba(0,139,139,.94);color:#fff;font:600 14px/1 -apple-system,system-ui,sans-serif;text-decoration:none;box-shadow:0 2px 10px rgba(0,0,0,.25)';function add(){if(document.body&&!a.isConnected)document.body.appendChild(a)}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',add);else add();}catch(e){}})();</script>
+</body></html>
