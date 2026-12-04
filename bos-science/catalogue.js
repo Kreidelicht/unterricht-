@@ -85,6 +85,9 @@ window.CATALOGUE = {
       "text": "Jump on the Moon, Mars, the Earth and Jupiter, fire Newton's cannon into orbit, and switch off the Sun's gravity." },
     { "slug": "mission-lab", "title": "Mission Lab", "strand": "earth", "lesson": 21, "lessonTitle": "Meet a planet",
       "codes": ["7ESs.01", "7ESs.02"], "date": "2026-12-02T08:00",
-      "text": "Fly New Horizons to Pluto, steer the Jupiter slingshot, take photos, visit any world, then ride light to the galaxies." }
+      "text": "Fly New Horizons to Pluto, steer the Jupiter slingshot, take photos, visit any world, then ride light to the galaxies." },
+    { "slug": "galaxy-lab", "title": "Galaxy Lab", "strand": "earth", "lesson": 22, "lessonTitle": "Our galaxy",
+      "codes": ["8ESs.01"], "date": "2026-12-04T08:00",
+      "text": "Look inside a spiral galaxy, switch off gravity, find the Sun in the Milky Way, see the band from Earth and sort galaxy shapes." }
   ]
 };
