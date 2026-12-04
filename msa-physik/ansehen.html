@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Simulation · Physik MSA · GOS</title>
+<meta name="theme-color" content="#F7F5EF">
+<link rel="icon" href="bilder/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="stil.css">
+</head>
+<body class="viewer">
+  <nav class="bar">
+    <div class="left">
+      <a class="btn" href="./#auswahl" title="Zur Übersicht">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+        <span class="txt">Übersicht</span>
+      </a>
+    </div>
+    <label class="picker" title="Andere Simulation wählen">
+      <span class="pnr" id="pnr"></span>
+      <span class="ptitle" id="ptitle"></span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+      <select id="pick" aria-label="Simulation wählen"></select>
+    </label>
+    <div class="right">
+      <a class="btn icon" id="prev" title="Vorherige Simulation">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+      </a>
+      <a class="btn icon" id="next" title="Nächste Simulation">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </a>
+      <a class="btn icon open" id="open" target="_blank" rel="noopener" title="Allein in neuem Tab öffnen (Vollbild)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-8 8M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>
+      </a>
+    </div>
+  </nav>
+  <div class="stage"><iframe id="frame" title="Simulation" allow="fullscreen; accelerometer; gyroscope" allowfullscreen></iframe></div>
+
+<script src="simulationen.js"></script>
+<script>
+(function () {
+  var T = window.GOS_SIMS.themen, list = [];
+  T.forEach(function (t) { t.sims.forEach(function (s) { list.push({ s: s, t: t }); }); });
+  var pick = document.getElementById("pick");
+  pick.innerHTML = T.map(function (t) {
+    return '<optgroup label="' + t.nr + ' · ' + t.titel + '">' + t.sims.map(function (s) {
+      return '<option value="' + s.id + '">' + s.titel + '</option>';
+    }).join("") + "</optgroup>";
+  }).join("");
+  var ORDNER = {"brechung": "brechung-und-totalreflexion", "finsternis": "finsternis-labor", "hubarbeit-leistung": "hubarbeit-und-leistung", "induktion-generator": "induktion-und-generator", "kraefte-pfeile": "kraefte-als-pfeile", "linsen-auge": "linsen-und-auge", "masse-gewichtskraft": "masse-und-gewichtskraft", "reflexion": "reflexion-am-spiegel", "spektrum": "spektrum-des-lichts", "strahlungsarten": "drei-strahlungsarten", "strom-haushalt": "strom-im-haushalt", "stromkreis": "stromkreis-reihe-parallel", "waerme-wasser-oel": "waerme-wasser-und-oel", "wirkungen-strom": "wirkungen-des-stroms", "strahlung-mensch": "strahlung-und-mensch"};
+  var frame = document.getElementById("frame");
+
+  function show() {
+    var id = decodeURIComponent(location.hash.slice(1)), i = -1;
+    list.forEach(function (e, k) { if (e.s.id === id) i = k; });
+    if (i < 0) { location.replace("./"); return; }
+    var e = list[i], src = "../physik/" + (ORDNER[e.s.id] || e.s.id) + "/";
+    if (frame.getAttribute("src") !== src) frame.setAttribute("src", src);
+    document.title = e.s.titel + " · Physik MSA · GOS";
+    document.getElementById("pnr").textContent = e.t.nr + " " + e.t.titel;
+    document.getElementById("ptitle").textContent = e.s.titel;
+    pick.value = e.s.id;
+    document.getElementById("open").href = src;
+    var prev = document.getElementById("prev"), next = document.getElementById("next");
+    if (i > 0) { prev.href = "#" + list[i - 1].s.id; prev.removeAttribute("aria-disabled"); } else { prev.removeAttribute("href"); prev.setAttribute("aria-disabled", "true"); }
+    if (i < list.length - 1) { next.href = "#" + list[i + 1].s.id; next.removeAttribute("aria-disabled"); } else { next.removeAttribute("href"); next.setAttribute("aria-disabled", "true"); }
+  }
+  pick.addEventListener("change", function () { location.hash = pick.value; });
+  window.addEventListener("hashchange", show);
+  show();
+})();
+</script>
+</body>
+</html>

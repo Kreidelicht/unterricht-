@@ -442,6 +442,14 @@
  {
   "fach": "physik",
   "gruppe": "Atom- und Kernphysik",
+  "pfad": "physik/strahlung-und-mensch/",
+  "titel": "Strahlung und Mensch",
+  "text": "Abstand, Abschirmung, Zeit: im Strahlenschutz-Labor unter 20 µSv bleiben, dazu die eigene Jahresdosis.",
+  "datum": "2026-12-04"
+ },
+ {
+  "fach": "physik",
+  "gruppe": "Atom- und Kernphysik",
   "pfad": "physik/kernspaltung/",
   "titel": "Kernspaltung",
   "text": "Spaltung, Kettenreaktion und Kernkraftwerk.",
@@ -470,6 +478,14 @@
   "titel": "Gravastern-Labor",
   "text": "Ein hypothetischer Gegenentwurf zum Schwarzen Loch.",
   "datum": "2026-10-11"
+ },
+ {
+  "fach": "physik",
+  "gruppe": "MSA-Prüfung",
+  "pfad": "msa-physik/",
+  "titel": "Physik MSA: alle Simulationen",
+  "text": "Die Simulationen für den MSA nach Themen, mit den wichtigsten Formeln je Thema.",
+  "datum": "2026-12-04"
  },
  {
   "fach": "physik",
